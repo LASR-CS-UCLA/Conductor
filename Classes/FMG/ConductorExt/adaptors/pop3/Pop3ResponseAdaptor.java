@@ -25,12 +25,24 @@ public class Pop3ResponseAdaptor extends Pop3Adaptor {
          }
       }
 
+      String getResult() {
+         return getElement(0);
+      }
+
       void setSuccessfulResult() {
          replaceElement(0, OK_RESULT);
       }
 
       void setErrorResult() {
          replaceElement(0, ERR_RESULT);
+      }
+
+      void replaceResult(String result) {
+         replaceResult(result.getBytes());
+      }
+
+      void replaceResult(byte[] result) {
+         replaceElement(0, result);
       }
    }
 
@@ -75,11 +87,12 @@ public class Pop3ResponseAdaptor extends Pop3Adaptor {
 
 
    // "content" length
-   protected int handleResponse(Response result, boolean isInitialHandshake) 
+   protected int handleResponse(Response result, ReadOnlyRequest request, 
+                                                 boolean isInitialHandshake) 
                                                  throws AsyncEventException {
       if ((!isInitialHandshake) && 
           result.successfulResult() && 
-          hasMultiLineResponse(getRequest())) {
+          hasMultiLineResponse(request)) {
          MultiLine data = new MultiLine(result.getPostPointer());
          int len = data.length();
          data.getPostPointer().removeSelf();
@@ -93,11 +106,15 @@ public class Pop3ResponseAdaptor extends Pop3Adaptor {
       boolean isInitialHandshake = true;
       while (true) {
          try {
-System.out.println(this + " Looking for response");
             Response response = new Response(currentPos);
-System.out.println(this + " got response: " + response);
 
-            int contentLen = handleResponse(response, isInitialHandshake);
+            if (Debug.on) {
+               Debug.println(Debug.ADAPTOR, Debug.MOREINFO, 
+                             this + " got response: " + response);
+            }
+
+            int contentLen = handleResponse(response, getRequest(), 
+                                            isInitialHandshake);
 
             currentPos.removeSelf();
             DataAccessPointer postP = response.getPostPointer();
@@ -105,7 +122,6 @@ System.out.println(this + " got response: " + response);
             postP.removeSelf();
             currentPos.advance(contentLen);
             window.contract(currentPos);
-System.out.println(this + " forwarding response");
             isInitialHandshake = false;
          } catch (OutputClosedException e) {
             Debug.println(Debug.ADAPTOR, Debug.INFO,

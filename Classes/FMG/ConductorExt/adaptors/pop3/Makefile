@@ -4,6 +4,8 @@ TARGETS = \
           Pop3Adaptor.class \
           Pop3RequestAdaptor.class \
           Pop3ResponseAdaptor.class \
+          Pop3EmailCompressor.class \
+          Pop3EmailDecompressor.class \
 
 PROJECT_DIR=../../../../..
 
