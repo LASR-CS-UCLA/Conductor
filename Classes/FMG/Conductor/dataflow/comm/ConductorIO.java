@@ -35,7 +35,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.51 $
+ * @version $Revision: 1.52 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -360,9 +360,13 @@ public class ConductorIO extends IO {
          }
 
          if (INITIATE_RECOVERY && Conductor.reliabilityEnabled()) {
-            Debug.println("**** " + this + ": Initiating recovery!!!!!");
+            if (Measure.on && ((Measure.mask & Measure.RECOVERY) != 0)) {
+               Measure.println("RECOVERY: Detected failure");
+            }
+
             recoveryMode = true;
             if (Debug.on) {
+               Debug.println("**** " + this + ": Initiating recovery!!!!!");
                Debug.println(Debug.RELIABILITY, Debug.INFO, 
                              this + "Inserting DataSink");
             }

@@ -13,7 +13,7 @@ import FMG.Conductor.net.*;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 
 public class RetransStart extends StreamElem implements Message {
@@ -175,6 +175,11 @@ public class RetransStart extends StreamElem implements Message {
                                 this + " removing self, " + 
                                 "retransmission complete at boundary " + se);
                }
+
+               if (Measure.on && ((Measure.mask & Measure.RECOVERY) != 0)) {
+                  Measure.println("RECOVERY: Recovery complete");
+               }
+
                unlink();
                recycle();
                return adjustment;
@@ -185,6 +190,11 @@ public class RetransStart extends StreamElem implements Message {
          } else if (se.isData()) {
             if (((DataFragment) se).segmentID() == lastReceivedSegmentID) {
                // retransmission complete!
+
+               if (Measure.on && ((Measure.mask & Measure.RECOVERY) != 0)) {
+                  Measure.println("RECOVERY: Recovery complete");
+               }
+
                unlink();
                recycle();
                return adjustment;
@@ -199,6 +209,11 @@ public class RetransStart extends StreamElem implements Message {
             // don't pass a switch plan
             return adjustment;
          } else if (se instanceof RetransRequest) {
+            if (Measure.on && ((Measure.mask & Measure.RECOVERY) != 0)) {
+               Measure.println("RECOVERY: Recovery terminated due to new " + 
+                               "failure");
+            }
+
             unlink();
             recycle();
             return adjustment;
