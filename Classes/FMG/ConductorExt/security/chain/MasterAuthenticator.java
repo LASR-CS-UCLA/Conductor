@@ -37,7 +37,7 @@ import FMG.Conductor.extensions.security.chain.messages.ChainAuthenticator;
  * maintained for later usage.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 public class MasterAuthenticator {
     
@@ -231,9 +231,15 @@ public class MasterAuthenticator {
             Certificate cert = getAuthenticCertificate(auth);
 
             if (cert != null) {
-                NodeID    node = cert.getNode();
+                NodeID    node;
+		try {
+		    node = new NodeID(InetAddress.getByName(cert.getNode()));
+		} catch ( UnknownHostException e ) {
+		    throw new RuntimeException("Unknow node from cert "+cert);
+		}
+
                 PublicKey pk   = KeySerializer.toPubKey(cert.getPubKey(), 
-                                                      sbox.getPubKeyAlgo());
+							sbox.getPubKeyAlgo());
                 int       rand = auth.getRandom();
 
                 addVerifiedPubkey(node, pk, rand);
@@ -270,7 +276,11 @@ public class MasterAuthenticator {
         Enumeration certs = auth.getNodeCerts();
         while (certs.hasMoreElements()) {
             Certificate c = (Certificate) certs.nextElement();
-            if (verifyCertificate(c)) {
+
+	    if ( Debug.level > Debug.SECURITY) 
+		Debug.println("[secbox] Verifying node cert "+c);
+	    
+	    if (verifyCertificate(c)) {
                 return c;
             }
         }
@@ -305,7 +315,7 @@ public class MasterAuthenticator {
         
         try { 
             // The address of the local certificate server
-            NodeID    localCS   = ChainSecurityBox.getCertServer();
+            String    localCS   = ChainSecurityBox.getCertServer();
             // the public key of the local certificate server
             PublicKey localCSKey= sbox.getCertServerPublicKey();
             
