@@ -7,6 +7,7 @@ import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.*;
 import FMG.Conductor.dataflow.comm.*;
 import FMG.Conductor.util.Debug;
+import FMG.Conductor.util.Measure;
 
 public class Conductor {
    private static Properties props = new Properties();
@@ -85,13 +86,59 @@ public class Conductor {
       }
    }
 
-   void initialize(String[] args) {
-      int i = 0;
+   private void usage() {
+      System.out.println("Usage:  Conductor [-v] [-m] [<port>]");
+      System.out.println("");
+      System.out.println("Notes:");
+      System.out.println("     <port> is the port number to intercept.");
+      System.out.println("           - must be last on the command line");
+      System.out.println("           - only one port may be specified");
+      System.out.println("           - must be root if port is speficied");
+      System.out.println("     -v: verbose mode");
+      System.out.println("           - more v's give more verbosity");
+      System.out.println("     -m: measurement mode");
+   }
 
-      /* set the verbosity level */
-      if ((args.length > i) && args[i].startsWith("-v")) {
-         Debug.setLevel(args[i].length() - 1);
+   private void initialize(String[] args) {
+      int i = 0;
+      int debugLevel = 0;
+      boolean measure = false;
+
+      /* look for options */
+      while ((i < args.length) && args[i].startsWith("-")) {
+
+         char[] buf = new char[args[i].length()-1];
+         args[i].getChars(1, args[i].length(), buf, 0);
+         for (int j=0; j<buf.length; j++) {
+            switch (buf[j]) {
+               case 'v': 
+                  debugLevel++;
+                  break;
+               case 'm':
+                  measure = true;
+                  break;
+               case '?':
+                  usage();
+                  System.exit(0);
+               default:
+                  System.err.println("Invalid option: " + buf[j]);
+                  System.exit(1);
+            }
+         }
+
          i++;
+      }
+
+      if (debugLevel > 0) {
+         Debug.println("Verbosity level: " + debugLevel);
+      }
+      Debug.setLevel(debugLevel);
+
+      if (measure) {
+         if (debugLevel > 0) {
+            Debug.println("Measurement mode is ON");
+         }
+         Measure.turnOn();
       }
 
       setupPlanner();
