@@ -36,35 +36,31 @@ public class Inc extends Adaptor {
 
       window.insertPointer(pointer);
 
-      try {
-         while (true) {
-            try {
-               int len = window.expand();
-               if (Debug.level > Debug.ADAPTOR_DATA) {
-                  Debug.println("Inc: moving " + len + " bytes");
-                  //System.out.write(e);
-                  //System.out.flush();
+      while (true) {
+         try {
+            int len = window.expand();
+            if (Debug.level > Debug.ADAPTOR_DATA) {
+               Debug.println("Inc: moving " + len + " bytes");
+               //System.out.write(e);
+               //System.out.flush();
+            }
+            processWindow(len);
+            window.contract();
+         } catch (AsyncEventException e) {
+            if (window.inputClosed() || window.outputClosed()) {
+               if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
+                  Debug.print(")");
                }
-               processWindow(len);
-               window.contract();
-            } catch (AsyncEventException e) {
-               if (window.inputClosed() || window.outputClosed()) {
-                  if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-                     Debug.print(")");
-                  }
-                  window.closeOutput();
-                  return;
-               }
-               if (window.switchPlanInWindow()) {
-                  processWindow(window.size());
-                  pointer.removeSelf();
-                  window.advanceSwitchPlan();
-                  window.insertPointer(pointer);
-               }
+               window.closeOutput();
+               return;
+            }
+            if (window.switchPlanInWindow()) {
+               processWindow(window.size());
+               pointer.removeSelf();
+               window.advanceSwitchPlan();
+               window.insertPointer(pointer);
             }
          }
-      } catch (InterruptedException e) {
-         throw new RuntimeException("Case not handled");
       }
    }
 }

@@ -28,8 +28,13 @@ public class UpstreamBoundary extends Boundary {
 
    /* used by expand */
    public int movePastBytes() {
+      Object origLock = lock;
       synchronized (lock) {
          int distance = 0;
+
+         if (origLock != lock) {
+            return movePastBytes();
+         }
    
          while (true) {
             StreamElem target = safeNext(Direction.up);
@@ -48,7 +53,12 @@ public class UpstreamBoundary extends Boundary {
    
    /* used by expand (for forward events) */
    public StreamElem getAnEvent() {
+      Object origLock = lock;
       synchronized (lock) {
+         if (origLock != lock) {
+            return getAnEvent();
+         }
+
          StreamElem target = safeNext(Direction.up);
          if ((target == null) || (target.flowDir().isUp())) {
             accessor.serviceComplete(this);
@@ -71,7 +81,12 @@ public class UpstreamBoundary extends Boundary {
    }
 
    public StreamElem getOne() {
+      Object origLock = lock;
       synchronized (lock) {
+         if (origLock != lock) {
+            return getOne();
+         }
+
          StreamElem target = safeNext(Direction.up);
          if ((target != null) && (! target.flowDir().isUp())) {
             safeSwap(Direction.up);

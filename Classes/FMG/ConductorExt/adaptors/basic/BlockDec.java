@@ -41,50 +41,46 @@ public class BlockDec extends Adaptor {
 
       window.insertPointer(pointer);
 
-      try {
-         while (true) {
-            try {
-               window.expand();
-               if (Debug.level > Debug.ADAPTOR_DATA) {
-                  Debug.println(window.toString());
-               }
+      while (true) {
+         try {
+            window.expand();
+            if (Debug.level > Debug.ADAPTOR_DATA) {
+               Debug.println(window.toString());
+            }
 
-               while (window.size() > 5) {
-                  doDec(5);
-                  window.contract(5);
-               }
+            while (window.size() > 5) {
+               doDec(5);
+               window.contract(5);
+            }
 
-               if (Debug.level > Debug.ADAPTOR_DATA) {
-                  Debug.println(window.toString());
-               }
+            if (Debug.level > Debug.ADAPTOR_DATA) {
+               Debug.println(window.toString());
+            }
 
+            doDec(window.size());
+            window.contract();
+
+            if (Debug.level > Debug.ADAPTOR_DATA) {
+               Debug.println(window.toString());
+            }
+         } catch (AsyncEventException e) {
+            if (window.inputClosed() || window.outputClosed()) {
                doDec(window.size());
                window.contract();
-
-               if (Debug.level > Debug.ADAPTOR_DATA) {
-                  Debug.println(window.toString());
+               if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
+                  Debug.print(")");
                }
-            } catch (AsyncEventException e) {
-               if (window.inputClosed() || window.outputClosed()) {
-                  doDec(window.size());
-                  window.contract();
-                  if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-                     Debug.print(")");
-                  }
-                  window.closeOutput();
-                  return;
-               }
-               if (window.switchPlanInWindow()) {
-                  doDec(window.size());
-                  window.contract();
-                  pointer.removeSelf();
-                  window.advanceSwitchPlan();
-                  window.insertPointer(pointer);
-               }
+               window.closeOutput();
+               return;
+            }
+            if (window.switchPlanInWindow()) {
+               doDec(window.size());
+               window.contract();
+               pointer.removeSelf();
+               window.advanceSwitchPlan();
+               window.insertPointer(pointer);
             }
          }
-      } catch (InterruptedException ignore) {
-         throw new RuntimeException("Case not handled");
       }
    }
 }

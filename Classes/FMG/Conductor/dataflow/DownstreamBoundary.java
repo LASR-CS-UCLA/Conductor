@@ -23,18 +23,31 @@ public class DownstreamBoundary extends Boundary {
    /* used by contract(n) */
    /* NOTE: assumes we can move this distance! */
    public void advance(int distance) {
+      Object origLock = lock;
       synchronized(lock) {
          waitForQueueSpace();
+
+         if (origLock != lock) {
+            advance(distance);
+            return;
+         }
+
          adjustQueueSize(advancePointer(distance));
       }
    } 
 
    /* used by contract(p) */
    public void moveToPointer(Pointer p) {
+      Object origLock = lock;
       synchronized (lock) {
          int downCount = 0;
 
          waitForQueueSpace();
+
+         if (origLock != lock) {
+            moveToPointer(p);
+            return;
+         }
 
          for (StreamElem target=next(Direction.up); target != p;
               target=next(Direction.up)) {
@@ -46,7 +59,12 @@ public class DownstreamBoundary extends Boundary {
 
    /* used by expand (for reverse events) */
    public StreamElem getAnEvent() {
+      Object origLock = lock;
       synchronized (lock) {
+         if (origLock != lock) {
+            return getAnEvent();
+         }
+
          StreamElem target = safeNext(Direction.down);
          if ((! target.isBoundary()) && (target.flowDir().isUp())) {
             safeSwap(Direction.down);

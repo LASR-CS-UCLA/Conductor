@@ -1,5 +1,4 @@
 RSN:
-	fix AdaptorWindow to handle Shutdown message
 	include developer info in README
 		- instructions on how to build adaptors
 		- instructions on how to build extensions

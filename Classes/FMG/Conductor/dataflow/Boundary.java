@@ -4,11 +4,6 @@ import FMG.Conductor.Conductor;
 import FMG.Conductor.util.Direction;
 import FMG.Conductor.util.IntP;
 
-/*
- * TODO:
- *   - ass ReplaceBoundary functionality for adaptor removal
- */
-
 public class Boundary extends Pointer {
 
    private static int queuingLimit = 
@@ -119,7 +114,12 @@ public class Boundary extends Pointer {
 
    /* used to push events out of a window */
    public void swapEventOut() {
+      Object origLock = lock;
       synchronized (lock) {
+         if (lock != origLock) {
+            swapEventOut();
+            return;
+         }
          super.swap(lockDir.opposite());
          adjustQueueSize(super.next(lockDir).proceed());
       }
@@ -127,9 +127,14 @@ public class Boundary extends Pointer {
 
    /* used by the input handler */
    public void putOneOut(StreamElem se) {
+      Object origLock = lock;
       synchronized (lock) {
          if (! se.isEvent()) {
             waitForQueueSpace();
+         }
+         if (lock != origLock) {
+            putOneOut(se);
+            return;
          }
          super.insert(se, lockDir);
          adjustQueueSize(se.proceed() + (se.isEvent()? 0 : 1));
@@ -156,9 +161,64 @@ public class Boundary extends Pointer {
       return 0;
    }
 
-   public void replaceBoundary(Boundary replacement) {
-      accessor.needsService(this);
-      /* TODO: finish */
+   public void merge(Boundary other) {
+      Object origLock = lock;
+      Object otherOrigLock = other.lock;
+
+System.out.println("########## performing a merge!");
+      synchronized (lock) {
+         synchronized (other.lock) {
+            if ((origLock != lock) || (otherOrigLock != other.lock)) {
+               merge(other);
+               return;
+            }
+
+            /* count neighboring space used against us */
+            spaceRemaining.val -= (queuingLimit - other.spaceRemaining.val);
+
+            /* replace shared objects */
+            other.pair.lock = lock;
+            other.pair.spaceRemaining = spaceRemaining;
+
+            /* revise the pairing */
+            pair.pair = other.pair;
+            other.pair.pair = pair;
+
+            /* figure out who is up and who is down */
+            Boundary upBound;
+            Boundary downBound;
+            if (safeNext(Direction.up) != other) {
+               upBound = this;
+               downBound = other;
+            } else {
+               downBound = this;
+               upBound = other;
+            }
+
+            /* give upstream elements a chance to flow down */
+            for (StreamElem se = upBound.safeNext(Direction.up);
+                 (! se.flowDir().isUp());
+                 se = upBound.safeNext(Direction.up)) {
+               se.removeSelf();
+               downBound.safeInsert(se, Direction.down);
+               pair.adjustQueueSize(se.proceed());
+            }
+
+            /* give donwstream elements a chance to flow up */
+            for (StreamElem se = downBound.safeNext(Direction.down);
+                 (! se.isBoundary()) && (se.flowDir().isUp());
+                 se = downBound.safeNext(Direction.down)) {
+               se.removeSelf();
+               upBound.safeInsert(se, Direction.up);
+               pair.adjustQueueSize(se.proceed());
+            }
+
+            /* get out of the way */
+            removeSelf();
+            other.removeSelf();
+
+         }
+      }
    }
 
 }

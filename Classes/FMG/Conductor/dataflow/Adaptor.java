@@ -14,6 +14,8 @@ public abstract class Adaptor extends Job {
 
    public void run() {
       handleFlow();
+      currentThread.yield();
+      window.removeSelf();
    }
 
    protected abstract void handleFlow();

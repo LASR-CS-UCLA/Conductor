@@ -154,7 +154,6 @@ public class ConductorIO extends IO {
          try {
             while ((! upstreamClosed) || (! downstreamClosed)) {
                Message m = is.readMessage();
-//Debug.timedPrintln("ConductorIO, Got a new message: " + m);
 
                /* establish a segment ID on non-block segments */
                if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {

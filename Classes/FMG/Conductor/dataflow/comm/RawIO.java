@@ -90,7 +90,6 @@ public class RawIO extends IO {
       try {
          while (is!=null) {
             Message m = is.readMessage();
-//Debug.timedPrintln("RawIO, Got a new message: " + m);
             if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
                Debug.println("RawIO: got " + m);
             }

@@ -71,8 +71,13 @@ public class AdaptorWindow extends StreamAccessor {
    }
 
    public boolean handleEventEntry(Shutdown sd) {
-      throw new RuntimeException("not yet implemented");
-// TODO: finish!
+      sd.removeSelf();
+      if (sd.flowDir().isUp()) {
+         upstreamBoundary.putOneOut(sd);
+      } else {
+         downstreamBoundary.putOneOut(sd);
+      }
+      return true;
    }
 
    protected void checkForDownwardEvent() throws AsyncEventException {
@@ -87,13 +92,12 @@ public class AdaptorWindow extends StreamAccessor {
    }
 
    /* waits for a byte and then moves until it would block */
-   public int expand() throws AsyncEventException, InterruptedException {
+   public int expand() throws AsyncEventException {
       return expand(1);
    }
 
    /* moves at least bytesDesired bytes */
-   public int expand(int bytesDesired) throws AsyncEventException, 
-                                              InterruptedException {
+   public int expand(int bytesDesired) throws AsyncEventException {
       int bytesAdded = 0;
 
       while (true) {
@@ -120,8 +124,7 @@ public class AdaptorWindow extends StreamAccessor {
    }
 
    // Move until the given byte is found
-   public int expand(byte targetByte) throws AsyncEventException, 
-                                             InterruptedException {
+   public int expand(byte targetByte) throws AsyncEventException {
       int bytesAdded = 0;
       StreamElem seen;
 
@@ -153,7 +156,7 @@ public class AdaptorWindow extends StreamAccessor {
       }
    }
 
-   public void advanceSwitchPlan() throws InterruptedException {
+   public void advanceSwitchPlan() {
       if (downstreamBoundary.next(Direction.up) instanceof SwitchPlan) {
          downstreamBoundary.swapEventOut();
       } else {
@@ -162,15 +165,15 @@ public class AdaptorWindow extends StreamAccessor {
       }
    }
 
-   public void contract() throws InterruptedException {
+   public void contract() {
       contract(size());
    }
 
-   public void contract(Pointer p) throws InterruptedException {
+   public void contract(Pointer p) {
       downstreamBoundary.moveToPointer(p);
    }
 
-   public void contract(int n) throws InterruptedException {
+   public void contract(int n) {
       downstreamBoundary.advance(n);
    }
 
@@ -226,6 +229,28 @@ public class AdaptorWindow extends StreamAccessor {
       downstreamBoundary.insert(eof, Direction.up);
       eof.handleExit(this);
       downstreamBoundary.swapEventOut();
+   }
+
+   /* called only after an adaptor returns */
+   void removeSelf() {
+      /* empty the window */
+      if (downstreamClosed) {
+         if (! upstreamClosed) {
+            closeInput();
+         }
+         /* input and output are closed, destroy everything */
+         for (StreamElem se = upstreamBoundary.next(Direction.down);
+              !se.isBoundary();
+              se = upstreamBoundary.next(Direction.down)) {
+            se.removeSelf();
+            se.recycle();
+         }
+      } else {
+         contract();
+      }
+
+      /* now merge away the boundaries */
+      upstreamBoundary.merge(downstreamBoundary);
    }
 
    public String toString() {

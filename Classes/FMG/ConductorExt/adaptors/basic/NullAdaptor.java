@@ -26,32 +26,28 @@ public class NullAdaptor extends Adaptor {
          Debug.print("(");
       }
 
-      try {
-         while (true) {
-            try {
-               int len = window.expand();
-               if (Debug.level > Debug.ADAPTOR_DATA) {
-                  Debug.println("NullAdaptor: moving " + len + " bytes");
-                  //System.out.write(e);
-                  //System.out.flush();
-               }
-               window.contract(len);
-            } catch (AsyncEventException e) {
-               if (window.inputClosed() || window.outputClosed()) {
-                  if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-                     Debug.print(")");
-                  }
-                  window.closeOutput();
-                  return;
-               }
-               if (window.switchPlanInWindow()) {
-                  window.contract();
-                  window.advanceSwitchPlan();
-               }
+      while (true) {
+         try {
+            int len = window.expand();
+            if (Debug.level > Debug.ADAPTOR_DATA) {
+               Debug.println("NullAdaptor: moving " + len + " bytes");
+               //System.out.write(e);
+               //System.out.flush();
             }
-         }
-      } catch (InterruptedException e) {
-         throw new RuntimeException("Case not handled");
-      }
+            window.contract(len);
+         } catch (AsyncEventException e) {
+            if (window.inputClosed() || window.outputClosed()) {
+               if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
+                  Debug.print(")");
+               }
+               window.closeOutput();
+               return;
+            }
+            if (window.switchPlanInWindow()) {
+                window.contract();
+                window.advanceSwitchPlan();
+             }
+          }
+       }
    }
 }

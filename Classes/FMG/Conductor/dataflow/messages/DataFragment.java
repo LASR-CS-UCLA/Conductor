@@ -148,7 +148,6 @@ public class DataFragment extends StreamElem implements Message {
    }
 
    public void receiveSelf(DataInputStream is) throws IOException {
-//System.out.println("DataFrag received at " + System.currentTimeMillis());
       byte flags = is.readByte();
 
       /* interpret flags, and decode related data */
@@ -180,7 +179,6 @@ public class DataFragment extends StreamElem implements Message {
    }
 
    public void sendSelf(DataOutputStream os) throws IOException {
-//System.out.println("DataFrag sending at " + System.currentTimeMillis());
       byte flags = (byte) ((endOfSegment ? IS_EOS : 0) | 
                            (blockSegment ? IS_BLOCKSEG : 0));
 
@@ -286,7 +284,6 @@ public class DataFragment extends StreamElem implements Message {
       StreamElem prevNeighbor = null;
       int ret = 0;
 
-
       for (StreamElem neighbor = next(Direction.down);
            (neighbor!=null) && (neighbor != prevNeighbor);
            neighbor = next(Direction.down)) {
@@ -369,13 +366,11 @@ public class DataFragment extends StreamElem implements Message {
 
    /* Note: this only gets called when entering an IO */
    public boolean handleEntry(StreamAccessor sa) {
-//System.out.println("DataFrag Entering " + sa + " at " + System.currentTimeMillis());
       return sa.handleEventEntry(this);
    }
 
    /* Note: this only gets called when exiting an IO */
    public boolean handleExit(StreamAccessor sa) {
-//System.out.println("DataFrag Exiting " + sa + " at " + System.currentTimeMillis());
       return sa.handleEventExit(this);
    }
 
