@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.comm.IO;
  * This object is fully recyclable to prevent frequent re-allocation.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.30 $
+ * @version $Revision: 1.31 $
  * @see FMG.Conductor.dataflow.messages.DataBlock
  */
 
@@ -228,6 +228,7 @@ public class DataFragment extends StreamElem implements Message {
       // fix reliability attributes of original fragment
       if (blockSegment) {
          endOfSegment = false;
+         segmentID = -1;
       } else {
          segmentID = segmentID - (df.last - last);
          if (Debug.on && (segmentID < 0)) {
@@ -291,6 +292,13 @@ public class DataFragment extends StreamElem implements Message {
       endOfSegment = ((flags & IS_EOS) > 0);
       if (blockSegment && endOfSegment) {
          segmentID = is.readInt();
+      } else {
+         /**
+          * If this is a block segment but not end-of-segment, then this
+          * is undefined.  If this is a non-block segment, then this variable
+          * will be set later by informOfPrevioiusSegmentID().
+          */
+         segmentID = -1;
       }
 
       /* get the data */
@@ -343,6 +351,8 @@ public class DataFragment extends StreamElem implements Message {
 
       blockSegment = false;
       endOfSegment = true;
+
+      segmentID = -1; // will be set later in informOfPreviousSegmentID()
    }
 
    /**
@@ -555,11 +565,6 @@ public class DataFragment extends StreamElem implements Message {
          Debug.println("WARNING: In DataFragment.migrateBytesTo(), " + 
                        "first = " + first + "(should be >=0)");
       }
-      if (Debug.on && (targetFrag.segmentID<0)) {
-         Debug.println("WARNING: In DataFragment.migrateBytesTo(), " + 
-                       "targetFrag.segmentID = " + targetFrag.segmentID +
-                       "(should be >=0)");
-      }
 
       return true;
    }  
@@ -585,7 +590,9 @@ public class DataFragment extends StreamElem implements Message {
          if (isNextSegmentFrag(nextFrag)) {
             // is next fragment empty?
             if (nextFrag.last-nextFrag.first+1 == 0) {
-               makeBlockEnd(nextFrag.segmentID);
+               if (nextFrag.blockSegment && nextFrag.endOfSegment) {
+                  makeBlockEnd(nextFrag.segmentID);
+               }
                nextFrag.unlink();
                nextFrag.recycle();
                return -1;
@@ -594,6 +601,7 @@ public class DataFragment extends StreamElem implements Message {
             } else if ((nextFrag.data == data) && 
                        (nextFrag.first == last + 1)) {
                last = nextFrag.last;
+               segmentID = nextFrag.segmentID;
                nextFrag.unlink();
                nextFrag.recycle();
                return -1;
@@ -646,6 +654,7 @@ public class DataFragment extends StreamElem implements Message {
    public void makeBlock() {
       blockSegment = true;
       endOfSegment = false;
+      segmentID = -1;
    }
 
    /**

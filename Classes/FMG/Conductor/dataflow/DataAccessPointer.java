@@ -19,7 +19,7 @@ import FMG.Conductor.util.*;
  * The adaptor need not participate in segmentation at this level.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.19 $
+ * @version $Revision: 1.20 $
  *
  * @see FMG.Conductor.dataflow.AdaptorWindow#insertPointer
  */
@@ -295,7 +295,8 @@ public class DataAccessPointer extends Pointer {
     */
    protected int doReplaceBytes(byte[] bytes, int sourceStart, int sourceLen, 
                                 DataFragment first, StreamElem last) {
-      int segmentID = -1;
+      boolean segmentIDIsSet = false;   // ensure we set the segmentID
+      int segmentID = 0;
       boolean atEOS = true;
       int replacedLen = 0;
 
@@ -307,6 +308,7 @@ public class DataAccessPointer extends Pointer {
          if (se instanceof DataFragment) {
             DataFragment df = (DataFragment) se;
             segmentID = df.segmentID();
+            segmentIDIsSet = true;      // segmentID has been set!
             atEOS = df.isEndOfSegment();
          } else {
 // TODO: do we really want to unlink if it's not a DataFragment?
@@ -321,7 +323,7 @@ public class DataAccessPointer extends Pointer {
       /* Note: variable first is no longer valid here */
 
       /* segmentID should now be set to the last segment id */
-      if (segmentID == -1) {
+      if (! segmentIDIsSet) {
          throw new RuntimeException("This shouldn't happen");
       }
 
