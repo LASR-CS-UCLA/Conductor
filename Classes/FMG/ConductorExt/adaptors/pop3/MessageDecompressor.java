@@ -22,7 +22,7 @@ import java.util.zip.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $      
+ * @version $Revision: 1.4 $      
  */
 public class MessageDecompressor extends Pop3ResponseAdaptor {
 
@@ -38,11 +38,11 @@ public class MessageDecompressor extends Pop3ResponseAdaptor {
       WindowInputStream wis = new WindowInputStream(window, currentPos);
       WindowOutputStream wos = new WindowOutputStream(wis);
       wos.setAutoFlush(true);
-      InflaterInputStream is = new InflaterInputStream(wis);
-
-      byte[] buf = new byte[10240];
-
       try {
+         InflaterInputStream is = new InflaterInputStream(wis);
+
+         byte[] buf = new byte[10240];
+
          while(true) {
             int len = is.read(buf);
             if (len == -1) {

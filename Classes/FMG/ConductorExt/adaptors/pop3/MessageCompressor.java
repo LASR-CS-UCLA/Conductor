@@ -22,7 +22,7 @@ import java.util.zip.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $      
+ * @version $Revision: 1.4 $      
  */
 public class MessageCompressor extends Pop3ResponseAdaptor {
 
@@ -40,11 +40,11 @@ public class MessageCompressor extends Pop3ResponseAdaptor {
                                                                origLen);
       WindowOutputStream wos = new WindowOutputStream(wis);
       wos.setAutoFlush(true);
-      DeflaterOutputStream os = new DeflaterOutputStream(wos);
-
-      byte[] buf = new byte[10240];
-
       try {
+         DeflaterOutputStream os = new DeflaterOutputStream(wos);
+
+         byte[] buf = new byte[10240];
+
          while(true) {
             int len = wis.read(buf);
             if (len == -1) {
@@ -54,8 +54,24 @@ public class MessageCompressor extends Pop3ResponseAdaptor {
             os.write(buf, 0, len);
          }
          wos.close();
+
+         if (Debug.on) {
+            int newLen = wos.bytesWritten();
+            Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                          this + ": Message compressed from " + origLen + 
+                          " to " + newLen + " bytes (" + 
+                          percentChange(origLen, newLen) + "%)");
+         }
       } catch (IOException e) {
          throw new RuntimeException("This shouldn't happen");
+      }
+   }
+
+   private final int percentChange(int origSize, int newSize) {
+      if (origSize == 0) {
+         return 0;
+      } else {
+         return (((origSize - newSize) * 100) / origSize);
       }
    }
 
