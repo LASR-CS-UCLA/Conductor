@@ -2,7 +2,7 @@
 <title>Handling Non-Conductor Nodes</title>
 <body>
 <h1>Handling Non-Conductor Nodes 
-             <font size=1>(Last updated: $Date: 2000/10/18 22:53:37 $)</font> </h1>
+             <font size=1>(Last updated: $Date: 2000/12/27 06:18:26 $)</font> </h1>
 
 Node discovery works by sending a packet "toward" the destination node
 and allowing Conductor nodes along the path to intercept this packet
@@ -49,8 +49,7 @@ specifier is omitted, all bits are significant.
 <p>
 When testing a particular address, entries are checked in order.  The first
 match (whether a positive entry or negative) determines the result.  If no
-matches are found, the result is negative.  To make the default (ie, 
-"no entry" result be positive, append the entry "0.0.0.0/0" to the end of 
-the configuration file.
+matches are found, the result is negative.  To make the "no match" result be 
+positive, append the entry "0.0.0.0/0" to the end of the configuration file.
 </body>
 </html>
