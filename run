@@ -1,0 +1,6 @@
+#!/bin/sh
+export CLASSPATH=/h/users/yarvis/Classes:.
+export LD_LIBRARY_PATH=/h/users/yarvis/Conductor/lib
+export PATH=${PATH}:/usr/local/java/bin
+
+java $*

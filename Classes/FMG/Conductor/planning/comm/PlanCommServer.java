@@ -1,0 +1,36 @@
+package FMG.Conductor.planning.comm;
+
+import java.net.Socket;
+import java.net.ServerSocket;
+import java.io.IOException;
+
+import FMG.Conductor.planning.*;
+
+public class PlanCommServer extends Thread {
+
+   final static int PLAN_COMM_SERVER_PORT=4445;
+
+   ServerSocket s;
+   PlanCommMgr commMgr;
+
+   public PlanCommServer(PlanCommMgr pcm) {
+      commMgr = pcm;
+      try {
+         s = new ServerSocket(PLAN_COMM_SERVER_PORT);
+      } catch (IOException e) {
+         System.err.println("Could not bind to plan comm port: " + e);
+         System.exit(1);
+      }
+   }
+
+   public void run () {
+      while (true) {
+         try {
+            commMgr.acceptIncoming(s.accept());
+         } catch (IOException e) {
+            System.err.println("Error accepting connection to plann comm port "
+                               + e);
+         }
+      }
+   }
+}

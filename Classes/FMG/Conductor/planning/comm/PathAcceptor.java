@@ -1,0 +1,72 @@
+package FMG.Conductor.planning.comm;
+
+import java.net.*;
+import java.io.*;
+
+import FMG.Conductor.planning.messages.PathRequest;
+import FMG.Conductor.planning.Path;
+
+public class PathAcceptor extends Thread {
+   DatagramSocket in;
+   static final int ACCEPTOR_PORT = 4444;
+   InetAddress localAddress;
+
+   static final int BUFSIZE = 1000;
+   byte[] buf = new byte[BUFSIZE];
+   DatagramPacket pack = new DatagramPacket(buf,buf.length);
+
+   public PathAcceptor() {
+      try {
+         in = new DatagramSocket(ACCEPTOR_PORT);
+      } catch (SocketException e) {
+         System.err.println("Couldn't create path finder socket " + e);
+         System.exit(1);
+      }
+
+      try {
+         localAddress = InetAddress.getLocalHost();
+      } catch (UnknownHostException e) {
+         System.err.println("Couldn't get local host info: " + e);
+         System.exit(1);
+      }
+   }
+
+   protected PathRequest getNextRequest() throws IOException {
+      in.receive(pack);
+
+      System.out.println("Got packet of length " + pack.getLength() + 
+                         " from " + pack.getAddress());
+
+      DataInputStream is = new DataInputStream(
+                                   new ByteArrayInputStream(pack.getData(), 0, 
+                                                            pack.getLength()));
+
+      return new PathRequest(is);
+   }
+
+   public void run() {
+      PathRequest pr;
+      Path path;
+
+      while (true) {
+         try {
+            System.out.println("Waiting for next request");
+            pr = getNextRequest();
+            System.out.println("Got a request");
+
+            path = Path.findPath(pr.pathID);
+            if (path == null) {
+               path = new Path(pr.pathID, pr.source, pr.targetAddr, 
+                               pr.targetPort);
+            }
+
+            path.handleMessage(pr);
+
+            System.out.println("Request Handled");
+
+         } catch (IOException e) {
+            System.err.println("Error reading from finder socket:" + e);
+         }
+      }
+   }
+}
