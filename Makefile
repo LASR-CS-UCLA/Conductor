@@ -11,6 +11,9 @@ PROJECT_DIR = .
 
 include Makefile.in
 
+extensions:
+	@(cd Classes/FMG/ConductorExt ; make all)
+
 installlocal:: all $(TARGETS)
 	@echo ""
 	@echo "Creating target directories ..."
@@ -20,7 +23,11 @@ installlocal:: all $(TARGETS)
 	@echo "Installing Conductor in $(HOME_INSTALL_DIR)/bin ..."
 	install -d $(HOME_INSTALL_DIR)/bin
 	cat Conductor | \
-	   sed 's%^INSTALL_DIR=$$%INSTALL_DIR=$(HOME_INSTALL_DIR)%' \
+	   sed 's%^INSTALL_DIR=$$%INSTALL_DIR=$(HOME_INSTALL_DIR)%' | \
+	   sed 's%^JAVA_HOME=.*$$%JAVA_HOME=$(JAVA_HOME)%' | \
+	   sed 's%^IPCEPT_PATH=.*$$%IPCEPT_PATH=$(IPCEPT_PATH)%' | \
+	   sed 's%^IPCEPT_LIB=.*$$%IPCEPT_LIB=$(IPCEPT_LIB)%' | \
+	   sed 's%^CRYPTIX_PATH=.*$$%CRYPTIX_PATH=$(CRYPTIX_PATH)%' \
 	                         > $(HOME_INSTALL_DIR)/bin/Conductor
 	chmod 755 $(HOME_INSTALL_DIR)/bin/Conductor
 	@echo ""

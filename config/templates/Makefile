@@ -1,3 +1,4 @@
+PROJECT_DIR = ../..
 include ../../Makefile.in
 
 installlocal::

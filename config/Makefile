@@ -1,5 +1,7 @@
 SUBDIRS = templates
 
+PROJECT_DIR = ..
+
 include ../Makefile.in
 
 installlocal::

@@ -1,12 +1,17 @@
 #!/bin/sh
 
+# The following definitions will be modified during installation
+
 # Where is IPcept installed?
-IPCEPT_CLASSES=/usr/local/JavaClasses/IPcept.jar
+IPCEPT_PATH=/usr/local/JavaClasses/IPcept.jar
 IPCEPT_LIB=/usr/local/lib/libIPceptCtl.so
 
 # where is Java installed?
 JAVA_HOME=/usr/local/java
 JAVA_BIN=$JAVA_HOME/bin
+
+# Optional: where is cryptix installed?
+CRYPITX_PATH=/usr/local/FMG/Java/Classes/cryptix-3.2.0.jar
 
 ######################################################################
 ##  WARNING: Modifications below this line are at your own risk!
@@ -46,12 +51,16 @@ fi
 PROP_FILE=./Conductor.properties
 INTERCEPT=${CONDUCTOR_HOME}/bin/intercept
 
-if [ -r ${IPCEPT_CLASSES} ]; then
-   export CLASSPATH=${IPCEPT_CLASSES}:${CLASSPATH}
+if [ -r ${IPCEPT_PATH} ]; then
+   export CLASSPATH=${IPCEPT_PATH}:${CLASSPATH}
 fi
 
 if [ -r ${IPCEPT_LIB} ]; then
    export LD_LIBRARY_PATH=`dirname ${IPCEPT_LIB}`:$LD_LIBRARY_PATH
+fi
+
+if [ -r "`echo $(CRYPTIX_PATH) | awk -F: '{print $$1}'`" ]; then \
+   export CLASSPATH=${CRYPTIX_PATH}:${CLASSPATH}
 fi
 
 export CLASSPATH=${CONDUCTOR_HOME}/${CONDUCTOR_CLASSES}:${CLASSPATH}

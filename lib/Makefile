@@ -1,10 +1,12 @@
 TARGETS = libcondutil.so libcondnet.so libcondext.so
 
+PROJECT_DIR = ..
+
 include ../Makefile.in
 
-INCLUDES = -I/usr/local/java/include/ \
-           -I/usr/local/java/include/linux/ \
-           -I/usr/local/java/include/genunix/
+INCLUDES = -I$(JAVA_HOME)/include/ \
+           -I$(JAVA_HOME)/linux/ \
+           -I$(JAVA_HOME)/include/genunix/
 
 UTIL_OBJS = FMG_Conductor_util_Measure.o \
             FMG_Conductor_util_ExternalInfo.o \

@@ -46,33 +46,13 @@ fi
 # Build extensions
 echo ""
 echo "** Step 3: Building Conductor extensions."
-(cd Classes/FMG/ConductorExt; make clean all)
+make extensions
 
 if [ $? -ne 0 ]; then
    echo "Failed!"
    exit 1
 fi
 
-
-# Build security extension
-echo ""
-echo "** Step 4: Building Conductor security extensions."
-
-if [ -r $CRYPTIX_JAR ]; then
-
-   (export CLASSPATH=${CRYPTIX_JAR}:${CLASSPATH} ;\
-    cd Classes/FMG/ConductorExt/security ; \
-    make clean all )
-
-   if [ $? -ne 0 ]; then
-      echo "Failed!"
-      exit 1
-   fi
-
-else
-   echo "Crytix not found in $CRYPTIX_JAR"
-   echo "Skipping build of security extensions."
-fi
 
 # Done
 echo ""

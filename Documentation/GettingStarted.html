@@ -4,13 +4,14 @@ Getting         started with Conductor
 </title>
 <body>
 <h1>Getting started with Conductor 
-             <font size=1>(Last updated: $Date: 2000/10/28 18:41:19 $)</font> </h1>
+             <font size=1>(Last updated: $Date: 2000/12/23 23:34:55 $)</font> </h1>
 
-<h2>1.  Preparing your environment</h2>
+<h2>1.  Getting the software</h2>
 
 <h3>1.1  Getting Java</h3>
 
-You must have Java installed on your machine to use Conductor.
+You must have Java installed on your machine to use Conductor.  Java
+version 1.3 or greater is highly recommended.
 <p>
 The installation procedure has a tendency to change frequently; consult
 your sys-admin.
@@ -21,17 +22,16 @@ As of Linux kernel version 2.2, IPcept has been separated from Conductor.
 The version of IPcept bundled with Conductor should only be used for
 2.0 kernels.
 <p>
-You must obtain and install IPcept.  In particular, the Java classes
-must be in <code>/usr/local/JavaClasses/IPcept.jar</code> (or in your 
-<code>CLASSPATH</code>) and the supporting JNI libraries must be in a 
-location known to the dynamic loader (ie, named in 
-<code>/etc/ld.so.conf</code>).
+You must obtain and install IPcept.  The location of the IPcept class
+library and JNI libraries must be configured in <code>config.in</code> 
+(see below) or be otherwise locatable (perhaps in your CLASSPATH and 
+LD_LIBRARY_PATH).
 <p>
 Conductor does not need the UDP facilities that have been added to
 IPcept.  You may, therefore, wish to build a version with 
 <code>TCP_ONLY</code> defined.  See the Makefile for more details.
 
-<h3>1.3  Firewall control utilities</h3>
+<h3>1.3  Getting the firewall control utilities</h3>
 
 Conductor requires either the <code>ipfwadm</code> or <code>ipchains</code> 
 utility (depending on your kernel version) to control the kernel firewall.  
@@ -51,13 +51,6 @@ The Conductor source code lives in CVS.  To get the code, type
 The rest of this document will assume that you performed this command
 in your home directory, so you will now have the directory 
 <code>~/Conductor</code>.  Make appropriate adjustments if needed.
-
-<h3>1.5  Setting up your environment</h3>
-
-To build Conductor using <code>BuildAll</code> or <code>make</code>, you 
-should ensure that <code>javac</code> is in your <code>PATH</code>.  To 
-run Conductor, ensure that java is in your <code>PATH</code>.  Typically, 
-they live in <code>/usr/local/java/bin</code>.
 
 <h2>2.  The file hierarchy</h2>
 
@@ -134,18 +127,26 @@ they live in <code>/usr/local/java/bin</code>.
 </table>
 
 
-<h2>3.  Building Conductor</h2>
+<h2>3.  Configuring and Building Conductor</h2>
 
+To configur Conductor, modify the file <code>config.in</code> for your
+system-specific paths.  If you intend to run Conductor from the source
+directory, you may also need to edit the first few lines of the Conductor
+script (which are automatically modified during installation).
+<p>
 The easiest way to build Conductor is to us the <kbd>BuildAll</kbd>
 script in the top level directory.  The <code>BuildAll</code> command 
 will clean all parts of Conductor and then build the java class files, 
 extensions, and libraries.
 <p>
 You can also build Conductor using <kbd>make</kbd> in the root directory 
-or any subdirectory (to build parts of Conductor).  However, the extensions 
-and security code will not automatically be build.  Use <code>make</code> 
-in <code>Conductor/Classes/FMG/ConductorExt</code> and 
-<code>Conductor/Classes/FMG/ConductorExt/security</code> to build these pieces.
+or any subdirectory (to build parts of Conductor).  However, the Conductor
+extensions will not automatically be build.  Use <code>make</code> 
+in <code>Conductor/Classes/FMG/ConductorExt</code> (or 
+<code>make extensions</code> in the <code>Conductor</code> directory)
+to build these pieces.  The security extensions will be automatically
+built if CRYPTIX is installed and it's location is properly configured
+in <code>config.in</code>.
 
 
 <h2>4.  Installing Conductor</h2>
@@ -158,19 +159,16 @@ procedure follows:
    <ol>
       <li>Go to the Conductor directory.
 
-      <li>Modify the first few lines of the Conductor script as
-          appropriate for your installation.
+      <li>Modify <code>config.in</code> to suit your system.  (in the 
+          top-level directory) to suit your installation.
 
       <li>Modify the definitions of <code>HOME_INSTALL_DIR</code> and 
-          <code>BIN_INSTALL_DIR</code> in Makefile.in (in the top-level 
-          directory) to suit your installation.
+          <code>BIN_INSTALL_DIR</code> in <code>config.in</code>.
 
-      <li>Build Conductor (use <code>BuildAll</code> or 
-          <code>make all</code>).  Note that if you want extensions to be 
-          build (particularly security extensions), you should run 
-          <code>BuildAll</code> or build them manually.
+      <li>Build Conductor (use one of <code>BuildAll</code>,
+          <code>make all</code>, or <code>make all extensions</code>.
 
-      <li> Become the <em>root</em> user and run <code>make install</code>
+      <li>Become the <em>root</em> user and run <code>make install</code>
    </ol>
 </td></tr></table>
 

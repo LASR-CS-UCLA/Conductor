@@ -1,0 +1,17 @@
+# Where should Conductor be installed
+HOME_INSTALL_DIR = /usr/local/Conductor
+
+# Where should the symlink for the Conductor script be placed?
+BIN_INSTALL_DIR = /usr/local/sbin
+
+# Where is Java on your system?
+JAVA_HOME = /usr/local/IBMJava2-13
+
+# Optional: What is the classpath for Cryptix?
+CRYPTIX_PATH = /usr/local/FMG/Java/Classes/cryptix-3.2.0.jar
+
+# What is the classpath for IPcept?
+IPCEPT_PATH = /usr/local/JavaClasses/IPcept.jar
+
+# Where is the IPcept native library?
+IPCEPT_LIB = /usr/local/lib/libIPceptCtl.so

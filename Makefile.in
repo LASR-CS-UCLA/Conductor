@@ -1,5 +1,4 @@
-HOME_INSTALL_DIR = /usr/local/Conductor
-BIN_INSTALL_DIR = /usr/local/sbin
+include $(PROJECT_DIR)/config.in
 
 all:: local
 	@for dir in $(SUBDIRS) $(BUILD_ONLY_SUBDIRS); do \

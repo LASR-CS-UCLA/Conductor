@@ -1,5 +1,5 @@
 JAVAC_OPTS = -g
-CLASS_PATH=$(PROJECT_DIR)/Classes:/usr/local/JavaClasses/IPcept.jar:$$CLASSPATH
+CLASS_PATH=$(PROJECT_DIR)/Classes:$(IPCEPT_PATH):$(MORE_CLASSES):$$CLASSPATH
 
 .SUFFIXES: .java .class
 
@@ -9,5 +9,6 @@ include $(PROJECT_DIR)/Makefile.in
 
 .java.class:
 	@echo "javac $(JAVAC_OPTS) $<"
-	@(export CLASSPATH=$(CLASS_PATH); \
+	@(export PATH=$${PATH}:$(JAVA_HOME)/bin; \
+	  export CLASSPATH=$(CLASS_PATH); \
 	  javac $(JAVAC_OPTS) $<)
