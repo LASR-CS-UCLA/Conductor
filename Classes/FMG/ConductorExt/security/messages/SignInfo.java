@@ -13,91 +13,15 @@ import FMG.Conductor.extensions.security.util.Signer;
  * object. 
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
-public class SignInfo extends PlanningMessage {
-
-    /** The recycler used for messages of this type */
-    private static Recycler recycler = new Recycler(SignInfo.class);
-
-    /** The message id assigned to messages of this type */
-    private static int      messageID = -1;
+public abstract class SignInfo extends SecurityMessage {
 
     /** The signature data */
-    private byte[]          sig;  
+    byte[]          sig;  
 
     /** The direction that this SignInfo flows */
-    private Direction       dir;
-
-    /**
-     * Register a prototype of this message class with the BasicMessageInputStream.
-     * @return No return value.
-     * @see FMG.Conductor.comm.BasicMessageInputStream
-     */
-     public static void registerSelf() {
-        messageID =
-            BasicMessageInputStream.registerMessagePrototype((Message)
-                                                             recycler.getOne());
-    }
-
-    /**
-     * This method returns the message id that was assigned to messages of this
-     * type by BasicMessageInputStream.
-     * @return The message id for this type of message.
-     * @see FMG.Conductor.comm.BasicMessageInputStream
-     */
-    public int getMessageID() {
-        return messageID;
-    }
-
-    /**
-     * This method returns a new (or recycled) SignInfo object 
-     * initialized from the input stream.  Normally, this method is only 
-     * called on the prorotype given to BasicMessageInputStream.
-     * @param is The input stream to read the message's data from
-     * @return a new object initialized from the data stream.
-     * @exception java.io.IOException if an error occurs while reading from
-     *                                the stream.
-     * @see FMG.Conductor.comm.BasicMessageInputStream
-     */
-    public Message readNewMessage(DataInputStream is) throws IOException {
-        return SignInfo.getNewMessage(is);
-    }
-    
-    /**
-     * Generate a new (or recycled) SignInfo message with the appropriate
-     * data members initialized.
-     *
-     * @param connID  The id of the connection for which we are planning.
-     * @param dir     The direction that this message will flow
-     * @param o       The object to be signed
-     * @param sigName The name of the signing algorithm
-     * @param sk      The private key used to sign
-     * @return A new (or recycled) and initialized SignInfo message.
-     */
-    public static SignInfo getNewMessage(ConnID connID, 
-                                         Direction dir,
-                                         Object o, 
-                                         String sigName,
-                                         PrivateKey sk ) {
-        SignInfo m = (SignInfo)recycler.getOne();
-        m.init(connID, dir, o, sigName, sk);
-        return m;
-    }
-
-   /**
-    * This method returns a new (or recycled) SignInfo object 
-    * initialized from the input stream.
-    * @param is The input stream to read the message's data from
-    * @return A new (or recycled) and initialized SignInfo message.
-    * @exception java.io.IOException if an error occurs while reading from
-    *                                the stream.
-    */
-    public static SignInfo getNewMessage(DataInputStream is) throws IOException {
-        SignInfo m = (SignInfo) recycler.getOne();
-        m.receiveSelf(is);
-        return m;
-    }
+    Direction       dir;
 
     /**
      * Verifies whether this SignInfo contains the signature for an object.
@@ -153,23 +77,6 @@ public class SignInfo extends PlanningMessage {
         return dir;
     }
 
-    /**
-     * Determine whether this object is understood by the Path object.
-     * @return Always returns false.
-     */
-    public boolean handledByPath() {
-        return false;
-    }
-    
-    /**
-     * Gets the string representation of this SignInfo
-     * 
-     * @return the string representation of this SignInfo
-     */    
-    public String toString() {
-        return "SignInfo["+sig.length+"|"+Debug.printableString(sig, 0, sig.length-1)+"]";
-    }
-
 
     /*
      * private functions
@@ -189,11 +96,11 @@ public class SignInfo extends PlanningMessage {
      * @param sk      The private key
      * @return no return value.
      */
-    private void init(ConnID connID,
-                      Direction dir,
-                      Object o, 
-                      String sigName,
-                      PrivateKey sk ) {
+    protected void init(ConnID connID,
+			Direction dir,
+			Object o, 
+			String sigName,
+			PrivateKey sk ) {
         initMessage(connID);
         this.dir = dir;
         sig = Signer.calcSig(o, sigName, sk);
