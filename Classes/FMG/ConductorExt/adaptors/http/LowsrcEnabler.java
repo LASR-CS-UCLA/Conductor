@@ -1,15 +1,7 @@
 package FMG.ConductorExt.adaptors.http;
 
-import java.util.Enumeration;
-import java.io.*;
-
-import java.awt.image.BufferedImage;
-import com.sun.image.codec.jpeg.*;
-
 import FMG.Conductor.dataflow.*;
-import FMG.Conductor.util.*;
-
-import FMG.ConductorExt.adaptors.tools.*;
+import FMG.Conductor.util.Debug;
 
 public class LowsrcEnabler extends HtmlAdaptor {
 
@@ -52,12 +44,26 @@ public class LowsrcEnabler extends HtmlAdaptor {
             forwardContent(contentLength);
          } else if (reductionRequested && 
                     contentType.startsWith("image/jpeg")) {
-            if (Debug.on) {
-               Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                             this + "Reducing Jpeg");
+            if (reductionRequested) {
+               if (Debug.on) {
+                  Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                                this + "Reducing Jpeg");
+               }
+
+               contentLength = ReduceJpeg.reduceJpegQuality(window, currentPos, 
+                                                            contentLength, 
+                                                            (float) 0.1);
+
+               replaceHeaderValue("Content-Length", "" + contentLength);
+            } else {
+               if (Debug.on) {
+                  Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                                this + "Forwarding unreduced Jpeg");
+               }
             }
 
-            handleJpeg(contentLength);
+            writeHeaders();
+            forwardContent(contentLength);
          } else {
             if (Debug.on) {
                Debug.println(Debug.ADAPTOR, Debug.INFO, 
@@ -120,45 +126,4 @@ public class LowsrcEnabler extends HtmlAdaptor {
          p.removeSelf();
       }
    }
-
-   // code copied from ReduceJpeg
-   protected void handleJpeg(int contentLength) throws AsyncEventException {
-      WindowInputStream is = new WindowInputStream(window,
-                                           currentPos, contentLength);
-      WindowOutputStream os = new WindowOutputStream(is);
-      os.setSupressFlush(true);
-      os.setAutoFlush(false);
-
-      try {
-         if (Debug.on) {
-            Debug.println(Debug.ADAPTOR, Debug.MOREINFO, "Decoding image");
-         }
-
-         JPEGImageDecoder decoder = JPEGCodec.createJPEGDecoder(is);
-         BufferedImage image = decoder.decodeAsBufferedImage();
-
-         if (Debug.on) {
-            Debug.println(Debug.ADAPTOR, Debug.MOREINFO, 
-                          "Encoding image (at low quality)");
-         }
-
-         JPEGEncodeParam param = JPEGCodec.getDefaultJPEGEncodeParam(image);
-         param.setQuality((float) .1, false);
-         JPEGImageEncoder encoder = JPEGCodec.createJPEGEncoder(os, param);
-         encoder.encode(image);
-
-         replaceHeaderValue("Content-Length", "" + os.bytesWritten());
-         writeHeaders();
-
-         os.setSupressFlush(false);
-         os.flush();
-         os.close();
-      } catch (IOException e) {
-         throw new RuntimeException("Case not handled.");
-      } catch (ImageFormatException e) {
-         e.printStackTrace();
-         throw new RuntimeException("Case not handled.");
-      }
-   }
-
 }
