@@ -9,6 +9,8 @@ import FMG.Conductor.dataflow.messages.*;
 import java.net.*;
 import java.io.*;
 
+/* Remember: output is upstream */
+
 public class RawIO extends IO {
 
    private InetAddress sourceAddr;
@@ -16,13 +18,18 @@ public class RawIO extends IO {
    private InetAddress destAddr;
    private int destPort;
 
-   protected MessageOutputStream os;
-   protected MessageInputStream is;
+   private Object startLock = new Object();
+   private boolean startInput = false;
+
+   protected RawDataOutputStream os;
+   protected RawDataInputStream is;
+
+   protected boolean flushNeeded = false;
 
    /* create RawIO for client end */
-   public RawIO(Socket s, ConnID id, 
-                Endpoint outputEndpoint, Lock outputLock, IOManager manager) {
-      super(outputEndpoint, outputLock, Direction.down, manager);
+   public RawIO(Socket s, ConnID id, UpstreamBoundary upstreamBoundary, 
+                                                        IOManager manager) {
+      super(upstreamBoundary, Direction.down, manager);
       setSocket(s);
       startThreads();
    }
@@ -30,8 +37,8 @@ public class RawIO extends IO {
    /* create RawIO for server end */
    public RawIO(InetAddress sourceAddr, int sourcePort, 
                 InetAddress destAddr, int destPort, ConnID id,
-                Endpoint outputEndpoint, Lock outputLock, IOManager manager) {
-      super(outputEndpoint, outputLock, Direction.up, manager);
+                UpstreamBoundary upstreamBoundary, IOManager manager) {
+      super(upstreamBoundary, Direction.up, manager);
       this.sourceAddr = sourceAddr;
       this.sourcePort = sourcePort;
       this.destAddr = destAddr;
@@ -42,33 +49,54 @@ public class RawIO extends IO {
    protected void createStreams() {
       try {
          os = new RawDataOutputStream(s.getOutputStream());
+         os.setAutoFlush(false);
          is = new RawDataInputStream(s.getInputStream());
       } catch (IOException e) {
          throw new RuntimeException(e.toString());
       }
    }
 
+   public void startInput() {
+      synchronized (startLock) {
+         startInput = true;
+         startLock.notifyAll();
+      }
+   }
+
+   public void waitForStartInput() {
+      synchronized (startLock) {
+         while (! startInput) {
+            try {
+               startLock.wait();
+            } catch (InterruptedException e) {}
+         }
+      }
+   }
+
    public void handleInputStream() {
+      Thread currentThread = Thread.currentThread();
+
       waitForSocket();
-      waitForInputEndpoint();
+      waitForStartInput();
 
       if (Measure.on) {
          long inputStartTime = Measure.getTime();
          Measure.println("RawIO data flow begins " + inputStartTime + " msec");
       }
 
-      if (Debug.level > Debug.COMM_OPEN_CLOSE) {
+      if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
          Debug.println("** RawIO: input starting up");
       }
       try {
-         while (inputEndpoint != null) {
+         while (!downstreamClosed) {
             Message m = is.readMessage();
-            if (Debug.level > Debug.COMM_MESSAGE_HANDLING) {
+            if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
                Debug.println("RawIO: got " + m);
             }
             putAMessage(m);
+            currentThread.yield();
          }
-         if (Debug.level > Debug.COMM_OPEN_CLOSE) {
+         if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
             Debug.println("** RawIO: input handler ended");
          }
       } catch (IOException e) {
@@ -81,7 +109,7 @@ public class RawIO extends IO {
          if (s == null) {   /* am I the server end? */
             try {
                // Try to masquerade as the source
-               if (Debug.level > Debug.COMM_OPEN_CLOSE) {
+               if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
                   Debug.println("Attempting to masquerade as " + sourceAddr);
                }
                setSocket(SocketControl.createUnproxiedSocket(
@@ -95,65 +123,67 @@ public class RawIO extends IO {
             }
          }
 
-         if (Debug.level > Debug.COMM_OPEN_CLOSE) {
+         if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
             Debug.println("** RawIO: output starting up");
          }
-         while (outputEndpoint != null) {
-            try {
-               Message m = getAMessage();
-               if (m instanceof SwitchPlan) {
-                  if (Debug.level > Debug.COMM_MESSAGE_INFO) {
-                     Debug.println("RawIO: got SwitchPlan");
-                  }
-                  SwitchPlan sp = (SwitchPlan) m;
-                  if (sp.nextLeg()) {
-                     if (Debug.level > Debug.COMM_MESSAGE_INFO) {
-                        Debug.println("RawIO: turning around SwitchPlan");
-                     }
-                     manager.forwardSwitchPlan(sp);
-                  }
-               } else if (m instanceof SegmentAck) {
-                  if (Debug.level > Debug.COMM_MESSAGE_INFO) {
-                     Debug.println("RawIO: got ack: " + m);
-                  }
-                  ((SegmentAck) m).recycle();
-               } else if (m != null) {
-                  if (Debug.level > Debug.COMM_MESSAGE_HANDLING) {
-                     Debug.println("RawIO: delivering " + m);
-                  }
-                  os.writeMessage(m);
-                  if (m instanceof DataFragment) {
-                     DataFragment df = (DataFragment) m;
-//if (df.isBlock()) {
-//   if (df.isEndOfSegment()) {
-//      System.out.println("Delivering end of block " + df.segmentID());
-//   } else {
-//      System.out.println("Delivering part of block");
-//   }
-//} else {
-//   System.out.println("Delivering bytes ending in " + df.segmentID() + 
-//                      " (" + df.isEndOfSegment() + ")");
-//}
-
-                     if (df.isEndOfSegment()) {
-                        SegmentAck ack = SegmentAck.getNewMessage(
-                                                        df.segmentID());
-                        if (Debug.level > Debug.COMM_MESSAGE_INFO) {
-                           Debug.println("RawIO: sending ack: " + ack);
-                        }
-                        putAMessage(ack);
-                     }
-                  }
-                  ((Recyclable) m).recycle();
+         while (!upstreamClosed) {
+            Message m = getAMessage();
+// TODO: what if it's an upward moving event ... in particular an EOF?
+            if (m != null) {
+               if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
+                  Debug.println("RawIO: delivering " + m);
                }
-            } catch (InterruptedException e) {}
+               os.writeMessage(m);
+               ((Recyclable) m).recycle();
+               flushNeeded = true;
+            }
          }
       } catch (IOException e) {
          putAMessage(EOF.getNewMessage(Direction.up));
       } finally {
-         if (Debug.level > Debug.COMM_OPEN_CLOSE) {
+         if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
             Debug.println("** RawIO: output handler ended");
          }
       }
    }
+
+   public boolean handleEventEntry(SwitchPlan sp) {
+      if (Debug.level > Debug.DATAFLOW_MESSAGE_INFO) {
+         Debug.println("RawIO: turning around SwitchPlan");
+      } 
+
+      sp.removeSelf();
+      manager.forwardSwitchPlan(sp);
+      return false;
+   }
+
+   public boolean handleEventEntry(SegmentAck ack) {
+     if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
+         Debug.println("RawIO: got ack: " + ack);
+      }
+      ack.removeSelf();
+      ack.recycle();
+
+      return false;
+   }
+
+   public boolean handleEventEntry(DataFragment df) {
+      if (df.isEndOfSegment()) {
+         SegmentAck ack = SegmentAck.getNewMessage(df.segmentID());
+         if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
+            Debug.println("RawIO: sending ack: " + ack);
+         }
+         putAMessage(ack);
+      }
+      return true;
+   }
+
+   public void prepareToBlock() {
+      // sync any outstanding messages
+      if (flushNeeded) {
+         os.flush();
+         flushNeeded = false;
+      }
+   }
+
 }

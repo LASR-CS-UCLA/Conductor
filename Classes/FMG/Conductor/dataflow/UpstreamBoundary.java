@@ -1,0 +1,80 @@
+package FMG.Conductor.dataflow;
+
+import FMG.Conductor.util.Direction;
+import FMG.Conductor.util.IntP;
+import FMG.Conductor.dataflow.messages.DataFragment;
+
+public class UpstreamBoundary extends Boundary {
+
+   public UpstreamBoundary() {
+      super();
+      lockDir = Direction.up;
+      pair = new DownstreamBoundary(this);
+      safeInsert(pair, Direction.up);
+   }
+
+   public UpstreamBoundary(DownstreamBoundary other) {
+      super(other);
+   }
+
+   public DownstreamBoundary pair() {
+      return (DownstreamBoundary) pair;
+   }
+
+   /* don't use this without making it safe */
+   public void advance(int distance) {
+      throw new RuntimeException("Operation not permitted");
+   }
+
+   /* used by expand */
+   public int movePastBytes() {
+      synchronized (lock) {
+         int distance = 0;
+   
+         while (true) {
+            StreamElem target = safeNext(Direction.up);
+            if ((target == null) || target.isEvent() || target.isBoundary()) {
+               if (target.flowDir().isUp()) {
+                  accessor.serviceComplete(this);
+               }
+               return distance;
+            }
+            safeSwap(Direction.up);
+            distance += target.length();
+         }
+   
+      }
+   }
+   
+   /* used by expand (for forward events) */
+   public StreamElem getAnEvent() {
+      synchronized (lock) {
+         StreamElem target = safeNext(Direction.up);
+         if ((target == null) || (target.flowDir().isUp())) {
+            accessor.serviceComplete(this);
+            return null;
+         } else if (target.isEvent()) {
+            safeSwap(Direction.up);
+            return target;
+         } else {
+            return null;  /* this won't normally happen */
+         }
+         
+      }
+   }
+
+   public StreamElem getOne() {
+      synchronized (lock) {
+         StreamElem target = safeNext(Direction.up);
+         if ((target != null) && (! target.isBoundary()) && 
+                                 (! target.flowDir().isUp())) {
+            safeSwap(Direction.up);
+            return target;
+         } else {
+            accessor.serviceComplete(this);
+            return null;
+         }
+      }
+   }
+
+}

@@ -9,21 +9,27 @@ import FMG.Conductor.net.*;
 public class RawDataOutputStream extends MessageOutputStream {
 
    OutputStream os;
+   protected boolean autoFlush = true;
 
    public RawDataOutputStream(OutputStream os) {
       this.os = os;
    }
 
+   protected void setAutoFlush(boolean autoFlush) {
+      this.autoFlush = autoFlush;
+   }
+
    public void writeMessage(Message m) throws IOException {
-      if (m instanceof DataFragment) {
-         ((DataFragment) m).writeRawBytes(os);
+      m.writeToRaw(os);
+      if (autoFlush) {
          os.flush();
-      } else if (m instanceof EOF) {
-         shutdown();
-      } else {
-         throw new RuntimeException("RawDataOutputStream cannot handle " + 
-                                    "message type " + m.getClass());
       }
+   }
+
+   public void flush() {
+      try {
+         os.flush();
+      } catch (IOException e) {}
    }
 
    public void shutdown() {
@@ -34,5 +40,4 @@ public class RawDataOutputStream extends MessageOutputStream {
                                     e);
       }
    }
-
 }

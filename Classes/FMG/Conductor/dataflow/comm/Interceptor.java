@@ -39,7 +39,7 @@ public class Interceptor extends Thread {
             Socket s = server.accept();
             id.makeNewUnique();
 
-            if (Debug.level > Debug.COMM_OPEN_CLOSE) {
+            if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
                Debug.println("Intercepted a connection for " +
                                SocketControl.getLocalAddress(s) + " " +
                                SocketControl.getLocalPort(s));

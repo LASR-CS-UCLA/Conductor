@@ -25,13 +25,11 @@ public class RawDataInputStream extends MessageInputStream {
       DataFragment m = DataFragment.getNewMessage();
       try {
          m.readRawBytes(is);
-         m.informOfPreviousSegmentID(prevSegmentID);
-         prevSegmentID = m.segmentID();
          return m;
       } catch (IOException e) {
          m.recycle();
          closed=true;
-         if (Debug.level > Debug.COMM_OPEN_CLOSE) {
+         if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
             Debug.println("Raw input closing: " + e);
          }
          return EOF.getNewMessage(Direction.neutral);

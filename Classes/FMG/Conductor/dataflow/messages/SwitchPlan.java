@@ -4,6 +4,7 @@ import java.io.*;
 import java.util.*;
 
 import FMG.Conductor.dataflow.*;
+import FMG.Conductor.dataflow.comm.RawIO;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
 import FMG.Conductor.planning.messages.PlanDistro;
@@ -20,6 +21,8 @@ public class SwitchPlan extends StreamElem implements Message {
    protected PlanDistro plan;
    protected String[] adaptors;
    protected int installed;
+
+   private RawIO lastRawIO = null;
 
    public static SwitchPlan getNewMessage(ConnID connID, int version) {  
       SwitchPlan m = (SwitchPlan) recycler.getOne();
@@ -53,6 +56,10 @@ public class SwitchPlan extends StreamElem implements Message {
       connID.writeSelf(os);
       os.writeInt(version);
       os.writeBoolean(secondLeg);
+   }
+
+   public void writeToRaw(OutputStream os) throws IOException {
+      throw new RuntimeException("This souldn't happen!!!");
    }
 
    private PlanDistro getPlan() {
@@ -94,8 +101,8 @@ public class SwitchPlan extends StreamElem implements Message {
       }
    }
 
-   public void installAdaptors(Lock origLock) {
-      installAdaptors(origLock, null);
+   public void installAdaptors() {
+      installAdaptors(null);
    }
 
    private boolean sameAdaptors(String a1, String a2) {
@@ -106,36 +113,25 @@ public class SwitchPlan extends StreamElem implements Message {
       }
    }
 
-   public void installAdaptors(Lock origLock, String upTo) {
-      String adaptor = getNextAdaptor();
+   public void installAdaptors(String upTo) {
+      for (String adaptor = getNextAdaptor(); 
+           ! sameAdaptors(adaptor, upTo);
+           adaptor = getNextAdaptor()) {
 
-      if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
-         Debug.println("In installAdaptors, next adaptor is " + adaptor);
-      }
-
-      if (! sameAdaptors(adaptor, upTo)) {
-         Lock l1 = new Lock(origLock);
-         Lock l2;
-
-         checkOffNextAdaptor();
-
-         while (! sameAdaptors(getNextAdaptor(), upTo)) {
-            l2 = new Lock();
-            new AdaptorWindow(adaptor, connID.duplicate(), l1, l2, this);
-
-            l1 = new Lock(l2);
-            adaptor = getNextAdaptor();
-
-            if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
-               Debug.println("In installAdaptors, next adaptor is " + adaptor);
-            }
-
-            checkOffNextAdaptor();
+         if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
+            Debug.println("In installAdaptors, next adaptor is " + adaptor);
          }
 
-         origLock.split();
-         l2 = new Lock(origLock);
-         new AdaptorWindow(adaptor, connID.duplicate(), l1, l2, this);
+         UpstreamBoundary oldUB = (UpstreamBoundary) next(Direction.up);
+
+         /* create a new pair, and insert it */
+         UpstreamBoundary newUB = new UpstreamBoundary();
+         insert(newUB, Direction.up);
+
+         /* create the new adaptor with appropriate bounds */
+         new AdaptorWindow(adaptor, connID.duplicate(), oldUB, newUB.pair());
+
+         checkOffNextAdaptor();
       }
    }
 
@@ -151,6 +147,10 @@ public class SwitchPlan extends StreamElem implements Message {
       return false;
    }
 
+   public boolean isEvent() {
+      return true;
+   }
+
    public boolean nextLeg() {
       if (secondLeg) {
          return false;
@@ -159,5 +159,45 @@ public class SwitchPlan extends StreamElem implements Message {
          adaptors = null;
          return true;
       }
+   }
+
+   public int proceed() {
+      // TODO: fix this kludge!!!
+      if (lastRawIO != null) {
+         lastRawIO.startInput();
+         lastRawIO = null;
+      }
+
+      StreamElem target = next(Direction.down);
+      if (target != null) {
+         return target.handleNewAdjacent(Direction.up, this);
+      }
+      return 0;
+   }
+
+   public boolean handleEntry(StreamAccessor sa) {
+      if (Debug.level > Debug.DATAFLOW_MESSAGE_INFO) {
+         Debug.println(sa + ": got SwitchPlan");
+      }
+
+      installAdaptors();
+      sa.setUpstreamBoundary((UpstreamBoundary) next(Direction.up));
+
+      // TODO: I should be able to determine that i'm done without 
+      //       checking the class of sa
+      if ((sa instanceof RawIO) && (! nextLeg())) {
+         removeSelf();
+         recycle();
+         return false;
+      }
+
+      return sa.handleEventEntry(this);
+   }
+
+   public boolean handleExit(StreamAccessor sa) {
+      if (sa instanceof RawIO) {
+         lastRawIO = (RawIO) sa;
+      }
+      return sa.handleEventExit(this);
    }
 }

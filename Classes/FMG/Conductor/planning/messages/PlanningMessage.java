@@ -21,4 +21,8 @@ public abstract class PlanningMessage extends Recyclable implements Message {
       connID.writeSelf(os);
    }
 
+   public void writeToRaw(OutputStream os) throws IOException {
+      throw new RuntimeException("This shouldn't happen!");
+   }
+
 }

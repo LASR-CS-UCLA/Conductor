@@ -5,6 +5,7 @@ import java.io.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
 import FMG.Conductor.dataflow.*;
+import FMG.Conductor.dataflow.comm.IO;
 
 public class InterfaceControl extends StreamElem implements Message {
 
@@ -31,7 +32,7 @@ public class InterfaceControl extends StreamElem implements Message {
       throw new RuntimeException("This shouldn't happen");
    }
 
-   public void doIt() {
+   public void writeToRaw(OutputStream os) throws IOException {
       if (Measure.on) {
          long now = Measure.getTime();
          if (turnOn == true) {
@@ -52,11 +53,11 @@ public class InterfaceControl extends StreamElem implements Message {
       return false;
    }
 
-   public void proceed() {
-      StreamElem se = next(Direction.down);
-      while ((!se.isBoundary()) && (se.flowDir().isUp())) {
-         se.proceed();
-         se = next(Direction.down);
-      }
+   public boolean isEvent() {
+      return true;
+   }
+
+   public int proceed() {
+      return next(Direction.down).handleNewAdjacent(Direction.up, this);
    }
 }

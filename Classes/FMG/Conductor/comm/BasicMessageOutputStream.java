@@ -12,6 +12,8 @@ public abstract class BasicMessageOutputStream extends MessageOutputStream {
    protected OutputStream origOS;
    protected OutputCounter counter;
 
+   protected boolean autoFlush = true;
+
    protected BasicMessageOutputStream(OutputStream os, Hashtable idTable) {
       origOS = os;
       counter = new OutputCounter(os);
@@ -34,6 +36,10 @@ public abstract class BasicMessageOutputStream extends MessageOutputStream {
       table.put(messageClass, messageID);
    }
 
+   public void setAutoFlush(boolean shouldAutoFlush) {
+      autoFlush = shouldAutoFlush;
+   }
+
    public synchronized void writeMessage(Message m) throws IOException {
       Integer i = (Integer) idTable.get(m.getClass());
 
@@ -44,7 +50,15 @@ public abstract class BasicMessageOutputStream extends MessageOutputStream {
 
       os.write(i.intValue());
       m.sendSelf(os);
-      os.flush();
+      if (autoFlush) {
+         os.flush();
+      }
+   }
+
+   public synchronized void flush() {
+      try {
+         os.flush();
+      } catch (IOException e) {}
    }
 
    public synchronized void shutdown() {

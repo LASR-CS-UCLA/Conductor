@@ -2,6 +2,7 @@ package FMG.Conductor.extensions.iface;
 
 import java.io.*;
 
+import FMG.Conductor.util.Debug;
 import FMG.Conductor.Interface;
 
 public class CommandLineInterface extends Interface {
@@ -13,8 +14,28 @@ public class CommandLineInterface extends Interface {
       try {
          while (true) {
             String s = in.readLine();
+
             if (s.equals("q") || s.equals("quit")) {
                System.exit(0);
+
+            } else if (s.startsWith("v")) {
+               String arg = (s.startsWith("v ") ? s.substring(2) : 
+                                                  s.substring(1));
+               try {
+                  int newVerbosity = Integer.parseInt(arg);
+                  Debug.setLevel(newVerbosity);
+                  System.out.println("Verbosity level is now " + newVerbosity);
+               } catch (NumberFormatException e) {
+                  System.out.println("Couldn't parse arg.  " + 
+                                     "How much verbosity?");
+               }
+
+            } else if (s.startsWith("?") || s.startsWith("h")) {
+               System.out.println("Available commands:");
+               System.out.println("   v <level>    - set verbosity to <level>");
+               System.out.println("   q (or quit)  - shutdown Conductor");
+               System.out.println("   ? (or h)     - print this message");
+
             } else {
                System.out.println("Huh?");
             }

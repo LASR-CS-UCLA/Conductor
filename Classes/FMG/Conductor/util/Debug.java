@@ -3,6 +3,8 @@ package FMG.Conductor.util;
 public final class Debug {
    public static int level;
 
+// TODO: clean up INFO and HANDLING levels and use DATA_DETAIL when appropriate
+
    /* levels above which these events are reported */
    public static final int RECYCLING = 1;
    public static final int SANITY_CHECK = 0;
@@ -11,11 +13,10 @@ public final class Debug {
    public static final int ADAPTOR_OPEN_CLOSE = 1;
    public static final int ADAPTOR_DATA = 6;
    public static final int ADAPTOR_INFO = 3;
-   public static final int COMM_OPEN_CLOSE = 1;
-   public static final int COMM_MESSAGE_INFO = 3;
-   public static final int COMM_MESSAGE_HANDLING = 6;
    public static final int DATAFLOW_OPEN_CLOSE = 2;
+   public static final int DATAFLOW_MESSAGE_INFO = 3;
    public static final int DATAFLOW_MESSAGE_HANDLING = 4;
+   public static final int DATA_DETAIL = 6;
    public static final int WARNING = 0;
 
    public static void setLevel(int newLevel) {

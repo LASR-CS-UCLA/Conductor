@@ -5,41 +5,45 @@ import FMG.Conductor.util.Direction;
 
 abstract class Pointer extends StreamElem {
 
+   public boolean isEvent() {
+      return false;
+   }
+
    public void insertPointer(Pointer p) {
       insert(p, Direction.up);
    }
 
    public void advance(int distance) {
+      advancePointer(distance);
+   }
+
+   /* returns the number of StreamElem objects put (either created or moved) 
+      downstream */
+   protected int advancePointer(int distance) {
+
+      int downCount = 0;
 
       while (distance > 0) {
          StreamElem se = next(Direction.up);
 
          if (distance >= se.length()) {
-            if (!(se instanceof DataFragment)) {
-               /*
-                * TODO: be careful that user defined pointers, and opposite
-                *       flowing segments don't leave the window
-                */
-               System.err.println("**** Warning: swapping non-DataFragment ("
-                                  + se + ") out of window");
-            }
 
             distance -= se.length();
-            swap(Direction.up);
-            se.proceed();
+            super.swap(Direction.up);
+            downCount += se.next(Direction.down).
+                            handleNewAdjacent(Direction.up, se) + 1;
          } else {
-            if (se instanceof DataFragment) {
-               DataFragment df = (DataFragment) se;
-               if (! df.migrateDataTo(next(Direction.down), distance)) {
-                  df.split(distance);
-                  swap(Direction.up);
-                  next(Direction.down).proceed();
-               }
+            // This must be a data fragment!!!
+            DataFragment df = (DataFragment) se;
+            if (! df.migrateBytesTo(next(Direction.down), distance)) {
+               df.split(distance);
+               super.swap(Direction.up);
+               downCount += df.next(Direction.down).
+                               handleNewAdjacent(Direction.up, df) + 1;
                distance = 0;
-            } else {
-               throw new RuntimeException("This shouldn't happen.");
             }
          }
       }
+      return downCount;
    }
 }

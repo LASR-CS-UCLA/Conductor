@@ -5,6 +5,7 @@ import java.io.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
 import FMG.Conductor.dataflow.*;
+import FMG.Conductor.dataflow.comm.IO;
 
 public class DataFragment extends StreamElem implements Message {
 
@@ -194,10 +195,6 @@ public class DataFragment extends StreamElem implements Message {
       endOfSegment = true;
    }
 
-   public void writeRawBytes(OutputStream os) throws IOException {
-      data.writeBytes(os, first, last);
-   }
-
    public String toString() {
       /* create a string buffer of approximately the right size */
       StringBuffer sb = new StringBuffer(last - first + 20);
@@ -208,7 +205,13 @@ public class DataFragment extends StreamElem implements Message {
       sb.append(",");
       sb.append(last);
       sb.append("](");
-      sb.append(Debug.printableString(data.data, first, last));
+      if ((Debug.level > Debug.DATA_DETAIL) || (first == last)) {
+         sb.append(Debug.printableString(data.data, first, last));
+      } else {
+         sb.append(Debug.printableChar(data.data[first]));
+         sb.append("..");
+         sb.append(Debug.printableChar(data.data[last]));
+      }
       sb.append(")");
 
       return sb.toString();
@@ -258,47 +261,57 @@ public class DataFragment extends StreamElem implements Message {
       return false;
    }
 
-   /* 
+   public boolean isEvent() {
+      return false;
+   }
+
+   public int proceed() {
+      return next(Direction.down).handleNewAdjacent(Direction.up, this);
+   }
+
+   /* returns true iff nextFrag is the next fragment in my segment */
+   protected final boolean isNextSegmentFrag(DataFragment nextFrag) {
+      return ((nextFrag.blockSegment && ! endOfSegment) || 
+              (! nextFrag.blockSegment && ! blockSegment && 
+                (segmentID == (nextFrag.segmentID + nextFrag.last - 
+                                                    nextFrag.first + 1))));
+   }
+
+   /*
     * Try to migrate "length" bytes from the end of our object to
     * the begining of "se".  Return true if this is possible.
     */
-   public boolean migrateDataTo(StreamElem se, int length) {
+   public boolean migrateBytesTo(StreamElem se, int length) {
       if (! (se instanceof DataFragment)) {
          return false;
       }
-      DataFragment nextFrag = (DataFragment) se;
-      if ((data == nextFrag.data) && (first == nextFrag.last + 1)) {
-         // ensure compatible segmenting
-         if ((blockSegment && ! nextFrag.endOfSegment) || 
-             (! blockSegment && ! nextFrag.blockSegment && 
-               (segmentID == (nextFrag.segmentID + last - first + 1)))) {
-
-            first += length;
-            nextFrag.last += length;
-            if (! blockSegment) {
-               nextFrag.segmentID += length;
-            }
-         } else {
-            return false;
-         }
-
-         if ((last < first) || (nextFrag.first<0) || (nextFrag.segmentID<0)) {
-            throw new RuntimeException("This shouldn't happen");
-         }
-
-         return true;
-      } else {
+      DataFragment targetFrag = (DataFragment) se;
+      /* do the frags point to contiguous data blocks? */
+      if ((data != targetFrag.data) || (first != targetFrag.last + 1)) {
          return false;
       }
-   }
 
-   public void proceed() {
-      StreamElem se = next(Direction.down);
+      // ensure compatible segmenting
+      if (! targetFrag.isNextSegmentFrag(this)) {
+         return false;
+      }
 
-      /* if someone downstream was moving upstream, let it proceed */
-      while ((!se.isBoundary()) && (se.flowDir().isUp())) {
-         se.proceed();
-         se = next(Direction.down);
+      first += length;
+      targetFrag.last += length;
+      if (! blockSegment) {
+         targetFrag.segmentID += length;
+      }
+
+      if ((last < first) || (targetFrag.first<0) || (targetFrag.segmentID<0)) {
+         throw new RuntimeException("This shouldn't happen");
+      }
+
+      return true;
+   }  
+
+   public int handleNewAdjacent(Direction dir, StreamElem se) {
+      if (dir.isDown()) {
+         return 0;
       }
 
       /* try to merge with a following StreamElem */
@@ -306,25 +319,33 @@ public class DataFragment extends StreamElem implements Message {
          DataFragment nextFrag = (DataFragment) se;
 
          // ensure compatible segmenting
-         if ((blockSegment && ! nextFrag.endOfSegment) || 
-             (! blockSegment && ! nextFrag.blockSegment && 
-               (nextFrag.segmentID == (segmentID + last - first + 1)))) {
-
-            if ((data == nextFrag.data) && (last == nextFrag.first - 1)) {
-               nextFrag.first = first;
-               removeSelf();
-               recycle();
-            } else if (last-first+1 == 0) {
-               if (endOfSegment) {
-                  nextFrag.makeBlockEnd(segmentID);
-                  removeSelf();
-                  recycle();
+         if (isNextSegmentFrag(nextFrag)) {
+            if ((nextFrag.data == data) && (nextFrag.last == first - 1)) {
+               first = nextFrag.first;
+               nextFrag.removeSelf();
+               nextFrag.recycle();
+               return -1;
+            } else if (nextFrag.last-nextFrag.first+1 == 0) {
+               if (nextFrag.endOfSegment) {
+                  makeBlockEnd(nextFrag.segmentID);
+                  nextFrag.removeSelf();
+                  nextFrag.recycle();
+                  return -1;
                } else {
                   throw new RuntimeException("This shouldn't happen");
                }
             }
          }
       }
+      return 0;
+   }
+
+   public boolean handleEntry(IO io) {
+      return io.handleEventEntry(this);
+   }
+
+   public boolean handleExit(IO io) {
+      return io.handleEventExit(this);
    }
 
    public void makeBlock() {
@@ -356,4 +377,7 @@ public class DataFragment extends StreamElem implements Message {
       }
    }
 
+   public void writeToRaw(OutputStream os) throws IOException {
+      data.writeBytes(os, first, last);
+   }
 }

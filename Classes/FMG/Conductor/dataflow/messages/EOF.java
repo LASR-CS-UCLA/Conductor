@@ -5,6 +5,7 @@ import java.io.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
 import FMG.Conductor.dataflow.*;
+import FMG.Conductor.net.*;
 
 public class EOF extends StreamElem implements Message {
 
@@ -33,6 +34,15 @@ public class EOF extends StreamElem implements Message {
       dir.writeSelf(os);
    }
 
+   public void writeToRaw(OutputStream os) throws IOException {
+      try {
+         SocketControl.shutdown(os);
+      } catch (IOException e) {
+         throw new RuntimeException("Unexpected exception during shutdown: " +
+                                    e);
+      }
+   }
+
    public Direction flowDir() {
       return dir;
    }
@@ -41,7 +51,12 @@ public class EOF extends StreamElem implements Message {
       return false;
    }
 
-   public void proceed() {
+   public boolean isEvent() {
+      return true;
+   }
+
+   public int proceed() {
+      int adjustment = 0;
       if (dir.isUp()) {
          for (StreamElem se = next(Direction.up); 
               !se.isBoundary(); 
@@ -51,7 +66,27 @@ public class EOF extends StreamElem implements Message {
             }
             se.removeSelf();
             se.recycle();
+            adjustment--;
          }
       }
+      return next(dir).handleNewAdjacent(dir.opposite(), this) + adjustment;
+   }
+
+   public int handleNewAdjacent(Direction dir, StreamElem se) {
+      int adjustment = 0;
+      if (dir.equals(this.dir)) {
+         StreamElem myAdj = se.next(dir.opposite());
+         adjustment += proceed();
+         adjustment += se.handleNewAdjacent(dir, myAdj.next(dir.opposite()));
+      }
+      return adjustment;
+   }
+
+   public boolean handleEntry(StreamAccessor sa) {
+      return sa.handleEventEntry(this);
+   }
+
+   public boolean handleExit(StreamAccessor sa) {
+      return sa.handleEventExit(this);
    }
 }

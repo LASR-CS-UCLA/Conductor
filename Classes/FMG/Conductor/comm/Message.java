@@ -10,4 +10,6 @@ public interface Message {
 
    public abstract void sendSelf(DataOutputStream os) throws IOException;
 
+   public abstract void writeToRaw(OutputStream os) throws IOException;
+
 }

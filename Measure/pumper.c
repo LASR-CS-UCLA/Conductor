@@ -24,6 +24,11 @@ void doClientProt(int s, int argc, char *argv[]) {
    long bytesToGo = BYTES_TO_PUMP;
    long delay = 0;
    int chunkSize = BUFFER_SIZE;
+   int i;
+
+   for (i = 0; i < BUFFER_SIZE; i++) {
+      buf[i]='a' + i;
+   }
 
    printf("Start time: %ld\n", getTime());
    signal(SIGINT, handleSignal);
@@ -52,7 +57,7 @@ printf("chunkSize is %d, delay is %ld\n",chunkSize, delay);
          exit(1);
       }
       bytesToGo -= bytesWritten;
-printf("%ld bytes to go\n", bytesToGo);
+//printf("%ld bytes to go\n", bytesToGo);
 
       if (delay > 0) {
          usleep(delay);

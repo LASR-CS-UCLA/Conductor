@@ -1,15 +1,15 @@
 package FMG.Conductor.util;
 
 public abstract class Job implements Runnable {
-   private Thread thread;
+   protected Thread currentThread;
 
    public abstract void run();
 
    void setThread(Thread newThread) {
-      thread = newThread;
+      currentThread = newThread;
    }
 
    public Thread getThread() {
-      return thread;
+      return currentThread;
    }
 }

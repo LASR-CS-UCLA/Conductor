@@ -28,7 +28,8 @@ public class BlockModPointer extends DataAccessPointer {
          DataFragment newFragment = DataFragment.getNewMessage(null, 0, 0);
          newFragment.makeBlockEnd(segmentId);
          insert(newFragment, Direction.down);
-         newFragment.proceed();
+// TODO: fix this!
+//         newFragment.proceed();
       }
 
       blockModMode = false;

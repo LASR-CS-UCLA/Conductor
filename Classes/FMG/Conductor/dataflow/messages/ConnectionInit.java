@@ -44,4 +44,8 @@ public class ConnectionInit extends Recyclable implements Message {
       connID.writeSelf(os);
       dir.writeSelf(os);
    }
+
+   public void writeToRaw(OutputStream os) throws IOException {
+      throw new RuntimeException("This souldn't happen!!!");
+   }
 }

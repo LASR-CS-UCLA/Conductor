@@ -31,3 +31,5 @@ Test
 .jdproperties
 JavaClasses
 Conductor.properties
+adaptors.cfg
+java.prof

@@ -39,7 +39,7 @@ public class ConductorServer extends Thread {
                                acceptTime + " msec");
             }
 
-            if (Debug.level > Debug.COMM_OPEN_CLOSE) {
+            if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
                Debug.println("Got data connection from " + s.getInetAddress());
             }
 

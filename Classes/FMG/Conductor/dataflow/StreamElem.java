@@ -6,9 +6,11 @@ public abstract class StreamElem extends LLElem {
 
    public abstract boolean isBoundary();
 
+   public abstract boolean isEvent();
+
    public abstract Direction flowDir();
 
-   public final StreamElem next(Direction dir) {
+   public StreamElem next(Direction dir) {
       return (StreamElem) (dir.isUp() ? next : prev);
    }
 
@@ -60,14 +62,29 @@ public abstract class StreamElem extends LLElem {
    }
 
    public void swap(Direction dir) {
-      if (dir.isUp()) {
-         swapWithNext();
-      } else {
-         swapWithPrev();
-      }
+      StreamElem target=next(dir);
+      removeSelf();
+      target.insert(this, dir);
    }
 
-   public void proceed() {
+   /* return value is the queue size adjustment */
+   public int proceed() {
+      return 0;
+   }
+
+   /* returns false if the item had already been completely handled (and 
+      probably removed) */
+   public boolean handleEntry(StreamAccessor sa) {
+      return true;
+   }
+
+   public boolean handleExit(StreamAccessor sa) {
+      return true;
+   }
+
+   /* return value is the queue size adjustment */
+   public int handleNewAdjacent(Direction dir, StreamElem se) {
+      return 0;
    }
 
 }

@@ -4,35 +4,21 @@ import FMG.Conductor.util.*;
 import FMG.Conductor.comm.ConnID;
 import FMG.Conductor.dataflow.messages.*;
 
-public class AdaptorWindow {
+public class AdaptorWindow extends StreamAccessor {
 
-   protected WindowBoundary head = new WindowBoundary();  /* downstream */
-   protected WindowBoundary tail = new WindowBoundary();  /* upstream */
-
-   protected Lock downstreamLock;
-   protected Lock upstreamLock;
-   protected LockMonitor lockMonitor = new LockMonitor();
+/* head was downstream, tail was upstream */
 
    protected ConnID connID;
 
-   protected boolean inputClosed = false;
-   protected boolean outputClosed = false;
+// TODO: replace with upstreamClosed and downstreamClosed
 
    String adaptorName;
 
-   public AdaptorWindow(String adaptor, ConnID connID, Lock upstreamLock, 
-                        Lock downstreamLock, StreamElem where) {
-      this.upstreamLock = upstreamLock;
-      this.downstreamLock = downstreamLock;
+   public AdaptorWindow(String adaptor, ConnID connID, 
+                        UpstreamBoundary upstreamBoundary, 
+                        DownstreamBoundary downstreamBoundary) {
 
-      /* NOTE: order is important here */
-      lockMonitor.setLock(upstreamLock, 0);
-      lockMonitor.setLock(downstreamLock, 1);
-
-      /* put the boundaries into the linked list */
-      where.insert(tail,Direction.up);
-      where.insert(head,Direction.up);
-
+      super(upstreamBoundary, downstreamBoundary);
       this.connID = connID;
 
       /* create and start adaptor */
@@ -48,82 +34,46 @@ public class AdaptorWindow {
       return IAC.getNodeIAC();
    }
 
-   /* assmues locks are already held */
    protected void checkForUpwardEvent() throws AsyncEventException {
-      StreamElem se = head.next(Direction.down);
 
-      while ((!se.isBoundary()) && se.flowDir().isUp()) {
-         /* move into window */
-         head.swap(Direction.down);
+      for (StreamElem se = downstreamBoundary.getAnEvent();
+           (se != null);
+           se = downstreamBoundary.getAnEvent()) {
 
-         /* deal with any local consequences here */
-         if (se instanceof EOF) {
-            outputClosed = true;
-         }
-
-         /* allow it to proceed */
-         head.next(Direction.up).proceed();
-
-         /* did it get to the other side? */
-         if (tail.next(Direction.down) == se) {
-            if (se instanceof EOF) {
-               inputClosed = true;
-            }
-
-            tail.swap(Direction.down);
-            tail.next(Direction.up).proceed();
-            upstreamLock.notifyMonitors();
-         }
-
-         if (! (se instanceof SegmentAck)) {
+         if (se.handleEntry(this)) {
             throw new AsyncEventException();
          }
-         se = head.next(Direction.down);
-      }  /* upward event */
+      }
    }
 
-   /* assmues locks are already held */
+   public boolean handleEventEntry(SwitchPlan sp) {
+      // TODO: handle deletions
+      sp.checkOffNextAdaptor();
+      return true;
+   }
+
+   public boolean handleEventEntry(SegmentAck ack) {
+      ack.removeSelf();
+      upstreamBoundary.putOneOut(ack);
+      return false;
+   }
+
+   public boolean handleEventEntry(EOF eof) {
+      super.handleEventEntry(eof);
+
+      eof.removeSelf();
+      eof.recycle();
+      return false;
+   }
+
    protected void checkForDownwardEvent() throws AsyncEventException {
-      StreamElem se = tail.next(Direction.up);
+      StreamElem se = upstreamBoundary.getAnEvent();
 
-// TODO: Currently this doesn't need to happen because messages flowing
-//       in the other direction are supposed to fix this in proceed()
-//       Which is better?
-//       If we go this route, do we have to deal with multiple upflowing 
-//       messages?
-//       Look for similar code in IO
-//
-//      if ((! se.isBoundary()) && (se.flowDir().isUp())) {
-//System.out.println("Found upward event at output");
-//         se.proceed();
-//         upstreamLock.notifyMonitors();
-//         se = tail.next(Direction.up);
-//      }
+      if (se != null) {
 
-      if ((! se.isBoundary()) && (! se.flowDir().isUp())) {
-
-         if (se instanceof SwitchPlan) {
-            SwitchPlan sp = (SwitchPlan) se;
-            sp.installAdaptors(upstreamLock, adaptorName);
-            // TODO: handle deletions
-            sp.checkOffNextAdaptor();
+         if (se.handleEntry(this)) {
+            throw new AsyncEventException();
          }
-
-         se.swap(Direction.down);
-
-         /* deal with any local consequences here */
-         if (se instanceof EOF) {
-            inputClosed = true;
-         }
-
-         se.proceed();
-         if ((head.next(Direction.up) == se) && se.flowDir().isDown()) {
-            head.swap(Direction.up);
-            head.next(Direction.down).proceed();
-            downstreamLock.notifyMonitors();
-         }
-
-         throw new AsyncEventException();
       }
    }
 
@@ -137,28 +87,26 @@ public class AdaptorWindow {
                                               InterruptedException {
       int bytesAdded = 0;
 
-      lockMonitor.lockAll();
-
-      try {
-         while (true) {
+      while (true) {
+         if (downNeedsService) {
             checkForUpwardEvent();
-
-            /* bytes available? */
-            bytesAdded += tail.moveToNextEvent();
-
-            /* are we done? */
-            if (bytesAdded >= bytesDesired) {
-               return bytesAdded;
-            }
-
-            checkForDownwardEvent();
-
-            /* wait for more events or data */
-            lockMonitor.waitAll();
          }
-      } finally {
-         /* no matter how we leave, we must unlock all locks */
-         lockMonitor.unlockAll();
+
+         if (upNeedsService) {
+            /* bytes available? */
+            bytesAdded += upstreamBoundary.movePastBytes();
+         }
+
+         /* are we done? */
+         if (bytesAdded >= bytesDesired) {
+            return bytesAdded;
+         }
+
+         if (upNeedsService) {
+            checkForDownwardEvent();
+         }
+
+         waitForServiceRequest();
       }
    }
 
@@ -168,45 +116,40 @@ public class AdaptorWindow {
       int bytesAdded = 0;
       StreamElem seen;
 
-      seen = tail.next(Direction.down);
+      seen = upstreamBoundary.next(Direction.down);
 
-      lockMonitor.lockAll();
-
-      try {
-         while (true) {
+      while (true) {
+         if (downNeedsService) {
             checkForUpwardEvent();
-
-            /* bytes available? */
-            bytesAdded += tail.moveToNextEvent();
-
-            /* Look at newly encorporated bytes.  Are we done? */
-            while (seen.next(Direction.up)!=tail) {
-               seen = seen.next(Direction.up);
-               if (seen.containsByte(targetByte)) {
-                  return bytesAdded;
-               }
-            }
-
-            checkForDownwardEvent();
-
-            /* wait for more events or data */
-            lockMonitor.waitAll();
          }
-      } finally {
-         /* no matter how we leave, we must unlock all locks */
-         lockMonitor.unlockAll();
+
+         if (upNeedsService) {
+            /* bytes available? */
+            bytesAdded += upstreamBoundary.movePastBytes();
+         }
+
+         /* Look at newly encorporated bytes.  Are we done? */
+         while (seen.next(Direction.up)!=upstreamBoundary) {
+            seen = seen.next(Direction.up);
+            if (seen.containsByte(targetByte)) {
+               return bytesAdded;
+            }
+         }
+
+         if (upNeedsService) {
+            checkForDownwardEvent();
+         }
+
+         waitForServiceRequest();
       }
    }
 
    public void advanceSwitchPlan() throws InterruptedException {
-      if (head.next(Direction.up) instanceof SwitchPlan) {
-         downstreamLock.lock();
-         head.swap(Direction.up);
-         downstreamLock.notifyMonitors();
-         downstreamLock.unlock();
+      if (downstreamBoundary.next(Direction.up) instanceof SwitchPlan) {
+         downstreamBoundary.swapEventOut();
       } else {
          throw new RuntimeException("attempted advanceSwitchPlan on " + 
-                                    head.next(Direction.up));
+                                    downstreamBoundary.next(Direction.up));
       }
    }
 
@@ -215,54 +158,41 @@ public class AdaptorWindow {
    }
 
    public void contract(Pointer p) throws InterruptedException {
-      downstreamLock.lock();
-
-      while (head.next(Direction.up) != p) {
-         head.swap(Direction.up);
-         head.next(Direction.down).proceed();
-      }
-
-      downstreamLock.notifyMonitors();
-      downstreamLock.unlock();
+      downstreamBoundary.moveToPointer(p);
    }
 
    public void contract(int n) throws InterruptedException {
-      downstreamLock.lock();
-
-      head.advance(n);
-
-      downstreamLock.notifyMonitors();
-      downstreamLock.unlock();
+      downstreamBoundary.advance(n);
    }
 
-/* Removed data access oriented window functions from here */
-
    public void insertPointer(Pointer p) {
-      head.insertPointer(p);
+      downstreamBoundary.insertPointer(p);
    }
 
    public int getPosition(Pointer p) {
-      return p.distanceTo(head, Direction.down);
+      return p.distanceTo(downstreamBoundary, Direction.down);
    }
 
    public int countRemaining(Pointer p) {
-      return p.distanceTo(tail, Direction.up);
+      return p.distanceTo(upstreamBoundary, Direction.up);
    }
 
    public int size() {
-      return tail.distanceTo(head, Direction.down);
+      return upstreamBoundary.distanceTo(downstreamBoundary, Direction.down);
    }
 
    public boolean inputClosed() {
-      return inputClosed;
+      return upstreamClosed;
    }
 
    public boolean outputClosed() {
-      return outputClosed;
+      return downstreamClosed;
    }
 
    public boolean switchPlanInWindow() {
-      for (StreamElem se = head; se != tail; se = se.next(Direction.up)) {
+      for (StreamElem se = downstreamBoundary; 
+           se != upstreamBoundary; 
+           se = se.next(Direction.up)) {
          if (se instanceof SwitchPlan) {
             return true;
          }
@@ -273,59 +203,33 @@ public class AdaptorWindow {
 
    public void closeInput() {
       /* create EOF and push it up */
-      inputClosed = true;
+      close(Direction.up);
       EOF eof = EOF.getNewMessage(Direction.up);
 
-      try {
-         upstreamLock.lock();
-      } catch (InterruptedException e) {
-         throw new RuntimeException("not implemented");
-      }
-
-      tail.insert(eof, Direction.up);
-      eof.proceed();
-
-      upstreamLock.notifyMonitors();
-      upstreamLock.unlock();
+      upstreamBoundary.insert(eof, Direction.down);
+      upstreamBoundary.swapEventOut();
    }
 
    public void closeOutput() {
-      StreamElem eof;
+      /* create an EOF and contract it out */
+      EOF eof = EOF.getNewMessage(Direction.neutral);
 
-      try {
-         downstreamLock.lock();
-      } catch (InterruptedException e) {
-         throw new RuntimeException("not implemented");
-      }
-
-      if (inputClosed) {
-         eof = tail.next(Direction.down);
-         if (! (eof instanceof EOF)) {
-            throw new RuntimeException("Expected EOF message");
-         }
-         eof.removeSelf();
-         /* note, this may still leave some data in the window */
-      } else {
-         /* create an EOF and contract it out */
-         eof = EOF.getNewMessage(Direction.neutral);
-      }
-
-      head.insert(eof, Direction.down);
-      eof.proceed();
-
-      downstreamLock.notifyMonitors();
-      downstreamLock.unlock();
+      downstreamBoundary.insert(eof, Direction.up);
+      eof.handleExit(this);
+      downstreamBoundary.swapEventOut();
    }
 
    public String toString() {
       StringBuffer sb = new StringBuffer();
 
       sb.append("AdaptorWindow{");
-      for (StreamElem se = head; (se != tail); se = se.next(Direction.up)) {
+      for (StreamElem se = downstreamBoundary; 
+           (se != upstreamBoundary); 
+           se = se.next(Direction.up)) {
          sb.append(se.toString());
          sb.append(", ");
       }
-      sb.append(tail.toString());
+      sb.append(upstreamBoundary.toString());
       sb.append("}");
       return sb.toString();
    }

@@ -9,6 +9,8 @@ import FMG.Conductor.monitor.*;
 import java.net.*;
 import java.io.*;
 
+/* Remember: output is upstream */
+
 public class ConductorIO extends IO {
 
    protected BasicMessageInputStream is;
@@ -17,9 +19,11 @@ public class ConductorIO extends IO {
    protected ConnID connID;
    protected NodeID nextNode = new NodeID();
 
-   public ConductorIO(ConnID connID, Endpoint outputEndpoint, Lock outputLock, 
+   protected boolean flushNeeded = false;
+
+   public ConductorIO(ConnID connID, UpstreamBoundary upstreamBoundary,
                       Direction dir, IOManager manager) {
-      super(outputEndpoint, outputLock, dir, manager);
+      super(upstreamBoundary, dir, manager);
       this.connID = connID.duplicate();
       startThreads();
    }
@@ -33,6 +37,7 @@ public class ConductorIO extends IO {
             EnvMonitor.getMonitor().unregisterOutputStream(os);
          }
          os = new DataFlowOutputStream(s.getOutputStream());
+         os.setAutoFlush(false);
          EnvMonitor.getMonitor().registerOutputStream(nextNode, os);
       } catch (IOException e) {
          throw new RuntimeException(e.toString());
@@ -43,11 +48,12 @@ public class ConductorIO extends IO {
                                                         throws IOException {
       ConnectionInit m = ConnectionInit.getNewMessage(connID,dir);
       os.writeMessage(m);
+      flushNeeded = true;
       m.recycle();
    }
    
    public void handleOutputStream() {
-      if (outputEndpoint == null) {
+      if (upstreamClosed) {
          return;
       }
 
@@ -55,123 +61,52 @@ public class ConductorIO extends IO {
       int tensSent = 0;
 
       while (true) {    // Look to handle socket failures
-         if (Debug.level > Debug.COMM_OPEN_CLOSE) {
+         if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
             Debug.println("** Conductor output starting up");
          }
 
          try {
-            while ((inputEndpoint != null) || (outputEndpoint != null)) {
-               try {
-                  Message m = getAMessage();
-                  if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
-                     if (++messagesSent == 10) {
-                        messagesSent = 0;
-                        Debug.println("ConductorIO: sent " + 
-                                      ++tensSent + "0 messages");
-                     }
+            while ((! upstreamClosed) || (! downstreamClosed)) {
+               Message m = getAMessage();
+               if (Debug.level > Debug.DATAFLOW_MESSAGE_INFO) {
+                  if (++messagesSent == 10) {
+                     messagesSent = 0;
+                     Debug.println("ConductorIO: sent " + 
+                                   ++tensSent + "0 messages");
                   }
-                  if (Debug.level > Debug.COMM_MESSAGE_HANDLING) {
-                     Debug.println("ConductorIO: sending " + m);
+               }
+               if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
+                  Debug.println("ConductorIO: sending " + m);
+               }
+
+               if (m != null) {
+                  if (s!=null) {
+                     os.writeMessage(m);
+                     flushNeeded = true;
                   }
-                  if (m instanceof SwitchPlan) {
-                     SwitchPlan sp = (SwitchPlan) m;
-                     NodeID newNextNode = sp.getNextNode();
-                     if (s == null) {
-                        /* create socket and streams */
-                        setSocket(new Socket(newNextNode.getAddress(), 
-                                       ConductorServer.CONDUCTOR_PORT));
-
-/* TODO: should register actual link param desires (from plan) */
-                        EnvMonitor.getMonitor().
-                                     registerDatapath(sp.connID, nextNode, 
-                                                      LinkParams.MAX_PARAMS);
-
-   
-                        /* do active startup */
-                        doActiveStartup(sp.connID, sp.direction());
-                     } else {
-                        /* are we already connected to the right place? */
-                        if (! nextNode.equals(newNextNode)) {
-                           /* nope! */
-                           Debug.println("Re-connecting data socket");
-                           EnvMonitor.getMonitor().
-                                      unregisterDatapath(sp.connID, nextNode);
-                           s.close();
-
-                           /* create socket and streams */
-                           setSocket(new Socket(newNextNode.getAddress(), 
-                                          ConductorServer.CONDUCTOR_PORT));
-   
-/* TODO: should register actual link param desires (from plan) */
-                           EnvMonitor.getMonitor().
-                                    registerDatapath(sp.connID, nextNode, 
-                                                      LinkParams.MAX_PARAMS);
-
-                           /* do active startup */
-                           doActiveStartup(sp.connID, sp.direction());
-                        } else {
-/* TODO: should register actual link param desires (from plan) */
-                           EnvMonitor.getMonitor().
-                                    registerDatapath(sp.connID, nextNode, 
-                                                      LinkParams.MAX_PARAMS);
-                        }
-                     }
-                  }
-                  // HACK for SOSP
-                  if (m instanceof InterfaceControl) {
-                     ((InterfaceControl) m).doIt();
-                     ((Recyclable) m).recycle();
-                     m = null;
-                  }
-
-                  if (m instanceof EOF) {
-                     /* unregister os with monitor */
-                     EnvMonitor.getMonitor().unregisterOutputStream(os);
-                     EnvMonitor.getMonitor().
-                                   unregisterDatapath(connID, nextNode);
-                  }
-
-                  if (m != null) {
-                     if (s!=null) {
-//if (m instanceof DataFragment) {
-//   DataFragment df = (DataFragment) m;
-//   if (df.isBlock()) {
-//      if (df.isEndOfSegment()) {
-//         System.out.println("ConductorIO: sending end of block " + 
-//                            df.segmentID() + "(" + df.length() + ")");
-//      } else {
-//         System.out.println("ConductorIO: sending part of block" + 
-//                            "(" + df.length() + ")");
-//      }
-//   } else {
-//         System.out.println("ConductorIO: sending bytes ending in " + 
-//                            df.segmentID() + "(" + df.length() + ")");
-//   }
-//}
-                        os.writeMessage(m);
-                     }
-                     ((Recyclable) m).recycle();
-                  }
-               } catch (InterruptedException e) {}
+                  ((Recyclable) m).recycle();
+               }
             }
+            os.flush();
             s.close();
 
-            if (Debug.level > Debug.COMM_OPEN_CLOSE) {
+            if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
                Debug.println("** ConductorIO: output handler closed socket");
             }
             return;
          } catch (IOException e) {
-            if ((inputEndpoint == null) && (outputEndpoint == null)) {
+            if (upstreamClosed && downstreamClosed) {
                // connection is done, forget the failure
                EnvMonitor.getMonitor().unregisterOutputStream(os);
-               EnvMonitor.getMonitor().  unregisterDatapath(connID, nextNode);
+               EnvMonitor.getMonitor().unregisterDatapath(connID, nextNode);
                return;
             }
 
             System.err.println("ConductorIO(output): " + e);
             try {
                EnvMonitor.getMonitor().unregisterOutputStream(os);
-               EnvMonitor.getMonitor().  unregisterDatapath(connID, nextNode);
+               EnvMonitor.getMonitor().unregisterDatapath(connID, nextNode);
+               os.flush();
                s.close();
                s = null;
                socketSet = false;
@@ -189,37 +124,23 @@ public class ConductorIO extends IO {
       int messagesReceived = 0;
       int tensReceived = 0;
 
+      Thread currentThread = Thread.currentThread();
+
       while (true) {   // loop to handle socket failures
          waitForSocket();
 
-         if (Debug.level > Debug.COMM_OPEN_CLOSE) {
+         if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
             Debug.println("** Conductor input starting up");
          }
          try {
-            while ((inputEndpoint != null) || (outputEndpoint != null)) {
+            while ((! upstreamClosed) || (! downstreamClosed)) {
                Message m = is.readMessage();
 
                /* establish a segment ID on non-block segments */
-               if (m instanceof DataFragment) {
-                  DataFragment df = (DataFragment) m;
-                  df.informOfPreviousSegmentID(prevSegmentID);
-                  prevSegmentID = df.segmentID();
-//if (df.isBlock()) {
-//   if (df.isEndOfSegment()) {
-//      System.out.println("ConductorIO: got end of block " + df.segmentID());
-//   } else {
-//      System.out.println("ConductorIO: got part of block");
-//   }
-//} else {
-//      System.out.println("ConductorIO: got bytes ending in " + 
-//                         df.segmentID());
-//}
-               }
-
-               if (Debug.level > Debug.COMM_MESSAGE_HANDLING) {
+               if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
                   Debug.println("ConductorIO: receiving " + m);
                }
-               if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
+               if (Debug.level > Debug.DATAFLOW_MESSAGE_INFO) {
                   if (++messagesReceived == 10) {
                      messagesReceived = 0;
                      Debug.println("ConductorIO: received " + 
@@ -227,14 +148,16 @@ public class ConductorIO extends IO {
                   }
                }
                putAMessage(m);
+               currentThread.yield();
             }
-            if (Debug.level > Debug.COMM_OPEN_CLOSE) {
+            if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
                Debug.println("** ConductorIO: input handler ended");
             }
             return;
          } catch (IOException e) {
-            if ((inputEndpoint != null) || (outputEndpoint != null)) {
+            if ((! upstreamClosed) || (! downstreamClosed)) {
                System.err.println("ConductorIO(input): " + e);
+e.printStackTrace();
                manager.connectionFailed();
                try {
                   s.close();
@@ -247,6 +170,71 @@ public class ConductorIO extends IO {
                return;
             }
          }
+      }
+   }
+
+   public boolean handleEventEntry(SwitchPlan sp) {
+      NodeID newNextNode = sp.getNextNode();
+      try {
+         if (s == null) {
+            /* create socket and streams */
+            setSocket(new Socket(newNextNode.getAddress(), 
+                                 ConductorServer.CONDUCTOR_PORT));
+
+   /* TODO: should register actual link param desires (from plan) */
+            EnvMonitor.getMonitor().
+                         registerDatapath(sp.connID, nextNode, 
+                                          LinkParams.MAX_PARAMS);
+   
+            /* do active startup */
+            doActiveStartup(sp.connID, sp.direction());
+         } else {
+            /* are we already connected to the right place? */
+            if (! nextNode.equals(newNextNode)) {
+               /* nope! */
+               Debug.println("Re-connecting data socket");
+               EnvMonitor.getMonitor().unregisterDatapath(sp.connID, nextNode);
+               try {
+                  os.flush();
+                  s.close();
+               } catch (IOException e) {}
+
+               /* create socket and streams */
+               setSocket(new Socket(newNextNode.getAddress(), 
+                                    ConductorServer.CONDUCTOR_PORT));
+
+/* TODO: should register actual link param desires (from plan) */
+               EnvMonitor.getMonitor().registerDatapath(sp.connID, nextNode, 
+                                                        LinkParams.MAX_PARAMS);
+
+               /* do active startup */
+               doActiveStartup(sp.connID, sp.direction());
+            } else {
+/* TODO: should register actual link param desires (from plan) */
+               EnvMonitor.getMonitor().registerDatapath(sp.connID, nextNode, 
+                                                        LinkParams.MAX_PARAMS);
+            }
+         }
+      } catch (IOException e) {
+         s = null;
+         socketSet = false;
+      }
+      return true;
+   }
+
+   public void close(Direction dir) {
+      super.close(dir);
+
+      /* unregister os with monitor */
+      EnvMonitor.getMonitor().unregisterOutputStream(os);
+      EnvMonitor.getMonitor().unregisterDatapath(connID, nextNode);
+   }
+
+   public void prepareToBlock() {
+      if (flushNeeded) {
+         // sync any outstanding messages
+         os.flush();
+         flushNeeded = false;
       }
    }
 

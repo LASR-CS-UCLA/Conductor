@@ -15,10 +15,8 @@ public class IOManager {
    private static Hashtable upList = new Hashtable();
    private static Hashtable downList = new Hashtable();
 
-   protected Endpoint inputEndpoint;
-   protected Endpoint outputEndpoint;
-   protected Lock inputLock;
-   protected Lock outputLock;
+   protected UpstreamBoundary upstreamBoundary;
+   protected DownstreamBoundary downstreamBoundary;
 
    protected IO inputIO;
    protected IO outputIO;
@@ -75,96 +73,67 @@ public class IOManager {
 
    /* create IOManager for the client endpoint */
    private IOManager(Socket s, ConnID id) {
-      setupNewDatapath();
+      upstreamBoundary = new UpstreamBoundary();
+      downstreamBoundary = new DownstreamBoundary();
 
       /* creates IOManager in other direction */
-      new IOManager(id, 
-                    (Endpoint) outputEndpoint.next(Direction.up), 
-                         new Lock(outputLock),
-                    (Endpoint) inputEndpoint.next(Direction.down), 
-                         new Lock(inputLock),
-                    Direction.up);
+      new IOManager(id, downstreamBoundary.pair(), upstreamBoundary.pair(),
+                                                             Direction.up);
 
       this.dir = Direction.down;
       this.connID = id.duplicate();
       addToList(this, id, Direction.down);
 
-      outputIO = new RawIO(s, id, outputEndpoint, outputLock, this);
+      outputIO = new RawIO(s, id, upstreamBoundary, this);
    }
 
    /* create IOManager for the server endpoint */
    private IOManager(InetAddress sourceAddr, int sourcePort, 
                      InetAddress destAddr, int destPort, ConnID id) {
-      setupNewDatapath();
+      upstreamBoundary = new UpstreamBoundary();
+      downstreamBoundary = new DownstreamBoundary();
 
       /* creates IOManager in other direction */
-      new IOManager(id, 
-                    (Endpoint) outputEndpoint.next(Direction.up), 
-                         new Lock(outputLock), 
-                    (Endpoint) inputEndpoint.next(Direction.down),  
-                         new Lock(inputLock), 
-                    Direction.down);
+      new IOManager(id, downstreamBoundary.pair(), upstreamBoundary.pair(),
+                                                            Direction.down);
 
       this.dir = Direction.up;
       this.connID = id.duplicate();
       addToList(this, id, Direction.up);
 
       outputIO = new RawIO(sourceAddr, sourcePort, destAddr, destPort, 
-                           id, outputEndpoint, outputLock, this);
+                           id, upstreamBoundary, this);
    }
 
    /* create first internal (mid connection) IOManager */
    private IOManager(ConnID id, Direction dir) {
-      setupNewDatapath();
+      upstreamBoundary = new UpstreamBoundary();
+      downstreamBoundary = new DownstreamBoundary();
 
       /* creates IOManager in other direction */
-      new IOManager(id, 
-                    (Endpoint) outputEndpoint.next(Direction.up), 
-                        new Lock(outputLock), 
-                    (Endpoint) inputEndpoint.next(Direction.down),  
-                        new Lock(inputLock), 
-                    dir.opposite());
+      new IOManager(id, downstreamBoundary.pair(), upstreamBoundary.pair(),
+                                                           dir.opposite());
 
       this.dir = dir;
       this.connID = id.duplicate();
 
       addToList(this, id, dir);
 
-      outputIO = new ConductorIO(connID, outputEndpoint, outputLock, 
-                                 dir, this);
+      outputIO = new ConductorIO(connID, upstreamBoundary, dir, this);
    }
 
    /* create second internal (mid connection) IOManager */
-   private IOManager(ConnID id, Endpoint inputEndpoint, Lock inputLock, 
-                     Endpoint outputEndpoint, Lock outputLock, Direction dir) {
-      this.inputEndpoint = inputEndpoint;
-      this.inputLock = inputLock;
-      this.outputEndpoint = outputEndpoint;
-      this.outputLock = outputLock;
+   private IOManager(ConnID id, UpstreamBoundary upstreamBoundary,
+                     DownstreamBoundary downstreamBoundary, Direction dir) {
+      this.upstreamBoundary = upstreamBoundary;
+      this.downstreamBoundary = downstreamBoundary;
 
       this.dir = dir;
       this.connID = id.duplicate();
 
       addToList(this, id, dir);
 
-      outputIO = new ConductorIO(connID, outputEndpoint, outputLock, 
-                                 dir, this);
-   }
-
-   private void setupNewDatapath() {
-      Endpoint otherEnd;
-
-      /* create the local locks */
-      inputLock = new Lock();
-      outputLock = new Lock();
-
-      /* create the flow toward this endpoint */
-      inputEndpoint = new Endpoint(Direction.up);
-      otherEnd = new Endpoint(inputEndpoint);
-
-      /* create the flow away from this endpoint */
-      outputEndpoint = new Endpoint(Direction.down);
-      otherEnd = new Endpoint(outputEndpoint);
+      outputIO = new ConductorIO(connID, upstreamBoundary, dir, this);
    }
 
    private void replaceInputSocket(Socket s) {
@@ -177,8 +146,7 @@ public class IOManager {
          makeInputIO(outputIO);
       } else if (((ConductorIO) inputIO).isConnected()) {
 Debug.println("###########################################");
-         makeInputIO(new ConductorIO(connID, inputEndpoint, inputLock, 
-                                     dir, this));
+         makeInputIO(new ConductorIO(connID, upstreamBoundary, dir, this));
       }
       ((ConductorIO)inputIO).setSocket(s);
    }
@@ -186,7 +154,7 @@ Debug.println("###########################################");
    public void makeInputIO(IO io) {
       if (inputIO != io) {
          inputIO = io;
-         inputIO.setInputEndpoint(inputEndpoint, inputLock);
+         inputIO.setDownstreamBoundary(downstreamBoundary);
       }
    }
 
@@ -195,17 +163,8 @@ Debug.println("###########################################");
          Debug.println("In IOManager:forwardSwitchPlan");
       }
 
-      try {
-         inputLock.lock();
-      } catch (InterruptedException e) {
-         throw new RuntimeException("Case not handled");
-      }
-      inputEndpoint.insert(m, Direction.down);
-      if (inputIO == null) {
-         makeInputIO(outputIO);
-      }
-      inputLock.notifyMonitors();
-      inputLock.unlock();
+      m.handleExit(outputIO);
+      downstreamBoundary.putOneOut(m);
    }
 
    public void connectionFailed() {

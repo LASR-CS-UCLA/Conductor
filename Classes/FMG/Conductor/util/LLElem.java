@@ -10,24 +10,45 @@ public class LLElem extends Recyclable {
 
    private static Recycler recycler = new Recycler(LLElem.class);
 
-   /* insert newElem after self */
+   /* insert newElem (or list containing newElem) after self */
    public void insertAfter(LLElem newElem) {
-      if (next != null) {
-         next.prev = newElem;
-         newElem.next = next;
+      /* newElem may be a list, find first and last elem */
+      LLElem first = newElem;
+      while (first.prev != null) {
+         first = first.prev;
       }
-      newElem.prev = this;
-      next = newElem;
+      LLElem last = newElem;
+      while (last.next != null) {
+         last = last.next;
+      }
+
+      /* now insert the list or element */
+      if (next != null) {
+         next.prev = last;
+         last.next = next;
+      }
+      first.prev = this;
+      next = first;
    }
 
-   /* insert newElem before self */
+   /* insert newElem (or list containing newElem) before self */
    public void insertBefore(LLElem newElem) {
-      if (prev != null) {
-         prev.next = newElem;
-         newElem.prev = prev;
+      /* newElem may be a list, find first and last elem */
+      LLElem first = newElem;
+      while (first.prev != null) {
+         first = first.prev;
       }
-      newElem.next = this;
-      prev = newElem;
+      LLElem last = newElem;
+      while (last.next != null) {
+         last = last.next;
+      }
+
+      if (prev != null) {
+         prev.next = first;
+         first.prev = prev;
+      }
+      last.next = this;
+      prev = last;
    }
 
 
@@ -87,4 +108,49 @@ public class LLElem extends Recyclable {
       target.prev = this;
       next = target;
    }
+
+   public void printReverseList() {
+      LLElem p = this;
+   
+      // find start
+      while (p.next != null) {
+         p = p.next;  
+      }
+
+      Debug.print("[");
+
+      // run through list
+      while (p != null) {
+         Debug.print("" + p);
+         if (p.prev != null) {
+            Debug.print(", ");
+         }
+         p = p.prev;
+      }
+   
+      Debug.println("]");
+   }
+
+   public void printList() {
+      LLElem p = this;
+   
+      // find start
+      while (p.prev != null) {
+         p = p.prev;  
+      }
+
+      Debug.print("[");
+
+      // run through list
+      while (p != null) {
+         Debug.print("" + p);
+         if (p.next != null) {
+            Debug.print(", ");
+         }
+         p = p.next;
+      }
+   
+      Debug.println("]");
+   }
+
 }

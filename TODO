@@ -1,22 +1,12 @@
 performance
-	what's with the 30ms delay?
-	should we finalize some objects and methods
-x		Lock
-x		LockCore
-x		LockMonitor
-x		LLElem.next()
-x		LLElem.prev()
-x		Direction
-x		StreamElem.next()
-x		StreamElem.prev()
-x		Recycler
-x		Recyclable.recycle()
-	only call Thread.currentThread() LockCore 
-		when Debug.level > SANITY_CHECK
-	introduce a direction of lock notification?
-	put a timer on Lock.lock()
-		print stacktrace for any locks that take more than x amount
-		of time to obtain
+	finalize more methods?
+
+Fix start and end conditions for stream handlers
+	everyone has both handles always
+		- is this true for unidirectional datapthas?
+	use closed booleans
+	use a start boolean in RawIO instead of a handle
+Fix IO shutdown bug
 
 Handle short-lived connections
 	separate connection close from connection shutdown
@@ -27,13 +17,14 @@ Handle short-lived connections
 		- no planning required
 
 Reliable recovery protocol
+	- test existing reliability
+	- add comm resync code
+
 Installation of replacement plans
 	- particularly adaptor removal
 GUI
-x	- at least a quit function
 	- it would be nice to have a readout of planning paths, data
 	  connections, and deployed adaptors
-Fix IO shutdown bug
 
 Build interface for security protocol
 
