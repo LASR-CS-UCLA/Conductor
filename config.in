@@ -15,3 +15,6 @@ IPCEPT_PATH = /usr/local/JavaClasses/IPcept.jar
 
 # Where is the IPcept native library?
 IPCEPT_LIB = /usr/local/lib/libIPceptCtl.so
+
+# Where is the IPcept kernel loadable module?
+IPCEPT_MODULE = /usr/local/lib/IPcept.o

@@ -1,0 +1,119 @@
+#!/bin/sh
+
+# Source function library
+. /etc/rc.d/init.d/functions
+
+# these are set during installation
+IPCEPT_MODULE=
+BIN_INSTALL_DIR=
+HOME_INSTALL_DIR=
+
+LOCK_FILE=/var/lock/subsys/conductor 
+LOG_FILE=/var/log/conductor.log
+
+function age_log() {
+   if [ -f ${1}.4 ]; then
+      rm ${1}.4
+   fi
+   NEXT_NUM=4
+   for n in 3 2 1; do
+      if [ -f ${1}.${n} ]; then
+         mv ${1}.${n} ${1}.${NEXT_NUM}
+      fi
+      NEXT_NUM=$n
+   done
+   mv ${1} ${1}.1
+}
+
+CONDUCTOR=${BIN_INSTALL_DIR}/Conductor
+
+[ -x $CONDUCTOR ] || exit 0
+
+EXIT_VALUE=0
+
+case "$1" in
+   start)
+      if [ -f $LOCK_FILE ]; then
+         echo "already running"
+         exit 1
+      fi
+
+      if [ -z "`lsmod | grep IPcept`" -a -f $IPCEPT_MODULE ]; then
+         echo -n "Loading IPcept module: "
+         insmod $IPCEPT_MODULE
+      fi
+
+      # which ports should I capture?
+      if [ -f $HOME_INSTALL_DIR/config/capture_ports ]; then
+         CAPTURE_PORTS=`cat $HOME_INSTALL_DIR/config/capture_ports`
+      fi
+
+      # deal with the log file
+      if [ -f $LOG_FILE ]; then
+         if [ "`ls -l $LOG_FILE | awk '{print $5}'`" -gt 20000 ]; then
+            age_log $LOG_FILE
+         fi
+      fi
+
+      echo -n "Starting Conductor: "
+      touch $LOCK_FILE
+      echo "`date`: Starting Conductor" >> $LOG_FILE
+      $CONDUCTOR -daemon -DInterfaceClass=FMG.Conductor.Interface \
+                 -v -E $CAPTURE_PORTS >> $LOG_FILE 2>&1
+
+      if [ $? -ne 0 ]; then
+         echo_failure
+         echo
+         rm -f $LOCK_FILE
+         EXIT_VALUE=1
+      else
+         sleep 2
+         if kill -0 `cat /var/run/conductor.pid`; then
+            echo_success
+            echo
+            EXIT_VALUE=0
+         else
+            echo_failure
+            echo
+            rm -f $LOCK_FILE
+            EXIT_VALUE=1
+         fi
+      fi
+      ;;
+   stop)
+      if [ ! -f $LOCK_FILE ]; then
+         echo "not running"
+         exit 1
+      fi
+
+      echo -n "Stopping Conductor: "
+
+      if [ -f /var/run/conductor.pid ]; then
+         if kill `cat /var/run/conductor.pid`; then
+            rm -f /var/run/conductor.pid
+            rm -f $LOCK_FILE
+            echo_success
+            echo
+            EXIT_VALUE=0
+         else
+            echo_failure
+            echo
+            EXIT_VALUE=1
+         fi
+      else
+         echo_failure
+         echo
+         EXIT_VALUE=1
+      fi
+
+      ;;
+   restart)
+      $0 stop
+      $0 start
+      ;;
+   *)
+      echo "Usage: conductor {start|stop|restart}"
+      exit 1
+esac
+
+exit $EXIT_VALUE

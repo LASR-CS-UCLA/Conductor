@@ -70,6 +70,7 @@ export PATH=${PATH}:$JAVA_BIN
 function usage() {
    echo ""
    echo "Additional options (must appear before above options):"
+   echo "   -daemon   Background Conductor"
    echo "   -jdb      Debug Conductor under jdb"
    echo "   -nice     Runn Conductor with maximum niceness"
    echo "   -strace   Trace Conductor with strace"
@@ -94,9 +95,14 @@ PROG=java
 OPTS=
 APP_OPTS=
 POST_PROG=
+DAEMON_MODE=n
 
 while [ $# -gt 0 ]; do
    case "$1" in
+      -daemon)
+         shift
+         DAEMON_MODE=y
+         ;;
       -jdb)
          shift
          PROG="jdb"
@@ -136,5 +142,14 @@ if [ "`whoami`" = "root" ]; then
    ${INTERCEPT} start $ICEPT_ARGS
 fi
 
-$PRE_PROG $PROG $OPTS FMG.Conductor.Conductor $APP_OPTS
+if [ "$DAEMON_MODE" = y ]; then
+   $PRE_PROG $PROG $OPTS FMG.Conductor.Conductor $APP_OPTS &
+   EXIT_VALUE=$?
+   echo $! > /var/run/conductor.pid
+else
+   $PRE_PROG $PROG $OPTS FMG.Conductor.Conductor $APP_OPTS
+   EXIT_VALUE=$?
+fi
+
 $POST_PROG
+exit $EXIT_VALUE
