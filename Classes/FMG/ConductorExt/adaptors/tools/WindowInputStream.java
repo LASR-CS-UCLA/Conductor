@@ -14,7 +14,7 @@ import FMG.Conductor.util.Debug;
  * the stream, the data produced will be one big segment.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $      
+ * @version $Revision: 1.7 $      
  */
 
 public class WindowInputStream extends InputStream {
@@ -69,7 +69,7 @@ public class WindowInputStream extends InputStream {
 
    public int read() throws IOException {
       if (readPos == null) {
-         throw new IOException("Already closed");
+         return -1;
       }
 
       if (isLimited && (bytesRemaining <= 0)) {
@@ -108,7 +108,7 @@ public class WindowInputStream extends InputStream {
 
    public int read(byte buf[], int bufOff, int bufLen) throws IOException {
       if (readPos == null) {
-         throw new IOException("Already closed");
+         return -1;
       }
 
       if (isLimited && (bytesRemaining <= 0)) {
@@ -166,6 +166,10 @@ public class WindowInputStream extends InputStream {
       // TODO: fix this!!!
       if (n > Integer.MAX_VALUE) {
          throw new RuntimeException("Case not handled");
+      }
+
+      if (readPos == null) {
+         return -1;
       }
 
       if (isLimited && (bytesRemaining <= 0)) {
@@ -229,7 +233,7 @@ public class WindowInputStream extends InputStream {
 
    public int available() throws IOException {
       if (readPos == null) {
-         throw new IOException("Already closed");
+         return -1;
       }
 
       getAvailableData();
