@@ -14,6 +14,10 @@ public class WebPrioritizer extends Adaptor implements PriorityWriter {
 
    protected PriorityWriteSync prioritySync;
 
+   protected int contentLen;
+
+   protected int contentBytesWritten;
+
    public WebPrioritizer(AdaptorWindow window) {
       super(window);
 
@@ -59,45 +63,55 @@ public class WebPrioritizer extends Adaptor implements PriorityWriter {
    }
 
    public void handleFlow() {
-      int jobLen = 0;   // TODO: is this the right default?
-
       DataAccessPointer p = new DataAccessPointer();
-      window.insertPointer(p);
 
       try {
          try {
-            // process the header
             while (true) {
-               String header = getHeaderLine(p);
+               window.insertPointer(p);
+
+               contentLen = -1;
+
+               // process the header
+               while (true) {
+                  String header = getHeaderLine(p);
 //   System.out.println("Header: " + header);
    
-               if (header.length() == 0) {
-                  break;
+                  if (header.length() == 0) {
+                     break;
+                  }
+   
+                  if (header.startsWith("Content-Length:")) {
+                     contentLen=Integer.parseInt(header.substring(16));
+                  }
                }
-   
-               if (header.startsWith("Content-Length:")) {
-                  jobLen=Integer.parseInt(header.substring(16));
+
+               if (contentLen == -1) {
+                  throw new RuntimeException("Case not handled");
                }
-            }
-            p.removeSelf();
-   
-            prioritySync.createWriteJob(this, jobLen);
-            try {
-               prioritySync.requestWrite(this);
-            } catch (ExceptionWhileWriting e) {
-               throw (AsyncEventException) e.thrown;
-            }
-   
-//   System.out.println("Done with header, working on data with a length of " 
-//                       + jobLen);
-   
-            // process the data
-            while (true) {
-               window.expand();
+
+               // don't count the header in bytes written
+               contentBytesWritten = -1 * window.getPosition(p);
+               p.removeSelf();
+
+               prioritySync.createWriteJob(this, contentLen);
                try {
                   prioritySync.requestWrite(this);
                } catch (ExceptionWhileWriting e) {
                   throw (AsyncEventException) e.thrown;
+               }
+   
+//   System.out.println("Done with header, working on data with a length of " 
+//                       + contentLen);
+   
+               // process the data
+               while (contentBytesWritten < contentLen) {
+                  window.expand();
+                  try {
+                     prioritySync.requestWrite(this);
+                  } catch (ExceptionWhileWriting e) {
+                     throw (AsyncEventException) e.thrown;
+                  }
                }
             }
          } catch (AsyncEventException e) {
@@ -128,19 +142,31 @@ public class WebPrioritizer extends Adaptor implements PriorityWriter {
    public boolean doAWriteCycle() throws AsyncEventException {
       int winSize = window.size();
 System.out.println(this + " doing a write");
-//System.out.println("Window size is " + winSize);
+
+      // don't write past end of content length
+      if (winSize > (contentLen - contentBytesWritten)) {
+         winSize = contentLen - contentBytesWritten;
+      }
+
       if (winSize > WRITE_GRANULARITY) {
-//System.out.println("contracting " + WRITE_GRANULARITY + " bytes");
+
          window.contract(WRITE_GRANULARITY);
+         contentBytesWritten += WRITE_GRANULARITY;
+
          return true;
+
       } else {
+
          if (window.dataAvailable()) {
             window.expand();
             return doAWriteCycle();
          }
-//System.out.println("contracting " + winSize + " bytes");
+
          window.contract(winSize);
+         contentBytesWritten += winSize;
+
          return false;
+
       }
    }
 }
