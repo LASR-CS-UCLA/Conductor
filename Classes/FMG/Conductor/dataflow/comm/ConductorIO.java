@@ -32,7 +32,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.33 $
+ * @version $Revision: 1.34 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ServerSocket
@@ -122,7 +122,6 @@ public class ConductorIO extends IO {
    protected void createStreams() {
       try {
          if (outputBufferLimit != -1) {
-System.out.println("Setting output buffer limit to " + outputBufferLimit);
             SocketOps.setOutputBuffer(s, outputBufferLimit);
          }
 
