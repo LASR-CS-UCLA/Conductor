@@ -18,9 +18,11 @@ import FMG.Conductor.util.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.12 $      
+ * @version $Revision: 1.13 $      
  */
 public class Pop3MimeFilter extends Pop3ResponseAdaptor {
+
+   protected Header currentMessageHeader;
 
    protected class BoundaryFinder extends Line {
 
@@ -96,8 +98,8 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
             contentEnd.advance(origLen - 3);
 
             // recursively handle message
-            Header header = new Header(data.getPrePointer());
-            handleMessagePart(header, contentEnd);
+            currentMessageHeader = new Header(data.getPrePointer());
+            handleMessagePart(currentMessageHeader, contentEnd);
 
             if (Debug.on) {
                int newLen = data.length();
@@ -109,7 +111,7 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
 
             // clean up
             contentEnd.removeSelf();
-            header.removeSelf();
+            currentMessageHeader.removeSelf();
 
             if (command.equalsIgnoreCase("RETR") && 
                 response.getArg(1).equalsIgnoreCase("octets")) {
@@ -127,7 +129,7 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
 
             // clean up extra pointers
             data.getPostPointer().removeSelf();
-            header.getPostPointer().removeSelf();
+            currentMessageHeader.getPostPointer().removeSelf();
 
             // write out all data
             window.contract(currentPos);

@@ -19,7 +19,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.20 $      
+ * @version $Revision: 1.21 $      
  */
 public class MimeAttachmentSaver extends Pop3MimeFilter {
 
@@ -150,7 +150,7 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
 
    protected StorageAccess.WriteAccess getSaveAccess(Header header) {
       // get filename from contentDisposition's "filename="
-      String filename;
+      String filename = null;
       String contentDisposition = header.getHeaderValue("Content-Disposition");
 
       int filenameStart = -1;
@@ -160,9 +160,7 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
          filenameStart = lowerCD.indexOf("filename=");
       }
 
-      if (filenameStart == -1) {
-         filename = "attachment." + System.currentTimeMillis();
-      } else {
+      if (filenameStart != -1) {
          // skip the filename= part
          filenameStart += 9;
 
@@ -182,6 +180,16 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
 
          filename = contentDisposition.substring(filenameStart, 
                                                  filenameEnd + 1);
+      } else {    // no filename is given, use the subject
+         String subject = currentMessageHeader.getHeaderValue("Subject");
+         if (subject != null) {
+            filename = makeReasonableFilename(subject);
+         }
+      }
+
+      // if no useful name could be found, use a generic one
+      if (filename == null) {  
+         filename = "attachment." + System.currentTimeMillis();
       }
 
       // make sure it's unique, or uniquify it
@@ -197,6 +205,40 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
       }
 
       return access;
+   }
+
+   private boolean isGoodFilenameChar(char c) {
+      return (((c >= 'a') && (c <= 'z')) ||
+              ((c >= 'A') && (c <= 'Z')) ||
+              ((c >= '0') && (c <= '9')) ||
+              (c == '+') || (c == '-') || (c == '@') || 
+              (c == '_') || (c == '=') || (c == ':') || 
+              (c == '.') || (c == ','));
+   }
+
+   protected String makeReasonableFilename(String name) {
+      int origLen = name.length();
+      StringBuffer sb = new StringBuffer(origLen);
+      boolean lastWasReplaced = false;
+
+      for (int i=0; i<origLen; i++) {
+         char c = name.charAt(i);
+         if (isGoodFilenameChar(c)) {
+            sb.append(c);
+            lastWasReplaced = false;
+         } else {
+            if (!lastWasReplaced) {
+               sb.append('_');
+               lastWasReplaced = true;
+            }
+         }
+      }
+
+      if (sb.length() > 50) {
+         sb.setLength(50);
+      }
+
+      return sb.toString();
    }
 
    protected void saveAttachment(InputStream is, 
