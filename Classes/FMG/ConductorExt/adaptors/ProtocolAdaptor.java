@@ -11,7 +11,7 @@ public abstract class ProtocolAdaptor extends Adaptor {
 
    // This is a kludge!  Due to a bug, subclasses, can't refer to "window".
    protected class WindowAccessor {
-      AdaptorWindow window = getWindow();
+      AdaptorWindow myWindow = getWindow();
    }
 
    protected class Line extends WindowAccessor {
@@ -53,7 +53,7 @@ public abstract class ProtocolAdaptor extends Adaptor {
          int len = p.movePastByte((byte) '\n');
          if (len == -1) {
             // oops, no more end of lines in the window
-            window.expand((byte) '\n');   // expand window to at least eol
+            myWindow.expand((byte) '\n');   // expand window to at least eol
 
             // this time, success is guaranteed
             len = p.movePastByte((byte) '\n');
@@ -226,8 +226,8 @@ public abstract class ProtocolAdaptor extends Adaptor {
             }
    
             // make sure there's at least 1 byte available
-            if (window.countRemaining(p) < 1) {
-               window.expand(1);
+            if (myWindow.countRemaining(p) < 1) {
+               myWindow.expand(1);
             }
          } while (isSpaceOrTab(p.getByte(0))); // handle continuation
    
