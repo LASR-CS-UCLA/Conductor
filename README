@@ -65,7 +65,7 @@ allow Linux to find it.
 To build the IPcept loadable kernel module, do the following:
 
 	cd ~/Conductor/IPcept
-	make all
+	make
 
 This will build IPcept.o which is needed in step 3.1
 
@@ -74,7 +74,7 @@ This will build IPcept.o which is needed in step 3.1
 To build Conductor, do the following:
 
 	cd ~/Conductor/Classes
-	make all
+	make 
 
 If you modify Conductor, you may also find it useful to do a "make
 allclean" followed by "make all" before testing your changes..
