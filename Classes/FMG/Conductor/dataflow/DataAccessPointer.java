@@ -19,7 +19,7 @@ import FMG.Conductor.util.*;
  * The adaptor need not participate in segmentation at this level.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.13 $
+ * @version $Revision: 1.14 $
  *
  * @see FMG.Conductor.dataflow.AdaptorWindow#insertPointer
  */
@@ -137,7 +137,7 @@ public class DataAccessPointer extends Pointer {
 
             if (segLen > start) {  /* found start? */
                /* get available bytes */
-               int count = Math.min(len - bytesCopied, segLen);
+               int count = Math.min(len - bytesCopied, segLen - start);
                df.getBytes(bytes, targetPos, start, count);
                bytesCopied += count;
                targetPos += count;
