@@ -14,13 +14,13 @@ import FMG.Conductor.Conductor;
  * forwardingNode.
  * 
  * @author Kevin Eustice (kfe@cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public class LinearPathTopology extends PathTopology {
 
-    public LinearPathTopology(NodeID src, NodeID dest) : (src,dest) {
-
+    public LinearPathTopology(NodeID src, NodeID dest) {
+    super(src,dest);
     }
 
     /** 
