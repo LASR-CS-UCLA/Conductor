@@ -23,7 +23,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.29 $
+ * @version $Revision: 1.30 $
  */
 public class RawIO extends IO {
 
@@ -220,7 +220,7 @@ public class RawIO extends IO {
                }
                setSocket(SocketControl.createUnproxiedSocket(
                                  destAddr, destPort, sourceAddr, sourcePort));
-            } catch (IOException e) {
+            } catch (Exception e) {
                // Fall back on normal method
                if (Debug.on) {
                   Debug.println(Debug.DATAFLOW, Debug.WARNING,

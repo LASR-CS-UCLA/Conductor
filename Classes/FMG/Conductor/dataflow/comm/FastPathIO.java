@@ -31,7 +31,7 @@ public class FastPathIO extends Job {
          serverSocket = 
                SocketControl.createUnproxiedSocket(destAddr, destPort, 
                                                    sourceAddr, sourcePort);
-      } catch (IOException e) {
+      } catch (Exception e) {
          // Fall back on normal method
          if (Debug.on) {
             Debug.println(Debug.WARNING,
