@@ -9,11 +9,11 @@ public class Recyclable {
    }
 
    // prevent this object from being recycled
-   public void retain() {
+   public final void retain() {
       handles++;
    }
 
-   public void recycle() {
+   public final void recycle() {
       if (recycler == null) {
          throw new RuntimeException("Attempt to recycle object not " + 
                                     "created by a recycler");

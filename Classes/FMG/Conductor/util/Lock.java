@@ -1,6 +1,6 @@
 package FMG.Conductor.util;
 
-public class Lock {
+public final class Lock {
    private static final int MAX_MONITORS = 2;
    private LockMonitor[] monitors = new LockMonitor[MAX_MONITORS];
    private LockCore core;

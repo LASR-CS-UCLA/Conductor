@@ -8,8 +8,8 @@ public abstract class StreamElem extends LLElem {
 
    public abstract Direction flowDir();
 
-   public StreamElem next(Direction dir) {
-      return (StreamElem) (dir.isUp() ? next() : prev());
+   public final StreamElem next(Direction dir) {
+      return (StreamElem) (dir.isUp() ? next : prev);
    }
 
    public void insert(StreamElem p, Direction dir) {

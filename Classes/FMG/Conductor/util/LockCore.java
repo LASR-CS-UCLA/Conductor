@@ -1,6 +1,6 @@
 package FMG.Conductor.util;
 
-public class LockCore {
+public final class LockCore {
    private static final int MAX_LOCKS = 3;
    private Lock[] locks = new Lock[MAX_LOCKS];
    private Thread owner;  /* thread that owns the lock (null if unlocked) */

@@ -2,7 +2,7 @@ package FMG.Conductor.util;
 
 import java.util.Vector;
 
-public class Recycler {
+public final class Recycler {
    protected Vector cache = new Vector();
    protected Class objectClass;
 

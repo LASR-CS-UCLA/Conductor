@@ -2,7 +2,7 @@ package FMG.Conductor.util;
 
 import java.io.*;
 
-public class Direction {
+public final class Direction {
 
    private static final int UP = 0;
    private static final int DOWN = 1;

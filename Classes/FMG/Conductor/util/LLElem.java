@@ -1,18 +1,14 @@
 package FMG.Conductor.util;
 
 public class LLElem extends Recyclable {
-   private LLElem next;
-   private LLElem prev;
+   /* 
+    * subclasses should only read the next and prev pointers
+    * direct access is provided for efficiency only
+    */
+   protected LLElem next;
+   protected LLElem prev;
 
    private static Recycler recycler = new Recycler(LLElem.class);
-
-   protected LLElem next() {
-      return next;
-   }
-
-   protected LLElem prev() {
-      return prev;
-   }
 
    /* insert newElem after self */
    public void insertAfter(LLElem newElem) {

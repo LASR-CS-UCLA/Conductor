@@ -7,7 +7,7 @@ package FMG.Conductor.util;
 	  setLock() from another thread (awaking a thread that is waiting)
 */
 
-public class LockMonitor {
+public final class LockMonitor {
    private static final int MAX_LOCKS = 2;
    private Lock[] locks = new Lock[MAX_LOCKS];
 
