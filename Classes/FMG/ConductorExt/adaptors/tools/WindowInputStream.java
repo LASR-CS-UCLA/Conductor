@@ -8,6 +8,8 @@ public class WindowInputStream extends InputStream {
    protected AdaptorWindow window;
    protected BlockModPointer readPos;
 
+   protected int bytesRead = 0;
+
    public WindowInputStream(AdaptorWindow w, int pos) {
       super();
       window = w;
@@ -15,6 +17,15 @@ public class WindowInputStream extends InputStream {
 
       window.insertPointer(readPos);
       readPos.advance(pos);
+      readPos.blockModStart();
+   }
+
+   public WindowInputStream(AdaptorWindow w, DataAccessPointer p) {
+      super();
+      window = w;
+
+      readPos = new BlockModPointer();
+      p.insertPointer(readPos);
       readPos.blockModStart();
    }
 
@@ -47,6 +58,7 @@ public class WindowInputStream extends InputStream {
 
       byte ret = readPos.getByte(0);
       readPos.deleteBytes(1);
+      bytesRead++;
       return ret;
    }
 
@@ -84,6 +96,8 @@ public class WindowInputStream extends InputStream {
 
       readPos.deleteBytes(dataLen);
 
+      bytesRead += dataLen;
+
       return dataLen;
    }
 
@@ -101,6 +115,8 @@ public class WindowInputStream extends InputStream {
       dataLen = (n<dataLen ? (int) n : dataLen);
 
       readPos.deleteBytes(dataLen);
+
+      bytesRead += dataLen;
 
       return dataLen;
    }
@@ -146,6 +162,10 @@ public class WindowInputStream extends InputStream {
       readPos.blockModEnd();
       readPos.removeSelf();
       readPos = null;
+   }
+
+   public int bytesRead() {
+      return bytesRead();
    }
 
 }
