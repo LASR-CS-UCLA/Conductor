@@ -21,6 +21,7 @@ public class SOSPDecompress extends SOSPAdaptor {
    int buflen = 1000000;
    byte[] inbuf = new byte[buflen];
    byte[] outbuf = new byte[buflen];
+   boolean powerSavingProtocol = false;
 
    public SOSPDecompress(AdaptorWindow window, String parameter) {
       super(window, parameter);
@@ -31,6 +32,10 @@ public class SOSPDecompress extends SOSPAdaptor {
          if (Debug.getLevel(Debug.ADAPTOR) > Debug.DETAIL) {
             e = echochars[(instances++) % echochars.length];
          }
+      }
+
+      if (parameter.equals("power")) {
+         powerSavingProtocol = true;
       }
    }
 
@@ -125,7 +130,14 @@ public class SOSPDecompress extends SOSPAdaptor {
                   pointer.blockModEnd();
                   window.contract(pointer);
                }
+
+               if (powerSavingProtocol) {
+                  getNextLine(pointer);               /* get adjustment */
+                  pointer.movePastByte((byte) '\n');
+                  window.contract(pointer);           /* push it out */
+               }
 //System.out.println("Finished handling a query/result record");
+
 
             } catch (AsyncEventException e) {
                if (window.inputClosed()) {
