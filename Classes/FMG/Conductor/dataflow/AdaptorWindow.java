@@ -37,7 +37,7 @@ import FMG.Conductor.dataflow.messages.Shutdown;
  * that it falls on segment boundaries.  How transparent is this?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.39 $
+ * @version $Revision: 1.40 $
  */
 
 public class AdaptorWindow extends StreamAccessor {
@@ -134,6 +134,11 @@ public class AdaptorWindow extends StreamAccessor {
          // handle deletions
          sp.unlink();
          downstreamBoundary.putOneOut(sp);
+         if (Debug.on) {
+            Debug.println(Debug.DATAFLOW, Debug.INFO,
+                          adaptorName + " : removing self " + 
+                          "(not called for in new plan)");
+         }
          throw new RuntimeException("This adaptor should now fail!");
       }
    }
