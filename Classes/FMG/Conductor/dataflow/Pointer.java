@@ -26,15 +26,14 @@ abstract class Pointer extends StreamElem {
 
             distance -= se.length();
             swap(Direction.up);
+            se.proceed();
          } else {
-/*
- * TODO: should have a special case for when we are straddled by two
- *       DataFragment objects and they point to the same data block
- */
             if (se instanceof DataFragment) {
                DataFragment df = (DataFragment) se;
-               df.split(distance);
-               swap(Direction.up);
+               if (! df.migrateDataTo(next(Direction.down), distance)) {
+                  df.split(distance);
+                  swap(Direction.up);
+               }
                distance = 0;
             } else {
                throw new RuntimeException("This shouldn't happen.");

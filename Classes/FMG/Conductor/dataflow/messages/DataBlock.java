@@ -7,7 +7,7 @@ import FMG.Conductor.util.*;
 public class DataBlock extends Recyclable {
 
    private static Recycler recycler = new Recycler(DataBlock.class);
-   protected static final int MAX_LEN = 1024;
+   protected static final int MAX_LEN = 10240;
 
    byte[] data = new byte[MAX_LEN];
 

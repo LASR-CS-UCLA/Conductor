@@ -252,6 +252,31 @@ public class DataFragment extends StreamElem implements Message {
       return false;
    }
 
+   /* 
+    * Try to migrate "length" bytes from the end of our object to
+    * the begining of "se".  Return true if this is possible.
+    */
+   public boolean migrateDataTo(StreamElem se, int length) {
+      if (! (se instanceof DataFragment)) {
+         return false;
+      }
+      DataFragment nextFrag = (DataFragment) se;
+// TODO: ensure compatible segmentation before combining
+// TODO: when combining, fix segment ids
+      if ((data == nextFrag.data) && (last == nextFrag.first - 1)) {
+         last -= length;
+         nextFrag.first -= length;
+
+         if ((last < first) || (nextFrag.first <0)) {
+            throw new RuntimeException("This shouldn't happen");
+         }
+
+         return true;
+      } else {
+         return false;
+      }
+   }
+
    public void proceed() {
       StreamElem se = next(Direction.down);
       /* try to merge with a following StreamElem */
