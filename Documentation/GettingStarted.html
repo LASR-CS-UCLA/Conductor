@@ -4,7 +4,7 @@ Getting         started with Conductor
 </title>
 <body>
 <h1>Getting started with Conductor 
-             <font size=1>(Last updated: $Date: 2000/12/23 23:34:55 $)</font> </h1>
+             <font size=1>(Last updated: $Date: 2001/01/26 20:13:31 $)</font> </h1>
 
 <h2>1.  Getting the software</h2>
 
@@ -130,9 +130,10 @@ in your home directory, so you will now have the directory
 <h2>3.  Configuring and Building Conductor</h2>
 
 To configur Conductor, modify the file <code>config.in</code> for your
-system-specific paths.  If you intend to run Conductor from the source
-directory, you may also need to edit the first few lines of the Conductor
-script (which are automatically modified during installation).
+system-specific paths.  Also, adjust <code>lib/config.h</code> according
+to the facilities in your system.  If you intend to run Conductor from the 
+source directory, you may also need to edit the first few lines of the 
+Conductor script (which are automatically modified during installation).
 <p>
 The easiest way to build Conductor is to us the <kbd>BuildAll</kbd>
 script in the top level directory.  The <code>BuildAll</code> command 

@@ -1,3 +1,5 @@
+#include "config.h"
+
 #include <netdb.h>
 #include <netinet/in.h>
 #include <pwd.h>
@@ -5,6 +7,12 @@
 #define __USE_XOPEN
 #include <unistd.h>
 #include "FMG_Conductor_util_ExternalInfo.h"
+
+#include "md5crypt.h"
+
+#if defined(HAVE_SHADOW_PASSWORDS)
+#include <shadow.h>
+#endif
 
 /*
  * Class:     FMG_Conductor_util_ExternalInfo
@@ -55,6 +63,54 @@ JNIEXPORT jstring JNICALL Java_FMG_Conductor_util_ExternalInfo_getUserHomedir
    return env->NewStringUTF(entry->pw_dir);
 }
 
+char * getEncryptedPassword(const char * username) {
+#if defined(HAVE_SHADOW_PASSWORDS)
+
+   // lookup the entry in the shadow file
+   struct spwd * entry = getspnam(username);
+
+   if (entry != NULL) {
+      return entry->sp_pwdp;
+   } else {
+      return NULL;
+   }
+
+#else /* defined(HAVE_SHADOW_PASSWORDS) */
+
+   // lookup the entry
+   struct passwd * entry = getpwnam(username);
+
+   if (entry != NULL) {
+      // get the encrypted password
+      return entry->pw_passwd;
+   } else {
+      return NULL;
+   }
+
+#endif
+}
+
+int validatePassword(const char *candidate_password, 
+                     const char *encrypted_password) {
+   char * encrypted_candidate;
+
+#if defined(HAVE_MD5_PASSWORDS)
+   if (is_md5_salt(encrypted_password)) {
+      encrypted_candidate = md5_crypt(candidate_password, encrypted_password);
+      return (strcmp(encrypted_candidate, encrypted_password)==0);
+   }
+#endif
+
+   // encrypt candidate password
+   char salt[3];
+   salt[0] = encrypted_password[0];
+   salt[1] = encrypted_password[1];
+   salt[2] = '\0';
+   encrypted_candidate = crypt(candidate_password, salt);
+
+   return (strcmp(encrypted_candidate, encrypted_password)==0);
+}
+
 /*
  * Class:     FMG_Conductor_util_ExternalInfo
  * Method:    verifyPassword
@@ -65,33 +121,26 @@ JNIEXPORT jboolean JNICALL Java_FMG_Conductor_util_ExternalInfo_verifyPassword
    // convert username String to char*
    const char *name = env->GetStringUTFChars(username, 0);
 
-   // lookup the entry
-   struct passwd * entry = getpwnam(name);
-   if (entry == NULL) {
+   // get the user's password from the system
+   char * encrypted_password = getEncryptedPassword(name);
+   if (encrypted_password == NULL) {
       return JNI_FALSE;  // no such user!!!
    }
-
-   // get the encrypted password
-   char * encrypted_passwd = entry->pw_passwd;
 
    // tell VM I no longer need username
    env->ReleaseStringUTFChars(username, name);
 
    // convert password String to char*
-   const char *candidate_passwd = env->GetStringUTFChars(password, 0);
+   const char *candidate_password = env->GetStringUTFChars(password, 0);
 
-   // encrypt candidate password
-   char salt[3];
-   salt[0] = encrypted_passwd[0];
-   salt[1] = encrypted_passwd[1];
-   salt[2] = '\0';
-   char * candidate_encrypted_passwd = crypt(candidate_passwd, salt);
+   // test the candidate password against the previously encrypted password
+   int matches = validatePassword(candidate_password, encrypted_password);
 
    // tell VM I no longer need password
-   env->ReleaseStringUTFChars(password, candidate_passwd);
+   env->ReleaseStringUTFChars(password, candidate_password);
 
    // do the two encrypted passowrds match?
-   if (strcmp(candidate_encrypted_passwd, encrypted_passwd)==0) {
+   if (matches) {
       return JNI_TRUE;
    } else {
       return JNI_FALSE;

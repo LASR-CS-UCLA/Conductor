@@ -4,7 +4,7 @@ package FMG.Conductor.util;
  * Obtain system information or other information external to Conductor.
  *
  * @author Mark Yarvis (yarvis@fmg.c.sucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 
 public class ExternalInfo {
@@ -15,6 +15,7 @@ public class ExternalInfo {
    static {
       System.loadLibrary("condutil");
       System.loadLibrary("crypt");
+      System.loadLibrary("crypto");
    }
 
    /**

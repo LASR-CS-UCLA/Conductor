@@ -11,10 +11,11 @@ INCLUDES = -I$(PROJECT_DIR)/java_home/include/ \
 UTIL_OBJS = FMG_Conductor_util_Measure.o \
             FMG_Conductor_util_ExternalInfo.o \
             FMG_Conductor_util_StorageAccess.o \
+            md5crypt.o \
 
 NET_OBJS = FMG_Conductor_net_SocketOps.o
 
-EXT_OBJS = FMG_ConductorExt_adaptors_tools_RegEx.o \
+EXT_OBJS = FMG_ConductorExt_adaptors_tools_RegEx.o
 
 $(UTIL_OBJS): $(PROJECT_DIR)/java_home
 $(NET_OBJS): $(PROJECT_DIR)/java_home
