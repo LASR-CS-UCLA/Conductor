@@ -16,7 +16,7 @@ public class HttpPrioritizer extends HttpResponseAdaptor {
                                                    String contentEncoding) 
                                                throws AsyncEventException {
       writeHeaders();
-      priorityWriter.setPriority(contentLength);
+      priorityWriter.setPriority(-contentLength);
       priorityWriter.writeData(contentLength);
    }
 }

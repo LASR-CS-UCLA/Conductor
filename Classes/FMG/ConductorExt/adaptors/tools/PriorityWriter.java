@@ -105,7 +105,7 @@ public class PriorityWriter {
          synchronized (schedLock) {
             for (int i=waitList.size() - 1; i>=0; i--) {
                PriorityWriter other = (PriorityWriter) waitList.elementAt(i);
-               if ((newJob == null) || (newJob.priority > other.priority)) {
+               if ((newJob == null) || (newJob.priority < other.priority)) {
                   newJob = other;
                }
             }
