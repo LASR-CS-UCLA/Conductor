@@ -83,12 +83,18 @@ public class NodeID {
    }
 
    public boolean equals(Object o) {
-      if ((o!=null) && (o instanceof NodeID)) {
+      if (o==null) {
+         return false;
+      }
+
+      if (o instanceof NodeID) {
          NodeID other = (NodeID) o;
          return ((address[0] == other.address[0]) && 
                  (address[1] == other.address[1]) &&
                  (address[2] == other.address[2]) &&
                  (address[3] == other.address[3]));
+      } else if (o instanceof InetAddress) {
+         return getAddress().equals(o);
       } else {
          return false;
       }
