@@ -12,7 +12,7 @@ import FMG.Conductor.util.*;
  * for a particular node.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 
 public class CertRequest extends Recyclable{
@@ -80,9 +80,10 @@ public class CertRequest extends Recyclable{
      *                                stream.
      */
     public void readSelf(DataInputStream is) throws IOException{
-	node = is.readLine();
-        keyType = is.readLine();
-        signType = is.readLine();
+	BufferedReader br = new BufferedReader(new InputStreamReader(is));
+	node = br.readLine();
+        keyType = br.readLine();
+        signType = br.readLine();
     }
 
     /**
