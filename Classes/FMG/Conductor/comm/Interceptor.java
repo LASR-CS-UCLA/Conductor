@@ -4,6 +4,7 @@ import java.net.*;
 import java.io.*;
 import FMG.Conductor.net.*;
 import FMG.Conductor.planning.*;
+import FMG.Conductor.planning.messages.RootStartup;
 
 public class Interceptor extends Thread {
    ServerSocket server;
@@ -22,13 +23,14 @@ public class Interceptor extends Thread {
       while (true) {
          try {
             Socket s = server.accept();
+            PathID id = new PathID();
 System.out.println("Intercepted a connection for " +
                    SocketControl.getLocalAddress(s) + " " +
                    SocketControl.getLocalPort(s));
-            Path p = new Path(new PathID(), InetAddress.getLocalHost(),
+            Path p = new Path(id, InetAddress.getLocalHost(),
                               SocketControl.getLocalAddress(s), 
                               SocketControl.getLocalPort(s));
-            p.setRoot();
+            p.handleMessage(new RootStartup(id));
          } catch (IOException e) {
             System.out.println("interceptor accept failed: " + e);
          }
