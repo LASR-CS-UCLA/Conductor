@@ -9,7 +9,7 @@ import FMG.Conductor.util.*;
  * that can be read and written via a BasicMessage{In/Out}putStream and
  * stored in various message queues.
  * <p>
- * <b>Important:<b> Note that it is the implementer's responsibility to 
+ * <b>Important:</b> Note that it is the implementer's responsibility to 
  * ensure that <code>sendSelf()</code> and <code>receiveSelf()</code> are 
  * completely symmetric.  In particular, a call to <code>receiveSelf()</code>
  * must read the same number of bytes that were written in the call to 

@@ -133,7 +133,7 @@ public abstract class Planner {
     * This method is called by the Path object once all planning
     * information has been received.  The planner should generate and
     * return a plan based on the preceeding calls to <code>addInfo()</code>.
-    * return A PlanDistro object containing our new plan.
+    * @return A PlanDistro object containing our new plan.
     */
    public abstract PlanDistro formulatePlan();
 }

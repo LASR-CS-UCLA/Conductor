@@ -22,7 +22,7 @@ import FMG.Conductor.Conductor;
  * list of fully-qualified adaptor class names.  Lines in the second
  * section begin with a minus ('-') and indicate the adpators to deploy
  * in the downstream direction.  The format is the same as the first
- * section.  There <b>MUST<b> be the same number of lines in the first
+ * section.  There <b>MUST</b> be the same number of lines in the first
  * and second sections.
  * <p>
  * Each time planning occurs, the StaticPlanner instance keeps track of the
@@ -148,7 +148,7 @@ public class StaticPlanner extends Planner {
     * connection.  It builds a plan as it goes, assigining adaptors
     * designated in upConfig and downConfig to the given node.  
     * <p>
-    * <b>Note,<b> this class currently assumes that this method will be 
+    * <b>Note,</b> this class currently assumes that this method will be 
     * called with node information in order.  I.e., the first call will be 
     * for the first node and the last call will be for the last node.  This
     * assumption will not hold forever.  It is possible to put the nodes

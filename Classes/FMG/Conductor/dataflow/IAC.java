@@ -82,6 +82,9 @@ public class IAC {
     * If no such value has yet been recorded, wait for it to be recorded.
     * @param key The key used to store the desired object.
     * @return The object stored under the desired key.
+    * @exception java.lang.InterruptedException if the thread is interrupted
+    *                                           while blocked waiting on a 
+    *                                           particular key.
     */
    public synchronized Object waitFor(String key) throws InterruptedException {
       while (true) {

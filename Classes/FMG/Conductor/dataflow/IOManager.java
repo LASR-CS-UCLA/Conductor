@@ -191,7 +191,7 @@ System.out.println("Connection failed, triggering planning");
       if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
          Debug.println("IOManager(" + dir + "): going away");
       }
-      removeStramIAC(connID);
+      IAC.removeStreamIAC(connID);
       removeFromList(connID, dir);
    }
 
