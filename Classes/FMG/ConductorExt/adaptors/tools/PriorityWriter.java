@@ -18,7 +18,7 @@ import FMG.Conductor.dataflow.*;
  * is global per node.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $      
+ * @version $Revision: 1.10 $      
  */
 
 public class PriorityWriter {
@@ -34,6 +34,7 @@ public class PriorityWriter {
    protected int winSize;
 
    protected long lowerPriStartDelay = 0;
+   protected int delayPriorityMargin = 0;
 
    protected static class PrioritySync {
       protected Vector waitList = new Vector();
@@ -144,7 +145,8 @@ public class PriorityWriter {
                                            lastJob.lowerPriStartDelay;
                   if (newDelayTime > delayUntilTime) {
                      delayUntilTime = newDelayTime;
-                     delayPriority = lastJob.priority;
+                     delayPriority = lastJob.priority - 
+                                           lastJob.delayPriorityMargin;
                   }
                }
                lastJob = newJob;
@@ -163,14 +165,21 @@ public class PriorityWriter {
    }
 
    public PriorityWriter(AdaptorWindow window, int priority, IAC iac) {
-      this(window, priority, 0, iac);
+      this(window, priority, 0, 0, iac);
    }
 
    public PriorityWriter(AdaptorWindow window, int priority, 
                          long lowerPriStartDelay, IAC iac) {
+      this(window, priority, lowerPriStartDelay, 0, iac);
+   }
+
+   public PriorityWriter(AdaptorWindow window, int priority,
+                         long lowerPriStartDelay, int delayPriorityMargin,
+                         IAC iac) {
       this.window = window;
       this.priority = priority;
       this.lowerPriStartDelay = lowerPriStartDelay;
+      this.delayPriorityMargin = delayPriorityMargin;
 
       sync = getSync(iac);
    }
