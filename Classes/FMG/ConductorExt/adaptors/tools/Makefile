@@ -3,6 +3,7 @@ SUBDIRS =
 TARGETS = \
           WindowInputStream.class \
           WindowOutputStream.class \
+          Base64InputStream.class \
 
 PROJECT_DIR=../../../../..
 
