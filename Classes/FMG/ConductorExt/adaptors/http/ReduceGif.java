@@ -10,6 +10,7 @@ import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.*;
 
 import FMG.ConductorExt.adaptors.tools.*;
+import FMG.ConductorExt.adaptors.tools.image.*;
 
 /**
  * This adaptor reduces the quality of GIF images in an HTTP stream.
@@ -18,7 +19,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
  * @author Kevin Eustice (kfe@fmg.cs.ucla.edu)
- * @version  $Revision: 1.4 $
+ * @version  $Revision: 1.5 $
  */
 
 public class ReduceGif extends HttpResponseAdaptor {

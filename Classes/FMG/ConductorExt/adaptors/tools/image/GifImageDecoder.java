@@ -1,4 +1,4 @@
-package FMG.ConductorExt.adaptors.http;
+package FMG.ConductorExt.adaptors.tools.image;
 
 import java.io.*;
 import java.awt.*;

@@ -11,8 +11,6 @@ TARGETS = \
           LowsrcDetector.class \
           HttpPrioritizer.class \
 	  ReduceGif.class \
-	  GIFEncoder.class \
-	  GifImageDecoder.class \
           URLIdentifier.class \
           ImageSizeCache.class \
           CompressText.class \
