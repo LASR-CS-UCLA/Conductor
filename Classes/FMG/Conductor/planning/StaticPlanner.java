@@ -68,7 +68,7 @@ import FMG.Conductor.Conductor;
  * user-friendly.  Use it at your own risk.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  */
 
 public class StaticPlanner extends Planner {
@@ -86,7 +86,8 @@ public class StaticPlanner extends Planner {
 
    /** The name of the configuration file for this class. */
    private static final String DEFAULT_CONFIG_FILE = 
-           Conductor.getProperty("StaticPlanner.ConfigFile", "./adaptors.cfg");
+                    Conductor.getFilenameProperty("StaticPlanner.ConfigFile", 
+                                                  "./adaptors.cfg");
 
    /** 
     * Indicates whether or not all nodes should be included in the plan.  
@@ -165,23 +166,6 @@ public class StaticPlanner extends Planner {
    }
 
    /**
-    * Break a string into whitespace delimited tokens.
-    * @param s The string to tokenize.
-    * @return An array of strings that are the tokens from the input string.
-    */
-   private static String[] tokenizeString(String s) {
-      StringTokenizer st = new StringTokenizer(s," \t\n\r", false);
-      String[] tokens = new String[st.countTokens()];
-      int i = 0;
-
-      while (st.hasMoreTokens()) {
-         tokens[i++] = st.nextToken();
-      }
-
-      return tokens;
-   }
-
-   /**
     * Read a list of adaptors from a line in the configuration file and
     * digest it into a set of strings, one for each adaptor class name.  
     * Note that the leading plus or minus has already been read.  This 
@@ -197,7 +181,7 @@ public class StaticPlanner extends Planner {
     */
    private static void readAdaptorsForNode(BufferedReader config, Vector list) 
                                                         throws IOException {
-      list.addElement(tokenizeString(config.readLine()));
+      list.addElement(StringOps.tokenizeString(config.readLine()));
    }
 
    /**
@@ -264,7 +248,7 @@ public class StaticPlanner extends Planner {
             if (adaptorList == null) {
                break;
             }
-            config.upConfig.addElement(tokenizeString(adaptorList));
+            config.upConfig.addElement(StringOps.tokenizeString(adaptorList));
          }
 
          for (int i = 0; true; i++) {
@@ -272,7 +256,7 @@ public class StaticPlanner extends Planner {
             if (adaptorList == null) {
                break;
             }
-            config.downConfig.addElement(tokenizeString(adaptorList));
+            config.downConfig.addElement(StringOps.tokenizeString(adaptorList));
          }
 
          return config;
@@ -308,28 +292,6 @@ public class StaticPlanner extends Planner {
    }
 
    /**
-    * Perform substring substitutions in a string.
-    * @param s The string to operation on.
-    * @param oldSubStr The substring to be replaced.
-    * @param newSubStr The substring to replace oldSubStr with.
-    * @return A new String object with all instances of oldSubStr replaced 
-    * by newSubStr.
-    */
-   private String stringSubstitute(String s, String oldSubStr, 
-                                   String newSubStr) {
-      int index = s.indexOf(oldSubStr);
-
-      if (index == -1) {
-         return s;
-      } else {
-         String updated = s.substring(0, index) + newSubStr + 
-                          s.substring(index + oldSubStr.length(), s.length());
-         // call recursively in case oldSubStr occurs more than once
-         return stringSubstitute(updated, oldSubStr, newSubStr);
-      }
-   }
-
-   /**
     * Get a configuration for a particular connection.  The right configuration
     * is based on the PlanningInfo message from the client node and the
     * destination port number.  The configuration is obtained from
@@ -350,7 +312,7 @@ public class StaticPlanner extends Planner {
 
          if (fileName != null) {
             // substitute port number of ${PORT} appers in filename
-            fileName = stringSubstitute(fileName, "${PORT}", "" + destPort);
+            fileName = StringOps.replace(fileName, "${PORT}", "" + destPort);
             return getConfigFromFile(fileName);
          }
 
@@ -363,8 +325,8 @@ public class StaticPlanner extends Planner {
          }
 
          // look for port number based property
-         fileName = Conductor.getProperty("StaticPlanner.ConfigFile." + 
-                                          destPort);
+         fileName = Conductor.getFilenameProperty("StaticPlanner.ConfigFile." + 
+                                                  destPort, null);
          if (fileName != null) {
             config = getConfigFromFile(fileName);
          } else {

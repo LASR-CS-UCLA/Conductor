@@ -1,0 +1,12 @@
+export CLASSPATH=\
+/home/conductor/Conductor/JavaClasses:\
+/usr/local/java/lib/classes.zip:\
+/usr/local/FMG/Java/Classes/Cryptix:\
+/usr/local/FMG/Java/Classes/Cryptix/ALG_0-1-1.jar:\
+/usr/local/FMG/Java/Classes/Cryptix/ELGAMAL_0-1-1.jar:\
+/usr/local/FMG/Java/Classes/Cryptix/IJCE_0-1-1.jar:\
+/usr/local/FMG/Java/Classes/Cryptix/PGP26_0-1-1.jar:\
+/usr/local/FMG/Java/Classes/Cryptix/RSA_0-1-1.jar:\
+/usr/local/FMG/Java/Classes/Cryptix/SPT_0-1-1.jar:\
+/usr/local/FMG/Java/Classes/Cryptix/TOOLS_0-1-1.jar:\
+/usr/local/FMG/Java/Classes/Cryptix/OLD_0-2-0.jar

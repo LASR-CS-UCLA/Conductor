@@ -15,7 +15,7 @@ import FMG.Conductor.planning.messages.PlanningInfo;
  * properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public class StaticMonitor extends EnvMonitor {
@@ -23,8 +23,8 @@ public class StaticMonitor extends EnvMonitor {
    static Properties staticInfo = new Properties();
 
    static String STATIC_INFO_FILE = 
-               Conductor.getProperty("StaticMonitor.ConfigFile", 
-                                     "./planning_info.cfg");
+               Conductor.getFilenameProperty("StaticMonitor.ConfigFile", 
+                                             "./planning_info.cfg");
 
    static {
       try {

@@ -5,8 +5,7 @@ import java.util.*;
 import java.net.*;
 
 import FMG.Conductor.dataflow.IOManager;
-import FMG.Conductor.util.Debug;
-import FMG.Conductor.util.Measure;
+import FMG.Conductor.util.*;
 import FMG.Conductor.security.SecurityCoordinator;
 import FMG.Conductor.monitor.EnvMonitor;
 import FMG.Conductor.dataflow.SessionTable;
@@ -28,7 +27,7 @@ import FMG.Conductor.dataflow.comm.*;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.31 $
+ * @version $Revision: 1.32 $
  */
 
 public class Conductor {
@@ -45,6 +44,9 @@ public class Conductor {
     * and sets the variable.  It is assessible through an accessor method.
     */
    private static boolean reliabilityEnabled;
+
+   /** The name of this host. */
+   private static String hostname = null;
 
    /**
     * This is the first function executed when Conductor is started.
@@ -95,6 +97,28 @@ public class Conductor {
       } else {
          return Integer.parseInt(value);
       }
+   }
+
+   /**
+    * Obtain the requested property which represents a filename.  If the
+    * result contains ${HOSTNAME}, this substring is replaced with the
+    * hostname of the local host prior to returning the result.
+    * @param name The name of the desired property
+    * @param defaultValue The default value to use if the property was not 
+    *                     specified.
+    * @return The value of the requested property, or the default value.
+    */
+   public static String getFilenameProperty(String name, String defaultValue) {
+      if (hostname == null) {
+         try {
+            hostname = InetAddress.getLocalHost().getHostName();
+         } catch (UnknownHostException e) {
+            throw new RuntimeException("Unexpected error: " + e);
+         }
+      }
+
+      return StringOps.replace(getProperty(name, defaultValue), 
+                               "${HOSTNAME}", hostname);
    }
 
    /**

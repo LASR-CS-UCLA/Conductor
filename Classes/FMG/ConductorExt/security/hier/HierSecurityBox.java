@@ -32,7 +32,7 @@ import FMG.Conductor.Conductor;
  * the public key algorithm and the signing algorithm;
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 public class HierSecurityBox extends SecurityBox {
@@ -534,28 +534,8 @@ public class HierSecurityBox extends SecurityBox {
      */
     private static String configDirName() {
       // Get the file name from the properties
-      String basename = 
-         Conductor.getProperty("HierSecurityBox.ConfigDir", "./hiersec.cfg");
-
-      int index = basename.indexOf("${HOSTNAME}");
-
-      if (index == -1) {  // ${HOSTNAME} is not present in the name
-         return basename;
-
-      } else {  // ${HOSTNAME} is present in the requested  name
-         try {
-            // Get the name of the local host
-            String hostname = InetAddress.getLocalHost().getHostName();
-
-            // replace ${HOSTNAME} with the host name and return
-            return basename.substring(0, index) + hostname + 
-                   basename.substring(index + 11, basename.length());
-
-         } catch (UnknownHostException e) {
-            throw new RuntimeException("[secbox] Unexpected error: " + e);
-         }
-      }
-
+      return Conductor.getFilenameProperty("HierSecurityBox.ConfigDir", 
+                                           "./hiersec.cfg");
     }
     
     /**

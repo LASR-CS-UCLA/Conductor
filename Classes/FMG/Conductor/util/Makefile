@@ -1,4 +1,5 @@
 TARGETS = IntP.class \
+          StringOps.class \
           Measure.class \
           Timeable.class \
           Timer.class \
