@@ -12,7 +12,10 @@ TARGETS = \
           HttpPrioritizer.class \
 	  ReduceGif.class \
 	  GIFEncoder.class \
-	  GifImageDecoder.class
+	  GifImageDecoder.class \
+          URLIdentifier.class \
+          ImageSizeCache.class \
+
 PROJECT_DIR=../../../../..
 
 include $(PROJECT_DIR)/Classes/Makefile.in

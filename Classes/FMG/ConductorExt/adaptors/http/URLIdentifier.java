@@ -1,0 +1,32 @@
+package FMG.ConductorExt.adaptors.http;
+
+import FMG.Conductor.dataflow.*;
+import FMG.Conductor.util.Debug;
+
+/**
+ * This adaptor determines the URL that has been specified in a request and
+ * stores it into the stream IAC for use by other adaptors.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.1 $
+ */
+
+public class URLIdentifier extends HttpRequestAdaptor {
+
+   public static final String COMM_TAG = "CurrentURL";
+
+   protected IAC iac;
+
+   public URLIdentifier(AdaptorWindow window) {
+      super(window);
+      iac = getStreamIAC();
+   }
+
+   public void handleRequest(String path) {
+      String hostname = header.getHeaderValue("Host");
+
+      iac.store(COMM_TAG, hostname + path, true);
+
+      writeHeaders();
+   }
+}
