@@ -15,6 +15,19 @@ public abstract class SignedEncryptedPlanningMessage extends PlanningMessage {
    protected String sigName = KeyDistroSecurityBox.SIGNATURE_ALGORITHM;
    protected String cipherName = KeyDistroSecurityBox.ENCRYPTION_ALGORITHM;
 
+   // the algs never change, so we're going to create them once
+   Cipher cipherAlg;
+   Signature sigAlg;
+
+   {
+     try {
+         cipherAlg = Cipher.getInstance(cipherName);
+         sigAlg = Signature.getInstance(sigName);
+      } catch (NoSuchAlgorithmException e) {
+         throw new RuntimeException("Unexpected signature failure");
+      }
+   }
+
    // transmitted values
    private byte[] encryptedData;
    private byte[] signature;
@@ -34,23 +47,18 @@ public abstract class SignedEncryptedPlanningMessage extends PlanningMessage {
 
       // encrypt the data
       try {
-         Cipher alg = Cipher.getInstance(cipherName);
-         alg.initEncrypt(encryptKey);
-         encryptedData = alg.crypt(plaintextData, 0, plaintextData.length);
-      } catch (NoSuchAlgorithmException e) {
-         throw new RuntimeException("Unexpected encryption failure");
+         cipherAlg.initEncrypt(encryptKey);
+         encryptedData = cipherAlg.crypt(plaintextData, 0, 
+                                         plaintextData.length);
       } catch (KeyException e) {
          throw new RuntimeException("Unexpected encryption failure");
       }
 
       // sign the data
       try {
-         Signature alg = Signature.getInstance(sigName);
-         alg.initSign(signKey);
-         alg.update(encryptedData, 0, encryptedData.length);
-         signature = alg.sign();
-      } catch (NoSuchAlgorithmException e) {
-         throw new RuntimeException("Unexpected signature failure");
+         sigAlg.initSign(signKey);
+         sigAlg.update(encryptedData, 0, encryptedData.length);
+         signature = sigAlg.sign();
       } catch (InvalidKeyException e) {
          throw new RuntimeException("Unexpected signature failure");
       } catch (SignatureException e) {
@@ -84,14 +92,11 @@ public abstract class SignedEncryptedPlanningMessage extends PlanningMessage {
                                   PublicKey verificationKey) {
       // verify the signature
       try {
-         Signature alg = Signature.getInstance(sigName);
-         alg.initVerify(verificationKey);
-         alg.update(encryptedData);
-         if (! alg.verify(signature)) {
+         sigAlg.initVerify(verificationKey);
+         sigAlg.update(encryptedData);
+         if (! sigAlg.verify(signature)) {
             return false;
          }
-      } catch (NoSuchAlgorithmException e) {
-         throw new RuntimeException("Unexpected signature failure");
       } catch (InvalidKeyException e) {
          throw new RuntimeException("Unexpected signature failure");
       } catch (SignatureException e) {
@@ -100,11 +105,9 @@ public abstract class SignedEncryptedPlanningMessage extends PlanningMessage {
 
       // decrypt the data
       try {
-         Cipher alg = Cipher.getInstance(cipherName);
-         alg.initDecrypt(decryptionKey);
-         plaintextData = alg.crypt(encryptedData, 0, encryptedData.length);
-      } catch (NoSuchAlgorithmException e) {
-         throw new RuntimeException("Unexpected decryption failure");
+         cipherAlg.initDecrypt(decryptionKey);
+         plaintextData = cipherAlg.crypt(encryptedData, 0, 
+                                         encryptedData.length);
       } catch (KeyException e) {
          throw new RuntimeException("Unexpected decryption failure");
       }
