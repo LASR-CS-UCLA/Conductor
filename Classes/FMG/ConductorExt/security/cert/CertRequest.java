@@ -12,13 +12,13 @@ import FMG.Conductor.util.*;
  * for a particular node.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 public class CertRequest extends Recyclable{
 
     /** The identification of the node whose certificate is needed */
-    NodeID      node = new NodeID();
+    String      node;
 
     /** The public key algorithm name to be used by the certificate server */
     String      keyType;
@@ -51,7 +51,7 @@ public class CertRequest extends Recyclable{
      * @param s  what signing algorithm to ask the server to use
      * @return a certificate request ready to send out
      */
-    public static CertRequest make(NodeID id, String k, String s) {
+    public static CertRequest make(String id, String k, String s) {
         CertRequest req = (CertRequest)recycler.getOne();
         req.init(id, k, s);
         return req;
@@ -65,7 +65,7 @@ public class CertRequest extends Recyclable{
      * @return no return value
      */
     public void writeSelf(DataOutputStream os) throws IOException{
-        node.writeSelf(os);
+        os.writeBytes(node+"\n");
         os.writeBytes(keyType+"\n");
         os.writeBytes(signType+"\n");
     }
@@ -80,7 +80,7 @@ public class CertRequest extends Recyclable{
      *                                stream.
      */
     public void readSelf(DataInputStream is) throws IOException{
-        node.readSelf(is);
+	node = is.readLine();
         keyType = is.readLine();
         signType = is.readLine();
     }
@@ -103,10 +103,10 @@ public class CertRequest extends Recyclable{
      *
      * @return no return value.
      */
-    private void init(NodeID id, String k, String s){
-        node.copy(id);
-        keyType  = k;
-        signType = s;
+    private void init(String id, String k, String s){
+	node     = new String(id);
+        keyType  = new String(k);
+        signType = new String(s);
     }
 
 }
