@@ -108,7 +108,7 @@ import FMG.Conductor.dataflow.comm.FastPathIO;
  * TODO: when a path dies, cancel outstanding timer events.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.51 $
+ * @version $Revision: 1.52 $
  */
 
 public class Path extends Job implements Timeable {
@@ -724,6 +724,10 @@ public class Path extends Job implements Timeable {
             if (!sendC(m)) {
                pendingOutC.enqueue(m);
             }
+         } else {
+            // Doesn't really recycle, since setCurrentPlan called retain(),
+            // but if we don't send it, we have to call recycle.
+            m.recycle();
          }
 
          if (Measure.on && ((Measure.mask & Measure.PLANNING) != 0) && 
@@ -734,10 +738,15 @@ public class Path extends Job implements Timeable {
                             " ms", planningDoneTime);
          }
       } else if (m instanceof PathClose) {
-         if ((! isPlannerNode) && (!sendS(m))) {
-            pendingOutS.enqueue(m);
-            return false;
+         if (! isPlannerNode) {
+            if (! sendS(m)) {
+               pendingOutS.enqueue(m);
+               return false;
+            }
+         } else {
+            m.recycle();
          }
+         setCurrentPlan(null);   // release the plan
          session.removePath();
          return true;
       }
@@ -760,10 +769,12 @@ public class Path extends Job implements Timeable {
 
          // install this plan as the new one
          currentPlan = plan;
-         currentPlan.retain();
+         if (currentPlan != null) {
+            currentPlan.retain();
 
-         // notify any waiting threads
-         planSync.notifyAll();
+            // notify any waiting threads
+            planSync.notifyAll();
+         }
       }
    }
 
