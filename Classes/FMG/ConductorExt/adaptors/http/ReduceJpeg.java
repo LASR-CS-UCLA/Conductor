@@ -35,6 +35,18 @@ System.out.println(this + ": Done with content");
    }
 
    protected void handleJpeg(int contentLength) throws AsyncEventException {
+      contentLength = reduceJpegQuality(window, currentPos, contentLength, 
+                                                               (float) 0.2);
+
+      replaceHeaderValue("Content-Length", "" + contentLength);
+
+      writeHeaders();
+      forwardContent(contentLength);
+   }
+
+   static int reduceJpegQuality(AdaptorWindow window, 
+                                DataAccessPointer currentPos, 
+                                int contentLength, float qualityLevel) {
       WindowInputStream is = new WindowInputStream(window, 
                                            currentPos, contentLength);
       WindowOutputStream os = new WindowOutputStream(is);
@@ -48,16 +60,13 @@ System.out.println("Decoding image");
 
 System.out.println("Encoding image (at low quality)");
          JPEGEncodeParam param = JPEGCodec.getDefaultJPEGEncodeParam(image);
-         param.setQuality((float) .2, false);
+         param.setQuality(qualityLevel, false);
          JPEGImageEncoder encoder = JPEGCodec.createJPEGEncoder(os, param);
          encoder.encode(image);
 
-         replaceHeaderValue("Content-Length", "" + os.bytesWritten());
-         writeHeaders();
-
-         os.setSupressFlush(false);
-         os.flush();
          os.close();
+
+         return os.bytesWritten();
       } catch (IOException e) {
          throw new RuntimeException("Case not handled.");
       } catch (ImageFormatException e) {
