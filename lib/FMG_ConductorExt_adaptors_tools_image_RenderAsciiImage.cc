@@ -17,7 +17,7 @@ JNIEXPORT jcharArray JNICALL Java_FMG_ConductorExt_adaptors_tools_image_RenderAs
 (JNIEnv *env, jclass thisClass, jintArray intArray) {
   aa_context *context;
   jcharArray outArray;
-  struct aa_renderparams ascii_parms = { 50, 10, 10, AA_FLOYD_S, 0, 0};
+  struct aa_renderparams *ascii_parms; // = { 50, 10, 10, AA_FLOYD_S, 0, 0};
   struct aa_hardware_params ascii;
   jint *intArrayElems;
   jint length;
@@ -29,6 +29,7 @@ JNIEXPORT jcharArray JNICALL Java_FMG_ConductorExt_adaptors_tools_image_RenderAs
   jboolean isCopy;
   printf("Entered library.\n");  
   memcpy(&ascii,&aa_defparams,sizeof(struct aa_hardware_params));
+  ascii_parms = aa_getrenderparams();
   length = env->GetArrayLength(intArray);
   printf("length is: %d\n",length);  
 
@@ -51,7 +52,7 @@ JNIEXPORT jcharArray JNICALL Java_FMG_ConductorExt_adaptors_tools_image_RenderAs
 
   memcpy(aa_image(context),image,length);
   printf("rendering ascii...\n");  
-  aa_render(context,&ascii_parms,0,0,width,height);
+  aa_render(context,ascii_parms,0,0,width,height);
   printf("rendered.\n");  
   height = aa_scrheight(context)/2;
   width = aa_scrwidth(context)/2;
@@ -63,12 +64,10 @@ JNIEXPORT jcharArray JNICALL Java_FMG_ConductorExt_adaptors_tools_image_RenderAs
     for (int x = 0; x < width; x++) {
       imgarray[ctr++] = context->textbuffer[x + y * width];
     }
-    imgarray[ctr++] = '\n';
   }
 
-  printf("built char array\n");  
-  length = height*(width+1);
-  
+  length = height*width;
+
   outArray = env->NewCharArray(length);
   env->SetCharArrayRegion(outArray,0,length, imgarray);
   return outArray;
