@@ -18,7 +18,7 @@ import FMG.Conductor.util.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.13 $      
+ * @version $Revision: 1.14 $      
  */
 public class Pop3MimeFilter extends Pop3ResponseAdaptor {
 
@@ -59,6 +59,13 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
                   }
                   return;
                }
+            } else if ((preP.getByte(0) == '.') &&   // end of message
+                       ( (preP.getByte(1) == '\n') || 
+                           ((preP.getByte(1) == '\r') && 
+                            (preP.getByte(2) == '\n')) )
+                      ) {
+               isEnd = true;
+               return;
             }
             preP.movePastByte((byte) '\n');
          }
