@@ -6,6 +6,17 @@ import FMG.Conductor.planning.messages.PlanningMessage;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
 
+/**
+ * The SecuritySelector class implements a message used by the 
+ * SecurityCoordinator on each node to specify, to the adjacent node, which 
+ * security model to use.  The security model consists of a string containing
+ * the class name of the desired SecurityBox and the desired arguments (as
+ * is specified in the security configuration file).
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.2 $
+ */
+
 public class SecuritySelector extends PlanningMessage {
 
    /** The recycler used for messages of this type */
@@ -15,7 +26,7 @@ public class SecuritySelector extends PlanningMessage {
    private static int messageID = -1;
 
    /** The class name of the desired security box */
-   public String boxName;
+   public String boxDescription;
    
    /**
     * Register a prototype of this message class with the 
@@ -56,14 +67,14 @@ public class SecuritySelector extends PlanningMessage {
     * Generate a new (or recycled) SecuritySelector message with the appropriate
     * data members initialized.
     * @param connID The id of the connection for which we are planning.
-    * @param boxName The class name of the desired security box
+    * @param boxDescription The class name of the desired security box
     * @return A new (or recycled) and initialized SecuritySelector message.
     */
    public static SecuritySelector getNewMessage(ConnID connID, 
-                                                String boxName) {
+                                                String boxDescription) {
       SecuritySelector m = (SecuritySelector) recycler.getOne();
       m.initMessage(connID);
-      m.boxName = boxName;
+      m.boxDescription = boxDescription;
       return m;
    }
 
@@ -95,7 +106,7 @@ public class SecuritySelector extends PlanningMessage {
       int len = is.readInt();
       byte[] buf = new byte[len];
       is.readFully(buf, 0, len);
-      boxName = new String(buf);
+      boxDescription = new String(buf);
    }
 
    /**
@@ -108,8 +119,8 @@ public class SecuritySelector extends PlanningMessage {
     */
    public void sendSelf(DataOutputStream os) throws IOException {
       super.sendSelf(os);
-      os.writeInt(boxName.length());
-      os.write(boxName.getBytes());
+      os.writeInt(boxDescription.length());
+      os.write(boxDescription.getBytes());
    }
 
    /**

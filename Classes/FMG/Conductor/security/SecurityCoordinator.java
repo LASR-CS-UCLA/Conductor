@@ -30,17 +30,26 @@ import FMG.Conductor.util.Debug;
  * The name of the configuration file for this class is specified in the
  * property "SecurityConfig".  The value for this property can contain
  * the string "${HOSTNAME}" which will be replaced by the name of the actual
- * host.  The configuration file for this class lists the class names of 
- * subclasses of SecurityBox that implement security models acceptable to 
- * the user.  The first listed class name is the default SecurityBox type 
- * for connections initiated by the user.
+ * host.  The configuration file specifies the security models that are 
+ * acceptable to the user.  Each line of the file describes a security
+ * model that is acceptable to the user.  Each escurity model consists of
+ * a class name (which should be a subclass of SecurityBox) followed by an
+ * optional argument (separated by a space).  If present the argument is 
+ * passed to the class at initialization and is intended to specialize 
+ * the actions of that class (for example, the argument might specify a 
+ * signature algorithm to use).  The first line of the configuration file 
+ * specifies the default security model to be used for connections initiated 
+ * by the local user (ie, at the client).  Other nodes involved in the 
+ * connection will use the model specified by the client node so long as that
+ * model appears somewhere in the configuration file.  An exact match must 
+ * occur in both the class name and the argument.
  * <p>
  * TODO: The reliability level for the SecuritySelector is very low.  We
  *       simply expect that if SendSToNet returns true, then it was received.
  *       This should be fixed.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 
 public final class SecurityCoordinator {
@@ -58,11 +67,11 @@ public final class SecurityCoordinator {
    /**
     * The class name of the default security box to use for new connections.
     */
-   private static String defaultBoxName;
+   private static String defaultBoxDescription;
 
    /**
-    * A hashed list of constructors for SecurityBox objects of all allowable 
-    * types.
+    * A hashed list of BoxConstructor objects of all allowable 
+    * types indexed by a box description (from the config file).
     */
    private static Hashtable boxConstructors = new Hashtable();
 
@@ -97,31 +106,32 @@ public final class SecurityCoordinator {
          try {
             BufferedReader config = new BufferedReader(
                                      new FileReader(CONFIG_FILE));
-            for (String name = config.readLine(); name != null; 
-                 name = config.readLine()) {
+            for (String line = config.readLine(); line != null; 
+                 line = config.readLine()) {
                try {
-                  if (! name.startsWith("#")) {  // skip comments
-                     /* Create the constructor and record it for future use */
-                     Class boxClass = Class.forName(name);
-                     boxConstructors.put(name, 
-                                         boxClass.getConstructor(paramTypes));
+                  if (! line.startsWith("#")) {  // skip comments
+                     /* 
+                      * Create a BoxConstructor object and record it for 
+                      * future use.
+                      */
+                     boxConstructors.put(line, new BoxConstructor(line));
 
                      /* Record the first one as the default */
-                     if (defaultBoxName == null) {
-                        defaultBoxName = name;
+                     if (defaultBoxDescription == null) {
+                        defaultBoxDescription = line;
                      }
                   }
                } catch (Exception e) {
-                  Debug.println("Warning: Error loading SecurityBox class (" + 
-                          name + ")");
+                  Debug.println("Warning: Error loading SecurityBox for '" + 
+                                line + "'");
 
                   /* 
                    * If there's no default yet, warn the user.  He thinks
                    * the first one was going to be the default.
                    */
-                  if (defaultBoxName ==  null) {
-                     Debug.println("         " + name + 
-                                   " can't be made default!!!");
+                  if (defaultBoxDescription ==  null) {
+                     Debug.println("         '" + line + 
+                                   "' can't be made default!!!");
                   }
                }
             }
@@ -138,7 +148,7 @@ public final class SecurityCoordinator {
           * If there's no default, then no boxes were found, so disable 
           * security.
           */
-         if (defaultBoxName == null) {
+         if (defaultBoxDescription == null) {
             if (Debug.level > Debug.WARNING) {
                Debug.println("Warning: No security boxes found.  " + 
                              "Security disabled!");
@@ -164,10 +174,11 @@ public final class SecurityCoordinator {
       isPlanner = targetAddr.isLocalNode();
 
       if (isRoot && securityEnabled) {
-         box = createSecurityBox(defaultBoxName);
+         box = createSecurityBox(defaultBoxDescription);
 
          // Try to tell our neighbor what kind of security box to use
-         selector = SecuritySelector.getNewMessage(connID, defaultBoxName);
+         selector = SecuritySelector.getNewMessage(connID, 
+                                                   defaultBoxDescription);
          if (path.sendSToNet(selector)) {
             // Assume it was received sucessfully.
             selector = null;
@@ -220,48 +231,37 @@ public final class SecurityCoordinator {
    }
 
    /**
-    * Create a new security box from the given specifier (a class name).
-    * If this SecurityBox type is among those allowed by the config file,
-    * one is created using the previously created constructor object.
-    * If the specified type of SecurityBox is not allowed, null is returned.
-    * @param boxName A specifier for the type of security box desired 
-    *                (the class name).
+    * Create a new security box from the given specifier (a class name and 
+    * argument).  If this SecurityBox type is among those allowed by the 
+    * config file, one is created using the previously created BoxConstructor 
+    * object.  If the specified type of SecurityBox is not allowed, null is 
+    * returned.
+    * @param boxDescription A specifier for the type of security box desired 
+    *                       (the class name).
     * @return A new Security box of the specified type if this type is allowed
     *         by the user, or null otherwise.
     */
-   private SecurityBox createSecurityBox(String boxName) {
-      try {
-         Object[] args = new Object[1];
-         args[0] = this;
-
-         Constructor constructor = 
-                    (Constructor) boxConstructors.get(boxName);
+   private SecurityBox createSecurityBox(String boxDescription) {
+         BoxConstructor constructor = (BoxConstructor) 
+                                           boxConstructors.get(boxDescription);
          if (constructor == null) {
+            /* Wasn't listed in the config file! */
             return null;
          } else {
-            return (SecurityBox) constructor.newInstance(args);
+            return constructor.newInstance(this);
          }
-
-      } catch (Exception e) {
-         // The constructor failed!
-         if (Debug.level > Debug.WARNING) {
-            Debug.println("Warning: could not instantiate security box: " + 
-                          boxName + " (" + e + ")");
-         }
-         return null;
-      }
    }
 
    /**
-    * Is the specified security box type one of the ones allowed by the
+    * Is the specified security model one of the ones allowed by the
     * user (ie, specified in the config file)?
-    * @param boxName A specifier for the type of security box desired 
-    *                (the class name).
+    * @param boxDescription A specifier for the type of security box desired 
+    *                       (the class name).
     * @return True iff the specified security box type is acceptable to the 
     *         user.
     */
-   private boolean allowedBox(String boxName) {
-      return boxConstructors.containsKey(boxName);
+   private boolean allowedBox(String boxDescription) {
+      return boxConstructors.containsKey(boxDescription);
    }
 
    /**
@@ -282,20 +282,21 @@ public final class SecurityCoordinator {
             if (box == null) {
                // Try to instantiate a new box
 
-               String requestedBoxName = ((SecuritySelector) m).boxName;
+               String requestedBoxDescription = 
+                               ((SecuritySelector) m).boxDescription;
 
                // Is the requested box allowed?
-               if (allowedBox(requestedBoxName)) {
+               if (allowedBox(requestedBoxDescription)) {
                   if (Debug.level > Debug.SECURITY) {
                      Debug.println("Instantiating security box: " + 
-                                   requestedBoxName);
+                                   requestedBoxDescription);
                   }
                   // instantiate the new box
-                  box = createSecurityBox(requestedBoxName);
+                  box = createSecurityBox(requestedBoxDescription);
                } else {
                   if (Debug.level > Debug.WARNING) {
                      Debug.println("Warning: The requested security box (" + 
-                                   requestedBoxName + ") was denied");
+                                   requestedBoxDescription + ") was denied");
                   }
                }
 

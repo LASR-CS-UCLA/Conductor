@@ -15,9 +15,14 @@ import FMG.Conductor.util.Debug;
  * SecurityBox that is desired is loaded by the SecurityCoordinator.
  * Messages as subsequently received from and delivered back to the 
  * SecurityCoordinator.
+ * <p>
+ * Each SecurityBox can be customized by providing a string parameter in
+ * the security configuration file.  This string is passed to the
+ * constructor and can be used to customize the instance of the class.
+ * For instance, the string might specify the signature algorithm to use.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  *
  * @see FMG.Conductor.security.SecurityCoordinator
  */
@@ -30,12 +35,14 @@ public abstract class SecurityBox {
    /**
     * Create a new security box.
     * @param coordinator Our security coordinator.
+    * @param param A customization paramater taken from the security 
+    *              configuration file.
     */
-   public SecurityBox(SecurityCoordinator coordinator) {
+   public SecurityBox(SecurityCoordinator coordinator, String param) {
       this.coordinator = coordinator;
       if (Debug.level > Debug.SECURITY) {
          Debug.println("Security box " + this.getClass().getName() + 
-                       " instantiated");
+                       " instantiated with parameter " + param);
       }
    }
 

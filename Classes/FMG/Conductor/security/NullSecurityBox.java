@@ -7,9 +7,12 @@ import FMG.Conductor.util.Debug;
  * The NullSecurityBox is an security box implementation that provides
  * no actual security.  All incoming and outoing messages are passed
  * along unmodified.
+ * <p>
+ * The parameter that can be used to customize some security boxes has no
+ * affect on teh NullSecurityBox.
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 public class NullSecurityBox extends SecurityBox {
@@ -17,9 +20,11 @@ public class NullSecurityBox extends SecurityBox {
    /**
     * Create a new null security box object.
     * @param coordinator The coordinator for this object.
+    * @param param The parameter specified by the user in the config file
+    *              used to customize this instance of the class.
     */
-   public NullSecurityBox(SecurityCoordinator coordinator) {
-      super(coordinator);
+   public NullSecurityBox(SecurityCoordinator coordinator, String param) {
+      super(coordinator, param);
    }
 
    /**
