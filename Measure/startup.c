@@ -55,7 +55,7 @@ main(int argc, char *argv[]) {
    printf("Connect started at %ld.%06ld\n", start.tv_sec, start.tv_usec);
    printf("Connect took %ld usec\n", splitTime);
 
-   sleep(5);
+   sleep(2);
 
    close(s);
 }
