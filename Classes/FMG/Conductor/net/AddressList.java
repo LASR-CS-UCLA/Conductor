@@ -37,7 +37,7 @@ import java.io.*;
  * order, but be consistant.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 public class AddressList {
 
@@ -192,6 +192,43 @@ public class AddressList {
    }
 
    /**
+    * Remove any comments and leading or trailing whitespace from a string.
+    * Comments begin with a # and terminate at the end of the line.
+    * @param s The input string.
+    * @return The input string with commentds and leading and trailing 
+    *         whitespace removed.
+    */
+   protected String removeCommentsAndWhitespace(s) {
+      // remove comments
+      int commentStart = s.indexOf('#');
+      if (commentStart != -1) {
+         s = s.substring(0, commentStart);
+      }
+
+      // no whitespace is here
+      if (s.indexOf(' ') == -1) {
+         return s;
+      }
+
+      // remove leading and trailing whitespace
+      int startPos;
+      int endPos;
+      for (startPos = 0; ; startPos++) {
+         char c = s.charAt(startPos);
+         if ((c!=' ') && (c!='\t')) {
+            break;
+         }
+      }
+      for (endPos = s.length(); ; endPos--) {
+         char c = s.charAt(endPos-1);
+         if ((c!=' ') && (c!='\t')) {
+            break;
+         }
+      }
+      s = s.substring(startPos, endPos);
+   }
+
+   /**
     * Create an address list from a file.  Open and read the given
     * file.  The file format is described above.
     * @param f The file to read.
@@ -205,10 +242,7 @@ public class AddressList {
             break;
          }
 
-         int commentStart = s.indexOf('#');
-         if (commentStart != -1) {
-            s = s.substring(0, commentStart);
-         }
+         s = removeCommentsAndWhitespace(s);
 
          if (s.length() != 0) {
             addEntry(s);
