@@ -79,8 +79,6 @@ public abstract class HttpAdaptor extends Adaptor {
                               (preP.getByte(1) == '\n')));
       }
       
-// TODO: what happens if someone modifies the data stream?  Shouldn't we
-//       invalidate this (and any other) caches?
       protected byte[] getBytes() {
          if (bytes == null) {
             bytes = new byte[len];
