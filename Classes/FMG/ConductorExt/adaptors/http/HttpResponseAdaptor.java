@@ -4,6 +4,10 @@ import java.util.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.Direction;
 
+// TODO: when AsyncEventException is thrown, either make it possible to 
+//       restart, make it possible to clean up (any pointers that are left 
+//       behind), or clean up automatically
+
 public abstract class HttpResponseAdaptor extends Adaptor {
 
    // valid only after a call to readHeaders() and before a call to 

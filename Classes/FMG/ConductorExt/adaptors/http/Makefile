@@ -2,6 +2,7 @@ SUBDIRS =
 
 TARGETS = \
           HttpResponseAdaptor.class \
+          HttpGifReducer.class \
 
 PROJECT_DIR=../../../..
 
