@@ -200,9 +200,9 @@ System.out.println("Connection failed, triggering planning");
       while (e.hasMoreElements()) {
          IOManager manager = (IOManager) upList.get((ConnID) e.nextElement());
          System.out.println(">>>> " + manager.connID);
-         System.out.print("upstream:   ");
+         System.out.print("downstream flow: ");
          manager.upstreamBoundary.printList();
-         System.out.print("downstream: ");
+         System.out.print("upstream flow:   ");
          manager.upstreamBoundary.printReverseList();
          System.out.println("");
       }
