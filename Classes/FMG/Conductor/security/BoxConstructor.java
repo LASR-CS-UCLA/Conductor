@@ -1,6 +1,7 @@
 package FMG.Conductor.security;
 
 import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
 
 import FMG.Conductor.util.Debug;
 
@@ -10,7 +11,7 @@ import FMG.Conductor.util.Debug;
  * box that implements that model.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 class BoxConstructor {
@@ -76,9 +77,15 @@ class BoxConstructor {
       } catch (Exception e) {
          // The constructor failed!
          if (Debug.on) {
-            Debug.println(Debug.WARNING, 
+            Debug.println(Debug.SECURITY, Debug.WARNING, 
                           "Warning: could not instantiate security box: " +
                           className + " (" + e + ")");
+            if (e instanceof InvocationTargetException) {
+               Debug.println(Debug.SECURITY, Debug.WARNING, 
+                             "Exception was: " + 
+                             ((InvocationTargetException) e).
+                                             getTargetException());
+            }
          }
          return null;
       }
