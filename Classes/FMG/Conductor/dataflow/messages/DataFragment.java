@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.comm.IO;
  * This object is fully recyclable to prevent frequent re-allocation.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.26 $
+ * @version $Revision: 1.27 $
  * @see FMG.Conductor.dataflow.messages.DataBlock
  */
 
@@ -351,12 +351,21 @@ public class DataFragment extends StreamElem implements Message {
       /* create a string buffer of approximately the right size */
       StringBuffer sb = new StringBuffer(last - first + 20);
 
-// TODO: add segmenting info
+      // add byte range
       sb.append("DataFragment[");
       sb.append(first);
-      sb.append(",");
+      sb.append(',');
       sb.append(last);
-      sb.append("]");
+
+      // add segmentation info
+      sb.append(':');
+      sb.append((blockSegment ? 'b' : 'i'));
+      if (endOfSegment) {
+         sb.append(':');
+         sb.append(segmentID);
+      }
+
+      sb.append(']');
       int length = length();
       if (length > 0) {
          sb.append("(");
