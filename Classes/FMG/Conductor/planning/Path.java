@@ -106,7 +106,7 @@ import FMG.Conductor.dataflow.comm.FastPathIO;
  * again.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.64 $
+ * @version $Revision: 1.65 $
  */
 
 public class Path extends Job implements Timeable {
@@ -302,7 +302,7 @@ public class Path extends Job implements Timeable {
                                                     targetAddr, targetPort);
 
       // Start thread to process messages
-      ThreadRecycler.startNewJob(this, Thread.MIN_PRIORITY + 1);
+      ThreadRecycler.startNewJob(this, Thread.MAX_PRIORITY - 1);
    }
 
    /**

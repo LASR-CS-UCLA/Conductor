@@ -32,7 +32,7 @@ import FMG.Conductor.dataflow.Session;
  * node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.27 $
+ * @version $Revision: 1.28 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PlanningMessage
@@ -135,7 +135,7 @@ public class PlanComm extends Job {
       input = new PlanningInputStream(s.getInputStream());
 
       /* start input job */
-      ThreadRecycler.startNewJob(this, Thread.MIN_PRIORITY + 1);
+      ThreadRecycler.startNewJob(this, Thread.MAX_PRIORITY - 1);
    }
 
    /**
@@ -188,7 +188,7 @@ public class PlanComm extends Job {
       output = new PlanningOutputStream(s.getOutputStream());
 
       /* start input job */
-      ThreadRecycler.startNewJob(this, Thread.MIN_PRIORITY + 1);
+      ThreadRecycler.startNewJob(this, Thread.MAX_PRIORITY - 1);
    }
 
    /**
