@@ -18,7 +18,7 @@ import FMG.Conductor.util.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.14 $      
+ * @version $Revision: 1.15 $      
  */
 public class Pop3MimeFilter extends Pop3ResponseAdaptor {
 
@@ -28,8 +28,12 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
 
       boolean isEnd;
 
-      public BoundaryFinder(DataAccessPointer currentPos, String target) 
+      private DataAccessPointer endMarker;
+
+      public BoundaryFinder(DataAccessPointer currentPos, String target, 
+                                                 DataAccessPointer endMarker) 
                                                  throws AsyncEventException {
+         this.endMarker = endMarker;
 
          preP = new DataAccessPointer();
          currentPos.insertPointer(preP);
@@ -47,19 +51,21 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
       protected void lookForNext(byte[] target) throws AsyncEventException {
          byte[] buf = new byte[target.length];
          while (true) {
-            if ((preP.getByte(0) == '-') && (preP.getByte(1) == '-')) {
+            if ((preP.getByte(0) == '-') && (preP.getByte(1) == '-') &&
+                (preP.distanceTo(endMarker) >= (target.length + 2)) ) {
                // possible boundary
                preP.getBytes(buf, 0, 2, target.length);
                if (Bytes.areEqual(buf, 0, target, 0, target.length)) {
                   // definate boundary
-                  if ((preP.getByte(target.length + 2) == '-') &&
+                  if ((preP.distanceTo(endMarker) >= target.length + 4) &&
+                      (preP.getByte(target.length + 2) == '-') &&
                       (preP.getByte(target.length + 3) == '-')) {
                      // end boundary
                      isEnd = true;
                   }
                   return;
                }
-            } else if ((preP.getByte(0) == '.') &&   // end of message
+            } else if ((preP.getByte(0) == '.')  &&   // end of message
                        ( (preP.getByte(1) == '\n') || 
                            ((preP.getByte(1) == '\r') && 
                             (preP.getByte(2) == '\n')) )
@@ -204,13 +210,13 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
                        boundaryStr);
       }
       BoundaryFinder nextBound = new BoundaryFinder(header.getPostPointer(), 
-                                                    boundaryStr);
+                                                    boundaryStr, endP);
       BoundaryFinder prevBound;
 
       while (! nextBound.isEnd()) {
          prevBound = nextBound;
          nextBound = new BoundaryFinder(prevBound.getPostPointer(), 
-                                                        boundaryStr);
+                                                        boundaryStr, endP);
 
          Header subHeader = new Header(prevBound.getPostPointer());
          handleMessagePart(subHeader, nextBound.getPrePointer());
