@@ -27,7 +27,7 @@ import FMG.Conductor.dataflow.comm.*;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.38 $
+ * @version $Revision: 1.39 $
  */
 
 public class Conductor {
@@ -211,13 +211,11 @@ public class Conductor {
       System.out.println("Usage:  Conductor [-v] [-m] [-E] [-?] " + 
                          "[-V<module>=<level>]" +
                          "[-L<local-address>] " +
-                         "[-P<propsfile>] [-D<propanme>=<value>] [<port>]");
+                         "[-P<propsfile>] [-D<propanme>=<value>] [<port> ...]");
       System.out.println("");
       System.out.println("Notes:");
-      System.out.println("     <port> is the port number to intercept.");
-      System.out.println("           - must be last on the command line");
-      System.out.println("           - only one port may be specified");
-      System.out.println("           - must be root if port is speficied");
+      System.out.println("     <port> is a port number to intercept.");
+      System.out.println("           - only root can perform interception");
       System.out.println("     -v: verbose mode");
       System.out.println("           - more v's give more verbosity");
       System.out.println("     -V: set the verbosity of a module to the " + 
@@ -264,7 +262,6 @@ public class Conductor {
     * @return No return value.
     */
    private void initialize(String[] args) {
-      int i = 0;
       int debugLevel = 0;
       boolean measure = false;
       boolean isEdgeNode = false;
@@ -272,7 +269,10 @@ public class Conductor {
       readPropertiesFile(getPropsFilename(args));
 
       /* look for options */
-      while ((i < args.length) && args[i].startsWith("-")) {
+      for (int i = 0; i < args.length ; i++) {
+         if (! args[i].startsWith("-")) {   // its an not an option, skip it
+            continue;
+         }
 
          if (args[i].startsWith("-D")) {
             updateProperty(args[i].substring(2, args[i].length()));
@@ -332,8 +332,6 @@ public class Conductor {
                }
             }
          }
-
-         i++;
       }
 
       reliabilityEnabled = getBooleanProperty("ReliabilityEnabled", true);
@@ -382,9 +380,18 @@ public class Conductor {
       ConductorServer.createAndStart();
 
       /* If the user specified one or more ports, start intercepting */
-      while (args.length > i) {
-         Interceptor.createAndStart(Integer.parseInt(args[i]), sessionTable);
-         i++;
+      for (int i = 0; i < args.length ; i++) {
+         if (args[i].startsWith("-")) {   // it's an option, skip it
+            continue;
+         }
+
+         try {
+            Interceptor.createAndStart(Integer.parseInt(args[i]), 
+                                       sessionTable);
+         } catch (NumberFormatException e) {
+            Debug.println(Debug.WARNING, "WARNING: unknown port " + args[i] +
+                                         ", not intercepting");
+         }
       }
    }
 

@@ -60,7 +60,7 @@ export PATH=${PATH}:$JAVA_BIN
 
 function usage() {
    echo ""
-   echo "Additional options:"
+   echo "Additional options (must appear before above options):"
    echo "   -jdb      Debug Conductor under jdb"
    echo "   -nice     Runn Conductor with maximum niceness"
    echo "   -strace   Trace Conductor with strace"

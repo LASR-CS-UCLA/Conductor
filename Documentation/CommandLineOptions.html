@@ -2,7 +2,7 @@
 <title>Conductor Command-line Options</title>
 <body>
 <h1>Conductor Command-line Options 
-                <font size=1>(Last updated: $Date: 2000/10/18 22:53:37 $)</font> </h1>
+                <font size=1>(Last updated: $Date: 2000/10/28 17:35:16 $)</font> </h1>
 <h2>1. Usage</h2>
 
 Conductor's usage is as follows:
@@ -25,7 +25,6 @@ port number will be intercepted by Conductor.
 Zero or more port numbers can be specified.  If any port numbers are
 specified, Conductor must be run as <em>root</em>.
 <p>
-Port numbers must occur last (after all options) on the command line.
 
 <h2>3. Conductor options</h2>
 
@@ -85,7 +84,8 @@ Port numbers must occur last (after all options) on the command line.
 <p>
 <h2>4. Meta-options</h2>
 
-The following options control the way in which java is invoked:
+Meta-options control the way in which Java is invoked and must appear before
+any of the normal Conductor options.  The following options are supported:
 
 <p>
 <table width=90% align=center>
