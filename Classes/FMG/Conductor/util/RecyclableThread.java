@@ -1,33 +1,76 @@
 package FMG.Conductor.util;
 
-class RecyclableThread extends Thread {
-   Runnable job;
+/**
+ * The RecyclableThread class is used internally by the ThreadRecycler
+ * to dispatch and execute jobs.  Once created and started, this thread
+ * is always running.  In-between jobs, it is waiting.  When a job arrives,
+ * the job's <code>run()</code> method is executed until it returns.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ *
+ * @see FMG.Conductor.util.ThreadRecycler
+ * @see FMG.Conductor.util.Job
+ */
 
-   synchronized void startJob(Runnable newJob) {
+class RecyclableThread extends Thread {
+   /**
+    * The job that is currently executing.
+    */
+   protected Runnable job;
+
+   /**
+    * Synchronizer for notifying the thread when new work is ready.
+    */
+   private Object sync = new Object();
+
+   /**
+    * Create a new recyclable thread.  This should normally only be called 
+    * by the thread recycler.
+    */
+   RecyclableThread() {
+      super("RecyclableThread(unassigned)");
+   }
+
+   /**
+    * This method causes a waiting thread to start executing the given new job.
+    * @param newJob The job to execute.
+    * @return No return value.
+    */
+   void startJob(Runnable newJob) {
       if (job != null) {
          throw new RuntimeException("Tried to start a new job before " + 
                                     "completion of prior job");
       }
-      job = newJob;
-      if (job instanceof Job) {
-         ((Job) job).setThread(this);
+      synchronized (sync) {
+         job = newJob;
+         if (job instanceof Job) {
+            ((Job) job).setThread(this);
+         }
+         sync.notify();
       }
-      notify();
    }
 
-   public synchronized void run() {
+   /**
+    * Do the actual work cycle here.  Wait for a job.  Run the job.  Wait for
+    * the next job.
+    * @return No return value.
+    */
+   public void run() {
       while (true) {
-         // wait for a new job
-         while (job == null) {
-            try {
-               wait();
-            } catch (InterruptedException e) {}
+         synchronized (sync) {
+            // wait for a new job
+            while (job == null) {
+               try {
+                  sync.wait();
+               } catch (InterruptedException e) {}
+            }
          }
 
          // run new job
          job.run();
 
          // We're done, clear job and recycle self
+         setName("RecyclableThread(unassigned)");
          if (job instanceof Job) {
             ((Job) job).setThread(null);
          }

@@ -9,6 +9,7 @@ public class Timer extends Thread {
 
    Timer() {
       super();
+      setName("Timer");
    }
 
    public static Timer createTimer() {

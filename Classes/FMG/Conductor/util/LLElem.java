@@ -1,16 +1,32 @@
 package FMG.Conductor.util;
 
+/**
+ * This class provides an element for a linked list.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ */
+
 public class LLElem extends Recyclable {
-   /* 
-    * subclasses should only read the next and prev pointers
-    * direct access is provided for efficiency only
+   /**
+    * The handle for the next element in the list.  Subclasses should
+    * only read this variable.  Direct access is provided for efficiency 
+    * only.
     */
    protected LLElem next;
+
+   /**
+    * The handle for the previous element in the list.  Subclasses should
+    * only read this variable.  Direct access is provided for efficiency 
+    * only.
+    */
    protected LLElem prev;
 
-   private static Recycler recycler = new Recycler(LLElem.class);
-
-   /* insert newElem (or list containing newElem) after self */
+   /**
+    * Insert a LLElem after this object.  If the element being inserted
+    * is part of a list, the entire list is inserted after this object.
+    * @param newElem The element (or an element in the list) to insert.
+    * @return No return value.
+    */
    public void insertAfter(LLElem newElem) {
       /* newElem may be a list, find first and last elem */
       LLElem first = newElem;
@@ -31,7 +47,12 @@ public class LLElem extends Recyclable {
       next = first;
    }
 
-   /* insert newElem (or list containing newElem) before self */
+   /**
+    * Insert a LLElem before this object.  If the element being inserted
+    * is part of a list, the entire list is inserted before this object.
+    * @param newElem The element (or an element in the list) to insert.
+    * @return No return value.
+    */
    public void insertBefore(LLElem newElem) {
       /* newElem may be a list, find first and last elem */
       LLElem first = newElem;
@@ -51,7 +72,10 @@ public class LLElem extends Recyclable {
       prev = last;
    }
 
-
+   /**
+    * Removes this element from the list it is currently in.
+    * @return No return value.
+    */
    public void removeSelf() {
       if (prev != null) {
          prev.next = next;
@@ -65,6 +89,10 @@ public class LLElem extends Recyclable {
       prev = null;
    }
 
+   /**
+    * Swaps positions between this element and the next element in the list.
+    * @return No return value.
+    */
    public void swapWithNext() {
       LLElem target = next;
 
@@ -89,6 +117,11 @@ public class LLElem extends Recyclable {
       prev = target;
    }
 
+   /**
+    * Swaps positions between this element and the previous element in the 
+    * list.
+    * @return No return value.
+    */
    public void swapWithPrev() {
       LLElem target = prev;
 
@@ -109,6 +142,12 @@ public class LLElem extends Recyclable {
       next = target;
    }
 
+   /**
+    * Prints this list via the Debug object.  Elements are printed in 
+    * reverse order.
+    * @return No return value.
+    * @see FMG.Conductor.util.Debug
+    */
    public void printReverseList() {
       LLElem p = this;
    
@@ -131,6 +170,11 @@ public class LLElem extends Recyclable {
       Debug.println("]");
    }
 
+   /**
+    * Prints this list via the Debug object.
+    * @return No return value.
+    * @see FMG.Conductor.util.Debug
+    */
    public void printList() {
       LLElem p = this;
    

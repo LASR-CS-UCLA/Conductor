@@ -1,13 +1,29 @@
 package FMG.Conductor.util;
-/* a pointer to an integer (ie, a mutable integer object) */
+
+/**
+ * This object provides a pointer to a mutable integer.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ */
 
 public class IntP {
+   /**
+    * The integer value stored.
+    */
    public int val;
 
+   /**
+    * This constructor creates a new integer pointer object.  The value
+    * stored is initially zero.
+    */
    public IntP() {
       val = 0;
    }
 
+   /**
+    * This constructor creates a new integer pointer object.
+    * @param startVal The starting value for this integer.
+    */
    public IntP(int startVal) {
       val = startVal;
    }

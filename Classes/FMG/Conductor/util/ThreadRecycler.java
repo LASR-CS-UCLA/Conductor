@@ -2,35 +2,88 @@ package FMG.Conductor.util;
 
 import java.util.Vector;
 
-public class ThreadRecycler {
+/**
+ * The ThreadRecycler reduces the cost of transient threads by allowing
+ * Thread objects to be reused.  Jobs can be requested to be run by calling
+ * <code>startNewJob()</code>.  Jobs should normally be a sublcass of the 
+ * Job class, but must at least implement Runnable.  If a thread is available, 
+ * the job is allocated to the thread.  Execution begins with the job's 
+ * <code>run()</code> method.  If no thread is available, one is created
+ * and started.  When the job's <code>run()</code> method returns, the
+ * thread moves to a "wait" state and is queued for use by a new job.
+ * <p>
+ * The threads used to execute the supplied jobs are of type RecyclableThread.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ *
+ * @see FMG.Conductor.util.Job
+ * @see FMG.Conductor.util.RecyclableThread
+ */
+
+public final class ThreadRecycler {
+   /**
+    * The list of inactive threads, ready to execute jobs.  They are all of
+    * class RecyclableThread.
+    * @see FMG.Conductor.util.RecyclableThread
+    */
    protected static Vector ready = new Vector();
 
    private static int count = 0;
    private static int tens = 0;
 
+   /**
+    * Lock which protects the ready list.
+    */
+   private static Object lock = new Object();
+
+   /**
+    * Thread recycling is a global affair.  There is no need to create an 
+    * instance of ThreadRecycler.
+    */
    private ThreadRecycler() {
    }
 
+   /**
+    * This method is called to start the execution of a job at normal
+    * priority.  If an available thread exists, it will be used.  Otherwise
+    * a new thread is created.  The method returns immediately, without
+    * waiting for the job to complete.
+    * @param job The job to run.
+    * @return No return value.
+    */
    public static void startNewJob(Runnable job) {
       startNewJob(job, Thread.NORM_PRIORITY);
    }
 
-   public static synchronized void startNewJob(Runnable job, int priority) {
+   /**
+    * This method is called to start the execution of a job at a given
+    * priority.  If an available thread exists, it will be used.  Otherwise
+    * a new thread is created.  The method returns immediately, without
+    * waiting for the job to complete.
+    * @param job The job to run.
+    * @param priority The job's priority (use the priorities in Thread).
+    * @return No return value.
+    * @see java.lang.Thread
+    */
+   public static void startNewJob(Runnable job, int priority) {
       RecyclableThread rthread;
 
-      if (ready.isEmpty()) {
-         if (++count > 9) {
-            count = 0;
-            tens++;
-            if (Debug.level > Debug.RECYCLING) {
-               Debug.println("ThreadRecycler created " + tens + "0 threads");
+      synchronized (lock) {
+         if (ready.isEmpty()) {
+            if (++count > 9) {
+               count = 0;
+               tens++;
+               if (Debug.level > Debug.RECYCLING) {
+                  Debug.println("ThreadRecycler created " + tens + 
+                                "0 threads");
+               }
             }
+            rthread = new RecyclableThread();
+            rthread.start();
+         } else {
+               rthread = (RecyclableThread) ready.firstElement();
+               ready.removeElementAt(0);
          }
-         rthread = new RecyclableThread();
-         rthread.start();
-      } else {
-         rthread = (RecyclableThread) ready.firstElement();
-         ready.removeElementAt(0);
       }
 
       rthread.setPriority(priority);
@@ -38,7 +91,16 @@ public class ThreadRecycler {
       rthread.startJob(job);
    }
 
-   synchronized static void recycle(RecyclableThread rthread) {
-      ready.addElement(rthread);
+   /**
+    * This method places the thread on the list of threads available to
+    * run jobs.  It should only be called by the RecyclableThread when the 
+    * job's run method returns and it is ready to run a new job.
+    * @param rthread The thread that is now ready for a new job.
+    * @return No return value.
+    */
+   static void recycle(RecyclableThread rthread) {
+      synchronized (lock) {
+         ready.addElement(rthread);
+      }
    }
 }
