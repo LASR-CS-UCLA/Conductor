@@ -35,7 +35,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.46 $
+ * @version $Revision: 1.47 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -79,6 +79,8 @@ public class ConductorIO extends IO {
    protected boolean flushNeeded = false;
 
    protected Shutdown prematureShutdownMessage = null;
+
+   protected boolean recoveryMode = false;
 
    /**
     * Create a new ConductorIO object.  Initially, it will not be connected
@@ -226,7 +228,6 @@ public class ConductorIO extends IO {
 
                if (m != null) {
                   if (s!=null) {
-
                      os.writeMessage(m);
                      flushNeeded = true;
                   } else {
@@ -267,7 +268,6 @@ public class ConductorIO extends IO {
             envMonitor.unregisterDatapath(connID, nextNode);
             os.flush();
             closeSocket();
-            waitForSocket(); /* wait to re-establish socket */
          }
       }
    }
@@ -292,8 +292,20 @@ public class ConductorIO extends IO {
 
       Thread currentThread = Thread.currentThread();
 
+      SignalFailure signalFailure = null;
+
       while (true) {   // loop to handle socket failures
          waitForSocket();
+
+         if (signalFailure != null) {
+            Debug.println("**** " + this + ": Initiating recovery!!!!!");
+            // start failure recovery
+            putAMessage(signalFailure);
+            signalFailure = null;
+            recoveryMode = true;
+// TODO: Drop data flowing in this direction until RetransStart is received.
+//       Make sure RetransStart knows where to stop ... or does it matter?
+         }
 
          if (prematureShutdownMessage != null) {
             manager.makeInputIO(this);
@@ -326,7 +338,13 @@ public class ConductorIO extends IO {
                      }
                   }
                }
-               putAMessage(m);
+
+               if (recoveryMode && ((StreamElem) m).isData()) {
+                  // drop data until retransmission starts!
+                  ((Recyclable) m).recycle();
+               } else {
+                  putAMessage(m);
+               }
             }
             if (Debug.on) {
                Debug.println(Debug.DATAFLOW, Debug.MOREINFO, 
@@ -338,12 +356,6 @@ public class ConductorIO extends IO {
                System.err.println("ConductorIO(input): " + e);
                manager.connectionFailed();
                closeSocket();
-
-               if (INITIATE_RECOVERY && Conductor.reliabilityEnabled()) {
-                  Debug.println("**** " + this + ": Initiating recovery!!!!!");
-                  // start failure recovery
-                  putAMessage(SignalFailure.getNewMessage());
-               }
             } else {
                if (Debug.on) {
                   Debug.println(Debug.DATAFLOW, Debug.MOREINFO, 
@@ -354,6 +366,10 @@ public class ConductorIO extends IO {
                closeSocket();
                return;
             }
+         }
+
+         if (INITIATE_RECOVERY && Conductor.reliabilityEnabled()) {
+            signalFailure = SignalFailure.getNewMessage();
          }
       }
    }
@@ -468,6 +484,13 @@ public class ConductorIO extends IO {
          close(Direction.down);
       }
       return false;
+   }
+
+   public boolean handleEventExit(RetransStart rs) {
+      boolean ret = super.handleEventExit(rs);
+      recoveryMode = false;
+
+      return ret;
    }
 
    /**
