@@ -2,14 +2,17 @@
 <title>Writting a Conductor Planner</title>
 <body>
 <h1>Writing a Conductor Planner 
-               <font size=1>(Last updated: $Date: 2000/10/18 22:25:59 $)</font> </h1>
+               <font size=1>(Last updated: $Date: 2000/10/18 22:53:37 $)</font> </h1>
 The <code>StaticPlanner</code> can be replaced with a custom planner.
-The custom planner should be a subclass of <code>Planner</code>.
+The custom planner should be a subclass of 
+<a href=Classes/FMG.Conductor.planning.Planner.html><code>Planner</code></a>.
 Your planner will probably also require additional planning information
 to be passed to the planner.  This information should be transmitted
 in the <var>info</var> class member, which is essentially a hash table.
-You can either use the <code>StaticMonitor</code> or create a subclass of 
-<code>EnvMonitor</code> to cause the required planning information to be 
+You can either use the <a href=StaticMonitor.html>
+<code>StaticMonitor</code></a> or create a subclass of 
+<a href=Classes/FMG.Conductor.monitor.EnvMonitor.html>
+<code>EnvMonitor</code></a> to cause the required planning information to be 
 delivered to your planner.
 <p>
 You can cause Conductor to use your custom planner and custom environment

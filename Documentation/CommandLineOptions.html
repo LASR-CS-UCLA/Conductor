@@ -2,7 +2,7 @@
 <title>Conductor Command-line Options</title>
 <body>
 <h1>Conductor Command-line Options 
-                <font size=1>(Last updated: $Date: 2000/10/18 22:25:58 $)</font> </h1>
+                <font size=1>(Last updated: $Date: 2000/10/18 22:53:37 $)</font> </h1>
 <h2>1. Usage</h2>
 
 Conductor's usage is as follows:
@@ -85,21 +85,9 @@ Port numbers must occur last (after all options) on the command line.
 <p>
 <h2>4. Meta-options</h2>
 
-The following options control java invocation.
-
-To pass arguments to the java runtime, add an addition "-" to the begining
-of the option.  For example, to get verbose garbage collection messages,
-invoke
-<p>
-
-<ul type=none>
-    <li><code>Conductor --verbosegc -vvv</code>
-</ul>
+The following options control the way in which java is invoked:
 
 <p>
-The following options are also available:
-<p>
-
 <table width=90% align=center>
    <tr>
       <th align=left valign=top> -jdb </th>
@@ -118,11 +106,49 @@ The following options are also available:
    </tr>
 </table>
 
-
 <p>
 Care should be taken when combining -jdb, -nice, and/or -strace options.
+<p>
+To pass arguments to the java runtime, add an addition "-" to the begining
+of the option.  For example, to turn off just-in-time compilation, invoke
+<p>
 
-<h2>5. To root or not to root</h2>
-TODO: finish
+<ul type=none>
+    <li><code>Conductor --nojit -vvv</code>
+</ul>
+
+<p>
+
+
+<h2>5. Configuration</h2>
+
+The base for Conductor configuration is the properties file.
+If Conductor is run from the source directory, the name for this file
+is <code>./Conductor.properties</code>.  If Conductor is installed,
+the configuration file is taken from 
+<code><var>$HOME_INSTALL_DIR</var>/Conductor.properties</code> where
+<code><var>$HOME_INSTALL_DIR</var></code> is defined in 
+<code>Makefile.in</code> at install time.  The default configuration file 
+name can be overriden using the <code>-P</code> command-line option as 
+described above.
+<p>
+More information on the Confuration of Conductor can be found 
+<a href=ConductorProperties.html>here</a>.
+
+<h2>6. To root or not to root</h2>
+
+Conductor should normally be run as root.  Root access is required to
+use the IPcept facility, allowing transparent connection interception.
+Root access is also required to set up the kernel firewall, used on
+intermediate nodes to detect Conductor nodes by intercepting UDP messages.
+<p>
+Root access is not required if Conductor is run on a target/server machine.
+However, without root access, Conductor will be unable to masquerade, 
+fooling the application server into believing that the source of the connection
+is the original source.
+<p>
+Sudo can be used to establish root access.
+<p>
+
 </body>
 </html>

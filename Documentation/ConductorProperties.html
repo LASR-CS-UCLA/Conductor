@@ -1,7 +1,7 @@
 <html>
 <title>Conductor Properties</title>
 <body>
-<h1>Conductor Properties  <font size=1>(Last updated: $Date: 2000/10/18 22:25:58 $)</font> </h1>
+<h1>Conductor Properties  <font size=1>(Last updated: $Date: 2000/10/18 22:53:37 $)</font> </h1>
 
 Conductor is configured using the properties file.  By default the name of
 the properties file is Conductor.properties, which should be located in the
@@ -43,25 +43,31 @@ extensible module to use:
    <tr>
       <td>PlannerClass</td>
       <td>string</td>
-      <td>FMG.Conductor.planning.StaticPlanner</td>
+      <td><a href=Classes/FMG.Conductor.planning.StaticPlanner.html>
+          <code>FMG.Conductor.planning.StaticPlanner</code></a></td>
       <td>The class of the planner module to use.  Must be a subclass
-	  of <code>FMG.Conductor.planning.Planner</code>.
+	  of <a href=Classes/FMG.Conductor.planning.Planner.html>
+          <code>FMG.Conductor.planning.Planner</code></a>.
    </tr>
    <tr>
       <td>MonitorClass</td>
       <td>string</td>
-      <td>FMG.Conductor.monitor.DefaultMonitor</td>
+      <td><a href=Classes/FMG.Conductor.monitor.DefaultMonitor.html>
+          <code>FMG.Conductor.monitor.DefaultMonitor</code></a></td>
       <td>The class of the environment monitor to use.  Must be a sub-class of
-	  <code>FMG.Conductor.monitor.EnvMonitor</code>.</td>
+	  <a href=Classes/FMG.Conductor.monitor.EnvMonitor.html>
+          <code>FMG.Conductor.monitor.EnvMonitor</code></a>.</td>
    </tr>
 
    </tr>
    <tr>
       <td>InterfaceClass</td>
       <td>string</td>
-      <td>FMG.Conductor.Interface</td>
+      <td><a href=Classes/FMG.Conductor.Interface.html>
+          <code>FMG.Conductor.Interface</code></a></td>
       <td>The class of the object that runs the interface.  Must be a sub-class
-	  of <code>FMG.Conductor.Interface</code>.
+	  of <a href=Classes/FMG.Conductor.Interface.html>
+          <code>FMG.Conductor.Interface</code></a>.
       <td>
    </tr>
 </table>
@@ -97,14 +103,14 @@ The following properties are used to configure Conductor's behavior:
    <tr>
       <td>DataQueuingLimit</td>
       <td>int</td>
-      <td>Integer.MAX_VALUE</td>
+      <td><code>Integer.MAX_VALUE</code></td>
       <td>The number of data messages that are allowed to queue between
           windows in the data path.</td>
    </tr>
    <tr>
       <td>ThreadCacheLimit</td>
       <td>int</td>
-      <td>Integer.MAX_VALUE</td>
+      <td><code>Integer.MAX_VALUE</code></td>
       <td>The maximum number of running threads that will be cached for
           future use when they exit.  Once the max number of threads is
           cached, subsequent exiting threads are allowed to die.</td>
