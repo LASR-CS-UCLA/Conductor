@@ -11,9 +11,6 @@ RSN:
 	clean up IOManager/IO code
 		- should probably have exactly 2 threads ... always
 
-	Extend recovery
-		Fail the pair of an adaptor that fails
-
 Performance
 
 	Go through the Java performance book and fix as needed

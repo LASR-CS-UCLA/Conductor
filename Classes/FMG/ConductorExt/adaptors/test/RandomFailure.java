@@ -11,7 +11,7 @@ import java.util.Random;
  * a random probability.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 
 public class RandomFailure extends Adaptor {
@@ -24,14 +24,28 @@ public class RandomFailure extends Adaptor {
       super(window, parameter);
 
       if (parameter != null) {
-         try {
-            stdDevs = Double.parseDouble(parameter);
-         } catch (NumberFormatException e) {}
+         for (int spacePos = parameter.indexOf(' ');
+              spacePos != -1;
+              spacePos = parameter.indexOf(' ')) {
+            handleParameter(parameter.substring(0, spacePos));
+            parameter = parameter.substring(spacePos+1, parameter.length());
+         }
+         handleParameter(parameter);
       }
 
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
                        this + " instantiated");
+      }
+   }
+
+   protected void handleParameter(String param) {
+      if (param.equals("do")) {
+      } else if (param.equals("undo")) {
+      } else {
+         try {
+            stdDevs = Double.parseDouble(param);
+         } catch (NumberFormatException e) {}
       }
    }
 
@@ -90,6 +104,34 @@ public class RandomFailure extends Adaptor {
          } catch (AsyncEventException e) {
             throw new RuntimeException("Unexpected exception: " + e);
          }
+      }
+   }
+
+   public static CompositionType compositionType(String parameters) {
+
+      if (parameters == null) {
+         return CompositionType.NONE;
+      }
+
+      while (true) {
+         int spacePos = parameters.indexOf(' ');
+         if (spacePos == -1) {
+            spacePos = parameters.length();
+         }
+
+         String param = parameters.substring(0, spacePos);
+
+         if (param.equals("do")) {
+            return CompositionType.PUSH;
+         } else if (param.equals("undo")) {
+            return CompositionType.POP;
+         }
+
+         if (spacePos == parameters.length()) {
+            return CompositionType.NONE;
+         }
+
+         parameters = parameters.substring(spacePos+1, parameters.length());
       }
    }
 }

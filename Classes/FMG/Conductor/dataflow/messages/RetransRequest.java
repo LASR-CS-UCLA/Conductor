@@ -13,7 +13,7 @@ import FMG.Conductor.net.*;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public class RetransRequest extends StreamElem implements Message {
@@ -174,6 +174,10 @@ public class RetransRequest extends StreamElem implements Message {
             adjustment--;
          } else if (se.isUserLevel()) {
             se.unlink();
+         } else if (se instanceof RebalanceTypes) {
+// MDY: is this the right thing to do?
+            // do nothing ... don't pass!
+            return adjustment;
          } else {
             swap(Direction.up);
          }

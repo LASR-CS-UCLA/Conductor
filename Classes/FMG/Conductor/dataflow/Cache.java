@@ -31,7 +31,6 @@ public class Cache extends Boundary {
          DataFragment df = (DataFragment) cache.firstElement();
 
          if (df.segmentID() <= ackedID) {
-//            System.out.println("Removing: " + df.segmentID());
             df.recycle();
             cache.removeElementAt(0);
          } else {
@@ -66,6 +65,11 @@ public class Cache extends Boundary {
             return retransmitData(lastReceivedSegmentID);
          }
       }
+
+      if (se.isBoundary()) {
+         return 0;
+      }
+
       swap(dir);
       return se.proceed() + next(dir).proceed();
    }
@@ -80,6 +84,10 @@ public class Cache extends Boundary {
       }
 
       RetransStart rs = RetransStart.getNewMessage(lastReceivedSegmentID);
+      if (Debug.on) {
+         Debug.println(Debug.RELIABILITY, Debug.INFO, 
+                       this + " sending " + rs);
+      }
       insert(rs, Direction.down);
       adjustment += rs.proceed();
 

@@ -23,7 +23,7 @@ import FMG.Conductor.util.*;
  *       happens when a connection is partitioned and planning continues.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.21 $
+ * @version $Revision: 1.22 $
  *
  * @see FMG.Conductor.comm.BasicMessageInputStream
  */
@@ -155,6 +155,9 @@ public class PlanDistro extends PlanningMessage {
    /** The version number for this plan */
    public int version;
 
+   /** The identity of the planner */
+   public NodeID planner = new NodeID();
+
    /** The recycler for messages of this message type. */
    private static Recycler recycler = new Recycler(PlanDistro.class);
 
@@ -214,6 +217,16 @@ public class PlanDistro extends PlanningMessage {
    }
 
    /**
+    * Initialize a PlanDistro object.
+    * @param connID The connection id to set for this object.
+    * @return no return value.
+    */
+   protected void initMessage(ConnID connID) {
+      super.initMessage(connID);
+      planner.copy(localhost);
+   }
+
+   /**
     * This method returns a new (or recycled) PlanDistro object initialized
     * from the input stream.
     * @param is The input stream to read the message's data from
@@ -250,6 +263,8 @@ public class PlanDistro extends PlanningMessage {
       }
 
       version = is.readInt();
+
+      planner.readSelf(is);
    }
 
    /**
@@ -276,6 +291,8 @@ public class PlanDistro extends PlanningMessage {
       }
 
       os.writeInt(version);
+
+      planner.writeSelf(os);
    }
 
    /** 
@@ -511,6 +528,31 @@ public class PlanDistro extends PlanningMessage {
       }
 
       return null;
+   }
+
+   /**
+    * Determine how many adaptors were deployed prior to the current one by 
+    * this plan in this direction.  This value is used to provide a unique
+    * "type" for that adaptor, in case it's a paired adaptor.
+    * @param direction The direction of data flow that's of interest.
+    * @return The number of adaptors deployed previously in this direction
+    *         by this plan.
+    */
+   public int numPrevious(Direction direction) {
+      Vector nodes = (direction.isUp() ? upNodes : downNodes);
+
+      int ret = 0;
+
+      int num = nodes.size();
+      for (int i=0; i<num; i++) {
+         if (((NodePlan) nodes.elementAt(i)).node.isLocalNode()) {
+            return ret;
+         } else {
+            ret += ((NodePlan) nodes.elementAt(i)).numAdaptors;
+         }
+      }
+
+      throw new RuntimeException("This shouldn't happen");
    }
 
    /**

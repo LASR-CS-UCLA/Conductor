@@ -23,7 +23,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.40 $
+ * @version $Revision: 1.41 $
  */
 public class RawIO extends IO {
 
@@ -530,6 +530,11 @@ public class RawIO extends IO {
       needsService(upstreamBoundary);
       needsService(downstreamBoundary);
 
+      return false;
+   }
+
+   public boolean handleEventEntry(RetransStart rs) {
+      rs.unlink();
       return false;
    }
 

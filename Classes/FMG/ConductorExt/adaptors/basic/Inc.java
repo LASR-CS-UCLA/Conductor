@@ -66,4 +66,14 @@ public class Inc extends Adaptor {
          }
       }
    }
+
+   public static CompositionType compositionType(String parameters) {
+      if (parameters.equals("do")) {
+         return CompositionType.PUSH;
+      } else if (parameters.equals("undo")) {
+         return CompositionType.POP;
+      } else {
+         return CompositionType.NONE;
+      }
+   }
 }

@@ -2,6 +2,7 @@ package FMG.Conductor.dataflow.messages;
 
 import java.io.*;
 import java.util.*;
+import java.lang.reflect.*;
 
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.comm.RawIO;
@@ -25,7 +26,7 @@ import FMG.Conductor.planning.Path;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.23 $
+ * @version $Revision: 1.24 $
  * @see FMG.Conductor.dataflow.StreamAccessor
  * @see FMG.Conductor.planning.messages.PlanDistro
  */
@@ -45,6 +46,27 @@ public class SwitchPlan extends StreamElem implements Message {
    /** Is this the second leg of the round trip journey? */
    public boolean secondLeg;
 
+   /** The type stack developed so far during deployment */
+   protected StreamTypeStack typeStack = new StreamTypeStack();
+
+   /**
+    * The type stack at the upstream IO object, before the new plan was
+    * delivered.  This field is only used by IO objects.
+    */
+   protected StreamTypeStack oldUpstreamTypeStack = new StreamTypeStack();
+
+   /**
+    * The type stack we're hoping to attain.  This field is only used after 
+    * a node failure and is only valid when useTargetTypeStack is true.
+    */
+   protected StreamTypeStack targetTypeStack = new StreamTypeStack();
+
+   /**
+    * Indicates whether a prior failure is requiring us to alter the plan
+    * so as to attain a target type stack.
+    */
+   protected boolean useTargetTypeStack = false;
+
 
    /** The plan we're switching to */
    protected PlanDistro plan;
@@ -53,18 +75,29 @@ public class SwitchPlan extends StreamElem implements Message {
     * The list of adaptors, specified in the plan, to be installed on this 
     * node. 
     */
-   protected String[] adaptors;
+   protected String[] localAdaptors = null;
 
    /**
     * The number of adaptors already installed on this node.
     */
    protected int installed;
 
+   /**
+    * The number of adaptors intalled before this node.
+    */
+   protected int previouslyInstalled;
+
    /** Used in a kludge to remember the last RawIO object we exited. */
    private RawIO lastRawIO = null;
 
    /** The id assigned to messages of this type */
    private static int messageID = -1;
+
+   /** 
+    * A cache of composition types (push, pop, or none) that have been 
+    * previously determined for adaptor spacs. 
+    */
+   protected static Hashtable compositionTypeCache = new Hashtable();
 
    /**
     * Register a prototype of this message class with BasicMessageInputStream
@@ -113,7 +146,11 @@ public class SwitchPlan extends StreamElem implements Message {
       m.version = version;
       m.secondLeg = false;
       m.plan = null;
-      m.adaptors = null;
+      m.localAdaptors = null;
+      m.useTargetTypeStack = false;
+      m.targetTypeStack.clear();
+      m.typeStack.clear();
+      m.oldUpstreamTypeStack.clear();
       return m;
    }
    
@@ -145,8 +182,17 @@ public class SwitchPlan extends StreamElem implements Message {
       connID.readSelf(is);
       version = is.readInt();
       secondLeg = is.readBoolean();
+      typeStack.readSelf(is);
+      oldUpstreamTypeStack.readSelf(is);
+      useTargetTypeStack = is.readBoolean();
+      if (useTargetTypeStack) {
+         targetTypeStack.readSelf(is);
+      } else {
+         targetTypeStack.clear();
+      }
+
       plan = null;
-      adaptors = null;
+      localAdaptors = null;
    }
 
    /**
@@ -161,6 +207,12 @@ public class SwitchPlan extends StreamElem implements Message {
       connID.writeSelf(os);
       os.writeInt(version);
       os.writeBoolean(secondLeg);
+      typeStack.writeSelf(os);
+      oldUpstreamTypeStack.writeSelf(os);
+      os.writeBoolean(useTargetTypeStack);
+      if (useTargetTypeStack) {
+         targetTypeStack.writeSelf(os);
+      }
    }
 
    /**
@@ -185,9 +237,17 @@ public class SwitchPlan extends StreamElem implements Message {
    private PlanDistro getPlan(Session session) {
       if (plan == null) {
          plan = session.getPath().getPlan(version);
-         adaptors = null;
       }
       return plan;
+   }
+
+   private String[] getLocalAdaptors(Session session) {
+      if (localAdaptors == null) {
+         localAdaptors = getPlan(session).getLocalAdaptors(direction());
+         installed = 0;
+         previouslyInstalled = getPlan(session).numPrevious(direction());
+      }
+      return localAdaptors;
    }
 
    /**
@@ -199,16 +259,80 @@ public class SwitchPlan extends StreamElem implements Message {
     *         install.
     */
    private String getNextAdaptor(Session session) {
-      if (adaptors == null) {
-         adaptors = getPlan(session).getLocalAdaptors(direction());
-         installed = 0;
-      }
+      String[] adaptors = getLocalAdaptors(session);
 
       /*
        * HACK: currently this works because the array is guaranteed to be big
        * enough and has a null element at the end
        */
       return adaptors[installed];
+   }
+
+   /**
+    * Push a new type onto the current type stack.
+    * @param st The new type to push.
+    * @return No return value.
+    */
+   public void typeStackPush(StreamTypeStack.StreamType st) {
+      typeStack.push(st);
+   }
+
+   /**
+    * Pop a type off of the current type stack.
+    * @return No return value.
+    */
+   public void typeStackPop() {
+      typeStack.pop();
+   }
+
+   /**
+    * Copy the current type stack into the object passed as a parameter.
+    * @param sts The target of the copy.
+    * @return No return value.
+    */
+   public void copyTypeStack(StreamTypeStack sts) {
+      sts.copy(typeStack);
+   }
+
+   /**
+    * Determine if the given type stack is equal to the current type stack.
+    * @param sts The stack to test against.
+    * @return True, iff the stacks are the same.
+    */
+   public boolean equalsTypeStack(StreamTypeStack sts) {
+      return sts.equals(typeStack);
+   }
+
+   /**
+    * Set the old upstream type stack to the given stack.
+    * @param sts The source to copy the old type stack from.
+    * @return No return value.
+    */
+   public void setOldUpstreamTypeStack(StreamTypeStack sts) {
+      oldUpstreamTypeStack.copy(sts);
+   }
+
+   /**
+    * Copy the old upstream type stack into the stack given as the parameter.
+    * @param sts The target of the copy.
+    * @return No return value.
+    */
+   public void copyOldUpstreamTypeStack(StreamTypeStack sts) {
+      sts.copy(oldUpstreamTypeStack);
+   }
+
+   /**
+    * Set the target type stack to the one given in the argument.  As adaptor
+    * deployment proceeds from this point, no adaptors will be deployed until
+    * this type is achieved.  We are guaranteed (I think), however, that no
+    * existing adaptors will have to be removed (they will already have been
+    * removed for us by a RebalanceTypes message).
+    * @param sts The type to achieve.
+    * @return No return value.
+    */
+   public void setTargetTypeStack(StreamTypeStack sts) {
+      useTargetTypeStack = true;
+      targetTypeStack.copy(sts);
    }
 
    /**
@@ -221,10 +345,7 @@ public class SwitchPlan extends StreamElem implements Message {
     *         adaptors.
     */
    private boolean isAdaptorComingUp(String targetAdaptor, Session session) {
-      if (adaptors == null) {
-         adaptors = getPlan(session).getLocalAdaptors(direction());
-         installed = 0;
-      }
+      String[] adaptors = getLocalAdaptors(session);
 
       for (int i=installed; adaptors[i]!=null; i++) {
          if (adaptors[i].equals(targetAdaptor)) {
@@ -301,6 +422,42 @@ public class SwitchPlan extends StreamElem implements Message {
    }
 
    /**
+    * Get the composition type that a deployed adaptor would have.  The
+    * argument, an adpator specification, contains the adaptor class name
+    * and the arguments to be used in its deployment.  The adaptor 
+    * specification is used to make a call to compositionType(String) for
+    * the appropriate adaptor class.  If no such method exists, 
+    * <code>CompositionType.NONE</code> is returned.
+    * @param The specification of the adaptor we're interested in.
+    * @return The composition type of the specified adaptor.
+    */
+   protected Adaptor.CompositionType getCompositionType(String adaptorSpec) {
+      Adaptor.CompositionType ret = 
+              (Adaptor.CompositionType) compositionTypeCache.get(adaptorSpec);
+
+      if (ret == null) {
+         try {
+            String className = Adaptor.getNameFromSpec(adaptorSpec);
+            String params = Adaptor.getParamsFromSpec(adaptorSpec);
+
+            Class[] paramTypes = { String.class };
+            Method action = Class.forName(className).
+                                    getMethod("compositionType", paramTypes);
+            Object[] args = { params };
+            ret = (Adaptor.CompositionType) action.invoke(null, args);
+         } catch (Exception e) { }
+
+         if (ret ==  null) {
+            ret = Adaptor.CompositionType.NONE;
+         }
+
+         compositionTypeCache.put(adaptorSpec, ret);
+      }
+
+      return ret;
+   }
+
+   /**
     * Install any adaptors, up to the named adaptor, where this object is 
     * currently located.  This method is normally called from an 
     * AdaptorWindow.  Note that this method changes the boundaries of the
@@ -330,16 +487,46 @@ public class SwitchPlan extends StreamElem implements Message {
                           "In installAdaptors, next adaptor is " + adaptor);
          }
 
-         UpstreamBoundary oldUB = (UpstreamBoundary) next(Direction.up);
+         AdaptorWindow newWindow = null;
 
-         /* create a new pair, and insert it */
-         UpstreamBoundary newUB = new UpstreamBoundary();
-         insert(newUB, Direction.up);
+         if (! useTargetTypeStack) {
+            UpstreamBoundary oldUB = (UpstreamBoundary) next(Direction.up);
 
-         /* create the new adaptor with appropriate bounds */
-         new AdaptorWindow(adaptor, session, oldUB, newUB.pair());
+            /* create a new pair, and insert it */
+            UpstreamBoundary newUB = new UpstreamBoundary();
+            insert(newUB, Direction.up);
+
+            /* create the new adaptor with appropriate bounds */
+            newWindow = new AdaptorWindow(adaptor, session, 
+                                          oldUB, newUB.pair());
+         }
+
+         Adaptor.CompositionType ct = getCompositionType(adaptor);
+
+         if (ct.isPush()) {
+            PlanDistro plan = getPlan(session);
+            typeStack.push(plan.planner, plan.version, 
+                           previouslyInstalled + installed);
+            if (newWindow != null) {
+               newWindow.setTypeStack(typeStack, ct);
+            }
+         } else if (ct.isPop()) {
+            if (newWindow != null) {
+               newWindow.setTypeStack(typeStack, ct);
+            }
+            typeStack.pop();
+         } else {
+            if (newWindow != null) {
+               newWindow.setTypeStack(typeStack, ct);
+            }
+         }
 
          checkOffNextAdaptor();
+
+         if (useTargetTypeStack && targetTypeStack.equals(typeStack)) {
+            // we've reached our goal!
+            useTargetTypeStack = false;
+         }
       }
 
       if (currentAdaptor != null) {
@@ -381,11 +568,20 @@ public class SwitchPlan extends StreamElem implements Message {
     *         second leg (ie, should we continue?).
     */
    public boolean nextLeg() {
+      if (typeStack.size() != 0) {
+         if (Debug.on) {
+            Debug.println(Debug.PLANNING, Debug.WARNING, 
+                          "WARNING: Detected unbalanced adaptor " + 
+                          "composition!!!!");
+         }
+         typeStack.clear();
+      }
+
       if (secondLeg) {
          return false;
       } else {
          secondLeg = true;
-         adaptors = null;
+         localAdaptors = null;
          return true;
       }
    }

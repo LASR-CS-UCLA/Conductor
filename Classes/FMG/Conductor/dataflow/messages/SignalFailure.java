@@ -16,7 +16,7 @@ import FMG.Conductor.net.*;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public class SignalFailure extends StreamElem implements Message {
@@ -193,6 +193,10 @@ public class SignalFailure extends StreamElem implements Message {
 
       // We hit an "end of segment".  Replace self with RetransRequest.
       RetransRequest rr = RetransRequest.getNewMessage(lastFullSegment);
+      if (Debug.on) {
+         Debug.println(Debug.RELIABILITY, Debug.INFO, 
+                       this + " reached segment edge, switching to " + rr);
+      }
       insert(rr, Direction.up);
       unlink();
       return adjustment + rr.proceed();

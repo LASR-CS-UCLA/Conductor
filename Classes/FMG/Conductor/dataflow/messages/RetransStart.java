@@ -13,7 +13,7 @@ import FMG.Conductor.net.*;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 public class RetransStart extends StreamElem implements Message {
@@ -167,8 +167,14 @@ public class RetransStart extends StreamElem implements Message {
          StreamElem se = next(Direction.down);
 
          if (se.isBoundary()) {
-            if (((Boundary) se).lastSegmentID() == lastReceivedSegmentID) {
+            if ((! (se instanceof DataSink)) && 
+                (((Boundary) se).lastSegmentID() == lastReceivedSegmentID)) {
                // retransmission complete!
+               if (Debug.on) {
+                  Debug.println(Debug.RELIABILITY, Debug.INFO,
+                                this + " removing self, " + 
+                                "retransmission complete at boundary " + se);
+               }
                unlink();
                recycle();
                return adjustment;
@@ -192,8 +198,13 @@ public class RetransStart extends StreamElem implements Message {
          } else if (se instanceof SwitchPlan) {
             // don't pass a switch plan
             return adjustment;
+         } else if (se instanceof RetransRequest) {
+            unlink();
+            recycle();
+            return adjustment;
          } else {
             swap(Direction.down);
+//            adjustment+=next(Direction.up).proceed();
          }
       }
    }

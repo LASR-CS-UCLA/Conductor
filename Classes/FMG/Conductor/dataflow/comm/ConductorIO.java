@@ -35,7 +35,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.50 $
+ * @version $Revision: 1.51 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -79,6 +79,10 @@ public class ConductorIO extends IO {
    protected boolean flushNeeded = false;
 
    protected Shutdown prematureShutdownMessage = null;
+
+   protected StreamTypeStack upstreamTypeStack = new StreamTypeStack();
+
+   protected StreamTypeStack downstreamTypeStack = new StreamTypeStack();
 
    protected boolean recoveryMode = false;
 
@@ -126,6 +130,7 @@ public class ConductorIO extends IO {
       ConnectionInit.registerSelf();
       SegmentAck.registerSelf();
       Shutdown.registerSelf();
+      RebalanceTypes.registerSelf();
       SignalFailure.registerSelf();
       RetransRequest.registerSelf();
       RetransStart.registerSelf();
@@ -295,18 +300,8 @@ public class ConductorIO extends IO {
 
       Thread currentThread = Thread.currentThread();
 
-      SignalFailure signalFailure = null;
-
       while (true) {   // loop to handle socket failures
          waitForSocket();
-
-         if (signalFailure != null) {
-            Debug.println("**** " + this + ": Initiating recovery!!!!!");
-            // start failure recovery
-            putAMessage(signalFailure);
-            signalFailure = null;
-            recoveryMode = true;
-         }
 
          if (prematureShutdownMessage != null) {
             manager.makeInputIO(this);
@@ -340,16 +335,7 @@ public class ConductorIO extends IO {
                   }
                }
 
-               if (recoveryMode && ((StreamElem) m).isData()) {
-                  // drop data until retransmission starts!
-                  if (Debug.on) {
-                     Debug.println("ConductorIO(input): dropped data ... " + 
-                                   "waiting for retransmission to start");
-                  }
-                  ((Recyclable) m).recycle();
-               } else {
-                  putAMessage(m);
-               }
+               putAMessage(m);
             }
             if (Debug.on) {
                Debug.println(Debug.DATAFLOW, Debug.MOREINFO, 
@@ -374,7 +360,15 @@ public class ConductorIO extends IO {
          }
 
          if (INITIATE_RECOVERY && Conductor.reliabilityEnabled()) {
-            signalFailure = SignalFailure.getNewMessage();
+            Debug.println("**** " + this + ": Initiating recovery!!!!!");
+            recoveryMode = true;
+            if (Debug.on) {
+               Debug.println(Debug.RELIABILITY, Debug.INFO, 
+                             this + "Inserting DataSink");
+            }
+            downstreamBoundary.putOneOut(
+                     new DataSink(downstreamBoundary.isBetweenSegments(), 
+                                  downstreamBoundary.lastSegmentID()));
          }
       }
    }
@@ -386,8 +380,6 @@ public class ConductorIO extends IO {
     * Next, the socket is either connected or re-connected (in case
     * of re-planning, which can change the node order).
     * <p>
-    * TODO: for re-connection, can we really just close the socket, or
-    * do we have to create a new ConductorIO object?
     *
     * @param sp The SwitchPlan message being handled.
     * @return Always true, indicating that this message needs to be sent 
@@ -395,6 +387,12 @@ public class ConductorIO extends IO {
     */
    public boolean handleEventEntry(SwitchPlan sp) {
       super.handleEventEntry(sp);
+
+      // copy old type into to SwitchPlan
+      sp.setOldUpstreamTypeStack(upstreamTypeStack);
+
+      // set local upstream type from SwitchPlan's current type
+      sp.copyTypeStack(upstreamTypeStack);
 
       NodeID newNextNode = sp.getNextInterface(session);
       try {
@@ -472,7 +470,40 @@ public class ConductorIO extends IO {
       bc.unlink();
       bc.recycle();
       return false;
-   }           
+   }
+
+   public boolean handleEventEntry(RebalanceTypes rt) 
+                                      throws AsyncEventException {
+      super.handleEventEntry(rt);
+      if (Debug.on) {
+         Debug.println(Debug.RELIABILITY, Debug.INFO, 
+                       this + " received " + rt);
+      }
+
+      if (rt.flowDir().isDown()) {
+         // copy local upstream type from requested type
+         rt.copyTargetTypeStack(upstreamTypeStack);
+      } else {
+         // copy local downstream type from requested type
+         rt.copyTargetTypeStack(downstreamTypeStack);
+      }
+
+      return true;
+   }
+
+   public boolean handleEventExit(RebalanceTypes rt) {
+      super.handleEventExit(rt);
+
+      if (rt.flowDir().isUp()) {
+         // copy local upstream type from requested type
+         rt.copyTargetTypeStack(upstreamTypeStack);
+      } else {
+         // copy local downstream type from requested type
+         rt.copyTargetTypeStack(downstreamTypeStack);
+      }
+
+      return true;
+   }
    
    /**
     * Handle the case in which an Shutdown object is leaving this object and
@@ -491,11 +522,94 @@ public class ConductorIO extends IO {
       return false;
    }
 
-   public boolean handleEventExit(RetransStart rs) {
-      boolean ret = super.handleEventExit(rs);
-      recoveryMode = false;
+   public boolean handleEventExit(SwitchPlan sp) {
+      super.handleEventExit(sp);
 
-      return ret;
+      if (recoveryMode) {
+         recoveryMode = false;
+
+         // get the old upstream type stack
+         StreamTypeStack oldUpstreamTypeStack = new StreamTypeStack();
+         sp.copyOldUpstreamTypeStack(oldUpstreamTypeStack);
+
+         // compute the "old" GCT
+         int gctSize = StreamTypeStack.numCommonElements(downstreamTypeStack,
+                                                         oldUpstreamTypeStack);
+         StreamTypeStack oldGCT = new StreamTypeStack();
+         oldGCT.copy(downstreamTypeStack);
+         oldGCT.setSize(gctSize);
+
+         // set up newGCT ... may be altered below
+         StreamTypeStack newGCT = new StreamTypeStack();
+         sp.copyTypeStack(newGCT);
+
+         if (! oldUpstreamTypeStack.equals(oldGCT)) {
+            /*
+             * alter "new" GCT
+             */
+            // remove each "extra" element in the old upstream type from the 
+            // current type
+            int badElements = 
+                    oldUpstreamTypeStack.size() - 
+                    StreamTypeStack.
+                              numCommonElements(oldUpstreamTypeStack, oldGCT);
+            for (int i=0; i<badElements; i++) {
+               StreamTypeStack.StreamType badType = oldUpstreamTypeStack.pop();
+               newGCT.removeType(badType);
+            }
+         }
+
+         if (! sp.equalsTypeStack(newGCT)) {
+            /*
+             * Attain new GCT
+             */
+            // Set the new GCT as a plan target
+            if (Debug.on) {
+               Debug.println(Debug.RELIABILITY, Debug.INFO, 
+                             this + " setting new GCT target in PlanDistro " + 
+                             newGCT);
+            }
+            sp.setTargetTypeStack(newGCT);
+            // Send a retyping message upstream to obtain new GCT
+            try {
+               RebalanceTypes rt = 
+                    RebalanceTypes.getNewMessage(Direction.up, newGCT);
+               if (Debug.on) {
+                  Debug.println(Debug.RELIABILITY, Debug.INFO, 
+                                this + " sending " + rt);
+               }
+               os.writeMessage(rt);
+            } catch (IOException e) {
+               // just another failure ... will be caught
+            }
+         }
+
+         if (! downstreamTypeStack.equals(oldGCT)) {
+            // send retyping message downstream
+            RebalanceTypes rt = 
+                  RebalanceTypes.getNewMessage(Direction.down, oldGCT);
+            if (Debug.on) {
+               Debug.println(Debug.RELIABILITY, Debug.INFO, 
+                             this + " sending " + rt);
+            }
+            putAMessage(rt);
+
+         } else {
+            if (Debug.on) {
+               Debug.println(Debug.RELIABILITY, Debug.INFO, 
+                             this + " sending SignalFailure");
+            }
+            // send SignalFailure downstream
+            putAMessage(SignalFailure.getNewMessage());
+         }
+
+         downstreamTypeStack.copy(newGCT);
+
+      } else {        // if not doing recovery ...
+         sp.copyTypeStack(downstreamTypeStack);
+      }
+
+      return true;
    }
 
    /**

@@ -17,7 +17,7 @@ import FMG.Conductor.dataflow.messages.Shutdown;
  * the StreamAccessor is notified.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  *
  * @see FMG.Conductor.dataflow.Boundary
  */
@@ -290,6 +290,20 @@ public class StreamAccessor {
    }
 
    /**
+    * Handle the case in which a RebalanceTypes message has just been
+    * swapped into this StreamAccessor's portion of the stream.  Note
+    * that this must be defined here in order for the correct method
+    * to be called in a subclass.
+    * @param sd The Shutdown message in question.
+    * @return True iff the event is still present in the stream upon return.
+    *         In this base class, true is always returned.
+    */
+   public boolean handleEventEntry(RebalanceTypes sf)
+                                    throws AsyncEventException {
+      return true;
+   }
+
+   /**
     * Handle the case in which a SignalFailure message has just been
     * swapped into this StreamAccessor's portion of the stream.  Note
     * that this must be defined here in order for the correct method
@@ -312,7 +326,7 @@ public class StreamAccessor {
     * @return True iff the event is still present in the stream upon return.
     *         In this base class, true is always returned.
     */
-   public boolean handleEventEntry(RetransRequest sd)
+   public boolean handleEventEntry(RetransRequest rr)
                                         throws AsyncEventException {
       downstreamBoundary.eraseSegmentation();
       return true;
@@ -372,7 +386,7 @@ public class StreamAccessor {
     *                 implementation.
     */
    public boolean handleEventEntry(SwitchPlan se) throws AsyncEventException {
-      setUpstreamBoundary((UpstreamBoundary) se.next(Direction.down));
+      setUpstreamBoundary((UpstreamBoundary) se.next(Direction.up));
       return true;
    }
 
@@ -441,7 +455,7 @@ public class StreamAccessor {
     * @return True iff the caller should check that the direction of
     *         flow is not closed before swappin the message past the boundary.
     */
-   public boolean handleEventExit(RetransRequest sd) {
+   public boolean handleEventExit(RetransRequest rr) {
       upstreamBoundary.eraseSegmentation();
       return false;
    }
@@ -459,7 +473,19 @@ public class StreamAccessor {
    }
 
    /**
-    * Handle the case in which a FailurOccurred message is about to be
+    * Handle the case in which a RebalanceTypes message is about to be
+    * swapped out of the window.  Note that this method must be defined
+    * here in order for the correct method to be called in a subclass.
+    * @param sd The FailurOccurred message in question.
+    * @return True iff the caller should check that the direction of
+    *         flow is not closed before swappin the message past the boundary.
+    */
+   public boolean handleEventExit(RebalanceTypes sd) {
+      return false;
+   }
+
+   /**
+    * Handle the case in which a SignalFailure message is about to be
     * swapped out of the window.  Note that this method must be defined
     * here in order for the correct method to be called in a subclass.
     * @param sd The FailurOccurred message in question.
@@ -518,4 +544,5 @@ public class StreamAccessor {
       downstreamBoundary.setNewQueuingLimit(se.getQueuingLimit());
       return true;
    }
+
 }

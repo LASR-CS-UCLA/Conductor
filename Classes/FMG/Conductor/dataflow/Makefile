@@ -23,6 +23,7 @@ TARGETS = \
           Adaptor.class \
           IOManager.class \
           IAC.class \
+          DataSink.class \
 
 PROJECT_DIR=../../../..
 

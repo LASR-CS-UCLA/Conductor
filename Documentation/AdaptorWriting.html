@@ -2,7 +2,7 @@
 <title>Writing Adaptors for Conductor</title>
 <body>
 <h1>Writing Adaptors for Conductor 
-            <font size=1>(Last updated: $Date: 2001/06/09 00:16:27 $)</font> </h1>
+            <font size=1>(Last updated: $Date: 2001/06/15 18:55:03 $)</font> </h1>
 <h2>1. Introduction</h2>
 
 Adaptors operate on one direction of data flow.  Each adaptors should be
@@ -407,6 +407,27 @@ documentation for the SecurityBox class</a>.
 <p>
 More information on secure planning is also available 
 <a href="SecurePlanning.html">here</a>.
+
+<h2>11. Paired Adaptors</h2>
+
+Many adaptations require two adaptors to work as a pair (e.g., encryption
+and decryption, compression and decompression, etc).  Conductor's failure
+recovery capability will ensure that if one of a pair of adaptors fails,
+they will both be correctly removed from stream processing (and perhaps
+replaced).  In order for this to work, however, an adaptor must indicate
+to Conductor that it is paired.
+<p>
+Paired adaptors should implement the following static method:
+<pre>
+   public static CompositionType compositionType(String parameters);
+</pre>
+Unpaired adaptors can either omit implementation of this method or return
+<code>CompositionType.NONE</code>.  The upstream adaptor of a pair should
+return <code>CompositionType.PUSH</code>, while the downstreawm adaptor
+should return <code>CompositionType.POP</code>.  Note that the adaptor
+parameter (as specified in the plan) is passed to this method, allowing
+an adaptor to use its parameters to determine which role to take.
+
 
 </body>
 </html>

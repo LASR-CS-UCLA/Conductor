@@ -33,7 +33,7 @@ import FMG.Conductor.dataflow.messages.DataFragment;
  * higher-level operations should be used.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public class AccessorBoundary extends Boundary {
@@ -395,30 +395,37 @@ public class AccessorBoundary extends Boundary {
                                           "boundaries");
             }
 
-            /* give upstream elements a chance to flow down */
-            for (StreamElem se = upBound.safeNext(Direction.up);
-                 (! se.flowDir().isUp());
-                 se = upBound.safeNext(Direction.up)) {
-               se.unlink();
-               downBound.safeInsert(se, Direction.down);
-               /**
-                * Adjust for any changes resulting from proceed, AND undo
-                * any change made my safeInsert().
-                */
-               pair.adjustQueueSize(se.proceed() - (se.isData() ? 1 : 0));
-            }
+            boolean didSomething = true;
+            while (didSomething) {
+               didSomething = false;
 
-            /* give donwstream elements a chance to flow up */
-            for (StreamElem se = downBound.safeNext(Direction.down);
-                 (! se.isBoundary()) && (se.flowDir().isUp());
-                 se = downBound.safeNext(Direction.down)) {
-               se.unlink();
-               upBound.safeInsert(se, Direction.up);
-               /**
-                * Adjust for any changes resulting from proceed, AND undo
-                * any change made my safeInsert().
-                */
-               pair.adjustQueueSize(se.proceed() - (se.isData() ? 1 : 0));
+               /* give upstream elements a chance to flow down */
+               for (StreamElem se = upBound.safeNext(Direction.up);
+                    (! se.flowDir().isUp());
+                    se = upBound.safeNext(Direction.up)) {
+                  se.unlink();
+                  downBound.safeInsert(se, Direction.down);
+                  /**
+                   * Adjust for any changes resulting from proceed, AND undo
+                   * any change made my safeInsert().
+                   */
+                  pair.adjustQueueSize(se.proceed() - (se.isData() ? 1 : 0));
+                  didSomething = true;
+               }
+
+               /* give donwstream elements a chance to flow up */
+               for (StreamElem se = downBound.safeNext(Direction.down);
+                    (! se.isBoundary()) && (se.flowDir().isUp());
+                    se = downBound.safeNext(Direction.down)) {
+                  se.unlink();
+                  upBound.safeInsert(se, Direction.up);
+                  /**
+                   * Adjust for any changes resulting from proceed, AND undo
+                   * any change made my safeInsert().
+                   */
+                  pair.adjustQueueSize(se.proceed() - (se.isData() ? 1 : 0));
+                  didSomething = true;
+               }
             }
 
             /* get out of the way */

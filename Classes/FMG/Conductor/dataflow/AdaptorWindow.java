@@ -37,7 +37,7 @@ import FMG.Conductor.dataflow.messages.Shutdown;
  * that it falls on segment boundaries.  How transparent is this?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.43 $
+ * @version $Revision: 1.44 $
  */
 
 public class AdaptorWindow extends StreamAccessor {
@@ -62,6 +62,16 @@ public class AdaptorWindow extends StreamAccessor {
 
    /** The session object for this connection */
    protected Session session;
+
+   protected Adaptor.CompositionType compositionType;
+
+   protected StreamTypeStack.StreamType myType;
+
+   protected StreamTypeStack upstreamTypeStack = new StreamTypeStack();
+   protected StreamTypeStack downstreamTypeStack = new StreamTypeStack();
+
+   protected boolean inhibitTypeRecovery = false;
+   protected boolean inhibitDataRecovery = false;
 
    /** 
     * The name of this adaptor as called for in the plan from which it was
@@ -129,6 +139,7 @@ public class AdaptorWindow extends StreamAccessor {
    public boolean handleEventEntry(SwitchPlan sp) throws AsyncEventException {
       if (sp.installAdaptors(adaptorName, session)) {
          setUpstreamBoundary((UpstreamBoundary) sp.next(Direction.up));
+         sp.copyTypeStack(upstreamTypeStack);
          throw new PlanChangedException();
       } else {
          // handle deletions
@@ -139,8 +150,45 @@ public class AdaptorWindow extends StreamAccessor {
                           adaptorName + ": removing self " + 
                           "(not called for in new plan)");
          }
+
+         // don't recover types, the SwitchPlan message will take care of this
+         inhibitTypeRecovery = true;
+
          throw new RuntimeException("This adaptor is no longer needed!");
       }
+   }
+
+   public boolean handleEventEntry(RebalanceTypes rt) 
+                                    throws AsyncEventException {
+      super.handleEventEntry(rt);
+      rt.unlink();
+
+      if (Debug.on) {
+         Debug.println(Debug.RELIABILITY, Debug.MOREINFO,
+                       this + " received " + rt);
+      }
+
+      // in most cases, don't do any recovery ... it's already ongoing
+      inhibitTypeRecovery = true;
+      inhibitDataRecovery = true;
+
+      if (rt.flowDir().isDown()) {          // if it's going downstream
+         if (rt.equalsTargetTypeStack(downstreamTypeStack)) {
+            inhibitDataRecovery = false;    // do data recovery!!!
+            rt.recycle();
+         } else {                           // keep going
+            downstreamBoundary.putOneOut(rt);
+         }            
+      } else {                              // must be going upstream
+         if (rt.equalsTargetTypeStack(upstreamTypeStack)) {
+            rt.recycle();                   // we've achieved the desired type
+         } else {
+            upstreamBoundary.putOneOut(rt); // keep going
+         }
+      }
+
+      // fail local adaptor
+      throw new RuntimeException("Adaptor failing (to rebalance types)");
    }
 
    /**
@@ -162,7 +210,7 @@ public class AdaptorWindow extends StreamAccessor {
                                     throws AsyncEventException {
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                       adaptorName + ": Received SignalFailure");
+                       adaptorName + ": Received " + sf);
       }
 
       sf.proceed();
@@ -210,7 +258,7 @@ public class AdaptorWindow extends StreamAccessor {
 
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                       adaptorName + ": Received RetransRequest");
+                       adaptorName + ": Received " + rr);
       }
 
       rr.proceed();
@@ -241,8 +289,11 @@ public class AdaptorWindow extends StreamAccessor {
                                                   throws AsyncEventException {
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                       adaptorName + ": Received RetransStart");
+                       adaptorName + ": Received " + rs);
       }
+
+      inhibitTypeRecovery = false;
+      inhibitDataRecovery = false;
 
       rs.proceed();
 
@@ -338,6 +389,12 @@ public class AdaptorWindow extends StreamAccessor {
       bc.handleExit(this);
       downstreamBoundary.putOneOut(bc);
       return false;
+   }
+
+   public boolean handleEventExit(SwitchPlan sp) {
+      super.handleEventExit(sp);
+      sp.copyTypeStack(downstreamTypeStack);
+      return true;
    }
 
    /**
@@ -514,6 +571,19 @@ public class AdaptorWindow extends StreamAccessor {
     */
    public void advanceSwitchPlan() {
       if (downstreamBoundary.next(Direction.up) instanceof SwitchPlan) {
+         SwitchPlan sp = (SwitchPlan) downstreamBoundary.next(Direction.up);
+         
+         /*
+          * Adjust the type stack according to this (previously deployed) 
+          * adaptor's type.
+          */
+         if (compositionType.isPush()) {
+            sp.typeStackPush(myType);
+         } else if (compositionType.isPop()) {
+            sp.typeStackPop();
+         }
+
+         sp.handleExit(this);
          downstreamBoundary.swapEventOut();
       } else {
          throw new RuntimeException("attempted advanceSwitchPlan on " + 
@@ -652,20 +722,21 @@ public class AdaptorWindow extends StreamAccessor {
     * window is removed from the stream.
     * @return No return value.
     */
-   void removeSelf() {
+   void removeSelf(boolean failureOccurred) {
 // TODO: are these the right conditions?
+      if (downstreamClosed && ! upstreamClosed) {
+         closeInput();
+      }
+
       if ((upstreamBoundary.next(Direction.down) != downstreamBoundary) ||
           (! upstreamBoundary.isBetweenSegments()) ||
-          (! downstreamBoundary.isBetweenSegments()) ) {
+          (! downstreamBoundary.isBetweenSegments()) ||
+          failureOccurred) {
          /* window is not empty ... clean up! */
          if (Debug.on) {
             Debug.println(Debug.ADAPTOR, Debug.WARNING, 
                           "WARNING: Adaptor " + adaptorName + 
                           " left non-empty window.");
-         }
-
-         if (downstreamClosed && ! upstreamClosed) {
-            closeInput();
          }
 
          if (! downstreamClosed) {
@@ -677,11 +748,16 @@ public class AdaptorWindow extends StreamAccessor {
             }
          }
 
-         /* destroy everything that's left */
-         for (StreamElem se = upstreamBoundary.next(Direction.down);
-              !se.isBoundary();
-              se = upstreamBoundary.next(Direction.down)) {
-            se.unlink();
+      }
+
+      /* destroy anything that's left */
+      for (StreamElem se = upstreamBoundary.next(Direction.down);
+           !se.isBoundary();
+           se = upstreamBoundary.next(Direction.down)) {
+         se.unlink();
+         if (se instanceof SwitchPlan) {
+            downstreamBoundary.putOneOut(se);
+         } else {
             se.recycle();
          }
       }
@@ -689,6 +765,14 @@ public class AdaptorWindow extends StreamAccessor {
       if (upstreamBoundary.next(Direction.down) != downstreamBoundary) {
          throw new RuntimeException("this shouldn't happen");
       }
+
+      /*
+       * Before doing a merge, make sure that our segmentation is erased.
+       * otherwise messages that should be passed from one side to each
+       * other may behave badly (in particular, RetransStart).
+       */
+      upstreamBoundary.eraseSegmentation();
+      downstreamBoundary.eraseSegmentation();
 
       /* now merge away the boundaries */
       upstreamBoundary.merge(downstreamBoundary);
@@ -701,14 +785,72 @@ public class AdaptorWindow extends StreamAccessor {
    public void doInitiateRecovery() {
       Debug.println("**** " + this + ": Initiating recovery!!!!!");
 
-      if (downstreamBoundary.isBetweenSegments()) {
-         RetransRequest rr = 
-            RetransRequest.getNewMessage(downstreamBoundary.lastSegmentID());
-         rr.handleExit(this);
-         upstreamBoundary.putOneOut(rr);
+      if (! inhibitDataRecovery) {
+         // prevent downstream data flow until retransmission starts
+         if (Debug.on) {
+            Debug.println(Debug.RELIABILITY, Debug.INFO, 
+                          "Installing data sink");
+         }
+         downstreamBoundary.putOneOut(
+                  new DataSink(downstreamBoundary.isBetweenSegments(), 
+                               downstreamBoundary.lastSegmentID()));
+      }
+
+      if ((! inhibitTypeRecovery) && compositionType.isPush()) {
+         // send retyping message downstream
+         RebalanceTypes rt = 
+             RebalanceTypes.getNewMessage(Direction.down, upstreamTypeStack);
+         if (Debug.on) {
+            Debug.println(Debug.RELIABILITY, Debug.INFO, 
+                          this + " sending " + rt);
+         }
+         rt.handleExit(this);
+         downstreamBoundary.putOneOut(rt);
       } else {
-         SignalFailure sf = SignalFailure.getNewMessage();
-         downstreamBoundary.putOneOut(sf);
+         if ((! inhibitTypeRecovery) && compositionType.isPop()) {
+            // send retyping message upstream
+            RebalanceTypes rt = 
+               RebalanceTypes.getNewMessage(Direction.up, downstreamTypeStack);
+            if (Debug.on) {
+               Debug.println(Debug.RELIABILITY, Debug.INFO, 
+                             this + " sending " + rt);
+            }
+            rt.handleExit(this);
+            upstreamBoundary.putOneOut(rt);
+         }
+
+         if (! inhibitDataRecovery) {
+
+            if (downstreamBoundary.isBetweenSegments()) {
+               RetransRequest rr = RetransRequest.getNewMessage(
+                                           downstreamBoundary.lastSegmentID());
+               if (Debug.on) { 
+                  Debug.println(Debug.RELIABILITY, Debug.INFO, 
+                                this + " sending " + rr);
+               }
+               rr.handleExit(this);
+               upstreamBoundary.putOneOut(rr);
+            } else {
+               SignalFailure sf = SignalFailure.getNewMessage();
+               if (Debug.on) { 
+                  Debug.println(Debug.RELIABILITY, Debug.INFO, 
+                                this + " sending " + sf);
+               }
+               downstreamBoundary.putOneOut(sf);
+            }
+         }
+      }
+   }
+
+   public void setTypeStack(StreamTypeStack ts, Adaptor.CompositionType ct) {
+      compositionType = ct;
+      downstreamTypeStack.copy(ts);
+      upstreamTypeStack.copy(ts);
+
+      if (ct.isPush()) {
+         myType = upstreamTypeStack.pop();
+      } else if (ct.isPop()) {
+         myType = downstreamTypeStack.pop();
       }
    }
 

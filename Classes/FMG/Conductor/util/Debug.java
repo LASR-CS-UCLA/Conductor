@@ -15,7 +15,7 @@ import java.util.Hashtable;
  * create the debugging output.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.26 $
+ * @version $Revision: 1.27 $
  */
 
 public final class Debug {
@@ -41,6 +41,9 @@ public final class Debug {
 
    /** The name of the dataflow module */
    public static final String DATAFLOW="Dataflow";
+
+   /** The name to use for reliability-related events */
+   public static final String RELIABILITY="Reliability";
 
    /** The name of the dataflow module */
    public static final String DATA="Data";

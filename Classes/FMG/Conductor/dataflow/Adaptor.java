@@ -22,7 +22,7 @@ import FMG.Conductor.util.*;
  * <code>handleFlow()</code> and ends when that method returns.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.16 $
+ * @version $Revision: 1.17 $
  */
 
 public abstract class Adaptor extends Job {
@@ -44,6 +44,29 @@ public abstract class Adaptor extends Job {
 
    /** The session with which an adaptor is associated. */
    private Session session;
+
+   public static class CompositionType {
+      public static final CompositionType NONE = 
+                               new CompositionType() {
+                                  public boolean isNone() {return true;}
+                               };
+
+      public static final CompositionType PUSH = 
+                               new CompositionType() {
+                                  public boolean isPush() {return true;}
+                               };
+
+      public static final CompositionType POP = 
+                               new CompositionType() {
+                                  public boolean isPop() {return true;}
+                               };
+
+      public boolean isNone() { return false; }
+
+      public boolean isPush() { return false; }
+
+      public boolean isPop() { return false; }
+   }
 
    {
       // initialize the object id with the class basename and the istanceID
@@ -71,6 +94,7 @@ public abstract class Adaptor extends Job {
     * @return No return value.
     */
    public final void run() {
+      boolean failureOccurred = false;
       if (Debug.on) {
          currentThread.setName(adaptorName);
       }
@@ -79,9 +103,10 @@ public abstract class Adaptor extends Job {
       } catch (RuntimeException e) {
          Debug.println("**** An adaptor (" + this + ") failed: "); 
          e.printStackTrace();
+         failureOccurred = true;
       }
       currentThread.yield();
-      window.removeSelf();
+      window.removeSelf(failureOccurred);
    }
 
    /**
@@ -173,5 +198,23 @@ public abstract class Adaptor extends Job {
 
    public String toString() {
       return objectID;
+   }
+
+   /**
+    * This static method indicates whether or not this adaptor is paired
+    * with another adaptor in the stream.  An unpaired adaptor should
+    * return <code>CompositionType.NONE</code>.  The upstream adaptor in an
+    * adaptor pair should return <code>CompositionType.PUSH</code>, while
+    * the downstream adaptor should return <code>CompositionType.POP</code>.  
+    * If an adaptor class does not implement this method, 
+    * <code>CompositionType.NONE</code> will be assumed.
+    * @param parameters The parameters that were specified in the plan for 
+    *                   deployment of this adaptor.
+    * @return Either <code>CompositionType.NONE</code>, 
+    *         <code>CompositionType.PUSH</code>, or 
+    *         <code>CompositionType.POP</code>.
+    */
+   public static CompositionType compositionType(String parameters) {
+      return CompositionType.NONE;
    }
 }
