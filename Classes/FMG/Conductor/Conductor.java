@@ -28,7 +28,7 @@ import FMG.Conductor.iface.Interface;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.45 $
+ * @version $Revision: 1.46 $
  */
 
 public class Conductor {
@@ -71,6 +71,10 @@ public class Conductor {
     */
    public static boolean getBooleanProperty(String name, 
                                             boolean defaultValue) {
+      if (props == null) {
+         return defaultValue;
+      }
+
       String value = props.getProperty(name);
       if (value == null) {
          return defaultValue;
