@@ -17,7 +17,7 @@ import FMG.Conductor.util.*;
  * the large byte array.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.9 $
+ * @version $Revision: 1.10 $
  *
  * @see FMG.Conductor.dataflow.messages.DataBlock
  */
@@ -44,6 +44,18 @@ public class DataBlock extends Recyclable {
    }
 
    /**
+    * Create a new data block with the given portion of the data block copied.
+    * @param first The position of the first byte to copy.
+    * @param last The position of the last byte to copy.
+    * @return A new DataBlock object with the specified portion of the data.
+    */
+   public DataBlock duplicate(int first, int last) {
+      DataBlock db = getNewMessage();
+      System.arraycopy(data, first, db.data, first, last - first + 1);
+      return db;
+   }
+
+   /**
     * Read some number of bytes from an input stream and store them in this
     * object.  Note that exactly <code>len</code> bytes are read.
     * @param is The input stream to read from.
@@ -67,6 +79,7 @@ public class DataBlock extends Recyclable {
          }
          pos += readCount;
       }
+
       return len;
    }
    

@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.comm.IO;
  * This object is fully recyclable to prevent frequent re-allocation.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.31 $
+ * @version $Revision: 1.32 $
  * @see FMG.Conductor.dataflow.messages.DataBlock
  */
 
@@ -47,6 +47,12 @@ public class DataFragment extends StreamElem implements Message {
 
    /** The DataBlock object holding the data we're pointing to */
    DataBlock data;
+
+   /** 
+    * Is the underlying data block write protected?  If so, we must duplicate
+    * it before we can modify the bytes contained.
+    */
+   boolean writeProtected;
 
    /**
     * The index of the first byte in the DataBlock we're pointing to.<p>
@@ -137,9 +143,10 @@ public class DataFragment extends StreamElem implements Message {
     * uninitialized DataBlock.
     * @return A new, empty, DataFragment.
     */
-   public static DataFragment getNewMessage() throws IOException {
+   public static DataFragment getNewMessage() {
       DataFragment df = (DataFragment) recycler.getOne();
       df.data = DataBlock.getNewMessage();
+      df.writeProtected = false;
       df.first = 0;
       df.last = 0;
 
@@ -161,6 +168,7 @@ public class DataFragment extends StreamElem implements Message {
                                                 throws IOException {
       DataFragment df = (DataFragment) recycler.getOne();
       df.receiveSelf(is);
+      df.writeProtected = false;
 
       return df;
    }
@@ -188,11 +196,32 @@ public class DataFragment extends StreamElem implements Message {
 
       DataFragment df = (DataFragment) recycler.getOne();
       df.data = DataBlock.getNewMessage();
+      df.writeProtected = false;
       df.first = 0;
       len = df.data.storeBytes(bytes, start, len);
       df.last = len - 1;
       df.blockSegment=true;
       df.endOfSegment=false;   // by default
+      df.segmentID = -1;
+
+      return df;
+   }
+
+   public DataFragment duplicate() {
+      DataFragment df = (DataFragment) recycler.getOne();
+
+      // Share the same data block, but use copy-on-write
+      df.data = data;
+      data.retain();             // keep a handle on this until we're done
+      df.writeProtected = true;  // don't allow the data to be modified
+      writeProtected = true;     //   ... here too
+
+      df.first = first;
+      df.last = last;
+
+      df.blockSegment = blockSegment;
+      df.endOfSegment = endOfSegment;
+      df.segmentID = segmentID;
 
       return df;
    }
@@ -216,6 +245,8 @@ public class DataFragment extends StreamElem implements Message {
       df.data.retain();     /* retain data until fragment is recycled */
       df.first = first + length;
       df.last = last;
+
+      df.writeProtected = writeProtected;
 
       // set reliability attributes of tail
       df.blockSegment = blockSegment;
@@ -273,6 +304,13 @@ public class DataFragment extends StreamElem implements Message {
     * @return No return value.
     */
    public void setByte(int pos, byte b) {
+      // if the underlying data is write protected, copy it first
+      if (writeProtected) {
+         DataBlock oldData = data;
+         data = data.duplicate(first, last);
+         oldData.recycle();      // stop holding a pointer to the old block
+         writeProtected = false;
+      }
       data.data[first + pos] = b;
    }
 

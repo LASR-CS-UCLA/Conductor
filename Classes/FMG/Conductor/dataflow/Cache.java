@@ -17,9 +17,8 @@ public class Cache extends StreamElem {
    }
 
    protected void cacheData(DataFragment df) {
-      df.retain();
+      df = df.duplicate();
       cache.addElement(df);
-//      System.out.println("Caching: " + df.segmentID());
    }
 
    protected void handleAck(int ackedID) {
