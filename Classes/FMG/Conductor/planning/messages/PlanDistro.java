@@ -1,15 +1,13 @@
-package FMG.Conductor.planning;
+package FMG.Conductor.planning.messages;
 
 import java.io.*;
-import java.net.*;
 import java.util.Vector;
 import java.util.Enumeration;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
 
-//public class PlanDistro extends PlanningMessage {
-public class PlanDistro {
+public class PlanDistro extends PlanningMessage {
 
    public static final int MAX_ADAPTORS = 10;
 
@@ -65,37 +63,32 @@ public class PlanDistro {
          return s.toString();
       }
 
-   } // end of definition of class[nodePlan]
+   }
 
    protected Vector upNodes = new Vector();
    protected Vector downNodes = new Vector();
    public int version;
 
-   NodeID localhost = NodeID.getNewLocalID();
-   NodeID plannerNode;
+   private static Recycler recycler = new Recycler(PlanDistro.class);
 
-   public PlanDistro(int version ) {
-      this.version = version;
-      plannerNode  = NodeID.getNewLocalID(); 
-      // Since this func is only called by planner
+   NodeID localhost = NodeID.getNewLocalID();
+
+   public static PlanDistro getNewMessage(ConnID connID, int version) {
+      PlanDistro m = (PlanDistro) recycler.getOne();
+      m.initMessage(connID);
+      m.version = version;
+      return m;
    }
 
-  public PlanDistro(DataInputStream is) throws IOException {
-      readSelf(is);
-  }    
+   public static PlanDistro getNewMessage(DataInputStream is) 
+                                                     throws IOException {
+      PlanDistro m = (PlanDistro) recycler.getOne();
+      m.receiveSelf(is);
+      return m;
+   }
 
-  public PlanDistro( byte[] obj ) {
-    ByteArrayInputStream bais = new ByteArrayInputStream(obj);
-    try {
-      DataInputStream dis = new DataInputStream(bais);
-      readSelf(dis);
-    } catch (IOException e) {
-      System.err.println("PlanDistro(byte[]) " +  "[" + e + "]");
-      System.exit(1);
-    }
-  }
-
-   public void readSelf(DataInputStream is) throws IOException {
+   public void receiveSelf(DataInputStream is) throws IOException {
+      super.receiveSelf(is);
 
       int num = is.readInt();
       for (int i=0; i<num; i++) {
@@ -108,25 +101,24 @@ public class PlanDistro {
       }
 
       version = is.readInt();
-      plannerNode = new NodeID(is);
    }
 
-   public void writeSelf(DataOutputStream os) throws IOException {
-   
+   public void sendSelf(DataOutputStream os) throws IOException {
+      super.sendSelf(os);
+
       int num = upNodes.size();
       os.writeInt(num);
       for (int i=0; i<num; i++) {
          ((NodePlan) upNodes.elementAt(i)).writeSelf(os);
       }
 
-      num = downNodes.size();
+      num = upNodes.size();
       os.writeInt(num);
       for (int i=0; i<num; i++) {
          ((NodePlan) downNodes.elementAt(i)).writeSelf(os);
       }
 
       os.writeInt(version);
-      plannerNode.writeSelf(os);
    }
 
    public void addNode(NodeID node, String[] adaptors, Direction direction) {
@@ -207,30 +199,12 @@ public class PlanDistro {
       }
 
       s.append(")");
-      s.append(localhost.toString());
       return s.toString();
    }
 
-   public InetAddress getEndNodeInetAddress() {
-     return plannerNode.getAddress();
-   }
-
-   public byte[] serialize() {
-      ByteArrayOutputStream baos = new ByteArrayOutputStream();
-    
-      try {
-         DataOutputStream dos = new DataOutputStream(baos);
-	 
-	 writeSelf(dos);
-	 dos.flush();
-	 dos.close();
-      } catch (IOException e) {
-	 System.err.println("PlanningInfo: Error serializing itself " + 
-			    "[" + e + "]");
-	 System.exit(1);
-      }
-      
-      return baos.toByteArray();
-      
+   public void recycling() {
+      super.recycling();
+      upNodes.removeAllElements();
+      downNodes.removeAllElements();
    }
 }

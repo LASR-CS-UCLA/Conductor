@@ -9,10 +9,7 @@ import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.comm.*;
 import FMG.Conductor.planning.messages.*;
 import FMG.Conductor.dataflow.*;
-import FMG.Conductor.dataflow.comm.*;
 import FMG.Conductor.dataflow.messages.SwitchPlan;
-
-import FMG.Conductor.security.*;
 
 // TODO: when a path dies, cancel outstanding timer events
 
@@ -43,22 +40,14 @@ public class Path implements Timeable {
 
    PlanDistro currentPlan;
 
-   SecurityBox sbox;        /* Security box */
-
    IOManager serverManager;
 
    public Path(ConnID connID, NodeID source, NodeID targetAddr, 
-	       int targetPort) {
+                                 int targetPort) {
       this.connID.copy(connID);
       this.source.copy(source);
       this.targetAddr.copy(targetAddr);
       this.targetPort = targetPort;
-
-      Debug.println(4, "The Path is:");
-      Debug.println(4, "\tconnID="+connID.toString());
-      Debug.println(4, "\tsource="+source.toString());
-      Debug.println(4, "\ttargetAddr="+targetAddr.toString());
-      Debug.println(4, "\ttargetPort="+targetPort);
 
       addPath(this);
 
@@ -140,29 +129,16 @@ public class Path implements Timeable {
          m.recycle();
          isRootNode = true;
          try {
-	    PlanningInfo pi = new PlanningInfo(localhost);
-	    SecSpecifier ss = SecSpecifier.determineSecurity(
-		 localhost.getAddress(), targetAddr.getAddress(),
-		 targetPort);
-	    Debug.println(2, "SecSpecifier for this session is:\n"+ss.toString());
-	    /* instantiate a security box */
-	    if ( sbox == null )
-	      sbox = new SecurityBox(ss);
-	    
-            sendS((Message)SecPlanningInfo.getNewMessage(connID, pi, sbox));
-            sendS((Message)PlanningDone.getNewMessage(connID));
+            sendS(PlanningInfo.getNewMessage(connID, localhost));
+            sendS(PlanningDone.getNewMessage(connID));
          } catch (MessageFlowClosed e) {
             Debug.println(1, "Plan path to server is closed!!!");
             pendingFromC.enqueue(m);
          }
-	 Debug.println(4, "RootStartup handling is done");
       } else if (m instanceof PathRequest) {
 
          /* record identity of previous node */
          prevNode.copy(((PathRequest)m).prevNode);
-
-	 /* Should I add? */
-	 m.recycle();
 
          /* get the queue for existing or new connection to prev node */
          outCQ = commMgr.getOutboundQueue(prevNode);
@@ -177,8 +153,6 @@ public class Path implements Timeable {
             }
          } catch (MessageFlowClosed e) {}
 
-	 Debug.println(4, "PathRequest handling is done");
-
       } else if (m instanceof PlanPathInitMessage) {
          m.recycle();
 
@@ -192,20 +166,14 @@ public class Path implements Timeable {
          while (!pendingFromC.isEmpty()) {
             handleMessage((PlanningMessage) pendingFromC.dequeue());
          }
-	 Debug.println(4, "PlanPathInitMessage handling is done");
-      } else if (m instanceof SecPlanningInfo) {
-	 if ( sbox == null )
-	   /* instantiate a security box */
-	   sbox = new SecurityBox(((SecPlanningInfo)m).getSecSpecifier());
-
+      } else if (m instanceof PlanningInfo) {
          if (isPlannerNode) {
-	   // TODO: expand planning info beyond node id
 
-	   sbox.collectSecPlanningInfo((SecPlanningInfo)m);
-	   m.recycle();
-	 } else {
-	    sbox.updateSecPlanningInfo((SecPlanningInfo)m);
-	    // forward info to planner
+            // TODO: expand planning info beyond node id
+            planner.addInfo(((PlanningInfo) m).node);
+            m.recycle();
+         } else {
+            // forward info to planner
             try {
                sendS(m);
             } catch (MessageFlowClosed e) {
@@ -213,19 +181,17 @@ public class Path implements Timeable {
                pendingFromC.enqueue(m);
             }
          }
-	 Debug.println(4, "SecPlanningInfo handling is done");
       } else if (m instanceof PlanningDone) {
          if (isPlannerNode) {
             m.recycle();
+
             // complete and distribute plan
-	    Enumeration vpi = sbox.retrieveAllPlanningInfo();
-	    planner.update(vpi);
-            handleMessage(planner.formulateSecPlan(sbox));
+            planner.addInfo(localhost);
+            handleMessage(planner.formulatePlan());
          } else {
             try {
                // send local info and forward done message
-	       PlanningInfo pi = new PlanningInfo(localhost);
-	       sendS((Message)SecPlanningInfo.getNewMessage(connID, pi, sbox));
+               sendS(PlanningInfo.getNewMessage(connID, localhost));
                sendS(m);
             } catch (MessageFlowClosed e) {
 // TODO: what if the first works, but the second fails?
@@ -233,10 +199,21 @@ public class Path implements Timeable {
                pendingFromC.enqueue(m);
             }
          }
-	 Debug.println(4, "PlanningDone handling is done");
-      } else if (m instanceof SecPlanDistro) {
+      } else if (m instanceof PlanDistro) {
 
-	 sbox.updateSecPlanDistro((SecPlanDistro)m);
+         // as long as we're not re-handling, install this plan
+         if ((currentPlan == null) || 
+             (currentPlan.version != ((PlanDistro) m).version)) {  
+            // install plan locally
+            setCurrentPlan((PlanDistro) m);
+
+            if (isPlannerNode) {
+               // tell data path to switch plans
+               serverManager.forwardSwitchPlan(
+                       SwitchPlan.getNewMessage(connID, 
+                                                ((PlanDistro) m).version));
+            }
+         }
 
          // forward to the next node
          if (! isRootNode) {
@@ -246,42 +223,7 @@ public class Path implements Timeable {
                Debug.println(1, "Plan path to client is closed!!");
                pendingFromS.enqueue(m);
             }
-         } else {
-	    if ( !sbox.verifyStrategy((SecPlanDistro)m)) {
-	       System.err.println("The authentication strategy is inconsistent!");
-	       System.err.println(" ---  Possibly a security attack ---");
-	       System.exit(1);
-	       //TODO: should notify other conductors since they may
-	       //      already installed corrupted plans, or just don't
-	       //      start data flow
-	    }
-	 }
-
-	 // get session key
-	 sbox.findSessionKey((SecPlanDistro)m);
-
-	 // get plan
-	 PlanDistro pd = sbox.retrievePlanDistro((SecPlanDistro)m, isPlannerNode);
-  
-	 // as long as we're not re-handling, install this plan
-         if ((currentPlan == null) || 
-             (currentPlan.version != pd.version )) {  
-            // install plan locally
-            setCurrentPlan(pd);
-
-            if (isPlannerNode) {
-               // tell data path to switch plans
-               serverManager.forwardSwitchPlan(
-                       SwitchPlan.getNewMessage(connID, pd.version));
-            }
          }
-
-	 if ( isRootNode ) {
-	   m.recycle();
-	 }
-
-	 // TODO: Handling the case when client does selection or key creation
-	 Debug.println(4, "SecPlanDistro handling is done");
       }
    }
 
@@ -289,12 +231,12 @@ public class Path implements Timeable {
    protected synchronized void setCurrentPlan(PlanDistro plan) {
       // let go of the old plan
       if (currentPlan!=null) {
-	// currentPlan.recycle();  // currentPlan is not from recycler now!!!!!
+         currentPlan.recycle();
       }
 
       // install this plan as the new one
       currentPlan = plan;
-      //   currentPlan.retain();      // Same reason?
+      currentPlan.retain();
 
       // notify any waiting threads
       notifyAll();
@@ -309,28 +251,8 @@ public class Path implements Timeable {
       }
 
       // Prevent this message from being re-used until the caller is done
-      // currentPlan.retain();
+      currentPlan.retain();
 
       return currentPlan;
    }
-
-   public void updateInputStream(DataFlowInputStream  dfis) {
-     if ( sbox != null ) 
-	 sbox.updateInputStream(dfis, isPlannerNode);
-     else {
-         System.err.println("Security Box is null when update input stream");
-	 System.exit(1);
-     }
-   }
-
-   public void updateOutputStream(DataFlowOutputStream dfos) {
-     if ( sbox != null ) 
-	 sbox.updateOutputStream(dfos, isPlannerNode);
-     else {
-         System.err.println("Security Box is null when update output stream");
-	 System.exit(1);
-     }
-   }
-
-
 }

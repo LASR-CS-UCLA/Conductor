@@ -6,7 +6,7 @@ import java.util.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
-import FMG.Conductor.planning.PlanDistro;
+import FMG.Conductor.planning.messages.PlanDistro;
 import FMG.Conductor.planning.Path;
 
 public class SwitchPlan extends StreamElem implements Message {
@@ -85,11 +85,9 @@ public class SwitchPlan extends StreamElem implements Message {
    // called on last call to recycle()
    public void recycling() {
       super.recycling();
-      /* Now PlanDistro is not subclass of class[Message] ... 
       if (plan != null) {
          plan.recycle();
       }
-      */
    }
 
    public void installAdaptors(Lock origLock) {

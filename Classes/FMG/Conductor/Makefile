@@ -3,7 +3,6 @@ SUBDIRS = comm \
           net \
           planning \
           util \
-          security \
 
 TARGETS = Conductor.class \
 

@@ -2,10 +2,9 @@ TARGETS = PlanningMessage.class \
           RootStartup.class \
           PathRequest.class \
           PlanPathInitMessage.class \
+          PlanningInfo.class \
           PlanningDone.class \
-          SecPlanningInfo.class \
-          SecPlanDistro.class \
-
+          PlanDistro.class \
 
 .SUFFIXES: .java .class
 

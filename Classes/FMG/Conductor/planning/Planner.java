@@ -6,7 +6,6 @@ import java.io.*;
 import FMG.Conductor.planning.messages.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
-import FMG.Conductor.security.*;
 
 public class Planner {
 
@@ -73,8 +72,7 @@ public class Planner {
 
    public void addInfo(NodeID node) {
       if (plan == null) {
-	//plan = PlanDistro.getNewMessage(connID, version++);
-	 plan = new PlanDistro(version++);
+         plan = PlanDistro.getNewMessage(connID, version++);
          nodeNum = 0;
       }
 
@@ -85,26 +83,10 @@ public class Planner {
                             Direction.down);
    }
 
-  // Set the plan based on a list of PlanningInfo
-   public void update(Enumeration piList) {
-     while (piList.hasMoreElements()) { 
-       PlanningInfo pi = (PlanningInfo)piList.nextElement();
-       addInfo(pi.node);
-     }
-     addInfo(NodeID.getNewLocalID());
-   }
-
-  /*
    public PlanDistro formulatePlan() {
       PlanDistro tempPlan = plan;
       plan = null;
 
       return tempPlan;
    }
-   */
-
-  public SecPlanDistro formulateSecPlan(SecurityBox sbox) {
-     return SecPlanDistro.getNewMessage(connID, plan, sbox);
-  }
-
 }
