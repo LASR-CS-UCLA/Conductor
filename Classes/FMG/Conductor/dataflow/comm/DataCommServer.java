@@ -1,0 +1,34 @@
+package FMG.Conductor.dataflow.comm;
+
+import java.io.*;
+import java.net.*;
+
+import FMG.Conductor.dataflow.*;
+
+public class DataCommServer extends Thread {
+
+   final static int DATA_COMM_SERVER_PORT=4446;
+
+   ServerSocket ss;
+   DataCommMgr dcm;
+
+   public DataCommServer(DataCommMgr dcm) {
+      try {
+         ss = new ServerSocket(DATA_COMM_SERVER_PORT);
+         this.dcm = dcm;
+      } catch (IOException e) {
+         throw new RuntimeException("Could not bind to data comm port " + e);
+      }
+   }
+
+   public void run() {
+      while (true) {
+         try {
+            dcm.acceptIncoming(ss.accept());
+         } catch (IOException e) {
+            System.err.println("Error accepting connection to data comm port "
+                               + e);
+         }
+      }
+   }
+}
