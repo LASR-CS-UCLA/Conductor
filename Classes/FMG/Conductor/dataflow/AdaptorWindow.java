@@ -37,7 +37,7 @@ import FMG.Conductor.dataflow.messages.Shutdown;
  * that it falls on segment boundaries.  How transparent is this?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.42 $
+ * @version $Revision: 1.43 $
  */
 
 public class AdaptorWindow extends StreamAccessor {
@@ -139,7 +139,7 @@ public class AdaptorWindow extends StreamAccessor {
                           adaptorName + ": removing self " + 
                           "(not called for in new plan)");
          }
-         throw new RuntimeException("This adaptor should now fail!");
+         throw new RuntimeException("This adaptor is no longer needed!");
       }
    }
 
