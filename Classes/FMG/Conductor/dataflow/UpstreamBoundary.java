@@ -11,7 +11,7 @@ import FMG.Conductor.dataflow.messages.DataFragment;
  * to each.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  *
  * @see FMG.Conductor.dataflow.DownstreamBoundary
  */
@@ -49,7 +49,6 @@ public class UpstreamBoundary extends Boundary {
    }
 
    /* don't use this without making it safe */
-// MDY: uncommented Oct-9-00
    public int advance(int distance) {
       throw new RuntimeException("Operation not permitted");
    }
