@@ -6,7 +6,9 @@ TARGETS = \
           HttpResponseAdaptor.class \
           HtmlAdaptor.class \
           MarkTitle.class \
-          ReduceJpeg.class \
+	  ReduceJpeg.class \
+          JpegAscii.class\
+          RenderAsciiImage.class \
           LowsrcEnabler.class \
           LowsrcDetector.class \
           HttpPrioritizer.class \
