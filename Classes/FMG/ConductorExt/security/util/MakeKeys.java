@@ -11,7 +11,7 @@ import java.io.*;
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
  * @author Jun Li      ( lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class MakeKeys {
     
@@ -48,10 +48,10 @@ public class MakeKeys {
      * @return no return value.
      */
     void makeKeys(String keyAlgoName) {
-        System.out.println("====== "+ keyAlgoName +"=======");
+	//        System.out.println("====== "+ keyAlgoName +"=======");
 
         if ( Security.getProvider("cryptix.provider.Cryptix") == null ) {
-            System.out.println("Adding a new provider: cryptix.provider.Cryptix");
+	    //            System.out.println("Adding a new provider: cryptix.provider.Cryptix");
             Security.addProvider(new cryptix.provider.Cryptix());
         }
         
@@ -62,16 +62,15 @@ public class MakeKeys {
             
             KeyPair kp = kg.generateKeyPair();
             
-            System.out.println("Public key:");
+            //System.out.print("Public key:");
             
             KeySerializer.writePubKey(System.out, kp.getPublic(), keyAlgoName);
             
             System.out.println("");
-            System.out.println("Private key:");
+            //System.out.print("Private key:");
             
             KeySerializer.writePrivKey(System.out, kp.getPrivate(),  keyAlgoName);
             
-            System.out.println("");
             System.out.println("");
         } catch (NoSuchAlgorithmException e) {
             System.err.println("MakeKeys: Couldn't get key gen alg " + 
