@@ -23,7 +23,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.45 $
+ * @version $Revision: 1.46 $
  */
 public class RawIO extends IO {
 
@@ -72,7 +72,7 @@ public class RawIO extends IO {
     */
 
    /** An ack waiting to be sent on its way */
-   private SegmentAck ack = null;
+   private int ackID = -1;
 
    private Thread myThread;
 
@@ -110,6 +110,11 @@ public class RawIO extends IO {
     * use only! 
     */
    int numSingleSegmentChunks = 0;
+
+   /**
+    * The number of acks received.  Measurement use only.
+    */
+   int acksReceived = 0;
 
    /**
     * The number of bytes that received delayed delivery as part of a 
@@ -359,6 +364,7 @@ public class RawIO extends IO {
                                                       numBlockSegments);
             Measure.println("Total bytes received in block segments: " + 
                                                       totalBlockSegmentSize);
+            Measure.println("Number of acks received: " + acksReceived);
             Measure.println("Number of partial-segment bytes that received " +
                             "delayed delivery: " + bytesDelayed);
             Measure.println("Total delivery delay for all bytes that " +
@@ -499,6 +505,10 @@ public class RawIO extends IO {
       incomingAck.unlink();
       incomingAck.recycle();
 
+      if (Measure.on && ((Measure.mask & Measure.SEGMENTATION) != 0)) {
+         acksReceived++;
+      }
+
       return false;
    }
 
@@ -531,12 +541,8 @@ public class RawIO extends IO {
       }
 
       if (df.isEndOfSegment()) {
-         if (ack != null) {
-            ack.recycle();
-            ack = null;
-         }
          if (reliabilityEnabled) {
-            ack = SegmentAck.getNewMessage(df.segmentID());
+            ackID = df.segmentID();
          }
       }
       return true;
@@ -676,10 +682,10 @@ public class RawIO extends IO {
     * @return No return value.
     */
    public void prepareToBlock() {
-      if (ack != null) {
+      if (ackID != -1) {
          myThread.yield();
-         putAMessage(ack);
-         ack = null;
+         putAMessage(SegmentAck.getNewMessage(ackID));
+         ackID = -1;
       }
    }
 
