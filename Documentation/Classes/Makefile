@@ -14,7 +14,7 @@ all: .documentation.target
 	@touch .documentation.target
 
 clean:
-	rm -f *.html
+	rm -f *.html package-list stylesheet.css
 	rm -f .documentation.target
 
 # Don't install documentation (for now)
