@@ -4,6 +4,7 @@ import java.io.*;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.messages.*;
+import FMG.Conductor.util.Debug;
 import FMG.IPcept.*;
 
 public class RawDataOutputStream extends MessageOutputStream {
@@ -37,8 +38,9 @@ public class RawDataOutputStream extends MessageOutputStream {
          flush();
          SocketControl.shutdown(os);
       } catch (IOException e) {
-         throw new RuntimeException("Unexpected exception during shutdown: " +
-                                    e);
+         if (Debug.level > Debug.WARNING) {
+            System.out.println("WARNING: shutdown failed: " + e);
+         }
       }
    }
 }
