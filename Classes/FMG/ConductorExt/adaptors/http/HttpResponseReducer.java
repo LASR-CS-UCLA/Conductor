@@ -7,8 +7,7 @@ import com.sun.image.codec.jpeg.*;
 import java.awt.image.BufferedImage;
 
 import FMG.Conductor.dataflow.*;
-import FMG.Conductor.util.Debug;
-import FMG.Conductor.util.Direction;
+import FMG.Conductor.util.*;
 
 import FMG.ConductorExt.adaptors.tools.*;
 
@@ -151,7 +150,7 @@ IOManager.dumpAllDatapaths();
       byte[] nameBytes = name.getBytes();
 
       for (int i=0; i<nameBytes.length; i++) {
-         if (nameBytes[i] != toLowerCase(p.getByte(i+1))) {
+         if (nameBytes[i] != Bytes.toLowerCase(p.getByte(i+1))) {
             return false;
          }
       }

@@ -5,7 +5,7 @@ package FMG.Conductor.util;
  * arrays.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public abstract class Bytes {
@@ -94,5 +94,20 @@ public abstract class Bytes {
       }
       return -1;
    }
+
+   /**
+    * Obtain a lower-case version of a byte.
+    * @param b The byte to convert to lower-case.
+    * @return If the input is an upper-case letter, the lower case equivalent
+    *         is returned.  Otherwise, the input byte is returned.
+    */
+   public static byte toLowerCase(byte b) {
+      if ((b >= 'A') && (b <= 'Z')) {
+         b += (byte) 'a' - (byte) 'A';
+         return b;
+      } else {
+         return b; 
+      }
+   }  
 
 }

@@ -413,13 +413,4 @@ public abstract class HttpAdaptor extends Adaptor {
       currentPos.removeSelf();
    }
 
-   protected byte toLowerCase(byte b) {
-      if ((b >= 'A') && (b <= 'Z')) {
-         b += (byte) 'a' - (byte) 'A';
-         return b;
-      } else {
-         return b;
-      }
-   }
-
 }
