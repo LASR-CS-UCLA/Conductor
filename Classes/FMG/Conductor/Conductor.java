@@ -121,6 +121,6 @@ public class Conductor {
          e.printStackTrace();
       }
 
-      System.err.println("Ready for incoming connections");
+      Interface.createAndStart();
    }
 }

@@ -1,4 +1,5 @@
 # Properties for the main Conductor code
+InterfaceClass=FMG.Conductor.extensions.interface.CommandLineInterface
 PlannerClass=FMG.Conductor.sosp.PLAN
 MonitorClass=FMG.Conductor.sosp.EnvMonitorExt
 AcceptorPort=2000
