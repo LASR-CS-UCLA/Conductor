@@ -35,7 +35,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.47 $
+ * @version $Revision: 1.48 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -126,6 +126,9 @@ public class ConductorIO extends IO {
       ConnectionInit.registerSelf();
       SegmentAck.registerSelf();
       Shutdown.registerSelf();
+      SignalFailure.registerSelf();
+      RetransRequest.registerSelf();
+      RetransStart.registerSelf();
    }
 
    protected void setOutputBufferingLimit(int newLimit) {
