@@ -32,7 +32,7 @@ import FMG.Conductor.Conductor;
  * the public key algorithm and the signing algorithm;
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 public class ChainSecurityBox extends SecurityBox {
@@ -69,8 +69,11 @@ public class ChainSecurityBox extends SecurityBox {
     /** The certificate client connecting to a certificate server */
     private CertClient           cc;
 
-    /** The cache temporarily holding some planning messages */
-    private Vector               cache  = new Vector();
+    /** The buffer of non-SignInfo planning messages */
+    private Vector               pbuffer  = new Vector();
+
+    /** The buffer of SignInfo messages */
+    private Vector               sbuffer  = new Vector();
 
     /** The object describing the characteristics of this security box  */
     private BoxCharacteristics   boxCharacteristics;
@@ -83,6 +86,49 @@ public class ChainSecurityBox extends SecurityBox {
         readPropertiesFile(getPropsFilename());
         readTrustedHosts();
         registerMessages();
+    }
+
+    /**
+     * Determines who is the certificate server.
+     *
+     * @return  The identification of the certificate server
+     */
+    public static NodeID     getCertServer() {
+        InetAddress addr = null;
+        try {
+            addr = InetAddress.getByName(getProperty("CertServer"));
+        } catch ( UnknownHostException e ) {
+            System.err.println("Unknown cert server address");
+            System.exit(1);
+            return null;
+        }
+        
+        return new NodeID(addr);
+    }
+
+    /**
+     * Indicates whether the boolean property "CertificateCacheEnabled" was set.
+     *
+     * @return True iff the property "CertificateCacheEnabled" was true according
+     *              to the <code>getBooleanProperty()</code> method.
+     */
+    public static boolean certificateCacheEnabled() {
+        return getBooleanProperty("CertificateCacheEnabled", true);
+    }
+
+    /** 
+     * Determine if a node is trusted
+     *
+     * @return <code>true</code> if trusted; <code>false</code> if not
+     */
+    public static boolean trusted(NodeID node) {
+        for (int i=0; i<trustedHosts.size(); i++) {
+            if (((InetAddress)trustedHosts.elementAt(i)).equals(node.getAddress())) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -103,6 +149,59 @@ public class ChainSecurityBox extends SecurityBox {
                                 param);
     }
     
+    /**
+     * Determines the public algorithm name used by the security box.
+     * If not specified by the client, nor by the property file, the
+     * default will be returned.
+     *
+     * @return  The public algorithm name used by the security box.
+     */
+    public String     getPubKeyAlgo() {
+        return getParameter("PublicKeyAlgo", DEFAULT_PKEY_ALGO);
+    }
+    
+    /**
+     * Determines the signing algorithm name used by the security box.
+     * If not specified by the client, nor by the property file, the
+     * default will be returned.
+     *
+     * @return  The signing algorithm name used by the security box.
+     */
+    public String     getSignAlgo() {
+        return getParameter("SignAlgo", DEFAULT_SIGN_ALGO);
+    }
+
+    /**
+     * Determines the cipher algorithm name used by the security box.
+     * If not specified by the client, nor by the property file, the
+     * default will be returned.
+     *
+     * @return  The cipher algorithm name used by the security box.
+     */
+    public String     getCipherAlgo() {
+        return getParameter("CipherAlgo", DEFAULT_CRYP_ALGO);
+    }
+
+    /**
+     * Determines the private key of the node itself.
+     * The private key is in terms of the public key algorithm used hereof.
+     *
+     * @return  The local private key
+     */
+    public PrivateKey getOwnPrivateKey() {
+        return (PrivateKey)getKeyProperty("OwnPrivateKey");
+    }
+
+    /**
+     * Determines the public key of the certificate server, following the
+     * public key algorithm used hereof 
+     *
+     * @return the public key of the certificate server
+     */
+    public PublicKey  getCertServerPublicKey() {
+        return (PublicKey)getKeyProperty("CertServerPublicKey");
+    }
+
     /**
      * Handle messages that come in from the network.
      * <p>
@@ -125,6 +224,9 @@ public class ChainSecurityBox extends SecurityBox {
 
         // non-planner node,  m is towards the server
         if ( ! coordinator.isPlannerNode() && m.flowDir().isUp()) {
+            if ( m instanceof ChainAuthenticator )
+                // updates the authenticator
+                ((ChainAuthenticator)m).updateSelf(cc, getPubKeyAlgo(), getSignAlgo());
             if ( m.handledByPath() )
                 coordinator.deliverToPath(m);  // deliver to Path objet
             else
@@ -157,26 +259,11 @@ public class ChainSecurityBox extends SecurityBox {
                 } else {
                     m.recycle();
                 }
-            } else if ( m instanceof PlanDistro ) {
-                hold(m);
-                if ( cache.size() == 2 ) {
-                    SignInfo sig = (SignInfo)cache.elementAt(1);
-                    cache.removeElementAt(1);
-                    releaseBy(sig);
-                }
-            } else if ( m instanceof BoxCharacteristics ) {
-                hold(m);   // hold the message in cache before its signature arrives
-            } else if ( m instanceof KeyDistro  ) {
-                hold(m);
-            } else if ( m instanceof SignInfo ) {
-                if ( cache.size() >= 1 && cache.elementAt(0) != null ) {
-                    releaseBy((SignInfo)m);
-                } else {
-                    // This is the SignInfo for PlanDistro. The SignInfo
-                    // is out of order. Or, it is the SignInfo for a
-                    // KeyDistro of other conductor nodes.
-                    hold(m);
-                }
+            } else if ( m instanceof BoxCharacteristics ||
+                        m instanceof KeyDistro          ||
+                        m instanceof PlanDistro         ||
+                        m instanceof SignInfo   ) {
+                hold(m); 
             } else {
                 // For other message types, deliver it to Path as is
                 coordinator.deliverToPath(m);   
@@ -190,13 +277,11 @@ public class ChainSecurityBox extends SecurityBox {
         } 
         
         // This is the planner.
-        if ( m instanceof PlanningInfo ) {
-            hold(m);           // put into the cache
-        } else if ( m instanceof SignInfo ) {
-            hold(m);           // put into the cache
-        } else if ( m instanceof ChainAuthenticator ) {
+	if ( m instanceof ChainAuthenticator ) {
             ((ChainAuthenticator)m).updateSelf(cc, getPubKeyAlgo(), getSignAlgo());
             master.update((ChainAuthenticator)m);
+        } else if ( m instanceof PlanningInfo || m instanceof SignInfo ) {
+            justHold(m);
         } else if ( m instanceof PlanningDone ) {
             // Now release those PlanningInfo from the cache, if verified
             releasePlanningInfo();
@@ -247,11 +332,12 @@ public class ChainSecurityBox extends SecurityBox {
                                                                        random);
             
             // send planningInfo, signature of own PlanningInfo, and authenticator
-            if ( ! coordinator.sendSToNet(m)      ||
-                 ! coordinator.sendSToNet(sig)    || 
-                 ! coordinator.sendSToNet(auth) )    {
+            if ( ! coordinator.sendSToNet(auth)      ||
+                 ! coordinator.sendSToNet(m)    || 
+                 ! coordinator.sendSToNet(sig) )    {
                 if ( Debug.level > Debug.SECURITY )
                     Debug.println("[secbox] failed");
+                //TODO: the case when successful in sending var[auth, m] but not var[sig]
                 return false;
             } else {
                 if ( Debug.level > Debug.SECURITY ) {
@@ -388,16 +474,6 @@ public class ChainSecurityBox extends SecurityBox {
             if ( Debug.level > Debug.SECURITY )
                 Debug.println("[secbox] finished");
             return true;
-        } else if ( m instanceof PlanDistro ) {
-            if ( !coordinator.sendCToNet(m) ) {
-                if ( Debug.level > Debug.SECURITY )
-                    Debug.println("[secbox] failed");
-                return false;
-            } else {
-                if ( Debug.level > Debug.SECURITY )
-                    Debug.println("[secbox] finished");
-                return true;
-            }
         } else {
             // just send to network towards the client if not a plan
             boolean success = coordinator.sendCToNet(m);  
@@ -410,92 +486,6 @@ public class ChainSecurityBox extends SecurityBox {
             return success;
         } 
         
-    }
-    
-    /**
-     * Determines the public algorithm name used by the security box.
-     * If not specified by the client, nor by the property file, the
-     * default will be returned.
-     *
-     * @return  The public algorithm name used by the security box.
-     */
-    public String     getPubKeyAlgo() {
-        return getParameter("PublicKeyAlgo", DEFAULT_PKEY_ALGO);
-    }
-    
-    /**
-     * Determines the signing algorithm name used by the security box.
-     * If not specified by the client, nor by the property file, the
-     * default will be returned.
-     *
-     * @return  The signing algorithm name used by the security box.
-     */
-    public String     getSignAlgo() {
-        return getParameter("SignAlgo", DEFAULT_SIGN_ALGO);
-    }
-
-    /**
-     * Determines the cipher algorithm name used by the security box.
-     * If not specified by the client, nor by the property file, the
-     * default will be returned.
-     *
-     * @return  The cipher algorithm name used by the security box.
-     */
-    public String     getCipherAlgo() {
-        return getParameter("CipherAlgo", DEFAULT_CRYP_ALGO);
-    }
-
-    /**
-     * Determines the private key of the node itself.
-     * The private key is in terms of the public key algorithm used hereof.
-     *
-     * @return  The local private key
-     */
-    public PrivateKey getOwnPrivateKey() {
-        return (PrivateKey)getKeyProperty("OwnPrivateKey");
-    }
-
-    /**
-     * Determines who is the certificate server.
-     *
-     * @return  The identification of the certificate server
-     */
-    public NodeID     getCertServer() {
-        InetAddress addr = null;
-        try {
-            addr = InetAddress.getByName(getProperty("CertServer"));
-        } catch ( UnknownHostException e ) {
-            System.err.println("Unknown cert server address");
-            System.exit(1);
-            return null;
-        }
-        
-        return new NodeID(addr);
-    }
-    
-    /**
-     * Determines the public key of the certificate server, following the
-     * public key algorithm used hereof 
-     *
-     * @return the public key of the certificate server
-     */
-    public PublicKey  getCertServerPublicKey() {
-        return (PublicKey)getKeyProperty("CertServerPublicKey");
-    }
-
-    /** 
-     * Determine if a node is trusted
-     *
-     * @return <code>true</code> if trusted; <code>false</code> if not
-     */
-    public static boolean trusted(NodeID node) {
-        for (int i=0; i<trustedHosts.size(); i++) {
-            if (((InetAddress)trustedHosts.elementAt(i)).equals(node.getAddress())) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /*
@@ -585,49 +575,6 @@ public class ChainSecurityBox extends SecurityBox {
                                e + ")");
         }
     }
-    
-    /**
-     * Sets the <code>params</code> variable.
-     * The format of paramString is "A=a B=b C=c D", where A, B, C, D, etc
-     * are names of the parameters and a, b, c, "true", etc, are values,
-     * respectively.
-     *
-     * @return No return value
-     */
-
-    private void setParameters(String paramString) {
-        int from  = 0;
-        int index = paramString.indexOf(' ');
-        
-        while ( index != -1 ) {
-            updateParameter(paramString.substring(from, index));
-            from  = index +1;
-            index = paramString.indexOf(' ', from);
-        }
-        updateParameter(paramString.substring(from));
-    }
-    
-    /**
-     * Updates the value of a property using the given string.  
-     * The string should either be the name of a property or in the form
-     * "propname=value". If only the name of a property is given (ie, no
-     * equals sign), then the value is set to "true".
-     *
-     * @param propString A string containing a property name or both a 
-     *                   property name and value.
-     * @return No return value
-     */
-    private void updateParameter(String propString) {
-        int index = propString.indexOf('=');
-        
-        if (index == -1) {
-            params.put(propString, "true");
-        } else {
-            String property = propString.substring(0, index);
-            String value    = propString.substring(index + 1, propString.length());
-            params.put(property, value);
-        }
-    }
 
     /**
      * Reads the file of trusted hosts into memory.
@@ -702,6 +649,73 @@ public class ChainSecurityBox extends SecurityBox {
 
         return value;
     }
+    
+    /**
+     * Returns the boolean value of a property from the security box property
+     * file.
+     * @param name The name of the property to test.
+     * @param defaultValue The default value to return if the property is 
+     *                     not defined.
+     * @return If the property is defined, returns <code>true</code> iff the 
+     *         property value is "true", "1", or "yes" (case insensitive).
+     *         If the property is not defined, returns the value passed
+     *         as defaultValue.
+     */
+    private static boolean getBooleanProperty(String name, 
+                                              boolean defaultValue) {
+        String value = getProperty(name);
+        if (value == null) {
+            return defaultValue;
+        } else {
+            return (value.equalsIgnoreCase("true") || 
+                    value.equals("1") || 
+                    value.equalsIgnoreCase("yes"));
+        }
+    }
+
+    /**
+     * Sets the <code>params</code> variable.
+     * The format of paramString is "A=a B=b C=c D", where A, B, C, D, etc
+     * are names of the parameters and a, b, c, "true", etc, are values,
+     * respectively.
+     *
+     * @return No return value
+     */
+
+    private void setParameters(String paramString) {
+        int from  = 0;
+        int index = paramString.indexOf(' ');
+        
+        while ( index != -1 ) {
+            updateParameter(paramString.substring(from, index));
+            from  = index +1;
+            index = paramString.indexOf(' ', from);
+        }
+        updateParameter(paramString.substring(from));
+    }
+    
+    /**
+     * Updates the value of a property using the given string.  
+     * The string should either be the name of a property or in the form
+     * "propname=value". If only the name of a property is given (ie, no
+     * equals sign), then the value is set to "true".
+     *
+     * @param propString A string containing a property name or both a 
+     *                   property name and value.
+     * @return No return value
+     */
+    private void updateParameter(String propString) {
+        int index = propString.indexOf('=');
+        
+        if (index == -1) {
+            params.put(propString, "true");
+        } else {
+            String property = propString.substring(0, index);
+            String value    = propString.substring(index + 1, propString.length());
+            params.put(property, value);
+        }
+    }
+
 
     /**
      * Gets the string value of the property
@@ -784,76 +798,65 @@ public class ChainSecurityBox extends SecurityBox {
     }
 
     /** 
-     * Holds a planning message in cache for a while
+     * Holds a planning message in buffer; and Releases a message if possible.
      *
      * @return No return value
      */
     private void hold( PlanningMessage m ) {
-        int i;
-        
-        for ( i= ( m instanceof SignInfo )? 1 : 0; 
-              i< cache.size(); 
-              i+=2) {
-            if ( cache.elementAt(i) == null ) {
-                cache.setElementAt(m, i);
-                return;
-            }
+        if ( m instanceof SignInfo )
+            sbuffer.addElement(m);
+        else
+            pbuffer.addElement(m);
+
+        if ( sbuffer.size() >= 1 && pbuffer.size() >= 1 ) {
+            SignInfo       sig =        (SignInfo)sbuffer.elementAt(0);
+            PlanningMessage pm = (PlanningMessage)pbuffer.elementAt(0);
+            sbuffer.removeElementAt(0);
+            pbuffer.removeElementAt(0);
+            releaseBy(pm, sig);
         }
-        cache.setSize(i+1);
-        cache.setElementAt(m, i);
+    }
+
+    private void justHold( PlanningMessage m ) {
+        if ( m instanceof SignInfo )
+            sbuffer.addElement(m);
+        else
+            pbuffer.addElement(m);
     }
 
     /**
      * Releases <code>PlanningInfo</code> messages from the cache
      * <p>
-     * Each PlanningInfo in cache is followed by a SignInfo message in
-     * cache. If the public key of the owner of the PlanningInfo is verified
-     * by the planner, then this key will be used to verifiy the
-     * SignInfo. If everything goes fine, the PlanningInfo will be released
-     * from the cache and delieverd to the <code>Path</code>
-     * object. Otherwise, the PlanningInfo will be simply destroyed.
-     * <p>
-     * This method can only be called by a planner.
+     * This method is only called by a planner.
      *
      * @return No return value
      */
     private void releasePlanningInfo() {
-        for ( int i=0; i<cache.size(); i++ ) {
-            PlanningInfo pi = (PlanningInfo)cache.elementAt(i++);
-            SignInfo     si = (SignInfo)cache.elementAt(i);
-            PublicKey    pk = master.getVerifiedPublicKey(pi.node);
-            if ( pk == null ) {
-                if (Debug.level > Debug.SECURITY) {
-                    Debug.println("[secbox] public key of "+pi.node+" is not verified for some reason");
-                }
-                pi.recycle();        // destroy the pi
-                si.recycle();
-                continue;
-            }
-            if ( si.verify(pi, getSignAlgo(), pk) ) {
-                if (Debug.level > Debug.SECURITY) {
-                    Debug.println("[secbox] Signature of PlanningInfo is verified.");
-                coordinator.deliverToPath(pi);
-                si.recycle();
-                }
-            }
+	SignInfo     sig;
+	PlanningInfo pi;
+        while ( sbuffer.size() >= 1 && pbuffer.size() >= 1 ) {
+            sig =     (SignInfo)sbuffer.elementAt(0);
+            pi  = (PlanningInfo)pbuffer.elementAt(0);
+            sbuffer.removeElementAt(0);
+            pbuffer.removeElementAt(0);
+            releaseBy(pi, sig);
         }
-
-        cache.removeAllElements();
     }
 
+
     /**
-     * Releases the message in cache, given one <code>SignInfo</code> message
+     * Releases the buffered message in var[pbuffer] at index 0, with the given
+     * <code>SignInfo</code> message.
      * <p>
-     * There should be only one message originated from the planer held in
-     * the cache when this method is called. Given the public key of the
-     * planner is already verified, the signature verification can be done to
-     * verify whether the <code>SignInfo</code> is the signature of the
-     * message being held in cache. 
-     * <p> 
-     * The message could be a <code>PlanDistro</code>,
+     * The message could be a <code>PlanningInfo</code>, <code>PlanDistro</code>,
      * <code>KeyDistro</code> or <code>BoxCharacteristics</code>.
      * <ul>
+     *    <li> <code>PlanningInfo</code><br>
+     *         <table width="90%" aligh=center><tr><td>
+     *         The <code>PlanningInfo</code> message will be delivered to
+     *         <code>Path</code> object if verified, and dropped on the floor
+     *         otherwise.
+     *         </td></tr></table>
      *    <li> <code>PlanDistro</code><br>
      *         <table width="90%" aligh=center><tr><td>
      *         The <code>PlanDistro</code> message will be delivered to
@@ -882,19 +885,26 @@ public class ChainSecurityBox extends SecurityBox {
      *
      * @return No return value
      */
-    private void releaseBy(SignInfo si) {
-        Object o; 
-        PublicKey pk = master.getVerifiedPublicKey(coordinator.targetNode());
+    private void releaseBy(PlanningMessage m, SignInfo si) {
 
-        o = cache.elementAt(0);
-        cache.setElementAt(null, 0);
+        NodeID theNode = ( m instanceof PlanningInfo ) ? ((PlanningInfo)m).node 
+                                                       : coordinator.targetNode();
+        PublicKey    pk = master.getVerifiedPublicKey(theNode);
 
         if ( pk == null ) {
-            System.out.println("Warning: The public key of the planner can not be verified");
-            //TODO: still to forward the cached message to next conductor,
-            //      if this conductor can not authenticate the planer public key?
-        } else  if ( o instanceof BoxCharacteristics ) {
-            BoxCharacteristics bc = (BoxCharacteristics)o;
+            System.out.println("Warning: The public key of "+theNode+" can not be verified");
+            m.recycle();
+            si.recycle();
+        } else if ( m instanceof PlanningInfo ) {
+            PlanningInfo pi = (PlanningInfo)m;
+            if ( si.verify(pi, getSignAlgo(), pk ) ) {
+                coordinator.deliverToPath(pi);
+            } else {
+                pi.recycle();
+            }
+            si.recycle();
+        } else if ( m instanceof BoxCharacteristics ) {
+            BoxCharacteristics bc = (BoxCharacteristics)m;
             if ( this.boxCharacteristics.equals(bc) && si.verify(bc, getSignAlgo(), pk) ) {
                 if ( ! coordinator.isRootNode() ) {
                     coordinator.sendCToNet(bc);
@@ -909,18 +919,21 @@ public class ChainSecurityBox extends SecurityBox {
             } else {
                 throw new RuntimeException("[secbox] The planner is perhaps using an inconsistent security box");
             }
-        } else if ( o instanceof PlanDistro ) {
-            PlanDistro pd = (PlanDistro)o;
-            //verify the signature and return the PlanDistro
+        } else if ( m instanceof PlanDistro ) {
+            PlanDistro pd = (PlanDistro)m;
             if ( si.verify(pd, getSignAlgo(), pk) ) {
                 coordinator.deliverToPath(pd);
-                coordinator.sendCToNet(si);  
+                if (  ! coordinator.isRootNode() ) {
+                    coordinator.sendCToNet(si); 
+                } else {
+                    si.recycle();
+                }
             } else {
                 pd.recycle();
                 si.recycle();
             }
-        } else if ( o instanceof KeyDistro ) {
-            KeyDistro kd = (KeyDistro)o;
+        } else if ( m instanceof KeyDistro ) {
+            KeyDistro kd = (KeyDistro)m;
             if ( ! kd.getNode().equals(NodeID.getNewLocalID()) ) {
                 // the message is not for this node
                 if ( ! coordinator.isRootNode() ) {
@@ -933,6 +946,8 @@ public class ChainSecurityBox extends SecurityBox {
                 //get the session key if there
                 if ( kd.getRandom() == this.random )
                     if ( si.verify(kd, getSignAlgo(), pk)) {
+			if ( Debug.level > Debug.SECURITY )
+			    Debug.println("[secbox] Got authentic key distribution message");
                         getStreamIAC().store(kd.getKeyLabel(),
                                              kd.getKey(getCipherAlgo(), getOwnPrivateKey()));
                     }
@@ -940,19 +955,9 @@ public class ChainSecurityBox extends SecurityBox {
                 si.recycle();
             }
         } else {
-            printCache();
-            throw new RuntimeException("[secbox] Unrecognizable object in cache");
+            throw new RuntimeException("[secbox] Unrecognizable PlanningMessage: "+
+				       m);
         }
-    }
-
-    /**
-     * Prints the contents of the cache
-     *
-     * @return No return value
-     */
-    private void printCache() {
-        for (int i=0; i<cache.size(); i++)
-            Debug.println("[secbox] "+i+":"+cache.elementAt(i));
     }
 
 }
