@@ -16,7 +16,7 @@ import java.util.Hashtable;
  * by a call to readSelf() or copy()!
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.14 $
+ * @version $Revision: 1.15 $
  *
  * @see java.net.InetAddress
  */
@@ -83,6 +83,23 @@ public class NodeID {
       for (int i=3; i>=0; i++) {
          address[i]= (byte) (addr & 0xFF);
          addr = addr / 256;
+      }
+   }
+
+   /**
+    * Create a NodeID from an IP address in dotted-decimal noation.
+    */
+   public NodeID(String s) {
+      byte[] buf = s.getBytes();
+      int pos = 0;
+
+      for (int i = 0; i<buf.length; i++) {
+         if (buf[i] == '.') {
+            pos++;
+            continue;
+         }
+         address[pos] <<= 8;
+         address[pos] += buf[i] - '0';
       }
    }
 
