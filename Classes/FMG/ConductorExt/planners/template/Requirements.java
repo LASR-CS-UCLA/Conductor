@@ -51,4 +51,16 @@ class Requirements {
       return netRequirements;
    }
 
+   public String toString() {
+      StringBuffer sb = new StringBuffer("Requirements[");
+      sb.append("preferredMods:");
+      sb.append(preferredDataMods.toString());
+      sb.append("badMods:");
+      sb.append(badDataMods.toString());
+      sb.append("netReqs:");
+      sb.append(netRequirements.toString());
+      sb.append("[");
+      return sb.toString();
+   }
+
 }

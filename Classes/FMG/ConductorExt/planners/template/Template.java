@@ -20,6 +20,18 @@ class Template {
          nodeRequirements = new AttrCompList(source,
                                              nodePrefix + "Requirement.");
       }
+
+      public String toString() {
+         StringBuffer sb = new StringBuffer();
+         sb.append("(reqs:");
+         sb.append(nodeRequirements.toString());
+         sb.append(";upAdaptors:");
+         sb.append(upAdaptors.toString());
+         sb.append(";downAdaptors:");
+         sb.append(downAdaptors.toString());
+         sb.append(")");
+         return sb.toString();
+      }
    }
 
    protected class LinkInfo {
@@ -28,6 +40,14 @@ class Template {
       protected LinkInfo(Hashtable source, int nodeNum) 
                                                 throws FieldFormatException {
          linkMods = new AttrModList(source, "Link." + nodeNum + ".Effect.");
+      }
+
+      public String toString() {
+         StringBuffer sb = new StringBuffer();
+         sb.append("(mods:");
+         sb.append(linkMods.toString());
+         sb.append(")");
+         return sb.toString();
       }
    }
 
@@ -131,6 +151,34 @@ class Template {
    }
 
    public String toString() {
+      StringBuffer sb = new StringBuffer(name);
+      sb.append("[prot:");
+      sb.append(protocols.toString());
+      sb.append(",mods:");
+      sb.append(dataMods.toString());
+      sb.append(",nodes:(");
+      for (int i=0; i<numNodes; i++) {
+          sb.append(i);
+          sb.append(':');
+          sb.append(nodeList[i].toString());
+          if (i < numNodes-1) {
+             sb.append(';');
+          }
+      }
+      sb.append("),links:(");
+      for (int i=0; i<numNodes-1; i++) {
+          sb.append(i);
+          sb.append(':');
+          sb.append(linkList[i].toString());
+          if (i < numNodes-2) {
+             sb.append(';');
+          }
+      }
+      sb.append(")]");
+      return sb.toString();
+   }
+
+   String getName() {
       return name;
    }
 }

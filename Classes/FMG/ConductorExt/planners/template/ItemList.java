@@ -58,4 +58,15 @@ class ItemList {
 
       return -1;
    }
+
+   public String toString() {
+      StringBuffer sb = new StringBuffer();
+      for (int i=0; i<items.length; i++) {
+         sb.append(items[i]);
+         if (i < items.length-1) {
+            sb.append(',');
+         }
+      }
+      return sb.toString();
+   }
 }

@@ -5,7 +5,7 @@ import java.util.*;
 import FMG.Conductor.extensions.planners.template.numbers.*;
 
 class AttrModList {
-   Hashtable attrs = new Hashtable();
+   Hashtable mods = new Hashtable();
 
    protected class AttrMod {
       protected String name;
@@ -48,6 +48,10 @@ class AttrModList {
          }
 
       }
+
+      public String toString() {
+         return name + mod;
+      }
    }
 
    AttrModList(Hashtable source, String baseName) throws FieldFormatException {
@@ -57,8 +61,8 @@ class AttrModList {
             if (val == null) {
                break;
             }
-            AttrMod newAttr = new AttrMod(val);
-            attrs.put(newAttr.name, newAttr);
+            AttrMod newAttrMod = new AttrMod(val);
+            mods.put(newAttrMod.name, newAttrMod);
          } catch (FieldFormatException e) {
             throw new FieldFormatException("Field '" + baseName + i + "':" + e);
          }
@@ -66,11 +70,23 @@ class AttrModList {
    }
 
    ValueMod getMod(String target) {
-      AttrMod a = (AttrMod) attrs.get(target);
+      AttrMod a = (AttrMod) mods.get(target);
       if (a == null) {
          return null;
       } else {
          return a.mod;
       }
+   }
+
+   public String toString() {
+      StringBuffer sb = new StringBuffer();
+      Enumeration e = mods.elements();
+      while (e.hasMoreElements()) {
+         sb.append(e.nextElement().toString());
+         if (e.hasMoreElements()) {
+            sb.append(",");
+         }
+      }
+      return sb.toString();
    }
 }

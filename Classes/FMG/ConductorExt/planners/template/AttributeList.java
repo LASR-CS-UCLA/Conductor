@@ -26,6 +26,10 @@ class AttributeList {
             throw new FieldFormatException("Bad attribute value");
          }
       }
+
+      public String toString() {
+         return name + "=" + value;
+      }
    }
 
    AttributeList(Hashtable source, String baseName) 
@@ -58,5 +62,17 @@ class AttributeList {
 
    int size() {
       return attrs.size();
+   }
+
+   public String toString() {
+      StringBuffer sb = new StringBuffer();
+      Enumeration e = attrs.elements();
+      while (e.hasMoreElements()) {
+         sb.append(e.nextElement().toString());
+         if (e.hasMoreElements()) {
+            sb.append(",");
+         }
+      }
+      return sb.toString();
    }
 }

@@ -18,6 +18,7 @@ public class ValueMod {
       abstract boolean booleanResult(Value modVal, Value target);
       abstract long longResult(Value modVal, Value target);
       abstract double doubleResult(Value modVal, Value target);
+      abstract public String toString();
    }
 
    public static ModFunc FUNC_ASSIGN = dummy. new ModFunc() {
@@ -31,6 +32,10 @@ public class ValueMod {
 
       double doubleResult(Value modVal, Value target) {
          return modVal.doubleValue();
+      }
+
+      public String toString() {
+         return "=";
       }
    };
 
@@ -46,6 +51,10 @@ public class ValueMod {
       double doubleResult(Value modVal, Value target) {
          return modVal.doubleValue() + target.doubleValue();
       }
+
+      public String toString() {
+         return "+=";
+      }
    };
 
    public static ModFunc FUNC_SUB = dummy. new ModFunc() {
@@ -59,6 +68,10 @@ public class ValueMod {
 
       double doubleResult(Value modVal, Value target) {
          return target.doubleValue() - modVal.doubleValue();
+      }
+
+      public String toString() {
+         return "-=";
       }
    };
 
@@ -74,6 +87,10 @@ public class ValueMod {
       double doubleResult(Value modVal, Value target) {
          return target.doubleValue() * modVal.doubleValue();
       }
+
+      public String toString() {
+         return "*=";
+      }
    };
 
    public static ModFunc FUNC_DIV = dummy. new ModFunc() {
@@ -87,6 +104,10 @@ public class ValueMod {
 
       double doubleResult(Value modVal, Value target) {
          return target.doubleValue() / modVal.doubleValue();
+      }
+
+      public String toString() {
+         return "/=";
       }
    };
 
@@ -112,5 +133,9 @@ public class ValueMod {
 
    public double doubleResult(Value target) {
       return func.doubleResult(value, target);
+   }
+
+   public String toString() {
+      return func.toString() + value.toString();
    }
 }

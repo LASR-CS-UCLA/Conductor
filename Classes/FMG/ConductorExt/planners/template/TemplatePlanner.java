@@ -42,7 +42,13 @@ try {
          try {
             if (files[i].endsWith(TEMPLATE_FILE_EXTENSION)) {
                File f = new File(templateDir, files[i]);
-               templates.addElement(new Template(f));
+
+               Template newTemplate = new Template(f);
+               templates.addElement(newTemplate);
+
+               if (Debug.level > Debug.PLANNING_INFO) {
+                  Debug.println("TemplatePlanner: Loaded " + newTemplate);
+               }
             }
          } catch (IOException e) {
             if (Debug.level > Debug.WARNING) {
@@ -92,6 +98,11 @@ e.printStackTrace();
 
       NetworkModel network = new NetworkModel(infoList);
 
+      if (Debug.level > Debug.PLANNING_INFO) {
+         Debug.println("TemplatePlanner: Planning for network " + network);
+         Debug.println("TemplatePlanner: Requirements are " + requirements);
+      }
+
       for (int i=0; i<infoList.size(); i++) {
          ((PlanningInfo) infoList.elementAt(i)).recycle();
       }
@@ -111,7 +122,8 @@ e.printStackTrace();
          Template t = availableTemplates[i];
 
          if (Debug.level > Debug.PLANNING_INFO) {
-            Debug.println("TemplatePlanner: Evaluating template: " + t);
+            Debug.println("TemplatePlanner: Evaluating template: " + 
+                          t.getName());
          }
 
          // Does the current protocol match?

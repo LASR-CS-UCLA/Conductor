@@ -23,6 +23,18 @@ class NetworkModel {
 //       that instructs it to ignore any exceptions
          }
       }
+
+      public String toString() {
+         StringBuffer sb = new StringBuffer();
+         sb.append('(');
+         sb.append(nodeID.toString());
+         sb.append(";resources:");
+         sb.append(resources.toString());
+         sb.append(";adaptors:");
+         sb.append(adaptors.toString());
+         sb.append(')');
+         return sb.toString();
+      }
    }
 
    protected class LinkInfo {
@@ -46,6 +58,14 @@ class NetworkModel {
 // TODO: need a parameter in the AttributedList constructor
 //       that instructs it to ignore any exceptions
          }
+      }
+
+      public String toString() {
+         StringBuffer sb = new StringBuffer();
+         sb.append('(');
+         sb.append(qualities.toString());
+         sb.append(')');
+         return sb.toString();
       }
    }
 
@@ -137,5 +157,24 @@ class NetworkModel {
             assignANode(a, pos+1, numTemplateNodes, t, results);
          }
       }
+   }
+
+   public String toString() {
+      StringBuffer sb = new StringBuffer("NetworkModel[nodes:");
+      for (int i=0; i<numNodes; i++) {
+         sb.append(nodes[i].toString());
+         if (i < numNodes-1) {
+            sb.append(",");
+         }
+      }
+      sb.append(";links:");
+      for (int i=0; i<numNodes-1; i++) {
+         sb.append(links[i].toString());
+         if (i < numNodes-2) {
+            sb.append(",");
+         }
+      }
+      sb.append(']');
+      return sb.toString();
    }
 }

@@ -166,7 +166,7 @@ class EffectiveNetwork {
    }
 
    public String toString() {
-      StringBuffer sb = new StringBuffer(template.toString());
+      StringBuffer sb = new StringBuffer(template.getName());
       sb.append("{");
       for (int i=0; i<numTemplateNodes; i++) {
          sb.append(templateNodeToNode[i]);

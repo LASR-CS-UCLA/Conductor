@@ -12,42 +12,49 @@ public class ValueComp {
       abstract boolean test(boolean x1, boolean x2);
       abstract boolean test(long x1, long x2);
       abstract boolean test(double x1, double x2);
+      public abstract String toString();
    }
 
    public static CompFunc CMP_EQ = dummy. new CompFunc() {
-      boolean test(boolean x1, boolean x2) { return (x1 == x2); };
-      boolean test(long x1, long x2) { return (x1 == x2); };
-      boolean test(double x1, double x2) { return (x1 == x2); };
+      boolean test(boolean x1, boolean x2) { return (x1 == x2); }
+      boolean test(long x1, long x2) { return (x1 == x2); }
+      boolean test(double x1, double x2) { return (x1 == x2); }
+      public String toString() { return "=="; }
    };
 
    public static CompFunc CMP_NEQ = dummy. new CompFunc() {
       boolean test(boolean x1, boolean x2) { return (x1 != x2); };
-      boolean test(long x1, long x2) { return (x1 != x2); };
-      boolean test(double x1, double x2) { return (x1 != x2); };
+      boolean test(long x1, long x2) { return (x1 != x2); }
+      boolean test(double x1, double x2) { return (x1 != x2); }
+      public String toString() { return "!="; }
    };
 
    public static CompFunc CMP_GT = dummy. new CompFunc() {
-      boolean test(boolean x1, boolean x2) { return x2; };
-      boolean test(long x1, long x2) { return (x2 > x1); };
-      boolean test(double x1, double x2) { return (x2 > x1); };
+      boolean test(boolean x1, boolean x2) { return x2; }
+      boolean test(long x1, long x2) { return (x2 > x1); }
+      boolean test(double x1, double x2) { return (x2 > x1); }
+      public String toString() { return ">"; }
    };
 
    public static CompFunc CMP_GE = dummy. new CompFunc() {
-      boolean test(boolean x1, boolean x2) { return (x2 | !x1); };
-      boolean test(long x1, long x2) { return (x2 >= x1); };
-      boolean test(double x1, double x2) { return (x2 >= x1); };
+      boolean test(boolean x1, boolean x2) { return (x2 | !x1); }
+      boolean test(long x1, long x2) { return (x2 >= x1); }
+      boolean test(double x1, double x2) { return (x2 >= x1); }
+      public String toString() { return ">="; }
    };
 
    public static CompFunc CMP_LT = dummy. new CompFunc() {
-      boolean test(boolean x1, boolean x2) { return x2; };
-      boolean test(long x1, long x2) { return (x2 < x1); };
-      boolean test(double x1, double x2) { return (x2 < x1); };
+      boolean test(boolean x1, boolean x2) { return x2; }
+      boolean test(long x1, long x2) { return (x2 < x1); }
+      boolean test(double x1, double x2) { return (x2 < x1); }
+      public String toString() { return "<"; }
    };
 
    public static CompFunc CMP_LE = dummy. new CompFunc() {
-      boolean test(boolean x1, boolean x2) { return (x1 | !x2); };
-      boolean test(long x1, long x2) { return (x2 <= x1); };
-      boolean test(double x1, double x2) { return (x2 <= x1); };
+      boolean test(boolean x1, boolean x2) { return (x1 | !x2); }
+      boolean test(long x1, long x2) { return (x2 <= x1); }
+      boolean test(double x1, double x2) { return (x2 <= x1); }
+      public String toString() { return "<="; }
    };
 
    private ValueComp() { }
@@ -133,6 +140,18 @@ public class ValueComp {
          default:
             throw new RuntimeException("This should't happen");
       }
+   }
+
+   public String toString() {
+      StringBuffer sb = new StringBuffer();
+      sb.append(comparison.toString());
+      sb.append(value.toString());
+      if (aggregatorClass != null) {
+         sb.append('{');
+         sb.append(aggregatorClass.toString());
+         sb.append('}');
+      }
+      return sb.toString();
    }
 
 }

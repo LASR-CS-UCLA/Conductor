@@ -22,10 +22,19 @@ class RangeList {
             first = Integer.parseInt(s1);
             last = Integer.parseInt(s2);
          }
+
       }
 
       protected boolean isInRange(int i) {
          return ((first <= i) && (last >= i));
+      }
+
+      public String toString() {
+         if (first == last) {
+            return "" + first;
+         } else {
+            return first + "-" + last;
+         }
       }
    }
 
@@ -56,5 +65,17 @@ class RangeList {
          }
       }
       return false;
+   }
+
+   public String toString() {
+      StringBuffer sb = new StringBuffer();
+
+      for (int i=0; i<ranges.length; i++) {
+         sb.append(ranges[i].toString());
+         if (i < ranges.length - 1) {
+            sb.append(',');
+         }
+      }
+      return sb.toString();
    }
 }

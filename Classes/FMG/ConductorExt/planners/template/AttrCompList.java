@@ -74,6 +74,10 @@ class AttrCompList {
             throw new FieldFormatException("Bad comparison value");
          }
       }
+
+      public String toString() {
+         return (name + valueComp);
+      }
    }
 
    Hashtable comps = new Hashtable();
@@ -134,5 +138,17 @@ class AttrCompList {
          }
       }
       return true;
+   }
+
+   public String toString() {
+      StringBuffer sb = new StringBuffer();
+      Enumeration e = comps.elements();
+      while (e.hasMoreElements()) {
+         sb.append(e.nextElement().toString());
+         if (e.hasMoreElements()) {
+            sb.append(",");
+         }
+      }
+      return sb.toString();
    }
 }
