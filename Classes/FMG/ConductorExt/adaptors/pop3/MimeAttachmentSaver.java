@@ -19,7 +19,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.11 $      
+ * @version $Revision: 1.12 $      
  */
 public class MimeAttachmentSaver extends Pop3MimeFilter {
 
@@ -32,6 +32,8 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
    protected StorageAccess storageAccess;
 
    protected String username;
+
+   protected int commandsSinceAuth;
 
    public MimeAttachmentSaver(AdaptorWindow window) {
       super(window);
@@ -213,16 +215,56 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
    protected boolean handleResponse(ReadOnlyRequest request,
                                     boolean isInitialHandshake)
                                                  throws AsyncEventException {
-      // if a USER request was issued, save the username
+      if (commandsSinceAuth != -1) {
+         commandsSinceAuth++;
+      }
+
       if (! isInitialHandshake && response.successfulResult()) {
          if (request.getCommand().equalsIgnoreCase("USER")) {
             setUsername(request.getArg(0));
          } else if (request.getCommand().equalsIgnoreCase("PASS")) {
             setPassword(request.getArg(0));
+         } else if (request.getCommand().equalsIgnoreCase("AUTH") && 
+                   (request.getNumArgs() != 0)) {
+            if (request.getArg(0).equalsIgnoreCase("LOGIN")) {
+               commandsSinceAuth = 0;
+            } else {
+               if (Debug.on) {
+                  Debug.println(Debug.ADAPTOR, Debug.WARNING,
+                                this + "Warning: unknown auth type: " + 
+                                request.getArg(0));
+               }
+            }
+         } else if (commandsSinceAuth == 1) {
+            setUsername(base64Decode(request.getCommand()));
+         } else if (commandsSinceAuth == 2) {
+            setPassword(base64Decode(request.getCommand()));
          }
       }
 
       return super.handleResponse(request, isInitialHandshake);
+   }
+
+   protected String base64Decode(String input) {
+// kludge ... should really be able to access the raw bas64 decoder engine!
+      InputStream in = new Base64InputStream(
+                              new ByteArrayInputStream(input.getBytes()));
+      byte buf[] = new byte[100];
+      StringBuffer out = new StringBuffer();
+      
+      try {
+         while (true) {
+            int len = in.read(buf);
+            if (len == -1) {
+               break;
+            }
+            out.append(new String(buf, 0, len));
+         }
+      } catch (IOException e) { 
+         throw new RuntimeException ("This shouldn't happen");
+      }
+
+      return out.toString();
    }
 
    protected void setUsername(String username) {

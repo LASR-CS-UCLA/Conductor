@@ -17,7 +17,7 @@ import FMG.Conductor.util.*;
  * response to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.11 $      
+ * @version $Revision: 1.12 $      
  */
 
 public class Pop3ResponseAdaptor extends Pop3Adaptor {
@@ -119,7 +119,8 @@ public class Pop3ResponseAdaptor extends Pop3Adaptor {
       return (command.equalsIgnoreCase("TOP") ||
               command.equalsIgnoreCase("RETR") || 
               ((numArgs == 0) && (command.equalsIgnoreCase("LIST") || 
-                                  command.equalsIgnoreCase("UIDL"))
+                                  command.equalsIgnoreCase("UIDL") || 
+                                  command.equalsIgnoreCase("AUTH"))
              ));
    }
 
