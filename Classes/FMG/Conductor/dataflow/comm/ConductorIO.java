@@ -79,9 +79,9 @@ public class ConductorIO extends IO {
                Message m = getAMessage();
                if (Debug.level > Debug.DATAFLOW_MESSAGE_INFO) {
                   messagesSent++;
-                  if ((messageSent % 10) == 0) {
+                  if ((messagesSent % 10) == 0) {
                      Debug.println("ConductorIO: sent " + 
-                                   messageSent + " messages");
+                                   messagesSent + " messages");
                   }
                }
                if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
