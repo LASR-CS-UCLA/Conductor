@@ -1,6 +1,4 @@
-TARGETS = ServerSocketControl.class \
-          SocketControl.class \
-          FWControl.class \
+TARGETS = FWControl.class \
           OutputCounter.class \
 
 .SUFFIXES: .java .class

@@ -1,7 +1,7 @@
 package FMG.Conductor.dataflow.comm;
 
 import FMG.Conductor.util.*;
-import FMG.Conductor.net.SocketControl;
+import FMG.IPcept.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.messages.*;

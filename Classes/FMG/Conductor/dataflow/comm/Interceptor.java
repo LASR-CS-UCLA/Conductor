@@ -3,7 +3,7 @@ package FMG.Conductor.dataflow.comm;
 import java.net.*;
 import java.io.*;
 
-import FMG.Conductor.net.*;
+import FMG.IPcept.*;
 import FMG.Conductor.planning.Path;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.comm.*;

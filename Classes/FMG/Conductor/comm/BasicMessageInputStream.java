@@ -2,7 +2,7 @@ package FMG.Conductor.comm;
 
 import java.io.*;
 
-import FMG.Conductor.net.*;
+import FMG.IPcept.*;
 import FMG.Conductor.util.Debug;
 
 public abstract class BasicMessageInputStream extends MessageInputStream {

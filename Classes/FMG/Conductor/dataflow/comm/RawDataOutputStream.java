@@ -4,7 +4,7 @@ import java.io.*;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.messages.*;
-import FMG.Conductor.net.*;
+import FMG.IPcept.*;
 
 public class RawDataOutputStream extends MessageOutputStream {
 
