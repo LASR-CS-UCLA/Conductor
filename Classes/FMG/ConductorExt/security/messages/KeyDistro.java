@@ -12,17 +12,15 @@ import FMG.Conductor.util.*;
 import FMG.Conductor.extensions.security.util.*;
 
 /**
- *  This KeyDistro class is used to distributed a secret key to a
+ *  This KeyDistro class is used to distribute a secret key to a
  *  particular node by another node.
  *  <p>
- *  This class tells the destination node to distribute, the origin
- *  node of the key, and a random number. The random number is used to
- *  prevent the replay attack. More important, the key to distributed is also
- *  inside this KeyDistro class, with a label identifying the type of the
- *  secret key.
+ *  This class tells the destination node to distribute and the origin
+ *  node of the key. The key to distribute is inside this KeyDistro class,
+ *  with a label identifying the type of the secret key.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 public class KeyDistro extends PlanningMessage {
 
@@ -37,9 +35,6 @@ public class KeyDistro extends PlanningMessage {
 
     /** The origin node where the key is generated */
     NodeID          fromNode = new NodeID();
-
-    /** The random number sent by the destination node beforehand */
-    int             random;
 
     /**
      *  The key to distribute, encrypted by the public key of the
@@ -99,7 +94,6 @@ public class KeyDistro extends PlanningMessage {
      * @param connID   The id of the connection for which we are planning.
      * @param node     The destination node
      * @param fromNode The origin node
-     * @param random   The random number from the destination
      * @param key      The secret key to distribute
      * @param keyLabel The type of the secret key
      * @param cipherName The name of the cipher algorithm to encrypt the secrey key
@@ -109,13 +103,12 @@ public class KeyDistro extends PlanningMessage {
     public static KeyDistro getNewMessage(ConnID connID,
                                           NodeID node, 
                                           NodeID fromNode, 
-                                          int    random,
                                           byte[] key,
                                           String keyLabel,
                                           String cipherName, 
                                           PublicKey epk) {
         KeyDistro m = (KeyDistro)recycler.getOne();
-        m.init(connID, node, fromNode, random, key, keyLabel, cipherName, epk);
+        m.init(connID, node, fromNode, key, keyLabel, cipherName, epk);
         return m;
     }
 
@@ -140,15 +133,6 @@ public class KeyDistro extends PlanningMessage {
      */
     public NodeID getNode() {
         return node;
-    }
-
-    /**
-     * Gets the random number associated with this KeyDistro.
-     *
-     * @return the random number.
-     */
-    public int getRandom() {
-        return random;
     }
     
     /**
@@ -185,7 +169,6 @@ public class KeyDistro extends PlanningMessage {
         
         node.writeSelf(os);
         fromNode.writeSelf(os);
-        os.writeInt(random);
         os.writeInt(encryptedKey.length);
         os.write(encryptedKey, 0, encryptedKey.length);
         os.writeInt(keyLabel.length());
@@ -205,7 +188,6 @@ public class KeyDistro extends PlanningMessage {
 
         node.readSelf(is);
         fromNode.readSelf(is);
-        random = is.readInt();
         int len = is.readInt();
         encryptedKey = new byte[len];
         is.readFully(encryptedKey, 0, len);
@@ -240,7 +222,6 @@ public class KeyDistro extends PlanningMessage {
     public String toString() {
         String s = "KeyDistro[node="+node+"\n";
         s+=        "          fromNode="+fromNode+"\n";
-        s+=        "          random="+random+"\n";
         s+=        "          encryptedKey="+
             Debug.printableString(encryptedKey, 0, encryptedKey.length-1) +"\n";
         s+=        "          keyLabel="+keyLabel+"]\n";
@@ -260,7 +241,6 @@ public class KeyDistro extends PlanningMessage {
      * @param connID   The id of the connection for which we are planning.
      * @param node     The destination node
      * @param fromNode The origin node
-     * @param random   The random number from the destination
      * @param key      The secret key to distribute
      * @param keyLabel The type of the secret key
      * @param cipherName The name of the cipher algorithm to encrypt the secrey key
@@ -270,7 +250,6 @@ public class KeyDistro extends PlanningMessage {
     private void init(ConnID connID, 
                       NodeID node, 
                       NodeID fromNode, 
-                      int random,
                       byte[] key, 
                       String keyLabel, 
                       String cipherName,
@@ -279,7 +258,6 @@ public class KeyDistro extends PlanningMessage {
         
         this.node.copy(node);
         this.fromNode.copy(fromNode);
-        this.random = random;
         this.keyLabel = keyLabel;
         this.encryptedKey = encrypt(key, cipherName, epk);
     }
