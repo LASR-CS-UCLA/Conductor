@@ -75,11 +75,17 @@ public class StaticPlanner extends Planner {
          nodeNum = 0;
       }
 
-      // add info toward plan
-      plan.addNode(pi.node, (String[]) upConfig.elementAt(nodeNum), 
-                         Direction.up);
-      plan.insertNode(pi.node, (String[]) downConfig.elementAt(nodeNum++), 
-                            Direction.down);
+      String[] upAdaptors = (String[]) upConfig.elementAt(nodeNum);
+      String[] downAdaptors = (String[]) downConfig.elementAt(nodeNum++);
+
+      // TODO: once we can handle different nodes in each direction 
+      //       (reliably), we really should consider each direction 
+      //       individuallly
+      if ((upAdaptors.length != 0) || (downAdaptors.length != 0)) {
+         // add info toward plan
+         plan.addNode(pi.node, upAdaptors, Direction.up);
+         plan.insertNode(pi.node, downAdaptors, Direction.down);
+      }
    }
 
    public PlanDistro formulatePlan() {
