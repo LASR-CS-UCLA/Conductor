@@ -1,6 +1,7 @@
 SUBDIRS = 
 
 TARGETS = \
+          ExceptionWhileWriting.class \
           PriorityWriter.class \
           PriorityWriteSync.class \
           WebPrioritizer.class \

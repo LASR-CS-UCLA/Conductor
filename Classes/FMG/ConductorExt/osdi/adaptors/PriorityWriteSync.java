@@ -28,7 +28,8 @@ public class PriorityWriteSync {
       inactiveList.remove(writer);
    }
 
-   public void requestWrite(PriorityWriter writer) throws InterruptedException {
+   public void requestWrite(PriorityWriter writer) 
+                        throws InterruptedException, ExceptionWhileWriting {
       PriorityJob myJob = (PriorityJob) inactiveList.remove(writer);
 
       if (myJob == null) {
@@ -41,7 +42,16 @@ public class PriorityWriteSync {
 
       while (true) {
          if (currentJob == myJob) {
-            if (writer.doAWriteCycle() == false) {
+            Exception thrown = null;
+            boolean res = false;
+
+            try {
+               res = writer.doAWriteCycle();
+            } catch (Exception e) {
+               thrown = e;
+            }
+
+            if ((res == false) || (thrown != null)) {
                
                synchronized (schedLock) {
                   inactiveList.put(writer, myJob);
@@ -52,6 +62,11 @@ public class PriorityWriteSync {
 
                   schedule();
                }
+
+               if (thrown != null) {
+                  throw new ExceptionWhileWriting(thrown);
+               }
+
                return;
             }
          } else {

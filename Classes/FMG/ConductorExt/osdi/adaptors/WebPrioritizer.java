@@ -82,7 +82,11 @@ public class WebPrioritizer extends Adaptor implements PriorityWriter {
             p.removeSelf();
    
             prioritySync.createWriteJob(this, jobLen);
-            prioritySync.requestWrite(this);
+            try {
+               prioritySync.requestWrite(this);
+            } catch (ExceptionWhileWriting e) {
+               throw (AsyncEventException) e.thrown;
+            }
    
 //   System.out.println("Done with header, working on data with a length of " 
 //                       + jobLen);
@@ -90,21 +94,26 @@ public class WebPrioritizer extends Adaptor implements PriorityWriter {
             // process the data
             while (true) {
                window.expand();
-               while (window.size() != 0) {
+               try {
                   prioritySync.requestWrite(this);
+               } catch (ExceptionWhileWriting e) {
+                  throw (AsyncEventException) e.thrown;
                }
             }
          } catch (AsyncEventException e) {
-            if (window.inputClosed() || window.outputClosed()) {
-               p.removeSelf();
-               prioritySync.requestWrite(this);
-               prioritySync.removeWriteJob(this);
-               window.closeOutput();
-               return;
-            }
-            if (window.switchPlanInWindow()) {
-               prioritySync.requestWrite(this);
-               window.advanceSwitchPlan();
+            try {
+               if (window.inputClosed() || window.outputClosed()) {
+                  prioritySync.requestWrite(this);
+                  prioritySync.removeWriteJob(this);
+                  window.closeOutput();
+                  return;
+               }
+               if (window.switchPlanInWindow()) {
+                  prioritySync.requestWrite(this);
+                  window.advanceSwitchPlan();
+               }
+            } catch (ExceptionWhileWriting x) {
+               throw new RuntimeException("this shouldn't happen");
             }
          }
       } catch (InterruptedException e) {
@@ -116,7 +125,7 @@ public class WebPrioritizer extends Adaptor implements PriorityWriter {
       return (a > b ? a : b);
    }
 
-   public boolean doAWriteCycle() {
+   public boolean doAWriteCycle() throws AsyncEventException {
       int winSize = window.size();
 System.out.println(this + " doing a write");
 //System.out.println("Window size is " + winSize);
@@ -125,6 +134,10 @@ System.out.println(this + " doing a write");
          window.contract(WRITE_GRANULARITY);
          return true;
       } else {
+         if (window.dataAvailable()) {
+            window.expand();
+            return doAWriteCycle();
+         }
 //System.out.println("contracting " + winSize + " bytes");
          window.contract(winSize);
          return false;
