@@ -15,7 +15,7 @@ import FMG.Conductor.dataflow.*;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  * @see FMG.Conductor.dataflow.messages.DataFragment
  */
 
@@ -101,7 +101,6 @@ public class SegmentAck extends StreamElem implements Message {
     *                                stream.
     */
    public void receiveSelf(DataInputStream is) throws IOException {
-//System.out.println("SegmentAck received at " + System.currentTimeMillis());
       segmentID = is.readInt();
    }
 
@@ -124,7 +123,6 @@ public class SegmentAck extends StreamElem implements Message {
     *                                stream.
     */
    public void sendSelf(DataOutputStream os) throws IOException {
-//System.out.println("SegmentAck sending at " + System.currentTimeMillis());
       os.writeInt(segmentID);
    }
 
@@ -162,7 +160,6 @@ public class SegmentAck extends StreamElem implements Message {
         if (se instanceof SegmentAck) {
            se.unlink();
            se.recycle();
-//System.out.println("Did ack combination");
         } else {
            swap(Direction.up);
         }
@@ -199,7 +196,6 @@ public class SegmentAck extends StreamElem implements Message {
     *                     usual caller) that somethign unusual happened.
     */
    public boolean handleEntry(StreamAccessor sa) throws AsyncEventException {
-//System.out.println("SegmentAck Entering " + sa + " at " + System.currentTimeMillis());
       return sa.handleEventEntry(this);
    }
 
@@ -210,7 +206,6 @@ public class SegmentAck extends StreamElem implements Message {
     * @return True iff the caller should care that the exit path is closed.
     */
    public boolean handleExit(StreamAccessor sa) {
-//System.out.println("SegmentAck Exiting " + sa + " at " + System.currentTimeMillis());
       return sa.handleEventExit(this);
    }
 
