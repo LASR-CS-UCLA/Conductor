@@ -37,7 +37,7 @@ import java.io.*;
  * order, but be consistant.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 public class AddressList {
 
@@ -106,7 +106,7 @@ public class AddressList {
                mask[i] = 0;
             } else {
                int zeroBits = 8-maskVal;
-               mask[i] = (byte) (255-(2^zeroBits)+1);
+               mask[i] = (byte) (255 << zeroBits);
                maskVal = 0;
             }
          }
