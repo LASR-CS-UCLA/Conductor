@@ -76,6 +76,10 @@ public class SOSPPower3 extends SOSPAdaptor {
                   window.contract(pointer);           /* push it out */
                }
 
+//System.out.println("Pausing ... slow network");
+//Thread.currentThread().sleep(10000);
+//System.out.println("Continuing");
+
                for (int i=0; i<numSamples; i++) {
                   getNextLine(pointer);             /* get image dimensions */
                   int size = 3;

@@ -33,7 +33,7 @@ public class SOSPPower4 extends SOSPAdaptor {
    }
 
    public void skipBlock(BlockModPointer pointer, int len, 
-                         boolean contract)
+                         boolean contractLast)
                          throws InterruptedException, AsyncEventException {
       while (len > 0) {
          if (window.countRemaining(pointer) == 0) {
@@ -41,10 +41,10 @@ public class SOSPPower4 extends SOSPAdaptor {
          }
          int toGo = min(len, window.countRemaining(pointer));
          pointer.advance(toGo);
-         if (contract) {
+         len -= toGo;
+         if ((len != 0) || contractLast) {
             window.contract(pointer);
          }
-         len -= toGo;
       }
    }
 

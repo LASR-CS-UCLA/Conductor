@@ -34,7 +34,8 @@ public class SOSPPower2 extends SOSPAdaptor {
       iac = window.getStreamIAC();
    }
 
-   public void skipBlock(BlockModPointer pointer, int len)
+   public void skipBlock(BlockModPointer pointer, int len, 
+                         boolean contractLast)
                          throws InterruptedException, AsyncEventException {
       while (len > 0) {
          if (window.countRemaining(pointer) == 0) {
@@ -42,8 +43,10 @@ public class SOSPPower2 extends SOSPAdaptor {
          }
          int toGo = min(len, window.countRemaining(pointer));
          pointer.advance(toGo);
-         window.contract(pointer);
          len -= toGo;
+         if ((len != 0) || contractLast) {
+            window.contract(pointer);
+         }
       }
    }
 
@@ -63,14 +66,6 @@ public class SOSPPower2 extends SOSPAdaptor {
                pointer.movePastByte((byte) '\n');
                window.contract(pointer);           /* push it out */
 
-               getNextLine(pointer);               /* get sleep time */
-               int sleepTime = readInt(pointer);
-               Date sendTime = futureDate(sleepTime);
-               iac.store("SendTime", sendTime);
-               /* delete the line */
-               pointer.replaceBytes(outbuf, 0, 0, 0, 
-                                    pointer.distanceTo((byte)'\n') + 1);
-
                getNextLine(pointer);               /* get # of samples */
                int numSamples = readInt(pointer);
                pointer.movePastByte((byte) '\n');
@@ -85,8 +80,20 @@ public class SOSPPower2 extends SOSPAdaptor {
                   pointer.movePastByte((byte) '\n');
                   window.contract(pointer);         /* push them out */
 
-                  skipBlock(pointer, size);
+                  skipBlock(pointer, size, (i < numSamples -1));
                }
+
+               getNextLine(pointer);               /* get sleep time */
+               int sleepTime = readInt(pointer);
+               Date sendTime = futureDate(sleepTime);
+               iac.store("SendTime", sendTime);
+               /* delete the line */
+               pointer.replaceBytes(outbuf, 0, 0, 0, 
+                                    pointer.distanceTo((byte)'\n') + 1);
+
+               /* allow last bit of request to get to server */
+               window.contract(pointer);
+
             } catch (AsyncEventException e) {
                if (window.inputClosed()) {
                   pointer.removeSelf();

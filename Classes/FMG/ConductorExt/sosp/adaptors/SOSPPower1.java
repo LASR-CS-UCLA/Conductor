@@ -78,20 +78,14 @@ System.out.println("Using new response time estimate of " +
                pointer.movePastByte((byte) '\n');
                window.contract(pointer);           /* push it out */
 
-               Integer sleepTime = getSleepTime();
-               Date wakeTime = futureDate(sleepTime.intValue());
-               byte[] timeBuf = sleepTime.toString().getBytes();
-               pointer.insertBytes(timeBuf, 0, timeBuf.length);
-               pointer.advance(timeBuf.length);
-               timeBuf[0]=(byte)'\n';
-               pointer.insertBytes(timeBuf, 0, 1);
-               pointer.advance(1);
-               window.contract(pointer);
-
                getNextLine(pointer);               /* get # of samples */
                int numSamples = readInt(pointer);
                pointer.movePastByte((byte) '\n');
                window.contract(pointer);           /* push it out */
+
+//System.out.println("Pausing ... slow network");
+//Thread.currentThread().sleep(10000);
+//System.out.println("Continuing");
 
                for (int i=0; i<numSamples; i++) {
                   getNextLine(pointer);             /* get image dimensions */
@@ -104,9 +98,22 @@ System.out.println("Using new response time estimate of " +
 
                   skipBlock(pointer, size);
                }
+
+               /* figure out sleep time and send it */
+               Integer sleepTime = getSleepTime();
+               Date wakeTime = futureDate(sleepTime.intValue());
+               byte[] timeBuf = sleepTime.toString().getBytes();
+               pointer.insertBytes(timeBuf, 0, timeBuf.length);
+               pointer.advance(timeBuf.length);
+               timeBuf[0]=(byte)'\n';
+               pointer.insertBytes(timeBuf, 0, 1);
+               pointer.advance(1);
+               window.contract(pointer);
+
                pointer.interfaceOff();
                window.contract(pointer);
 
+               /* sleep until wake time */
                waitForTime(wakeTime);
 
                pointer.interfaceOn();
