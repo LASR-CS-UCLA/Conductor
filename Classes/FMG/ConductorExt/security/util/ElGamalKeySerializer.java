@@ -13,7 +13,7 @@ import FMG.Conductor.util.*;
  * stream, and writing ElGamal public or private key to a stream.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class ElGamalKeySerializer {
 
@@ -27,16 +27,16 @@ public class ElGamalKeySerializer {
      *                                the stream.
      */
     static public PrivateKey readPrivKey(InputStream is) throws  IOException  {
-	
-	ReadableBytesInputStream ris = new ReadableBytesInputStream(is);
-	
-	// Read an ElGamal private key from stream
-	BaseElGamalPrivateKey begp = 
-	    new BaseElGamalPrivateKey(BI.fromStream(is),
-				      BI.fromStream(is), 
-				      BI.fromStream(is), 
-				      BI.fromStream(is));
-	return (PrivateKey)begp;
+        
+        ReadableBytesInputStream ris = new ReadableBytesInputStream(is);
+        
+        // Read an ElGamal private key from stream
+        BaseElGamalPrivateKey begp = 
+            new BaseElGamalPrivateKey(BI.fromStream(is),
+                                      BI.fromStream(is), 
+                                      BI.fromStream(is), 
+                                      BI.fromStream(is));
+        return (PrivateKey)begp;
     }
     
 
@@ -50,17 +50,17 @@ public class ElGamalKeySerializer {
      *                                the stream.
      */
     static public void writePrivKey(OutputStream os, PrivateKey priv) 
-	throws  IOException{
-	ReadableBytesOutputStream rbos = new ReadableBytesOutputStream(os);
-	
-	// Write an ElGamal private key to stream
-	BaseElGamalPrivateKey begp = (BaseElGamalPrivateKey)priv;
-	
-	BI.toStream(begp.getP(),rbos);
-	BI.toStream(begp.getG(),rbos);
-	BI.toStream(begp.getX(),rbos);
-	BI.toStream(begp.getY(),rbos);
-	
+        throws  IOException{
+        ReadableBytesOutputStream rbos = new ReadableBytesOutputStream(os);
+        
+        // Write an ElGamal private key to stream
+        BaseElGamalPrivateKey begp = (BaseElGamalPrivateKey)priv;
+        
+        BI.toStream(begp.getP(),rbos);
+        BI.toStream(begp.getG(),rbos);
+        BI.toStream(begp.getX(),rbos);
+        BI.toStream(begp.getY(),rbos);
+        
     }
     
     /**
@@ -72,14 +72,14 @@ public class ElGamalKeySerializer {
      *                                the stream.
      */
     static public PublicKey readPubKey(InputStream is) 
-	throws IOException {
-	ReadableBytesInputStream rbis = new ReadableBytesInputStream(is);
-	// Read an ElGamal public key from stream
-	BaseElGamalPublicKey begpub = 
-	    new BaseElGamalPublicKey(BI.fromStream(rbis),
-				     BI.fromStream(rbis),
-				     BI.fromStream(rbis));
-	return (PublicKey)begpub;
+        throws IOException {
+        ReadableBytesInputStream rbis = new ReadableBytesInputStream(is);
+        // Read an ElGamal public key from stream
+        BaseElGamalPublicKey begpub = 
+            new BaseElGamalPublicKey(BI.fromStream(rbis),
+                                     BI.fromStream(rbis),
+                                     BI.fromStream(rbis));
+        return (PublicKey)begpub;
     }
     
     /**
@@ -92,16 +92,16 @@ public class ElGamalKeySerializer {
      *                                the stream.
      */
     static public void writePubKey(OutputStream os, PublicKey pub)  
-	throws IOException{
-	
-	ReadableBytesOutputStream rbos = new ReadableBytesOutputStream(os);
-	
-	// Write an ElGamal public key to stream
-	
-	BaseElGamalPublicKey begpub = (BaseElGamalPublicKey)pub;
-	BI.toStream(begpub.getP(), rbos);
-	BI.toStream(begpub.getG(), rbos);
-	BI.toStream(begpub.getY(), rbos);
-	
+        throws IOException{
+        
+        ReadableBytesOutputStream rbos = new ReadableBytesOutputStream(os);
+        
+        // Write an ElGamal public key to stream
+        
+        BaseElGamalPublicKey begpub = (BaseElGamalPublicKey)pub;
+        BI.toStream(begpub.getP(), rbos);
+        BI.toStream(begpub.getG(), rbos);
+        BI.toStream(begpub.getY(), rbos);
+        
     }
 }

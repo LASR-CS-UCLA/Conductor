@@ -16,7 +16,7 @@ import FMG.Conductor.util.*;
  * of the key algorithm name, such as "RSAKeySerilizer" or "ElGamalKeySerialier".
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class KeySerializer {
 
@@ -28,13 +28,13 @@ public class KeySerializer {
      * @return a private key read from the stream.
      */
     public static PrivateKey readPrivKey(InputStream is, String type) 
-	throws  IOException  {
-	
-	String className = getKeySerializerClassName(type);
-	Class[] parameters = { InputStream.class };
-	Method m = getMethod(className, "readPrivKey", parameters);
-	Object[] args={is};
-	return (PrivateKey)invoke(m, null, args);
+        throws  IOException  {
+        
+        String className = getKeySerializerClassName(type);
+        Class[] parameters = { InputStream.class };
+        Method m = getMethod(className, "readPrivKey", parameters);
+        Object[] args={is};
+        return (PrivateKey)invoke(m, null, args);
     }
 
     /**
@@ -46,13 +46,13 @@ public class KeySerializer {
      * @return no return value.
      */
      public static void writePrivKey(OutputStream os, PrivateKey priv, String type) 
-	throws  IOException{
-	
-	String className = getKeySerializerClassName(type);
-	Class[] parameters = { OutputStream.class, PrivateKey.class };
-	Method m = getMethod(className, "writePrivKey", parameters);
-	Object[] args={os, priv};
-	invoke(m, null, args);
+        throws  IOException{
+        
+        String className = getKeySerializerClassName(type);
+        Class[] parameters = { OutputStream.class, PrivateKey.class };
+        Method m = getMethod(className, "writePrivKey", parameters);
+        Object[] args={os, priv};
+        invoke(m, null, args);
     }
 
 
@@ -64,13 +64,13 @@ public class KeySerializer {
      * @return a public key read from the stream.
      */
     public static PublicKey readPubKey(InputStream is, String type) 
-	throws IOException {
-	
-	String className = getKeySerializerClassName(type);
-	Class[] parameters = { InputStream.class };
-	Method m = getMethod(className, "readPubKey", parameters);
-	Object[] args={is};
-	return (PublicKey)invoke(m, null, args);
+        throws IOException {
+        
+        String className = getKeySerializerClassName(type);
+        Class[] parameters = { InputStream.class };
+        Method m = getMethod(className, "readPubKey", parameters);
+        Object[] args={is};
+        return (PublicKey)invoke(m, null, args);
     }
 
 
@@ -83,13 +83,13 @@ public class KeySerializer {
      * @return no return value.
      */
     public static void writePubKey(OutputStream os, PublicKey pub, String type)  
-	throws IOException{
-	
-	String className = getKeySerializerClassName(type);
-	Class[] parameters = { OutputStream.class, PublicKey.class };
-	Method m = getMethod(className, "writePubKey", parameters);
-	Object[] args={os, pub};
-	invoke(m, null, args);
+        throws IOException{
+        
+        String className = getKeySerializerClassName(type);
+        Class[] parameters = { OutputStream.class, PublicKey.class };
+        Method m = getMethod(className, "writePubKey", parameters);
+        Object[] args={os, pub};
+        invoke(m, null, args);
     }
     
     /**
@@ -100,13 +100,13 @@ public class KeySerializer {
      * @return the public key converted from the byte array
      */
     public static PublicKey toPubKey(byte[] buf, String type){
-	try {
-	    return readPubKey( new ByteArrayInputStream(buf), type);
-	} catch ( IOException e ) {
-	    System.err.println("[KeySerializer] Convertion to "+type+" public key fails "+e);
-	    System.exit(1);
-	    return null;
-	}
+        try {
+            return readPubKey( new ByteArrayInputStream(buf), type);
+        } catch ( IOException e ) {
+            System.err.println("[KeySerializer] Convertion to "+type+" public key fails "+e);
+            System.exit(1);
+            return null;
+        }
     }
      
     /**
@@ -117,15 +117,15 @@ public class KeySerializer {
      * @return the buffer holds the bytes converted from the public key.
      */
     public static byte[] fromPubKey(PublicKey pub, String type) {
-	try {
-	    ByteArrayOutputStream baos = new ByteArrayOutputStream();
-	    writePubKey(baos, pub, type);
-	    return baos.toByteArray();
-	} catch ( IOException e ) {
-	    System.err.println("[KeySerializer] Convertion to bytes from public key fails "+e);
-	    System.exit(1);
-	    return null;
-	}
+        try {
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            writePubKey(baos, pub, type);
+            return baos.toByteArray();
+        } catch ( IOException e ) {
+            System.err.println("[KeySerializer] Convertion to bytes from public key fails "+e);
+            System.exit(1);
+            return null;
+        }
     }
 
     /**
@@ -142,7 +142,7 @@ public class KeySerializer {
      */
     private static String getKeySerializerClassName(String type) {
 
-	return  "FMG.Conductor.extensions.security.util."+type + "KeySerializer";
+        return  "FMG.Conductor.extensions.security.util."+type + "KeySerializer";
     }
 
     /**
@@ -154,24 +154,24 @@ public class KeySerializer {
      * @return the method in the class with the same method name and arguments
      */
     private static Method getMethod(String className, 
-				    String methodName,
-				    Class[] parameters) {
-	Class theClass;
+                                    String methodName,
+                                    Class[] parameters) {
+        Class theClass;
 
-	try {
-	    theClass = Class.forName(className);
-	} catch ( ClassNotFoundException e ) {
-	    throw new RuntimeException("The class "+className+" is not found");
-	}
+        try {
+            theClass = Class.forName(className);
+        } catch ( ClassNotFoundException e ) {
+            throw new RuntimeException("The class "+className+" is not found");
+        }
 
-	Method m = null;
-	try {
-	    m = theClass.getMethod(methodName, parameters);
-	} catch (NoSuchMethodException e) {
-	    throw new RuntimeException("No method "+methodName+" in class "+className);
-	}
+        Method m = null;
+        try {
+            m = theClass.getMethod(methodName, parameters);
+        } catch (NoSuchMethodException e) {
+            throw new RuntimeException("No method "+methodName+" in class "+className);
+        }
 
-	return m;
+        return m;
     }
 
     /**
@@ -183,15 +183,15 @@ public class KeySerializer {
      * @return the object returned from running the method
      */
     private static Object invoke(Method m,
-				 Object o,
-				 Object[] args) {
-	try {
-	    return m.invoke(o, args);
-	} catch ( InvocationTargetException e ) {
-	    throw new RuntimeException("Method invocation error "+e);
-	} catch ( IllegalAccessException e ) {
-	    throw new RuntimeException("Illegal access error "+e);
-	}
+                                 Object o,
+                                 Object[] args) {
+        try {
+            return m.invoke(o, args);
+        } catch ( InvocationTargetException e ) {
+            throw new RuntimeException("Method invocation error "+e);
+        } catch ( IllegalAccessException e ) {
+            throw new RuntimeException("Illegal access error "+e);
+        }
     }
     
 }

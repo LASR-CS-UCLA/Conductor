@@ -8,7 +8,7 @@ import java.io.*;
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
  * @author Jun  Li     ( lijun@fmg.cs.ucla.edu)  (mainly adding comments)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  * @see ReadableBytesInputStream
  */
 
@@ -20,7 +20,7 @@ public class ReadableBytesOutputStream extends FilterOutputStream {
      * @param out the output stream on which this stream works.
      */
     public ReadableBytesOutputStream(OutputStream out) {
-	super(out);
+        super(out);
     }
     
     /**
@@ -34,7 +34,7 @@ public class ReadableBytesOutputStream extends FilterOutputStream {
      *                                the stream.
      */
     public void write(int b) throws IOException {
-	writePrintable(b);
+        writePrintable(b);
     }
     
     /**
@@ -50,9 +50,9 @@ public class ReadableBytesOutputStream extends FilterOutputStream {
      *                                the stream.
      */
     public void write(byte b[], int off, int len) throws IOException {
-	for (int i = 0 ; i < len ; i++) {
-	    writePrintable(b[off + i]);
-	}
+        for (int i = 0 ; i < len ; i++) {
+            writePrintable(b[off + i]);
+        }
     }
     
     /*
@@ -66,7 +66,7 @@ public class ReadableBytesOutputStream extends FilterOutputStream {
      * @return the hex byte
      */
     private int intToHex(int n) {
-	return (n>9 ? n+'a'-10 : n+'0');
+        return (n>9 ? n+'a'-10 : n+'0');
     }
     
     /**
@@ -78,8 +78,8 @@ public class ReadableBytesOutputStream extends FilterOutputStream {
      *                                write to the output stream.
      */
     private void writePrintable(int b) throws IOException {
-	out.write(intToHex((b>>4)&0xf));
-	out.write(intToHex(b & 0xf));
+        out.write(intToHex((b>>4)&0xf));
+        out.write(intToHex(b & 0xf));
     }
     
 }

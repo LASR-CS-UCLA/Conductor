@@ -13,7 +13,7 @@ import FMG.Conductor.util.*;
  * stream, and writing RSA public or private key to a stream.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class RSAKeySerializer {
 
@@ -26,10 +26,10 @@ public class RSAKeySerializer {
      *                                the stream.
      */
     static public PrivateKey readPrivKey(InputStream is) throws IOException  {
-	
-	ReadableBytesInputStream ris = new ReadableBytesInputStream(is);
-	RawRSAPrivateKey rrp = new RawRSAPrivateKey(ris);
-	return (PrivateKey)rrp;
+        
+        ReadableBytesInputStream ris = new ReadableBytesInputStream(is);
+        RawRSAPrivateKey rrp = new RawRSAPrivateKey(ris);
+        return (PrivateKey)rrp;
     }
 
     /**
@@ -42,16 +42,16 @@ public class RSAKeySerializer {
      *                                the stream.
      */
     static public void writePrivKey(OutputStream os, PrivateKey priv) 
-	throws  IOException{
-	
-	ReadableBytesOutputStream rbos = new ReadableBytesOutputStream(os);
-	
-	// Write a RSA private key to stream
-	RawRSAPrivateKey rrp = (RawRSAPrivateKey)priv;
-	BI.toStream(rrp.getExponent(), rbos);
-	BI.toStream(rrp.getP(), rbos);
-	BI.toStream(rrp.getQ(), rbos);
-	BI.toStream(rrp.getInverseOfQModP(), rbos);
+        throws  IOException{
+        
+        ReadableBytesOutputStream rbos = new ReadableBytesOutputStream(os);
+        
+        // Write a RSA private key to stream
+        RawRSAPrivateKey rrp = (RawRSAPrivateKey)priv;
+        BI.toStream(rrp.getExponent(), rbos);
+        BI.toStream(rrp.getP(), rbos);
+        BI.toStream(rrp.getQ(), rbos);
+        BI.toStream(rrp.getInverseOfQModP(), rbos);
     }
 
     /**
@@ -63,12 +63,12 @@ public class RSAKeySerializer {
      *                                the stream.
      */
     static public PublicKey readPubKey(InputStream is) 
-	throws IOException {
+        throws IOException {
 
-	ReadableBytesInputStream rbis = new ReadableBytesInputStream(is);
-	// Read a RSA public key from stream
-	RawRSAPublicKey rrpub = new RawRSAPublicKey(rbis);
-	return (PublicKey)rrpub;
+        ReadableBytesInputStream rbis = new ReadableBytesInputStream(is);
+        // Read a RSA public key from stream
+        RawRSAPublicKey rrpub = new RawRSAPublicKey(rbis);
+        return (PublicKey)rrpub;
     }
 
     /**
@@ -81,13 +81,13 @@ public class RSAKeySerializer {
      *                                the stream.
      */
     static public void writePubKey(OutputStream os, PublicKey pub)  
-	throws IOException{
+        throws IOException{
 
-	ReadableBytesOutputStream rbos = new ReadableBytesOutputStream(os);
-	// Write a RSA public key to stream
-	RawRSAPublicKey rrpub = (RawRSAPublicKey)pub;
-	BI.toStream(rrpub.getExponent(), rbos);
-	BI.toStream(rrpub.getModulus(), rbos);
+        ReadableBytesOutputStream rbos = new ReadableBytesOutputStream(os);
+        // Write a RSA public key to stream
+        RawRSAPublicKey rrpub = (RawRSAPublicKey)pub;
+        BI.toStream(rrpub.getExponent(), rbos);
+        BI.toStream(rrpub.getModulus(), rbos);
     }
 
 }

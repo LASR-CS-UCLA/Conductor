@@ -9,7 +9,7 @@ import java.io.*;
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
  * @author Jun  Li     ( lijun@fmg.cs.ucla.edu)  (mainly adding comments)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  * @see ReadableBytesOutputStream
  */
 public class ReadableBytesInputStream extends FilterInputStream {
@@ -25,9 +25,9 @@ public class ReadableBytesInputStream extends FilterInputStream {
      * @param in the input stream on which this stream will be operating
      */
     public ReadableBytesInputStream(InputStream in) {
-	super(in);
-	buf = new byte[10];
-	bytesInBuf = 0;
+        super(in);
+        buf = new byte[10];
+        bytesInBuf = 0;
     }
     /**
      * Read an integer from this ReadableBytesInputStream.
@@ -40,28 +40,28 @@ public class ReadableBytesInputStream extends FilterInputStream {
      *                                the stream.
      */
     public int read() throws IOException {
-	byte hi;
-	byte lo;
-	
-	if (bytesInBuf == 1) {
-	    hi = buf[0];
-	    bytesInBuf = 0;
-	} else if (bytesInBuf == 0) {
-	    int tmp = in.read();
-	    if (tmp < 0) {
-		return -1;
-	    }
-	    hi = (byte) tmp;
-	} else {
-	    throw new RuntimeException("read: Inconsistent state.");
-	}
-	int tmp = in.read();
-	if (tmp < 0) {
-	    throw new RuntimeException("unexpected EOF");
-	}
-	lo = (byte) tmp;
-	
-	return makeInt(hi,lo);
+        byte hi;
+        byte lo;
+        
+        if (bytesInBuf == 1) {
+            hi = buf[0];
+            bytesInBuf = 0;
+        } else if (bytesInBuf == 0) {
+            int tmp = in.read();
+            if (tmp < 0) {
+                return -1;
+            }
+            hi = (byte) tmp;
+        } else {
+            throw new RuntimeException("read: Inconsistent state.");
+        }
+        int tmp = in.read();
+        if (tmp < 0) {
+            throw new RuntimeException("unexpected EOF");
+        }
+        lo = (byte) tmp;
+        
+        return makeInt(hi,lo);
     }
     
     /**
@@ -74,37 +74,37 @@ public class ReadableBytesInputStream extends FilterInputStream {
      *            ReadableBytesInputStream.
      */
     public int read(byte b[], int off, int len) throws IOException {
-	insureBufSpace(len);
-	
-	int bytesRead = in.read(buf, bytesInBuf, len*2);
-	
-	if (bytesRead < 0) {
-	    if (bytesInBuf > 0) {
-		throw new RuntimeException("unexpected EOF");
-	    }
-	    return -1;
-	}
-	
-	bytesInBuf += bytesRead;
-	
-	int i;
-	int bytesReallyRead=0;
-	for (i=0; i+1<bytesInBuf; i=i+2) {
-	    b[i/2] = (byte) makeInt(buf[i],buf[i+1]);
-	    bytesReallyRead++;
-	}
-	if (i < bytesInBuf) {
-	    for (int j=0; j<bytesInBuf - i; i++) {
-		buf[j] = buf[i+j];
-	    }
-	}
-	bytesInBuf = bytesInBuf - i;
-	
-	if (bytesInBuf > 1) {
-	    throw new RuntimeException("inconsistend state");
-	}
-	
-	return bytesReallyRead;
+        insureBufSpace(len);
+        
+        int bytesRead = in.read(buf, bytesInBuf, len*2);
+        
+        if (bytesRead < 0) {
+            if (bytesInBuf > 0) {
+                throw new RuntimeException("unexpected EOF");
+            }
+            return -1;
+        }
+        
+        bytesInBuf += bytesRead;
+        
+        int i;
+        int bytesReallyRead=0;
+        for (i=0; i+1<bytesInBuf; i=i+2) {
+            b[i/2] = (byte) makeInt(buf[i],buf[i+1]);
+            bytesReallyRead++;
+        }
+        if (i < bytesInBuf) {
+            for (int j=0; j<bytesInBuf - i; i++) {
+                buf[j] = buf[i+j];
+            }
+        }
+        bytesInBuf = bytesInBuf - i;
+        
+        if (bytesInBuf > 1) {
+            throw new RuntimeException("inconsistend state");
+        }
+        
+        return bytesReallyRead;
     }
     
     /**
@@ -114,9 +114,9 @@ public class ReadableBytesInputStream extends FilterInputStream {
      * @return the number of bytes skipped.
      */
     public long skip (long n) throws IOException {
-	in.skip((n*2) - bytesInBuf);
-	bytesInBuf = 0;
-	return n;
+        in.skip((n*2) - bytesInBuf);
+        bytesInBuf = 0;
+        return n;
     }
 
     /**
@@ -127,14 +127,14 @@ public class ReadableBytesInputStream extends FilterInputStream {
      *                                the stream.
      */
     public int available() throws IOException {
-	return (in.available() + bytesInBuf)/2;
+        return (in.available() + bytesInBuf)/2;
     }
     
     /**
      * Not supported
      */
     public synchronized void mark(int readlimit) {
-	throw new RuntimeException("mark not supproted");
+        throw new RuntimeException("mark not supproted");
     }
     
 
@@ -142,7 +142,7 @@ public class ReadableBytesInputStream extends FilterInputStream {
      * Not supported
      */
     public synchronized void reset() throws IOException {
-	throw new RuntimeException("reset not supproted");
+        throw new RuntimeException("reset not supproted");
     }
 
     /**
@@ -151,7 +151,7 @@ public class ReadableBytesInputStream extends FilterInputStream {
      * @return always return <code>false</code>.
      */
     public boolean markSupported() {
-	return false;
+        return false;
     }
 
     /*
@@ -165,13 +165,13 @@ public class ReadableBytesInputStream extends FilterInputStream {
      * @return the corresponding integer value represented by the hex
      */
     private int hexToInt(byte n) {
-	if ((n>='0') && (n<='9')) {
-	    return (n - '0');
-	} else if ((n>='A') && (n<='F')) {
-	    return (n - 'A' + 10);
-	} else {
-	    return (n - 'a' + 10);
-	}
+        if ((n>='0') && (n<='9')) {
+            return (n - '0');
+        } else if ((n>='A') && (n<='F')) {
+            return (n - 'A' + 10);
+        } else {
+            return (n - 'a' + 10);
+        }
     }
     
     /**
@@ -182,10 +182,10 @@ public class ReadableBytesInputStream extends FilterInputStream {
      * @return the integer value represented by the two bytes.
      */
     private int makeInt(byte hi, byte lo) {
-	//System.out.println("("+hi+","+lo+") -> " + 
-	//                   "("+(hexToInt(hi)<<4)+","+hexToInt(lo)+") -> " +
-	//                     ((byte) ((hexToInt(hi) << 4) + hexToInt(lo))));
-	return (hexToInt(hi) << 4) + hexToInt(lo);
+        //System.out.println("("+hi+","+lo+") -> " + 
+        //                   "("+(hexToInt(hi)<<4)+","+hexToInt(lo)+") -> " +
+        //                     ((byte) ((hexToInt(hi) << 4) + hexToInt(lo))));
+        return (hexToInt(hi) << 4) + hexToInt(lo);
     }
 
     
@@ -198,13 +198,13 @@ public class ReadableBytesInputStream extends FilterInputStream {
      * @return no return value.
      */
     private void insureBufSpace(int len) {
-	if (buf.length - bytesInBuf < len*2) {
-	    byte[] newBuf = new byte[(len*2) + bytesInBuf];
-	    for (int i=0; i<bytesInBuf; i++) {
-		newBuf[i]=buf[i];
-	    }
-	    buf = newBuf;
-	}
+        if (buf.length - bytesInBuf < len*2) {
+            byte[] newBuf = new byte[(len*2) + bytesInBuf];
+            for (int i=0; i<bytesInBuf; i++) {
+                newBuf[i]=buf[i];
+            }
+            buf = newBuf;
+        }
     }
 
 

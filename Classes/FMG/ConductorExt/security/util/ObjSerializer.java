@@ -9,7 +9,7 @@ import FMG.Conductor.comm.Message;
  * This ObjSerializer class serializes an object to byte array.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class ObjSerializer {
 
@@ -26,10 +26,10 @@ public class ObjSerializer {
      */
     static public byte[] serialize(Object o) {
 
-	baosSetup(o);
+        baosSetup(o);
 
-	return baos.toByteArray();
-	// Internally copy baos.count bytes from baos.buf to a new allocated buffer
+        return baos.toByteArray();
+        // Internally copy baos.count bytes from baos.buf to a new allocated buffer
 
     }
 
@@ -46,14 +46,14 @@ public class ObjSerializer {
      * @return the number of bytes transfered into the buffer after serialization
      */
     static public int serialize(Object o, byte[] outBuf, int offset, int max) {
-	byte[] tmp = serialize(o);
+        byte[] tmp = serialize(o);
 
-	if ( offset + tmp.length > max ) {
-	    System.err.println("[ObjSerializer] Insufficient memory");
-	    System.exit(1);
-	}
-	System.arraycopy(tmp, 0, outBuf, offset, tmp.length);
-	return tmp.length;
+        if ( offset + tmp.length > max ) {
+            System.err.println("[ObjSerializer] Insufficient memory");
+            System.exit(1);
+        }
+        System.arraycopy(tmp, 0, outBuf, offset, tmp.length);
+        return tmp.length;
     }
 
     /** 
@@ -69,11 +69,11 @@ public class ObjSerializer {
      * @return the number of bytes transfered into the buffer after serialization
      */
     static public int serialize(Object[] objs, byte[] outBuf, int offset, int max) {
-	int total = 0;
-	for ( int i=0; i<objs.length; i++ )
-	    total+= serialize(objs[i], outBuf, offset+total, max);
+        int total = 0;
+        for ( int i=0; i<objs.length; i++ )
+            total+= serialize(objs[i], outBuf, offset+total, max);
 
-	return total;
+        return total;
     }
 
     /*
@@ -90,25 +90,25 @@ public class ObjSerializer {
      */
     private static Method getSerialMethod(Object o) {
 
-	Class c = o.getClass();
+        Class c = o.getClass();
 
-	String methodname;
-	if ( o instanceof Message ) {
-	    methodname = "sendSelf";
-	} else {
-	    methodname = "writeSelf";
-	}
+        String methodname;
+        if ( o instanceof Message ) {
+            methodname = "sendSelf";
+        } else {
+            methodname = "writeSelf";
+        }
 
-	Method m = null;
-	Class[] parameters = { DataOutputStream.class };
-	try {
-	    m=c.getMethod(methodname, parameters);
-	} catch (NoSuchMethodException e) {
-	    System.err.println("[ObjSerializer] "+e);
-	    System.exit(1);
-	}    
+        Method m = null;
+        Class[] parameters = { DataOutputStream.class };
+        try {
+            m=c.getMethod(methodname, parameters);
+        } catch (NoSuchMethodException e) {
+            System.err.println("[ObjSerializer] "+e);
+            System.exit(1);
+        }    
 
-	return m;
+        return m;
     }
 
     /**
@@ -126,24 +126,24 @@ public class ObjSerializer {
      */
     private static void baosSetup(Object o) {
 
-	Method m = getSerialMethod(o);
-	try {
-	    baos.reset();
-	    DataOutputStream dos = new DataOutputStream(baos);
-	    Object[] args = {dos};
-	    m.invoke( o, args );
-	    dos.flush();
-	    dos.close();
-	} catch (IllegalAccessException e) {
-	    System.err.println("[ObjSerialier] "+e);
-	    System.exit(1);
-	} catch (InvocationTargetException e) {
-	    System.err.println("[ObjSerialier] "+e);
-	    System.exit(1);
-	} catch (IOException e) {
-	    System.err.println("[ObjSerialier] Error serializing[" + e + "]");
-	    System.exit(1);
-	}
+        Method m = getSerialMethod(o);
+        try {
+            baos.reset();
+            DataOutputStream dos = new DataOutputStream(baos);
+            Object[] args = {dos};
+            m.invoke( o, args );
+            dos.flush();
+            dos.close();
+        } catch (IllegalAccessException e) {
+            System.err.println("[ObjSerialier] "+e);
+            System.exit(1);
+        } catch (InvocationTargetException e) {
+            System.err.println("[ObjSerialier] "+e);
+            System.exit(1);
+        } catch (IOException e) {
+            System.err.println("[ObjSerialier] Error serializing[" + e + "]");
+            System.exit(1);
+        }
     }
 
 }

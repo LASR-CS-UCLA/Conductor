@@ -6,7 +6,7 @@ import java.io.*;
  * This BytesReader class reads bytes from a stream into a buffer.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class BytesReader {
 
@@ -21,18 +21,18 @@ public class BytesReader {
      */
     public static int getFrom(DataInputStream dis, byte[] buf, int bufLen) throws IOException
     {
-	int len = dis.readInt();
-	if ( bufLen < len ) {
-	    System.err.println("[BytesReader] Insufficient size buffer");
-	    System.exit(1);
-	}
+        int len = dis.readInt();
+        if ( bufLen < len ) {
+            System.err.println("[BytesReader] Insufficient size buffer");
+            System.exit(1);
+        }
 
-	int pos = 0;
-	while (pos < len) {
-	    pos += dis.read(buf, pos, len-pos);
-	}
+        int pos = 0;
+        while (pos < len) {
+            pos += dis.read(buf, pos, len-pos);
+        }
 
-	return len;
+        return len;
     }
 
     /** 
@@ -43,16 +43,16 @@ public class BytesReader {
      * @exception  java.io.IOException if an error occurs while reading from the stream.
      */
     public static byte[] getFrom(DataInputStream dis)  throws IOException {
-	byte[] buf;
+        byte[] buf;
 
-	int len = dis.readInt();
-	buf      = new byte[len];
-	int pos = 0;
-	while (pos < len) {
-	    pos += dis.read(buf, pos, len-pos);
-	}
+        int len = dis.readInt();
+        buf      = new byte[len];
+        int pos = 0;
+        while (pos < len) {
+            pos += dis.read(buf, pos, len-pos);
+        }
 
-	return buf;
+        return buf;
     }
 
 }

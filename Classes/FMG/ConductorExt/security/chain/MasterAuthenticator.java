@@ -37,17 +37,17 @@ import FMG.Conductor.extensions.security.chain.messages.ChainAuthenticator;
  * maintained for later usage.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class MasterAuthenticator {
     
     public class VerifiedUnit {
-	PublicKey pkey;
-	int random;
-	VerifiedUnit(PublicKey pkey, int random) {
-	    this.pkey = pkey;
-	    this.random = random;
-	}
+        PublicKey pkey;
+        int random;
+        VerifiedUnit(PublicKey pkey, int random) {
+            this.pkey = pkey;
+            this.random = random;
+        }
     }
 
     /** The ChainSecurityBox object with which this MasterAuthenticator is associated */
@@ -67,7 +67,7 @@ public class MasterAuthenticator {
     
     /** Create a new MasterAuthenticator associated with a ChainSecurityBox */
     public MasterAuthenticator(ChainSecurityBox sbox) {
-	this.sbox = sbox;
+        this.sbox = sbox;
     }
 
     /**
@@ -80,8 +80,8 @@ public class MasterAuthenticator {
      * @return No return value
      */
     public void update(ChainAuthenticator auth) {
-	addAuthenticator(auth);
-	addCertificates(auth.getServerCerts());
+        addAuthenticator(auth);
+        addCertificates(auth.getServerCerts());
     }
 
     /**
@@ -94,13 +94,13 @@ public class MasterAuthenticator {
      * @return the public key of the conductor node
      */
     public PublicKey getVerifiedPublicKey(NodeID node) {
-	if ( ! doneVerification ) 
-	    generateVerifiedPubkeys();
+        if ( ! doneVerification ) 
+            generateVerifiedPubkeys();
 
-	VerifiedUnit vu = (VerifiedUnit) verifiedPubkeyPool.get(node);
-	if ( vu==null)
-	    return null;      // No verified public key is found
-	return vu.pkey;
+        VerifiedUnit vu = (VerifiedUnit) verifiedPubkeyPool.get(node);
+        if ( vu==null)
+            return null;      // No verified public key is found
+        return vu.pkey;
     }
 
     /**
@@ -115,47 +115,39 @@ public class MasterAuthenticator {
      *         null is returned.
      */
     public KeyDistro getKeyDistro(NodeID node, String label, byte[] skey, ConnID connID) {
-	if ( Debug.level > Debug.SECURITY ) {
-	    Debug.print("[chainsec] getKeyDistro("+node+","+label+",");
-	    Debug.print("["+skey.length+"|"+Debug.printableString(skey, 0, skey.length-1));
-	    Debug.println("],"+connID+")");
-	}
+        if ( Debug.level > Debug.SECURITY ) {
+            Debug.print("[secbox] getKeyDistro("+node+","+label+",");
+            Debug.print("["+skey.length+"|"+Debug.printableString(skey, 0, skey.length-1));
+            Debug.println("],"+connID+")");
+        }
 
-	KeyDistro kd;
+        KeyDistro kd;
 
-	/* The public key of the node */
-	PublicKey pk       = getVerifiedPublicKey(node);
+        /* The public key of the node */
+        PublicKey pk       = getVerifiedPublicKey(node);
 
-	/*
-	 * The random number is to prevent the replay attack. Otherwise,
-	 * an attacker can replay a KeyDistro from previous time to cause
-	 * different key distributed which the attacker knows from
-	 * previous session.
-	 */
-	int       rand     = getNodeRandom(node);
+        /*
+         * The random number is to prevent the replay attack. Otherwise,
+         * an attacker can replay a KeyDistro from previous time to cause
+         * different key distributed which the attacker knows from
+         * previous session.
+         */
+        int       rand     = getNodeRandom(node);
 
-	if ( pk == null ) {
-	    /* 
-	     * No KeyDistro can be formed if the node has no verified public key. 
-	     * TODO: one node can get KeyDistro generated but his peer can not.
-	     */
-	    if ( Debug.level > Debug.SECURITY ) {
-		Debug.println("[chainsec] No public key verified for node "+node);
-	    }
-	    return null;   
-	}
+        if ( pk == null ) {
+            /* 
+             * No KeyDistro can be formed if the node has no verified public key. 
+             * TODO: one node can get KeyDistro generated but his peer can not.
+             */
+            if ( Debug.level > Debug.SECURITY ) {
+                Debug.println("[secbox] No public key verified for node "+node);
+            }
+            return null;   
+        }
   
-	try {
-	    kd   = KeyDistro.getNewMessage(connID, node, NodeID.getNewLocalID(),
-					   rand, skey, label,
-					   sbox.getCipherAlgo(), pk);
-	} catch ( KeyException e ) {
-	    System.err.println("Key exception when forming KeyDistro");
-	    System.exit(1);
-	    return null;
-	}
-
-	return kd;
+        return KeyDistro.getNewMessage(connID, node, NodeID.getNewLocalID(),
+                                       rand, skey, label,
+                                       sbox.getCipherAlgo(), pk);
     }
 
 
@@ -172,9 +164,9 @@ public class MasterAuthenticator {
      * @return no return value
      */
     private void addAuthenticator(ChainAuthenticator auth) {
-	if ( auth != null )
-	    authList.addElement(auth);
-	// TODO : duplicate checking
+        if ( auth != null )
+            authList.addElement(auth);
+        // TODO : duplicate checking
     }
     
     /*
@@ -188,7 +180,7 @@ public class MasterAuthenticator {
      * @return no return value
      */
     private void addCertificate(Certificate cert) {
-	gatheredCerts.addCertificate(cert);
+        gatheredCerts.addCertificate(cert);
     }
 
     /**
@@ -198,9 +190,9 @@ public class MasterAuthenticator {
      * @return no return value
      */
     private void addCertificates(Enumeration certs) {
-	while (certs.hasMoreElements()) {
-	    gatheredCerts.addCertificate((Certificate) certs.nextElement());
-	}
+        while (certs.hasMoreElements()) {
+            gatheredCerts.addCertificate((Certificate) certs.nextElement());
+        }
     }
 
     /**
@@ -210,7 +202,7 @@ public class MasterAuthenticator {
      * @return no return value
      */
     private void addCertificates(CertificateList certs) {
-	addCertificates(certs.getAll());
+        addCertificates(certs.getAll());
     }
 
 
@@ -230,28 +222,29 @@ public class MasterAuthenticator {
      * @return no return value.
      */
     private  void generateVerifiedPubkeys() {
-	for (int i=0; i<authList.size(); i++) {
-	    ChainAuthenticator auth = (ChainAuthenticator)authList.elementAt(i);
+        for (int i=0; i<authList.size(); i++) {
+            ChainAuthenticator auth = (ChainAuthenticator)authList.elementAt(i);
 
-	    if ( Debug.level > Debug.SECURITY) 
-		Debug.println("[chainsec] "+auth + " is being processed");	    
+            if ( Debug.level > Debug.SECURITY) 
+                Debug.println("[secbox] "+auth + " is being processed");            
 
-	    Certificate cert = getAuthenticCertificate(auth);
+            Certificate cert = getAuthenticCertificate(auth);
 
-	    if (cert != null) {
-		NodeID    node = cert.getNode();
-		PublicKey pk   = KeySerializer.toPubKey(cert.getPubKey(), 
-						      sbox.getPubKeyAlgo());
-		int       rand = auth.getRandom();
+            if (cert != null) {
+                NodeID    node = cert.getNode();
+                PublicKey pk   = KeySerializer.toPubKey(cert.getPubKey(), 
+                                                      sbox.getPubKeyAlgo());
+                int       rand = auth.getRandom();
 
-		addVerifiedPubkey(node, pk, rand);
-		if ( Debug.level > Debug.SECURITY) 
-		    Debug.println("[chainsec] pub key for "+node+" is authenticated and added");
-	    }
-	}
+                addVerifiedPubkey(node, pk, rand);
+                if ( Debug.level > Debug.SECURITY) 
+                    Debug.println("[secbox] pub key for "+node+" is authenticated and added");
+            }
+            auth.recycle();
+        }
 
-	/* Now the whole verification procedure is finished */
-	doneVerification = true;
+        /* Now the whole verification procedure is finished */
+        doneVerification = true;
     }
 
     /**
@@ -267,21 +260,21 @@ public class MasterAuthenticator {
      * @return the authentic certificate if it exists; null otherwise
      */
     private Certificate getAuthenticCertificate(ChainAuthenticator auth) {
-	/* don't bother if we don't trust this host */
-	if (!ChainSecurityBox.trusted(auth.getNode())) {
-	    if ( Debug.level > Debug.SECURITY) 
-		Debug.println("[chainsec] "+auth.getNode()+"not trusted");
-	    return null;
-	}
-	
-	Enumeration certs = auth.getNodeCerts();
-	while (certs.hasMoreElements()) {
-	    Certificate c = (Certificate) certs.nextElement();
-	    if (verifyCertificate(c)) {
-		return c;
-	    }
-	}
-	return null;
+        /* don't bother if we don't trust this host */
+        if (!ChainSecurityBox.trusted(auth.getNode())) {
+            if ( Debug.level > Debug.SECURITY) 
+                Debug.println("[secbox] "+auth.getNode()+"not trusted");
+            return null;
+        }
+        
+        Enumeration certs = auth.getNodeCerts();
+        while (certs.hasMoreElements()) {
+            Certificate c = (Certificate) certs.nextElement();
+            if (verifyCertificate(c)) {
+                return c;
+            }
+        }
+        return null;
     }
     
     /** 
@@ -301,53 +294,53 @@ public class MasterAuthenticator {
      */
     private boolean verifyCertificate(Certificate cert) {
 
-	if ( Debug.level > Debug.SECURITY) 
-	    Debug.println("[chainsec] Verifying "+cert);
+        if ( Debug.level > Debug.SECURITY) 
+            Debug.println("[secbox] Verifying "+cert);
 
-	if (! ChainSecurityBox.trusted(cert.getNode())) {
-	    if ( Debug.level > Debug.SECURITY) 
-		Debug.println("[chainsec] "+cert.getNode()+" not trusted");
-	    return false;
-	}
-	
-	try { 
-	    // The address of the local certificate server
-	    NodeID    localCS   = sbox.getCertServer();
-	    // the public key of the local certificate server
-	    PublicKey localCSKey= sbox.getCertServerPublicKey();
-	    
-	    if (cert.getAuthority().equals(localCS)) {
-		if ( Debug.level > Debug.SECURITY )
-		    Debug.println("[chainsec] Local certificate server");
+        if (! ChainSecurityBox.trusted(cert.getNode())) {
+            if ( Debug.level > Debug.SECURITY) 
+                Debug.println("[secbox] "+cert.getNode()+" not trusted");
+            return false;
+        }
+        
+        try { 
+            // The address of the local certificate server
+            NodeID    localCS   = sbox.getCertServer();
+            // the public key of the local certificate server
+            PublicKey localCSKey= sbox.getCertServerPublicKey();
+            
+            if (cert.getAuthority().equals(localCS)) {
+                if ( Debug.level > Debug.SECURITY )
+                    Debug.println("[secbox] Local certificate server");
 
-		boolean res = cert.verify(sbox.getSignAlgo(), localCSKey);
+                boolean res = cert.verify(sbox.getSignAlgo(), localCSKey);
 
-		if ( Debug.level > Debug.SECURITY )
-		    Debug.println("[chainsec] Verification: " + res);
+                if ( Debug.level > Debug.SECURITY )
+                    Debug.println("[secbox] Verification: " + res);
 
-		return res;
-	    } else {
-		Enumeration list = 
-		    gatheredCerts.findCertsForNode(cert.getAuthority());
-		while (list.hasMoreElements()) {
-		    Certificate authCert = (Certificate) list.nextElement();
-		    if (verifyCertificate(authCert)) {
-			// Get the public key contained in var[authCert]
-			PublicKey pk =
-			    KeySerializer.toPubKey(authCert.getPubKey(), 
-						   sbox.getPubKeyAlgo());
-			if ( cert.verify(sbox.getSignAlgo(), pk) ) 
-			    return true;
-		    }
-		}
-		return false;
-	    }
-	} catch ( Exception e ) {
-	    System.err.println("MasterAuthenticator.verifyCertificate()" +
-			       "[" + e + "]");
-	    System.exit(1);
-	    return false;
-	}
+                return res;
+            } else {
+                Enumeration list = 
+                    gatheredCerts.findCertsForNode(cert.getAuthority());
+                while (list.hasMoreElements()) {
+                    Certificate authCert = (Certificate) list.nextElement();
+                    if (verifyCertificate(authCert)) {
+                        // Get the public key contained in var[authCert]
+                        PublicKey pk =
+                            KeySerializer.toPubKey(authCert.getPubKey(), 
+                                                   sbox.getPubKeyAlgo());
+                        if ( cert.verify(sbox.getSignAlgo(), pk) ) 
+                            return true;
+                    }
+                }
+                return false;
+            }
+        } catch ( Exception e ) {
+            System.err.println("MasterAuthenticator.verifyCertificate()" +
+                               "[" + e + "]");
+            System.exit(1);
+            return false;
+        }
     }
 
 
@@ -361,8 +354,8 @@ public class MasterAuthenticator {
      * @return no return value.
      */
     private void addVerifiedPubkey(NodeID node, PublicKey pkey, int rand){
-	VerifiedUnit vu = new VerifiedUnit(pkey, rand);
-	verifiedPubkeyPool.put(node, vu);
+        VerifiedUnit vu = new VerifiedUnit(pkey, rand);
+        verifiedPubkeyPool.put(node, vu);
     }
     
     /**
@@ -373,10 +366,10 @@ public class MasterAuthenticator {
      *         -1 is non-existing.
      */
     private int getNodeRandom(NodeID node) {
-	VerifiedUnit vu = (VerifiedUnit) verifiedPubkeyPool.get(node);
-	if ( vu == null)
-	    return -1;  // A random number is >=0. -1 means non-existence.
-	return vu.random;
+        VerifiedUnit vu = (VerifiedUnit) verifiedPubkeyPool.get(node);
+        if ( vu == null)
+            return -1;  // A random number is >=0. -1 means non-existence.
+        return vu.random;
     }
     
     

@@ -11,7 +11,7 @@ import java.io.*;
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
  * @author Jun Li      ( lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class MakeKeys {
     
@@ -22,7 +22,7 @@ public class MakeKeys {
      *             of public key algorithm names.
      */
     public static void main(String[] args) {
-	(new MakeKeys()).go(args);
+        (new MakeKeys()).go(args);
     }
     
     /**
@@ -32,13 +32,13 @@ public class MakeKeys {
      *             of public key algorithm names.
      */
     void go(String[] args) {
-	if ( args.length == 0 ) {
-	    System.err.println("Usage: java MakeKeys KEY_TYPE ...");
-	    System.exit(1);
-	}
-	
-	for ( int i=0; i<args.length; i++ )
-	    makeKeys(args[i]);
+        if ( args.length == 0 ) {
+            System.err.println("Usage: java MakeKeys KEY_TYPE ...");
+            System.exit(1);
+        }
+        
+        for ( int i=0; i<args.length; i++ )
+            makeKeys(args[i]);
     }
     
     /**
@@ -48,31 +48,36 @@ public class MakeKeys {
      * @return no return value.
      */
     void makeKeys(String keyAlgoName) {
-	System.out.println("====== "+ keyAlgoName +"=======");
-	
-	try {
-	    KeyPairGenerator kg = KeyPairGenerator.getInstance(keyAlgoName);
-	    SecureRandom rand = new SecureRandom();
-	    kg.initialize(512, rand);
-	    
-	    KeyPair kp = kg.generateKeyPair();
-	    
-	    System.out.println("Public key:");
-	    
-	    KeySerializer.writePubKey(System.out, kp.getPublic(), keyAlgoName);
-	    
-	    System.out.println("");
-	    System.out.println("Private key:");
-	    
-	    KeySerializer.writePrivKey(System.out, kp.getPrivate(),  keyAlgoName);
-	    
-	    System.out.println("");
-	    System.out.println("");
-	} catch (NoSuchAlgorithmException e) {
-	    System.err.println("MakeKeys: Couldn't get key gen alg " + 
-			       keyAlgoName + "[" + e + "]");
-	    System.exit(1);
-	} catch (IOException e) {}  // Shouldn't happen
+        System.out.println("====== "+ keyAlgoName +"=======");
+
+        if ( Security.getProvider("cryptix.provider.Cryptix") == null ) {
+            System.out.println("Adding a new provider: cryptix.provider.Cryptix");
+            Security.addProvider(new cryptix.provider.Cryptix());
+        }
+        
+        try {
+            KeyPairGenerator kg = KeyPairGenerator.getInstance(keyAlgoName);
+            SecureRandom rand = new SecureRandom();
+            kg.initialize(512, rand);
+            
+            KeyPair kp = kg.generateKeyPair();
+            
+            System.out.println("Public key:");
+            
+            KeySerializer.writePubKey(System.out, kp.getPublic(), keyAlgoName);
+            
+            System.out.println("");
+            System.out.println("Private key:");
+            
+            KeySerializer.writePrivKey(System.out, kp.getPrivate(),  keyAlgoName);
+            
+            System.out.println("");
+            System.out.println("");
+        } catch (NoSuchAlgorithmException e) {
+            System.err.println("MakeKeys: Couldn't get key gen alg " + 
+                               keyAlgoName + "[" + e + "]");
+            System.exit(1);
+        } catch (IOException e) {}  // Shouldn't happen
     }
     
 }

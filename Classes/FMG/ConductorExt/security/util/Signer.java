@@ -3,13 +3,14 @@ package FMG.Conductor.extensions.security.util;
 import java.security.*;
 
 import FMG.Conductor.comm.*;
+import FMG.Conductor.util.*;
 import FMG.Conductor.planning.messages.PlanningInfo;
 
 /**
  * This Signer class provides facilities in calculating and verifying signatures.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class Signer {
 
@@ -25,25 +26,25 @@ public class Signer {
      */
     public static boolean verify(Object o, byte[] sig, String sigName, PublicKey pk) {
 
-	Signature alg = getSignature(sigName);
-	byte[]    data = ObjSerializer.serialize(o);
+        Signature alg = getSignature(sigName);
+        byte[]    data = ObjSerializer.serialize(o);
 
-	try {
-	    alg.initVerify(pk);
-	    alg.update(data);
-	    return alg.verify(sig);
-	} catch (SignatureException e) {
-	    System.err.println("Signer: Error in signature verification" +
-			       "[" + e + "]");
-	    System.exit(1);
-	    return false;   // Never executed.  Needed for compilation.
-	} catch (InvalidKeyException e) {
-	    System.err.println("Signer: Error in signature verification" +
-			       "[" + e + "]");
-	    System.exit(1);
-	    return false;   // Never executed.  Needed for compilation.
-	}
-	
+        try {
+            alg.initVerify(pk);
+            alg.update(data);
+            return alg.verify(sig);
+        } catch (SignatureException e) {
+            System.err.println("Signer: Error in signature verification" +
+                               "[" + e + "]");
+            System.exit(1);
+            return false;   // Never executed.  Needed for compilation.
+        } catch (InvalidKeyException e) {
+            System.err.println("Signer: Error in signature verification" +
+                               "[" + e + "]");
+            System.exit(1);
+            return false;   // Never executed.  Needed for compilation.
+        }
+        
     }
 
     /**
@@ -56,26 +57,26 @@ public class Signer {
      * @return the byte array containing the signature of the object.
      */
     public static byte[] calcSig( Object o, 
-				  String sigName,
-				  PrivateKey sk ) {
-	byte[]    data = ObjSerializer.serialize(o);
-	Signature alg  = getSignature(sigName);
+                                  String sigName,
+                                  PrivateKey sk ) {
+        byte[]    data = ObjSerializer.serialize(o);
+        Signature alg  = getSignature(sigName);
 
-	try {
-	    alg.initSign(sk);
-	    alg.update(data, 0, data.length);
-	    return alg.sign();
-	} catch (SignatureException e) {
-	    System.err.println("[Signer] Error creating signature" + 
-			       "[" + e + "]");
-	    System.exit(1);
-	    return null;
-	} catch (InvalidKeyException e) {
-	    System.err.println("[Signer] Invalid key exception" + 
-			       "[" + e + "]");
-	    System.exit(1);
-	    return null;
-	}
+        try {
+            alg.initSign(sk);
+            alg.update(data, 0, data.length);
+            return alg.sign();
+        } catch (SignatureException e) {
+            System.err.println("[Signer] Error creating signature" + 
+                               "[" + e + "]");
+            System.exit(1);
+            return null;
+        } catch (InvalidKeyException e) {
+            System.err.println("[Signer] Invalid key exception" + 
+                               "[" + e + "]");
+            System.exit(1);
+            return null;
+        }
     }
 
     /**
@@ -84,24 +85,24 @@ public class Signer {
      * @param args the arguments from the command line.
      */
     public static final void main(String[] args) {
-	String sigName=null;
-	String keyName=null;
+        String sigName=null;
+        String keyName=null;
 
-	switch ( args.length ) {
-	case 0:
-	    sigName = "SHA-1/RSA/PKCS#1";
-	    keyName = "RSA";
-	    break;
-	case 2:
-	    sigName = args[0];
-	    keyName = args[1];
-	    break;
-	default:
-	    System.out.println("Usage:");
-	    System.out.println("      java FMG.Conductor.extensions.security.util.Signer [ signature-name public-key-name ]");
-	}
+        switch ( args.length ) {
+        case 0:
+            sigName = "SHA-1/RSA/PKCS#1";
+            keyName = "RSA";
+            break;
+        case 2:
+            sigName = args[0];
+            keyName = args[1];
+            break;
+        default:
+            System.out.println("Usage:");
+            System.out.println("      java FMG.Conductor.extensions.security.util.Signer [ signature-name public-key-name ]");
+        }
 
-	self_test(sigName, keyName);
+        self_test(sigName, keyName);
     }
 
 
@@ -116,14 +117,18 @@ public class Signer {
      * @return the signature algorithm
      */
     private static Signature getSignature(String sigName) {
-	try {
-	    return Signature.getInstance(sigName);
-	} catch (NoSuchAlgorithmException e) {
-	    System.err.println("[Signer] Couldn't get sig alg " + 
-			       sigName + "[" + e + "]");
-	    System.exit(1);
-	    return null;  // for compilation reason
-	} 
+        if ( Security.getProvider("cryptix.provider.Cryptix") == null ) {
+            Security.addProvider(new cryptix.provider.Cryptix());
+        }
+
+        try {
+            return Signature.getInstance(sigName);
+        } catch (NoSuchAlgorithmException e) {
+            System.err.println("[Signer] Couldn't get sig alg " + 
+                               sigName + "[" + e + "]");
+            System.exit(1);
+            return null;  // for compilation reason
+        } 
     }
 
 
@@ -135,18 +140,18 @@ public class Signer {
      * @return the signature algorithm
      */
     private static Signature getSignature(String sigName, String provider) {
-	try {
-	    return Signature.getInstance(sigName, provider);
-	} catch (NoSuchAlgorithmException e) {
-	    System.err.println("[Signer] Couldn't get sig alg " + 
-			       sigName + "[" + e + "]");
-	    System.exit(1);
-	    return null;  // for compilation reason
-	} catch (NoSuchProviderException e) {
-	    System.err.println("[Signer] no provider "+provider+" can be found");
-	    System.exit(1);
-	    return null;
-	}
+        try {
+            return Signature.getInstance(sigName, provider);
+        } catch (NoSuchAlgorithmException e) {
+            System.err.println("[Signer] Couldn't get sig alg " + 
+                               sigName + "[" + e + "]");
+            System.exit(1);
+            return null;  // for compilation reason
+        } catch (NoSuchProviderException e) {
+            System.err.println("[Signer] no provider "+provider+" can be found");
+            System.exit(1);
+            return null;
+        }
     }
 
     /**
@@ -157,31 +162,31 @@ public class Signer {
      *
      */
     private static void self_test(String sigName, String publicKeyAlgo)  {
-	KeyPair kp;
+        KeyPair kp;
 
-	try {
-	    KeyPairGenerator kg = KeyPairGenerator.getInstance(publicKeyAlgo);
-	    SecureRandom rand = new SecureRandom();
-	    kg.initialize(512, rand);
-	    kp = kg.generateKeyPair();
-	} catch (NoSuchAlgorithmException e) {
-	    throw new RuntimeException("No "+publicKeyAlgo+" exists");
-	}
+        try {
+            KeyPairGenerator kg = KeyPairGenerator.getInstance(publicKeyAlgo);
+            SecureRandom rand = new SecureRandom();
+            kg.initialize(512, rand);
+            kp = kg.generateKeyPair();
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException("No "+publicKeyAlgo+" exists");
+        }
 
-	//Just making an object
-	PlanningInfo pi = PlanningInfo.getNewMessage(new ConnID(),
-						     NodeID.getNewLocalID(),
-						     NodeID.getNewLocalID(),
-						     NodeID.getNewLocalID(),
-						     true,
-						     true);
-	byte[] sig = Signer.calcSig(pi, sigName, kp.getPrivate());
-	//	sig[0]++; //making verification return wrong
-	if ( verify(pi, sig, sigName, kp.getPublic()) ) {
-	    System.out.println("Signature verified as correct");
-	} else {
-	    System.out.println("Signature verified as wrong");
-	}
+        //Just making an object
+        PlanningInfo pi = PlanningInfo.getNewMessage(new ConnID(),
+                                                     NodeID.getNewLocalID(),
+                                                     NodeID.getNewLocalID(),
+                                                     NodeID.getNewLocalID(),
+                                                     true,
+                                                     true);
+        byte[] sig = Signer.calcSig(pi, sigName, kp.getPrivate());
+        //      sig[0]++; //making verification return wrong
+        if ( verify(pi, sig, sigName, kp.getPublic()) ) {
+            System.out.println("Signature verified as correct");
+        } else {
+            System.out.println("Signature verified as wrong");
+        }
     }
 
 }
