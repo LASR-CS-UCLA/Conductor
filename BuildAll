@@ -5,7 +5,7 @@ cd `dirname $0`
 export PATH=${PATH}:/usr/local/java/bin
 
 # Create or replace class hierarchy and symlink
-echo "Building class directory structure."
+echo "Building the class directory structure."
 
 rm -f JavaClasses/FMG/Conductor
 
