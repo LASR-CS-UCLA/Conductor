@@ -27,7 +27,7 @@ import FMG.Conductor.dataflow.comm.*;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.33 $
+ * @version $Revision: 1.34 $
  */
 
 public class Conductor {
@@ -228,8 +228,7 @@ public class Conductor {
       System.out.println("           - overrides properties file settings");
       System.out.println("     -L: set Conductor's notion of the local " + 
                                   "address");
-      System.out.println("     -E: force this node to be the end (planner) " +
-                                  "node");
+      System.out.println("     -E: consider this node an edge node");
    }
 
    /**
@@ -264,7 +263,7 @@ public class Conductor {
       int i = 0;
       int debugLevel = 0;
       boolean measure = false;
-      boolean forceEndNode = false;
+      boolean isEdgeNode = false;
 
       readPropertiesFile(getPropsFilename(args));
 
@@ -298,7 +297,7 @@ public class Conductor {
                      measure = true;
                      break;
                   case 'E':
-                     forceEndNode = true;
+                     isEdgeNode = true;
                      break;
                   case '?':
                      usage();
@@ -335,7 +334,7 @@ public class Conductor {
       SessionTable sessionTable = new SessionTable();
 
       /* Initialize main components */
-      Path.initialize(forceEndNode);
+      Path.initialize(isEdgeNode);
       IOManager.initialize(sessionTable);
       SecurityCoordinator.initialize();
 

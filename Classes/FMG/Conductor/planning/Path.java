@@ -1,8 +1,10 @@
 package FMG.Conductor.planning;
 
 import java.net.*;
-import java.io.IOException;
+import java.io.*;
 
+import FMG.Conductor.Conductor;
+import FMG.Conductor.net.AddressList;
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.comm.*;
@@ -105,7 +107,7 @@ import FMG.Conductor.security.SecurityCoordinator;
  * TODO: when a path dies, cancel outstanding timer events.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.44 $
+ * @version $Revision: 1.45 $
  */
 
 public class Path extends Job implements Timeable {
@@ -129,9 +131,18 @@ public class Path extends Job implements Timeable {
    /** The local enivronment monitor */
    protected static EnvMonitor envMonitor = null;
 
-   /** Should I force myself to be an end node even if i'm not the dest? */
-   protected static boolean forceEndNode = false;
+   /** Is this node at the edge of the Conductor network? */
+   protected static boolean isEdgeNode = false;
 
+   /** Name of the file from which to read conductor network membership */
+   private static final String CONDUCTOR_NET_FILE = 
+          Conductor.getFilenameProperty("ConductorNetFile","./ConductorNet");
+
+   /** 
+    * The list of nodes/nets that are part of the Conductor net.  This 
+    *  variable is only valid for edge nodes.
+    */
+   protected static AddressList conductorNet;
 
    /*
     * Instance info for a specific connection.
@@ -248,7 +259,8 @@ public class Path extends Job implements Timeable {
 
       isRootNode = sourceAddr.isLocalNode();
 
-      if (forceEndNode || targetAddr.isLocalNode()) {
+      if (targetAddr.isLocalNode() || 
+          (isEdgeNode && ! conductorNet.isInList(targetAddr.getBytes()))) {
          // i'm the planner
          isPlannerNode = true;
          planner = Planner.createPlanner(connID, sourceAddr, sourcePort, 
@@ -276,9 +288,28 @@ public class Path extends Job implements Timeable {
     * @return No return value.
     * @see FMG.Conductor.comm.BasicMessageInputStream
     */
-   public static void initialize(boolean shouldForceEndNode) {
+   public static void initialize(boolean makeEdgeNode) {
       PlanComm.registerMessages();
-      forceEndNode = shouldForceEndNode;
+      if (makeEdgeNode) {
+         isEdgeNode = true;
+
+         try {
+            File netFile = new File(CONDUCTOR_NET_FILE);
+            conductorNet = new AddressList(netFile);
+            if (Debug.on) {
+               Debug.println(Debug.PATH_INFO, "Conductor network for this " +
+                             "edge node is " + conductorNet);
+            }
+         } catch (IOException e) {
+            throw new RuntimeException("Failure reading conductor " + 
+                                       "network file '" + CONDUCTOR_NET_FILE +
+                                       "': " + e);
+         } catch (NumberFormatException e) {
+            throw new RuntimeException("Failure reading conductor " + 
+                                       "network file '" + CONDUCTOR_NET_FILE +
+                                       "': " + e);
+         }
+      }
    }
 
    /**

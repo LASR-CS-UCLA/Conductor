@@ -15,7 +15,7 @@ import java.io.*;
  * by a call to readSelf() or copy()!
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  *
  * @see java.net.InetAddress
  */
@@ -231,6 +231,21 @@ public class NodeID {
       }
 
       return result;
+   }
+
+   /**
+    * Get a byte-array representation of this address in host byte order.
+    * @return a new byte-array representing the host address stored in this 
+    *         object.
+    */
+   public byte[] getBytes() {
+      byte[] ret = new byte[4];
+
+      for (int i=0; i<4; i++) {
+         ret[i] = address[i];
+      }
+
+      return ret;
    }
 
    /**

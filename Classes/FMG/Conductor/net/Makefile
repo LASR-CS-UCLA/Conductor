@@ -1,5 +1,6 @@
 TARGETS = OutputCounter.class \
           SocketOps.class \
+          AddressList.class \
 
 PROJECT_DIR=../..
 

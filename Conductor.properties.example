@@ -17,6 +17,7 @@
 #SecurityConfig=./security.cfg_${HOSTNAME}
 #MeasurementMask=0x1
 #SocketSendBufferLimit=1024
+#ConductorNetFile=./ConductorNet
 
 #
 # Debugging properties
@@ -45,4 +46,4 @@
 #
 # Properties for TemplatePlanner
 #
-#TemplatePlanner.TemplateDir = ./templates
+#TemplatePlanner.TemplateDir=./templates

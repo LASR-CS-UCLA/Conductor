@@ -1,4 +1,4 @@
-1. Introduction
+1. Usage
 
 Conductor's usage is as follows:
 
@@ -42,8 +42,9 @@ command line.
 		host name.
 
 	-E:
-		Force this node to be the end node.  Do not attempt to
-		look for a "next node" for planning purposes.
+		This node is an edge node.  Consult a file to determine what
+		destinations are part of the Conductor net and which are not.
+		See more documentation in "EdgeNodes."
 
 	-?:
 		Obtain a usage message.
@@ -72,3 +73,6 @@ The following options are also available:
 
 
 Care should be taken when combining -jdb, -nice, and/or -strace options.
+
+5. To root or not to root
+TODO: finish
