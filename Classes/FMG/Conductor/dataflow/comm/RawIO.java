@@ -24,7 +24,7 @@ import java.util.Vector;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.31 $
+ * @version $Revision: 1.32 $
  */
 public class RawIO extends IO {
 
@@ -297,6 +297,14 @@ public class RawIO extends IO {
     *                                data stream.
     */
    protected final void writeQueuedMessages() throws IOException {
+      if (Debug.on) {
+         if (! messageQueue.isEmpty()) {
+            Debug.println(Debug.DATAFLOW, Debug.DETAIL, 
+                          "RawIO: End of segment reached, " + 
+                          "sending queued messages.");
+         }
+      }
+
       while (! messageQueue.isEmpty()) {
          Message m = (Message) messageQueue.firstElement();
          messageQueue.removeElementAt(0);
@@ -312,6 +320,11 @@ public class RawIO extends IO {
     * @return No return value.
     */
    protected final void enqueueMessage(Message m) {
+      if (Debug.on) {
+         Debug.println(Debug.DATAFLOW, Debug.DETAIL, 
+                       "RawIO: enqueuing message until end of segment " + m);
+      }
+
       if (Debug.on && (Debug.getLevel(Debug.DATAFLOW) > Debug.WARNING)) {
          if (! ((StreamElem) m).isData()) {
             Debug.println("WARNING: RawIO enqueuing non data object " + m + 
@@ -383,7 +396,9 @@ public class RawIO extends IO {
          }
          amBetweenSegments = true;
       } else {
-         amBetweenSegments = false;
+// Temporarily disable this functionality until it's fully debugged
+         amBetweenSegments = true;
+//         amBetweenSegments = false;
       }
       return true;
    }
