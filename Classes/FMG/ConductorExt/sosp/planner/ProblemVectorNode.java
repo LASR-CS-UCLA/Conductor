@@ -324,12 +324,10 @@ class ProblemVectorNode {
 	is.write(buf);
 	//public String AdaptationDesired;
 	str=AdaptationDesired;
-	if(str.length()>0) {
-	    buf=new byte[str.length()];
-	    str.getBytes(0,str.length(),buf,0);
-	    is.writeInt(str.length());
-	    is.write(buf);
-	}
+	buf=new byte[str.length()];
+	str.getBytes(0,str.length(),buf,0);
+	is.writeInt(str.length());
+	is.write(buf);
 	//this.Print();
     }
 

@@ -36,8 +36,8 @@ ThroughputDesired:2000
 FormatDesired:
 FormatIncome:
 AdaptationDesired:
-*******************0 no, 1 yes, 2 n/A**************************
-NodeIDN:CCC
+*******************0 no, 1 yes, 2 n/A**ericthered************************
+NodeIDN:131.179.192.149
 NextNeighbor:DDD
 PrevNeighbor:BBB
 Source:0
@@ -55,8 +55,8 @@ ThroughputDesired:2000
 FormatDesired:
 FormatIncome:
 AdaptationDesired:
-*******************0 no, 1 yes, 2 n/A**************************
-NodeIDN:DDD
+*******************0 no, 1 yes, 2 n/A***magellan***********************
+NodeIDN:131.179.192.156
 NextNeighbor:
 PrevNeighbor:CCC
 Source:0

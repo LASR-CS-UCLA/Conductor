@@ -1,5 +1,5 @@
 PlannerClass=FMG.Conductor.sosp.PLAN
 MonitorClass=FMG.Conductor.sosp.EnvMonitorExt
-AcceptorPort=2224
-PlanningPort=2225
-DataPort=2226
+XxcceptorPort=2000
+XxlanningPort=2001
+XxataPort=2002

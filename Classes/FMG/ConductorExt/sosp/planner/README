@@ -1,0 +1,73 @@
+Use Conductor/README to
+	- check out Conductor
+	- make executables
+	- configure all necessary Conductor data
+
+1.  To run sosp Planner
+
+You have to configure file Conductor/ProblemVector.  Example is added
+to the same directory under the name ProblemVector.example.  This
+example contains the description of conditions and requirements for
+nodes and links that are involved into the Conductor session.  In the
+example, 4 machines are included: litke as client, magellan as server,
+ericthered and york as intermediate nodes.  
+
+The client is assigned to be a "source", server is assigned to be a
+"destination" here.  To make node to be "source" you need to assign 1
+to parameter Source and 0 to Destination in ProblemVector.  To make it
+"destination" you have to make Source equal 0, and Destination equal
+1. It is mandatory to have one node "source" and another -
+"destination" to run Planner.  Intermediate nodes keep both parameters
+0s.
+
+Each node must have IP address assigned to NodeIDN parameter that will
+be used as node identifier.
+
+Parameters NextNeighbor and PrevNeighbor may not contain addresses,
+you can leave them blank or put addresses for your convenience.
+
+"Wireless" node must have parameter Wireless equal 1, the rest of
+nodes keep this parameter 0.
+
+Parameter Throughput contains value of available throughput on the
+link that is adjacent to the node.  If you put parameter
+ThroughputDesired more than Throughput, planner will put Compressor
+on this link.
+
+LinkUnsafety - correctly would be to call it LinkSafety - shows the
+level of safety on the link.  If you put it less then 1.0, Planner
+will put Encryptor on this link.
+
+Planner verifies that the amount of node resources is bigger than the
+resources that are desired by adapters.  That is why, if you want to
+play with "insufficient resources" for some node, calculate them well
+before putting them to ProblemVector node descriptions.  Planner
+verifies the resources for the adapters that run on the node for both
+directions summarizing them.  I am not sure that it is the case for
+Conductor that adaptations in both directions are needed
+simultaneously, but I made Planner work this way.  The amount of
+resources that are desired by adapters can be found in AdapterDB file
+in the description of the correspondent adapter.
+
+Suggestion: to make wireless machine unable to run Compressor and
+Encryptor, just Scheduler, put CPUPower, Memory, HD equal 10.  To make
+it able to run all these adaptations put 100. 
+
+Also copy (make links) the rest files with .example extensions to the
+files without this extension.  These files are:
+	AdapterDB.example             
+	RulesEncrypt1.example
+	RulesOrder1.example
+	RulesSchedule1.example
+	RulesCompress1.example
+
+You can also use ProblemVector.example directly for sosp measurements
+copying (making link) it to ProblemVector file. It will produce the
+following plan on litke, york, ericthered, and magellan machines:
+
+PlanDistro(up:131.179.192.157{FMG.Conductor.sosp.Scheduler1}, 131.179.192.72{FMG.Conductor.sosp.Un_Scheduler1,FMG.Conductor.sosp.Compressor1,FMG.Conductor.sosp.Encryptor1}, 131.179.192.156{FMG.Conductor.sosp.Un_Encryptor1,FMG.Conductor.sosp.Un_Compressor1};down:131.179.192.156{FMG.Conductor.sosp.Compressor1,FMG.Conductor.sosp.Encryptor1}, 131.179.192.72{FMG.Conductor.sosp.Un_Encryptor1,FMG.Conductor.sosp.Un_Compressor1,FMG.Conductor.sosp.Trigger_Scheduler1}, 131.179.192.157{FMG.Conductor.sosp.Extension_Scheduler1})
+
+To have the same effect on other machines, change just NodeIDN for new
+machine names. 
+ 
+Then follow Conductor instructions.

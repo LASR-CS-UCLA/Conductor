@@ -127,7 +127,8 @@ public class PLAN extends Planner{
 		Adaptation A=(Adaptation)AVLR.elementAt(j);
 		adapters[j]=A.AdapterName;
 	    }
-	    PD.addNode(ND,adapters,Direction.up);
+	    if(AVLR.size()>0 || i==0 || i==VLength-1)
+		PD.addNode(ND,adapters,Direction.up);
 	}
 
 	VLength=StackVRL.size();
@@ -142,7 +143,8 @@ public class PLAN extends Planner{
 		adapters[j]=A.AdapterName;
 	    }
 	    //	    StackVRL.Print();
-	    PD.insertNode(ND,adapters,Direction.down);
+	    if(AVRL.size()>0 || i==0 || i==VLength-1)
+		PD.insertNode(ND,adapters,Direction.down);
 	}
     }
 
