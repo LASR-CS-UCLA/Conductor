@@ -10,7 +10,9 @@ TARGETS = \
           LowsrcEnabler.class \
           LowsrcDetector.class \
           HttpPrioritizer.class \
-
+	  ReduceGif.class \
+	  GIFEncoder.class \
+	  GifImageDecoder.class
 PROJECT_DIR=../../../../..
 
 include $(PROJECT_DIR)/Classes/Makefile.in
