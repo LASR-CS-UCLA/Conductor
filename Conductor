@@ -65,7 +65,7 @@ export LD_LIBRARY_PATH=${CONDUCTOR_HOME}/lib:${LD_LIBRARY_PATH}
 function usage() {
    echo ""
    echo "Additional options (must appear before above options):"
-   echo "   -daemon   Background Conductor"
+   echo "   -pid      Put conducutor's pid in /var/run/conductor.pid"
    echo "   -jdb      Debug Conductor under jdb"
    echo "   -nice     Runn Conductor with maximum niceness"
    echo "   -strace   Trace Conductor with strace"
@@ -90,13 +90,13 @@ PROG=${CONDUCTOR_HOME}/java_home/bin/java
 OPTS=
 APP_OPTS=
 POST_PROG=
-DAEMON_MODE=n
+SAVE_PID=n
 
 while [ $# -gt 0 ]; do
    case "$1" in
-      -daemon)
+      -pid)
          shift
-         DAEMON_MODE=y
+         SAVE_PID=y
          ;;
       -jdb)
          shift
@@ -137,7 +137,7 @@ if [ "`whoami`" = "root" ]; then
    ${INTERCEPT} start $ICEPT_ARGS
 fi
 
-if [ "$DAEMON_MODE" = y ]; then
+if [ "$SAVE_PID" = y ]; then
    $PRE_PROG $PROG $OPTS FMG.Conductor.Conductor $APP_OPTS &
    EXIT_VALUE=$?
    PID=$!
