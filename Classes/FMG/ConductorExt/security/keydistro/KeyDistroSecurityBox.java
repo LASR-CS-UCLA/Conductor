@@ -18,7 +18,7 @@ import FMG.Conductor.Conductor;
  * locally.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $      
+ * @version $Revision: 1.5 $      
  */
 public class KeyDistroSecurityBox extends SecurityBox {
 
@@ -98,6 +98,10 @@ public class KeyDistroSecurityBox extends SecurityBox {
             }
 
             NodeID node = new NodeID(sb.toString());
+            if (Debug.on) {
+               Debug.println(Debug.SECURITY, Debug.EXTRAINFO, 
+                             "Reading a public key for node " + node);
+            }
             PublicKey key = KeySerializer.readPubKey(is, PUBLIC_KEY_TYPE);
 
             publicKeys.put(node, key);

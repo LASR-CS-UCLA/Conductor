@@ -14,8 +14,8 @@ public class KeyMessage extends SignedEncryptedPlanningMessage {
    private static Recycler recycler = new Recycler(KeyMessage.class);
 
    // transmitted values
-   NodeID sourceNode;
-   NodeID targetNode;
+   NodeID sourceNode = new NodeID();
+   NodeID targetNode = new NodeID();
 
    // cached values, not transmitted
    byte[] key;
