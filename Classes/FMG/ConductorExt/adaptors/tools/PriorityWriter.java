@@ -2,8 +2,7 @@ package FMG.ConductorExt.adaptors.tools;
 
 import java.util.*;
 
-import FMG.Conductor.util.Hashlist;
-import FMG.Conductor.util.Debug;
+import FMG.Conductor.util.*;
 import FMG.Conductor.dataflow.*;
 
 public class PriorityWriter {
@@ -18,11 +17,16 @@ public class PriorityWriter {
    protected PrioritySync sync;
    protected int winSize;
 
+   protected long lowerPriStartDelay = 0;
+
    protected class PrioritySync {
       Hashlist inactiveList = new Hashlist();
       Vector waitList = new Vector();
       PriorityWriter currentJob = null;
       Object schedLock = new Object();
+
+      protected int lastJobPriority = Integer.MIN_VALUE;
+      protected long lowerPriStartTime = 0;
 
       void createWriteJob(PriorityWriter writer) {
          inactiveList.addElement(writer);
@@ -42,6 +46,8 @@ public class PriorityWriter {
 // - any lower priority job taking over will loop around a sleep until the
 //   time has expired (it might get updated in the mean time) and will only 
 //   run if it's still the chosen job
+
+         performDelayWait(myJob);
 
          while (true) {
             if (currentJob == myJob) {
@@ -94,7 +100,22 @@ public class PriorityWriter {
                      Debug.println(Debug.ADAPTOR, Debug.DETAIL,
                                    this + " is running");
                   }
+                  performDelayWait(myJob);
                }
+            }
+         }
+      }
+
+      protected void performDelayWait(PriorityWriter myJob) {
+         if (myJob.priority < lastJobPriority) {
+            while (true) {
+               long time = System.currentTimeMillis();
+               if (time > lowerPriStartTime) {
+                  return;
+               }
+               try {
+                  Thread.currentThread().sleep(lowerPriStartTime - time);
+               } catch (InterruptedException e) {}
             }
          }
       }
@@ -110,12 +131,22 @@ public class PriorityWriter {
                }
             }
 
-            if (newJob != currentJob) {
+            if (newJob != currentJob) {       // has a new job been scheduled?
+
+               // set up start time for lower priority jobs
+               if (currentJob != null) {
+                  lowerPriStartTime = System.currentTimeMillis() + 
+                                           currentJob.lowerPriStartDelay;
+                  lastJobPriority = currentJob.priority;
+               }
+
                currentJob = newJob;
+
                if (Debug.on) {
                   Debug.println(Debug.ADAPTOR, Debug.DETAIL, 
                                 "New current job is " + currentJob);
                }
+
                schedLock.notifyAll();
             }
          }
@@ -124,8 +155,14 @@ public class PriorityWriter {
    }
 
    public PriorityWriter(AdaptorWindow window, int priority, IAC iac) {
+      this(window, priority, 0, iac);
+   }
+
+   public PriorityWriter(AdaptorWindow window, int priority, 
+                         long lowerPriStartDelay, IAC iac) {
       this.window = window;
       this.priority = priority;
+      this.lowerPriStartDelay = lowerPriStartDelay;
 
       sync = getSync(iac);
 
