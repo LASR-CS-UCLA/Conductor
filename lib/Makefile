@@ -135,6 +135,6 @@ installlocal:: $(TARGETS)
 	install -m 644 libcondutil.so $(HOME_INSTALL_DIR)/lib
 	install -m 644 libcondnet.so $(HOME_INSTALL_DIR)/lib
 	install -m 644 libcondext.so $(HOME_INSTALL_DIR)/lib
-	@[ ! -f libcondaa.so ] || \
-	   echo install -m 644 libcondaa.so $(HOME_INSTALL_DIR)/lib && \
-	   install -m 644 libcondaa.so $(HOME_INSTALL_DIR)/lib
+	@[ ! -f libcondaa.so ] ||                                      \
+	   (echo install -m 644 libcondaa.so $(HOME_INSTALL_DIR)/lib ; \
+	   install -m 644 libcondaa.so $(HOME_INSTALL_DIR)/lib)
