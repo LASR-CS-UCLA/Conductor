@@ -11,7 +11,7 @@ import FMG.Conductor.dataflow.messages.DataFragment;
  * to each.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  *
  * @see FMG.Conductor.dataflow.DownstreamBoundary
  */
@@ -121,8 +121,9 @@ public class UpstreamBoundary extends Boundary {
       }
    }
 
-   /** Called by the IO object, this method obtains the next downward or 
-    * neutral traveling message from the stream, if one is availabel.  
+   /** 
+    * Called by the IO object, this method obtains the next downward or 
+    * neutral traveling message from the stream, if one is available.  
     * The element is swapped past the boundary and a handle is returned.
     * @return A handle to the next element or null if none is available.
     * @see FMG.Conductor.dataflow.comm.IO#getAMessage()
