@@ -22,28 +22,12 @@ RSN:
 	clean up IOManager/IO code
 		- should probably have exactly 2 threads ... always
 
-	Implement Switching Plans
-		An adaptor receiving SwitchPlan may:
-		1. Fail
-		2. push out it's current window and forward the SwitchPlan
-		3. request retransmission begining at an appropriate point
-		   for option 2 to occur
-			- note that in order for this to work, the adaptor
-			  must segment in a way that prevents data from
-			  being delivered (and acknowleged)
-			- possible API: 
-			     - during stream processing, adaptor specifies 
-			       roll-back point
-				- segmentation now happens automatically
-			     - at SwitchPlan, adaptor requests rollback
-
 	Extend recovery
 		Fail the pair of an adaptor that fails
-		Recover from link/node failures
 
 Performance
 
-	Get rid of LLelem?
+	Go through the Java performance book and fix as needed
 
 Testing
 
@@ -57,20 +41,6 @@ Think about:
 
 New functionality:
 	adaptor combinability
-
-	topology detection
-		determine the topology of Conductor-enabled nodes and how they
-		relate to the overall network topology
-
-	adaptor hierarchies
-		- notion of paired adaptors in plans
-		- track the hierarchy in the data path
-
-	recovery protocols
-		- comm re-sync
-		- replanning
-		- adaptor removal
-
 
 	Handle short-lived connections
 		separate connection close from connection shutdown
