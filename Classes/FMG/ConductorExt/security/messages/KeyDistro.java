@@ -20,9 +20,9 @@ import FMG.Conductor.extensions.security.util.*;
  *  with a label identifying the type of the secret key.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
-public class KeyDistro extends PlanningMessage {
+public class KeyDistro extends SecurityMessage {
 
     /** The recycler used for messages of this type */
     private static Recycler recycler = new Recycler(KeyDistro.class);
@@ -169,9 +169,13 @@ public class KeyDistro extends PlanningMessage {
         
         node.writeSelf(os);
         fromNode.writeSelf(os);
+
         os.writeInt(encryptedKey.length);
+	//System.out.println("Key length is "+encryptedKey.length);
         os.write(encryptedKey, 0, encryptedKey.length);
+
         os.writeInt(keyLabel.length());
+	//System.out.println("Key label is ("+keyLabel+") length is "+ keyLabel.length());
         os.write(keyLabel.getBytes());
     }
 
