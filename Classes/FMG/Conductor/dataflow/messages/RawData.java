@@ -32,14 +32,23 @@ public class RawData extends DataFlowMessage {
    }
 
    public void readRawBytes(InputStream is) throws IOException {
-      len = is.read(data, 0, MAX_LEN);
-      if (len < 0) {
-         throw new EOFException();
+      try {
+         len = is.read(data, 0, MAX_LEN);
+         if (len < 0) {
+            throw new EOFException();
+         }
+      } catch (InterruptedIOException e) {
+         len = e.bytesTransferred;
       }
    }
 
    public void writeRawBytes(OutputStream os) throws IOException {
       os.write(data, 0, len);
+   }
+
+   public void writeRemainingRawBytes(OutputStream os, int offset) 
+                                                      throws IOException {
+      os.write(data, offset, len-offset);
    }
 
    public String toString() {

@@ -7,6 +7,7 @@ import FMG.Conductor.net.*;
 
 public abstract class BasicMessageInputStream extends MessageInputStream {
 
+   private static final int MAX_MESSAGE_LEN = 10240;
    private static final String creationMethodName = "getNewMessage";
    private Object[] creationArgs = new Object[1];
    protected Method[] creators;
@@ -41,37 +42,48 @@ public abstract class BasicMessageInputStream extends MessageInputStream {
    }
 
    public Message readMessage() throws IOException {
-      int type = is.read();
+      is.mark(MAX_MESSAGE_LEN);
 
-      if (type<0) {
-         throw new IOException("Bad read");
-      }
+      try {
+         int type = is.read();
 
-      if ((type >= creators.length) || (creators[type] == null)) {
-         throw new RuntimeException("Got message of unknown type:" + type);
-      } else {
-         try {
-            return (Message) creators[type].invoke(null, creationArgs);
-         } catch (InvocationTargetException e) {
-            Throwable origE = e.getTargetException();
-            if (origE instanceof IOException) {
-               throw (IOException) origE;
-            } else if (origE instanceof RuntimeException) {
-               throw (RuntimeException) origE;
-            } else {
-               throw new RuntimeException(creationMethodName + 
-                                          " threw unexpected exception: " + 
-                                          origE);
-            }
-         } catch (Exception e) {
-            throw new RuntimeException("Error calling " + creationMethodName + 
-                                       " on object: " + e);
+         if (type<0) {
+            throw new IOException("Bad read");
          }
+
+         if ((type >= creators.length) || (creators[type] == null)) {
+            throw new RuntimeException("Got message of unknown type:" + type);
+         } else {
+            try {
+               return (Message) creators[type].invoke(null, creationArgs);
+            } catch (InvocationTargetException e) {
+               Throwable origE = e.getTargetException();
+               if (origE instanceof IOException) {
+                  throw (IOException) origE;
+               } else if (origE instanceof RuntimeException) {
+                  throw (RuntimeException) origE;
+               } else {
+                  throw new RuntimeException(creationMethodName + 
+                                             " threw unexpected exception: " + 
+                                             origE);
+               }
+            } catch (Exception e) {
+               throw new RuntimeException("Error calling " + 
+                                          creationMethodName + 
+                                          " on object: " + e);
+            }
+         }
+      } catch (InterruptedIOException e) {
+         is.reset();
+         e.bytesTransferred=0;
+         throw e;
       }
    }
 
    public void shutdown() {
       try {
+// TODO: This is wrong!  Both flows must cose first (in datacomm)!
+//       implement in sublcass
          SocketControl.shutdown(origIS);
       } catch (IOException e) {
          System.out.println("Caught exception shutting down message " + 

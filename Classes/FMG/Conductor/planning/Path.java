@@ -128,6 +128,7 @@ public class Path implements Timeable {
             sendS(PlanningInfo.getNewMessage(connID, localhost));
             sendS(PlanningDone.getNewMessage(connID));
          } catch (MessageFlowClosed e) {
+            Conductor.debug(1, "Plan path to server is closed!!!");
             pendingFromC.enqueue(m);
          }
       } else if (m instanceof PathRequest) {
@@ -174,6 +175,7 @@ public class Path implements Timeable {
             try {
                sendS(m);
             } catch (MessageFlowClosed e) {
+               Conductor.debug(1, "Plan path to server is closed!!!");
                pendingFromC.enqueue(m);
             }
          }
@@ -192,6 +194,7 @@ public class Path implements Timeable {
             }
          } catch (MessageFlowClosed e) {
 // TODO: is this the right action in both cases?
+            Conductor.debug(1, "Plan path to server is closed!!!");
             pendingFromC.enqueue(m);
          }
       } else if (m instanceof PlanDistro) {
@@ -203,6 +206,7 @@ public class Path implements Timeable {
                sendC(m);
             } catch (MessageFlowClosed e) {
 // TODO: fix things up for proper re-handling
+               Conductor.debug(1, "Plan path to client is closed!!");
                pendingFromS.enqueue(m);
             }
          }

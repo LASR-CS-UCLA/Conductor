@@ -3,33 +3,31 @@ package FMG.Conductor.dataflow;
 import java.util.Hashtable;
 import java.io.*;
 
+import FMG.Conductor.Conductor;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
+import FMG.Conductor.dataflow.messages.*;
+import FMG.Conductor.dataflow.comm.*;
 
 public class Flow {
 
    protected static Hashtable upFlowList = new Hashtable();
    protected static Hashtable downFlowList = new Hashtable();
 
-   protected MessageInputStream is = null;
-   protected MessageOutputStream os = null;
-
-   protected Object inputLock = new Object();
-   protected Object outputLock = new Object();
-
    public Flow opposite;
    protected ConnID connID = new ConnID();
    protected String name;
 
-   protected boolean closed = false;
+   protected boolean inputClosed = false;
+   protected boolean outputClosed = false;
 
-   NullAdaptor adaptor = new NullAdaptor(this);
+   Gap gap = new Gap();
 
    protected Flow(ConnID connID, String name) {
       this.connID.copy(connID);
       this.name = name;
 
-      ThreadRecycler.startNewJob(adaptor);
+//      ThreadRecycler.startNewJob(adaptor);
    }
 
    public static synchronized void createIfNeeded(ConnID connID) {
@@ -61,57 +59,38 @@ public class Flow {
    }
 
    public void setInput(MessageInputStream is) {
-      synchronized(inputLock) {
-// TODO: close old one if it exists?
-         this.is = is;
-         inputLock.notifyAll();
-      }
+      Conductor.debug(2, "Starting input for flow: " + name);
+      DataFlowReader.createAndStart(is, this);
    }
 
    public void setOutput(MessageOutputStream os) {
-      synchronized(outputLock) {
-// TODO: close old one if it exists?
-         this.os = os;
-         outputLock.notifyAll();
-      }
+      Conductor.debug(2, "Starting output for flow: " + name);
+      DataFlowWriter.createAndStart(os, this);
    }
 
-   public Message receiveMessage() {
-      synchronized(inputLock) {
-         while (true) {
-            while (is == null) {
-               try {
-                  inputLock.wait();
-               } catch (InterruptedException e) {}
-            }
-
-            try {
-               return is.readMessage();
-            } catch (IOException e) {
-// TODO: Try to establish new connection?
-               is = null;
-            }
-         }
-      }
+   public DataFlowMessage getMessage() throws MessageFlowClosed, 
+                                              InterruptedException {
+      return (DataFlowMessage) gap.getMessage();
    }
 
-   public synchronized void sendMessage(Message m) {
-      synchronized (outputLock) {
-         while (true) {
-            while (os == null) {
-               try {
-                  outputLock.wait();
-               } catch (InterruptedException e) {}
-            }
+   public void handleReverseMessage(DataFlowMessage m) {
+      if (m instanceof DataFlowClose) {
+         outputClosed = true;
+      }
 
-            try {
-               os.writeMessage(m);
-               return;
-            } catch (IOException e) {
-// TODO: Try to establish new connection?
-               os = null;
-            }
+// TODO: finish this code!
+
+   }
+
+   public void handleMessage(DataFlowMessage m) throws MessageFlowClosed {
+//Conductor.debug(4, "Handling message: " + m);
+      if (m.reverse) {
+         opposite.handleReverseMessage(m);
+      } else {
+         if (m instanceof DataFlowClose) {
+            inputClosed = true;
          }
+         gap.putMessage(m);
       }
    }
 }

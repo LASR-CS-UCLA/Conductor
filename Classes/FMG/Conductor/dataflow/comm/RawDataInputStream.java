@@ -2,6 +2,7 @@ package FMG.Conductor.dataflow.comm;
 
 import java.io.*;
 
+import FMG.Conductor.Conductor;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.messages.*;
 import FMG.Conductor.net.*;
@@ -24,10 +25,11 @@ public class RawDataInputStream extends MessageInputStream {
       try {
          m.readRawBytes(is);
          return m;
-      } catch (EOFException e) {
+      } catch (IOException e) {
          closed=true;
          m.recycle();
-         return DataFlowClose.getNewMessage();
+         Conductor.debug(3,"Raw input closing for EOF or error");
+         return DataFlowClose.getNewMessage(false);
       }
    }
 

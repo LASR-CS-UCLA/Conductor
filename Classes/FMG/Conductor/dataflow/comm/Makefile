@@ -2,6 +2,8 @@ TARGETS = DataFlowInputStream.class \
           DataFlowOutputStream.class \
           RawDataInputStream.class \
           RawDataOutputStream.class \
+          DataFlowReader.class \
+          DataFlowWriter.class \
           DataConnectionAcceptor.class \
           DataConnectionMaker.class \
           Interceptor.class \

@@ -43,6 +43,8 @@ public class DataConnectionAcceptor extends Thread {
             if (m instanceof DataFlowInit) {
                ConnID connID = ((DataFlowInit) m).connID;
 
+               Conductor.debug(2,"Got init for flow " + connID);
+
                Flow.findDownFlow(connID).setOutput(os);
                Flow.findUpFlow(connID).setInput(is);
             } else {

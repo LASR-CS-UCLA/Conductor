@@ -2,3 +2,20 @@ Make some objects final
 	candidates:
 		MessageQueue
 		MessageSync
+
+Performance, Performance, Performance!!!
+
+Connection close
+	- check forward close
+	- implement reverse close
+		- implement reverse message handling
+		- use exceptions on closed queues
+		- use interruptions on waiting calls
+			- require adaptor to find out why it was interrupted
+			  and act
+	- close data channel only when both channels are closed
+
+Adaptation interface
+	- implement window class to inch along data stream
+	- provide finer granularity than per-message
+	- provide segment support

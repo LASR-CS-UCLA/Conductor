@@ -1,0 +1,29 @@
+Each adaptor has a window onto a data stream.
+	Window operations:
+		read data
+		insert
+		replace
+
+The data stream is made up of byte arrays that are all or part of
+a segment (or a multisegment)
+
+Options:
+	1. threads on either end of data stream push data onto the
+	   stream and pull data off of the other end
+		- overhead?
+	2. operations by adaptation threads to expand and contract their
+	   windows cause read and write operations to occur
+		- can we interrupt a thread that is blocked trying to
+		  read or write a socket?  do we need to?
+		- potentially allows an adaptor to stop transmission
+		  across a link ... is this useful beyond what an adaptor
+		  pair can do?
+
+Overall questions:
+	1.  How will asynchronous events be reported to an adaptor?
+		a. if it is blocked?
+		b. if it is running?
+
+Fact:
+	I can not adequately interrupt write attempts.
+	I can probabaly handle interrupted reads with a buffer.
