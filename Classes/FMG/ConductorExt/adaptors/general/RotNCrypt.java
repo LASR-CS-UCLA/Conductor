@@ -1,4 +1,4 @@
-package FMG.ConductorExt.adaptors.basic;
+package FMG.ConductorExt.adaptors.general;
 
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
@@ -11,7 +11,7 @@ import FMG.Conductor.dataflow.*;
  * from 0 to 255 to add to or subtract from each byte in the stream.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public class RotNCrypt extends Adaptor {
