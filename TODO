@@ -1,3 +1,9 @@
+Bug:
+	If a downstream node's upstream interface address is different
+	from it's NodeID, then on startup, the ConductorIO object will 
+	believe that it is connected to the wrong address and needs to 
+	reconnect.
+
 Adaptor ideas:
 	when fetching email, look for a signature ... when present drop any
 	e-mail with an invalid signature
