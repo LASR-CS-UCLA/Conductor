@@ -43,7 +43,7 @@ import java.io.*;
  *                 IO objects in pairs?
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.30 $
+ * @version $Revision: 1.31 $
  *
  * @see FMG.Conductor.dataflow.comm.Interceptor
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -352,26 +352,26 @@ public class IOManager {
     * output device.  This method should be used for debugging only!
     * @return No return value.
     */
-   public static void dumpAllDatapaths() {
+   public static void dumpAllDatapaths(PrintStream out) {
       boolean none = true;
       Enumeration e = sessionTable.getSessions();
       while (e.hasMoreElements()) {
          IOManager manager = ((Session) e.nextElement()).downIOManager;
          // make sure it didn't get deleted
          if (manager != null) {
-            System.out.println(">>>> " + manager.session.connID);
-            System.out.print("downstream flow: ");
-            manager.upstreamBoundary.printList();
-            System.out.print("upstream flow:   ");
-            manager.downstreamBoundary.printReverseList();
-            System.out.println("");
+            out.println(">>>> " + manager.session.connID);
+            out.print("downstream flow: ");
+            manager.upstreamBoundary.printList(out);
+            out.print("upstream flow:   ");
+            manager.downstreamBoundary.printReverseList(out);
+            out.println("");
 
             none = false;
          }
       }
 
       if (none) {
-         System.out.println("None.");
+         out.println("None.");
       }
            
    }

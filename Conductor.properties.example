@@ -34,6 +34,12 @@
 #Debug.UseMessageLengthGuard=true
 
 #
+# Properties for RCInterface
+#
+#RCInterface.SocketInterface=FMG.ConductorExt.iface.CommandLineInterface
+#RCInterface.InterfacePort=5454
+
+#
 # Properties for StaticPlanner
 #
 #StaticPlanner.ConfigFile=./config/adaptors.cfg

@@ -11,7 +11,7 @@ import FMG.Conductor.Conductor;
  * Interface class and over-riding the <code>runInterface</code> method.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public class Interface {
@@ -50,7 +50,6 @@ public class Interface {
     * @return No return value.  May not return.
     */
    protected void runInterface() {
-      System.err.println("Ready for incoming connections");
    }
 
 }

@@ -28,7 +28,7 @@ import FMG.Conductor.iface.Interface;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.46 $
+ * @version $Revision: 1.47 $
  */
 
 public class Conductor {
@@ -421,6 +421,10 @@ public class Conductor {
       } catch (Throwable e) {
          e.printStackTrace();
          System.exit(1);
+      }
+
+      if (Debug.on) {
+         Debug.println("Ready for incoming connections");
       }
 
       Interface.createAndStart();

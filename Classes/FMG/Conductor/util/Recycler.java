@@ -2,6 +2,7 @@ package FMG.Conductor.util;
 
 import java.util.Vector;
 import java.util.Enumeration;
+import java.io.PrintStream;
 
 /**
  * The Recycler class allows the cost of creating objects to be saved by
@@ -18,7 +19,7 @@ import java.util.Enumeration;
  *       for reuse).
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.15 $
+ * @version $Revision: 1.16 $
  *
  * @see FMG.Conductor.util.Recyclable
  */
@@ -189,10 +190,10 @@ public final class Recycler {
     * For debugging use only.
     * @return No return value.
     */
-   public static void dumpRecyclingInfo() {
+   public static void dumpRecyclingInfo(PrintStream os) {
       Enumeration e = allRecyclers.elements();
       while (e.hasMoreElements()) {
-         Debug.println(((Recycler) e.nextElement()).toString());
+         os.println(((Recycler) e.nextElement()).toString());
       }
    }
 }

@@ -55,11 +55,11 @@ public class PointerAdvance extends Adaptor {
          DataAccessPointer p = new DataAccessPointer();
          int len = window.expand();
          window.insertPointer(p);
-IOManager.dumpAllDatapaths();
+IOManager.dumpAllDatapaths(System.out);
          for (int i = 0; i<len; i++) {
             p.advance(1);
          }
-IOManager.dumpAllDatapaths();
+IOManager.dumpAllDatapaths(System.out);
          p.removeSelf();
          window.contract();
       } catch (AsyncEventException e) {

@@ -1,7 +1,7 @@
 <html>
 <title>Conductor Properties</title>
 <body>
-<h1>Conductor Properties  <font size=1>(Last updated: $Date: 2001/03/12 18:31:10 $)</font> </h1>
+<h1>Conductor Properties  <font size=1>(Last updated: $Date: 2001/03/22 22:57:15 $)</font> </h1>
 
 Conductor is configured using the properties file.  By default the name of
 the properties file is Conductor.properties, which should be located in the
@@ -223,6 +223,19 @@ The following properties are interpreted by Conductor modules:
       <th>Type</th>
       <th>Default Value</th>
       <th>Description</th>
+   </tr>
+   <tr>
+      <td>RCInterface.SocketInterface</td>
+      <td>class name</td>
+      <td><i>none</i></td>
+      <td>The name of the class to use for the interface served up on a 
+          socket.</td>
+   </tr>
+   <tr>
+      <td>RCInterface.InterfacePort</td>
+      <td>int</td>
+      <td><i>none</i></td>
+      <td>The socket port number on which to serve up an interface.</td>
    </tr>
    <tr>
       <td>StaticMonitor.ConfigFile</td>

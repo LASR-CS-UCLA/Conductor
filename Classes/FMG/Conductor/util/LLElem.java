@@ -1,10 +1,12 @@
 package FMG.Conductor.util;
 
+import java.io.PrintStream;
+
 /**
  * This class provides an element for a linked list.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  */
 
 public class LLElem extends Recyclable {
@@ -161,7 +163,7 @@ public class LLElem extends Recyclable {
     * @return No return value.
     * @see FMG.Conductor.util.Debug
     */
-   public void printReverseList() {
+   public void printReverseList(PrintStream out) {
       LLElem p = this;
    
       // find start
@@ -169,18 +171,18 @@ public class LLElem extends Recyclable {
          p = p.next;  
       }
 
-      Debug.print("[");
+      out.print("[");
 
       // run through list
       while (p != null) {
-         Debug.print("" + p);
+         out.print("" + p);
          if (p.prev != null) {
-            Debug.print(", ");
+            out.print(", ");
          }
          p = p.prev;
       }
    
-      Debug.println("]");
+      out.println("]");
    }
 
    /**
@@ -188,7 +190,7 @@ public class LLElem extends Recyclable {
     * @return No return value.
     * @see FMG.Conductor.util.Debug
     */
-   public void printList() {
+   public void printList(PrintStream out) {
       LLElem p = this;
    
       // find start
@@ -196,18 +198,18 @@ public class LLElem extends Recyclable {
          p = p.prev;  
       }
 
-      Debug.print("[");
+      out.print("[");
 
       // run through list
       while (p != null) {
-         Debug.print("" + p);
+         out.print("" + p);
          if (p.next != null) {
-            Debug.print(", ");
+            out.print(", ");
          }
          p = p.next;
       }
    
-      Debug.println("]");
+      out.println("]");
    }
 
 }
