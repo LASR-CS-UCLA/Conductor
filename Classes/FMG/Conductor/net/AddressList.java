@@ -37,7 +37,7 @@ import java.io.*;
  * order, but be consistant.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 public class AddressList {
 
@@ -198,7 +198,7 @@ public class AddressList {
     * @return The input string with commentds and leading and trailing 
     *         whitespace removed.
     */
-   protected String removeCommentsAndWhitespace(s) {
+   protected String removeCommentsAndWhitespace(String s) {
       // remove comments
       int commentStart = s.indexOf('#');
       if (commentStart != -1) {
@@ -206,7 +206,7 @@ public class AddressList {
       }
 
       // no whitespace is here
-      if (s.indexOf(' ') == -1) {
+      if ((s.indexOf(' ') == -1) && (s.indexOf('\t') == -1)) {
          return s;
       }
 
@@ -225,7 +225,7 @@ public class AddressList {
             break;
          }
       }
-      s = s.substring(startPos, endPos);
+      return s.substring(startPos, endPos);
    }
 
    /**
