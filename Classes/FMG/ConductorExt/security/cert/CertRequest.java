@@ -12,10 +12,8 @@ import FMG.Conductor.util.*;
  * for a particular node.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
-
-//TODO: how recycling works, e.g. when a certreq is sent out
 
 public class CertRequest extends Recyclable{
 
@@ -40,9 +38,9 @@ public class CertRequest extends Recyclable{
      *                                the stream.
      */
     public static CertRequest make(DataInputStream is) throws IOException {
-	CertRequest req = (CertRequest)recycler.getOne();
-	req.readSelf(is);
-	return req;
+        CertRequest req = (CertRequest)recycler.getOne();
+        req.readSelf(is);
+        return req;
     }
 
     /**
@@ -54,9 +52,9 @@ public class CertRequest extends Recyclable{
      * @return a certificate request ready to send out
      */
     public static CertRequest make(NodeID id, String k, String s) {
-	CertRequest req = (CertRequest)recycler.getOne();
-	req.init(id, k, s);
-	return req;
+        CertRequest req = (CertRequest)recycler.getOne();
+        req.init(id, k, s);
+        return req;
     }
     
     /**
@@ -67,9 +65,9 @@ public class CertRequest extends Recyclable{
      * @return no return value
      */
     public void writeSelf(DataOutputStream os) throws IOException{
-	node.writeSelf(os);
-	os.writeBytes(keyType+"\n");
-	os.writeBytes(signType+"\n");
+        node.writeSelf(os);
+        os.writeBytes(keyType+"\n");
+        os.writeBytes(signType+"\n");
     }
     
     /**
@@ -82,9 +80,9 @@ public class CertRequest extends Recyclable{
      *                                stream.
      */
     public void readSelf(DataInputStream is) throws IOException{
-	node.readSelf(is);
-	keyType = is.readLine();
-	signType = is.readLine();
+        node.readSelf(is);
+        keyType = is.readLine();
+        signType = is.readLine();
     }
 
     /**
@@ -93,7 +91,7 @@ public class CertRequest extends Recyclable{
      * @return the string value of this CertRequest
      */
     public String toString() {
-	return node+"|"+keyType+"|"+signType;
+        return node+"|"+keyType+"|"+signType;
     }
 
     /*
@@ -106,9 +104,9 @@ public class CertRequest extends Recyclable{
      * @return no return value.
      */
     private void init(NodeID id, String k, String s){
-	node.copy(id);
-	keyType  = k;
-	signType = s;
+        node.copy(id);
+        keyType  = k;
+        signType = s;
     }
 
 }
