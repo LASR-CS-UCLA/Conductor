@@ -1,5 +1,5 @@
-SUBDIRS = lib \
-          Classes \
+SUBDIRS = Classes \
+          lib \
           bin \
           Documentation/Classes \
 
