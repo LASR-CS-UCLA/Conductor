@@ -2,6 +2,7 @@ TARGETS = Timeable.class \
           Timer.class \
           Recyclable.class \
           Recycler.class \
+          Job.class \
           RecyclableThread.class \
           ThreadRecycler.class \
 

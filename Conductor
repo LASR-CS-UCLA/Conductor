@@ -19,4 +19,4 @@ if [ "`whoami`" = "root" ]; then
    intercept 4444 4444 udp
 fi
 
-$PROG Conductor $*
+$PROG FMG.Conductor.Conductor $*

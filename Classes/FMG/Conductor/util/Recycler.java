@@ -2,6 +2,8 @@ package FMG.Conductor.util;
 
 import java.util.Vector;
 
+import FMG.Conductor.Conductor;
+
 public class Recycler {
    protected Vector cache = new Vector();
    protected Class objectClass;
@@ -31,7 +33,7 @@ public class Recycler {
             if (++instanceCount >= 100) {
                instanceCount=0;
                instance100s++;
-               System.out.println("" + instance100s + "00 instances of " +
+               Conductor.debug(3, "" + instance100s + "00 instances of " +
                                   objectClass + " created");
             }
 

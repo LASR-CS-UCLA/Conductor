@@ -11,33 +11,44 @@ public class Flow {
    protected static Hashtable upFlowList = new Hashtable();
    protected static Hashtable downFlowList = new Hashtable();
 
-   MessageInputStream is = null;
-   MessageOutputStream os = null;
+   protected MessageInputStream is = null;
+   protected MessageOutputStream os = null;
 
-   Object inputLock = new Object();
-   Object outputLock = new Object();
+   protected Object inputLock = new Object();
+   protected Object outputLock = new Object();
 
-   ConnID connID = new ConnID();
-   String name;
+   public Flow opposite;
+   protected ConnID connID = new ConnID();
+   protected String name;
 
-   public Flow(ConnID connID, String name) {
+   protected boolean closed = false;
+
+   NullAdaptor adaptor = new NullAdaptor(this);
+
+   protected Flow(ConnID connID, String name) {
       this.connID.copy(connID);
       this.name = name;
 
-      ThreadRecycler.startNewJob(new NullAdaptor(this));
+      ThreadRecycler.startNewJob(adaptor);
    }
 
    public static synchronized void createIfNeeded(ConnID connID) {
-      if (!upFlowList.containsKey(connID)) {
-System.out.println("Creating up flow");
-         Flow f = new Flow(connID, "up");
-         upFlowList.put(connID, f);
+      boolean upExists = upFlowList.containsKey(connID);
+      boolean downExists = downFlowList.containsKey(connID);
+
+      if (upExists ^ downExists) {
+         throw new RuntimeException("Flows must be created in pairs");
       }
 
-      if (!downFlowList.containsKey(connID)) {
-System.out.println("Creating down flow");
-         Flow f = new Flow(connID, "down");
-         downFlowList.put(connID, f);
+      if (!upExists) {
+         Flow up = new Flow(connID, "up");
+         upFlowList.put(connID, up);
+
+         Flow down = new Flow(connID, "down");
+         downFlowList.put(connID, down);
+
+         up.opposite = down;
+         down.opposite = up;
       }
    }
 
@@ -52,7 +63,6 @@ System.out.println("Creating down flow");
    public void setInput(MessageInputStream is) {
       synchronized(inputLock) {
 // TODO: close old one if it exists?
-System.out.println("Flow " + name + " got input stream");
          this.is = is;
          inputLock.notifyAll();
       }
@@ -61,7 +71,6 @@ System.out.println("Flow " + name + " got input stream");
    public void setOutput(MessageOutputStream os) {
       synchronized(outputLock) {
 // TODO: close old one if it exists?
-System.out.println("Flow " + name + " got output stream");
          this.os = os;
          outputLock.notifyAll();
       }

@@ -3,6 +3,7 @@ package FMG.Conductor.dataflow.comm;
 import java.net.*;
 import java.io.*;
 
+import FMG.Conductor.Conductor;
 import FMG.Conductor.net.*;
 import FMG.Conductor.planning.*;
 import FMG.Conductor.planning.messages.RootStartup;
@@ -37,9 +38,9 @@ public class Interceptor extends Thread {
             Socket s = server.accept();
             id.makeNewUnique();
 
-System.out.println("Intercepted a connection for " +
-                   SocketControl.getLocalAddress(s) + " " +
-                   SocketControl.getLocalPort(s));
+            Conductor.debug(2,"Intercepted a connection for " +
+                              SocketControl.getLocalAddress(s) + " " +
+                              SocketControl.getLocalPort(s));
 
             /* setup flow and attach */
             Flow.createIfNeeded(id);

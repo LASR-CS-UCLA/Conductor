@@ -3,11 +3,12 @@ package FMG.Conductor.planning.comm;
 import java.io.*;
 import java.net.*;
 
+import FMG.Conductor.Conductor;
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.messages.*;
 
-public class PlanCommOut implements Runnable {
+public class PlanCommOut extends Job {
    InetAddress addr;
    Socket s;
    PlanningOutputStream output;
@@ -41,7 +42,6 @@ public class PlanCommOut implements Runnable {
          }
          output = new PlanningOutputStream(s.getOutputStream());
 
-System.out.println("About to startup PlanCommIn");
          PlanCommIn.createAndStart(s.getInputStream());
 
          while (true) {
@@ -57,9 +57,9 @@ System.out.println("About to startup PlanCommIn");
 
       } catch (IOException e) {
          mq.close();
-System.out.println("Comm out going away");
+Conductor.debug(2,"PlanCommOut going away");
       } catch (MessageFlowClosed e) {
-System.out.println("Comm out going away");
+Conductor.debug(2,"PlanCommOut going away");
       }
    }
 }

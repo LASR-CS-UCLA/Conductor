@@ -36,11 +36,9 @@ public class PathAcceptor extends Thread {
    }
 
    protected PathRequest getNextRequest() throws IOException {
-pack = new DatagramPacket(buf,buf.length);
+      //TODO: see if we can avoid creating a new packet every time
+      pack = new DatagramPacket(buf,buf.length);
       in.receive(pack);
-
-      System.out.println("Got packet of length " + pack.getLength() + 
-                         " from " + pack.getAddress());
 
       DataInputStream is = new DataInputStream(
                                    new ByteArrayInputStream(pack.getData(), 0, 
@@ -55,9 +53,7 @@ pack = new DatagramPacket(buf,buf.length);
 
       while (true) {
          try {
-            System.out.println("Waiting for next request");
             pr = getNextRequest();
-            System.out.println("Got a request");
 
             path = Path.findPath(pr.connID);
             if (path == null) {
@@ -67,8 +63,6 @@ pack = new DatagramPacket(buf,buf.length);
 
             path.handleMessage(pr);
             pr.recycle();
-
-            System.out.println("Request Handled");
 
          } catch (IOException e) {
             System.err.println("Error reading from finder socket:" + e);

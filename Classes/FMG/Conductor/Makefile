@@ -1,8 +1,8 @@
-SUBDIRS = Classes/comm \
-          Classes/dataflow \
-          Classes/net \
-          Classes/planning \
-          Classes/util \
+SUBDIRS = comm \
+          dataflow \
+          net \
+          planning \
+          util \
 
 TARGETS = Conductor.class \
 

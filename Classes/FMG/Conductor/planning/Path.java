@@ -4,6 +4,7 @@ import java.util.*;
 import java.net.*;
 import java.io.IOException;
 
+import FMG.Conductor.Conductor;
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.comm.*;
@@ -56,8 +57,6 @@ public class Path implements Timeable {
          // i'm the planner
          isPlannerNode = true;
       } else {
-System.out.println("Seeking route for " + connID + " from " + source + 
-                   " to " + targetAddr + "," + targetPort);
          commMgr.seekPath(connID, source, targetAddr, targetPort);
          timer.signalAfter(UDP_TIMEOUT, this);
       }
@@ -119,8 +118,10 @@ System.out.println("Seeking route for " + connID + " from " + source +
  * Could even take this further and never even call handleMessage ... CommIn
  * can just determine the right path and call a message method.
  */
+
+      Conductor.debug(2, "Path: handling " + m);
+
       if (m instanceof RootStartup) {
-         System.out.println("Path: Doing root startup");
          m.recycle();
          isRootNode = true;
          try {
@@ -130,7 +131,6 @@ System.out.println("Seeking route for " + connID + " from " + source +
             pendingFromC.enqueue(m);
          }
       } else if (m instanceof PathRequest) {
-         System.out.println("Path: got path request");
 
          /* record identity of previous node */
          prevNode.copy(((PathRequest)m).prevNode);
@@ -149,7 +149,6 @@ System.out.println("Seeking route for " + connID + " from " + source +
          } catch (MessageFlowClosed e) {}
 
       } else if (m instanceof PlanPathInitMessage) {
-         System.out.println("Path: got path init (connected)");
          m.recycle();
 
          /* record the identity of the next node */
@@ -163,7 +162,6 @@ System.out.println("Seeking route for " + connID + " from " + source +
             handleMessage(pendingFromC.dequeue());
          }
       } else if (m instanceof PlanningInfo) {
-         System.out.println("Path: got planning info: " + m);
          if (isPlannerNode) {
             // add info toward plan
             if (plan == null) {
@@ -174,20 +172,17 @@ System.out.println("Seeking route for " + connID + " from " + source +
          } else {
             // forward info to planner
             try {
-               System.out.println("forwarding planning info");
                sendS(m);
             } catch (MessageFlowClosed e) {
                pendingFromC.enqueue(m);
             }
          }
       } else if (m instanceof PlanningDone) {
-         System.out.println("Path: got planning done");
          try {
             if (isPlannerNode) {
                m.recycle();
                // complete and distribute plan
                plan.addNode(localhost);
-               System.out.println("Planner sending plan: " + plan);
                sendC(plan);
                plan = null;
             } else {
@@ -200,7 +195,6 @@ System.out.println("Seeking route for " + connID + " from " + source +
             pendingFromC.enqueue(m);
          }
       } else if (m instanceof PlanDistro) {
-         System.out.println("Path: got plan distro:" + m);
 
          if (! isRootNode) {
             // make sure it's not reclaimed if/when it's transmitted

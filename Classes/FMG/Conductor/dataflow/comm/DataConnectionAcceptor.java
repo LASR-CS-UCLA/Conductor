@@ -3,6 +3,7 @@ package FMG.Conductor.dataflow.comm;
 import java.io.*;
 import java.net.*;
 
+import FMG.Conductor.Conductor;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.messages.*;
@@ -30,7 +31,7 @@ public class DataConnectionAcceptor extends Thread {
 
          try {
             Socket s = ss.accept();
-System.out.println("Got data connection from " + s.getInetAddress());
+            Conductor.debug(2,"Got data connection from " + s.getInetAddress());
 
             DataFlowInputStream is = new DataFlowInputStream(
                                                    s.getInputStream());

@@ -3,12 +3,13 @@ package FMG.Conductor.dataflow.comm;
 import java.io.*;
 import java.net.*;
 
+import FMG.Conductor.Conductor;
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.messages.*;
 
-public class DataConnectionMaker implements Runnable {
+public class DataConnectionMaker extends Job {
    protected InetAddress dest;
    protected int port;
    protected ConnID connID = new ConnID();
@@ -17,7 +18,7 @@ public class DataConnectionMaker implements Runnable {
    public static void connectToNext(ConnID connID, InetAddress addr) {
       DataConnectionMaker dcm = new DataConnectionMaker();
 
-System.out.println("creating data connection to " + addr);
+      Conductor.debug(2, "creating data connection to " + addr);
       dcm.connID.copy(connID);
       dcm.dest = addr;
       dcm.port = DataConnectionAcceptor.DATA_CONNECTION_PORT;
@@ -28,7 +29,7 @@ System.out.println("creating data connection to " + addr);
    public static void connectToRaw(ConnID connID, InetAddress addr, 
                                         int port) {
       DataConnectionMaker dcm = new DataConnectionMaker();
-System.out.println("creating raw data connection to port " + port);
+      Conductor.debug(2, "creating raw data connection to port " + port);
 
       dcm.connID.copy(connID);
       dcm.dest = addr;
@@ -38,7 +39,6 @@ System.out.println("creating raw data connection to port " + port);
    }
 
    public void run() {
-System.out.println("DataConnectionMaker starting");
       try {
          Socket s = new Socket(dest, port);
 
@@ -58,7 +58,6 @@ System.out.println("DataConnectionMaker starting");
       } catch (IOException e) {
          System.out.println("Error forming connection: " + e);
       }
-System.out.println("DataConnectionMaker done");
    }
 
 }

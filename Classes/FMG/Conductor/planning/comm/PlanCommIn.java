@@ -2,12 +2,13 @@ package FMG.Conductor.planning.comm;
 
 import java.io.*;
 
+import FMG.Conductor.Conductor;
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.*;
 import FMG.Conductor.planning.messages.*;
 
-public class PlanCommIn implements Runnable {
+public class PlanCommIn extends Job {
    PlanningInputStream input;
 
    protected PlanCommIn(InputStream is) {
@@ -26,7 +27,7 @@ public class PlanCommIn implements Runnable {
          }
       } catch (IOException e) {
          // TODO
-System.out.println("Input stream going away");
+         Conductor.debug(2, "PlanCommIn stream going away");
       }
    }
 }

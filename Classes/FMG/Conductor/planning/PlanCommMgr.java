@@ -21,7 +21,6 @@ public class PlanCommMgr {
    protected MessageSync connectTo(NodeID node) {
       MessageSync mq = new MessageSync();
       outQueues.put(node, mq);
-System.out.println("Creating PlanCommOut for " + node);
       PlanCommOut.createAndStart(mq, node.getAddress());
       return mq;
    }
@@ -31,7 +30,6 @@ System.out.println("Creating PlanCommOut for " + node);
       /* TODO: what do we do if this address is already in the list? */
       outQueues.put(new NodeID(s.getInetAddress()), mq);
       PlanCommOut.createAndStart(mq, s);
-System.out.println("Got a new connection from " + s.getInetAddress());
    }
 
    MessageSync getOutboundQueue(NodeID addr) {
