@@ -11,6 +11,7 @@ import  FMG.Conductor.planning.messages.PlanningMessage;
 
 
 import  FMG.Conductor.extensions.security.cert.*;
+import  FMG.Conductor.extensions.security.util.*;
 import  FMG.Conductor.extensions.security.tree.*;
 
 /**
@@ -18,12 +19,12 @@ import  FMG.Conductor.extensions.security.tree.*;
  * "tree" strategy. It passes necessary authentication information to
  * facilitate the authentication of the public key of the owner of the
  * authenticator. A TreeAuthenticator mainly includes the direction if
- * flows, the NodeID of the owner, the certificate certifying the node 
+ * flows, the name of the owner, the certificate certifying the node 
  * (the owner of the authenticator) by the associated certificate server,
- * and a random number.
+ * and other certificates from the certificate hierardhy, and a random number.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */ 
 
 public class TreeAuthenticator extends PlanningMessage {
@@ -42,11 +43,14 @@ public class TreeAuthenticator extends PlanningMessage {
     /** The direction that this TreeAuthenticator flows */
     private Direction        direction;
 
-    /** The NodeID of the owner of this TreeAuthenticator */
-    private NodeID           node;
+    /** The name of the owner of this TreeAuthenticator */
+    private String           node;
 
-    /** The list of certificates certifying this node */
-    private CertificateList  authCerts;
+    /** The certificate certifying this node by the local cert server */
+    private Certificate      nodeCert;
+
+    /** The list of certificates from the cert hierarchy  */
+    private CertificateList  serverCerts;
 
     /** The random number associated with this node in this session */
     private int              random;
@@ -102,10 +106,9 @@ public class TreeAuthenticator extends PlanningMessage {
                                                   Direction dir,
                                                   String pkeyAlgo,
                                                   String signAlgo,
-                                                  CertClient cc,
                                                   int random) {
         TreeAuthenticator m = (TreeAuthenticator) recycler.getOne();
-        m.init(connID, dir, pkeyAlgo, signAlgo, cc, random);
+        m.init(connID, dir, pkeyAlgo, signAlgo, random);
         return m;
     }
 
@@ -138,8 +141,9 @@ public class TreeAuthenticator extends PlanningMessage {
 
       direction   = Direction.readDir(is);
 
-      node        = new NodeID(is);
-      authCerts   = CertificateList.make(is);
+      node        = new String(BytesReader.getFrom(is));
+      nodeCert    = Certificate.make(is);
+      serverCerts = CertificateList.make(is);
       random      = is.readInt();
     }
 
@@ -156,8 +160,11 @@ public class TreeAuthenticator extends PlanningMessage {
 
        direction.writeSelf(os);
 
-       node.writeSelf(os);
-       authCerts.writeSelf(os);
+       os.writeInt(node.length());
+       os.write(node.getBytes());
+
+       nodeCert.writeSelf(os);
+       serverCerts.writeSelf(os);
        os.writeInt(random);
     }
 
@@ -166,16 +173,25 @@ public class TreeAuthenticator extends PlanningMessage {
      *
      * @return the node associated with this TreeAuthenticator
      */
-    public NodeID getNode() {
+    public String getNode() {
         return node;
+    }
+
+    /**
+     * Gets the certificate for the node by its local certificate server.
+     *
+     * @return the certificate by the local cert server of this node.
+     */
+    public Certificate getNodeCert() {
+	return nodeCert;
     }
 
     /** Gets the certificates certifying the node associated with this TreeAuthenticator
      *
      * @return the enumeration of those certificates for the associated node
      */
-    public CertificateList getAuthCerts() {
-        return authCerts;
+    public CertificateList getServerCerts() {
+        return serverCerts;
     }
 
 
@@ -211,7 +227,7 @@ public class TreeAuthenticator extends PlanningMessage {
      * @return the string representation of this TreeAuthenticator
      */    
     public String toString() {
-        return "TreeAuthenticator("+node+" WITH "+authCerts+" random="+random+")";
+        return "TreeAuthenticator("+node+" WITH "+nodeCert + "|" +serverCerts+" random="+random+")";
     }
     
     /**
@@ -222,24 +238,7 @@ public class TreeAuthenticator extends PlanningMessage {
      */
     public void recycling() {
         super.recycling();
-	authCerts.recycle();
-    }
-
-    /**
-     * This is for test purpose only 
-     */
-    public static final void main(String[] args) {
-        if ( args.length != 1 ) {
-            System.out.println("Usage:\n"+"java FMG.Conductor.extensions.security.tree.messages.TreeAuthenticator <certserver>");
-            System.exit(1);
-        }
-
-        try {
-            self_test(args[0]);
-        } catch ( Exception e) {
-            e.printStackTrace();
-
-        }
+	serverCerts.recycle();
     }
 
     /**
@@ -263,155 +262,145 @@ public class TreeAuthenticator extends PlanningMessage {
                       Direction dir, 
                       String pkeyAlgo,
                       String signAlgo, 
-                      CertClient cc,
                       int random) {
 	initMessage(connID);
 	this.direction   = dir;
-	this.node        = NodeID.getNewLocalID();
-	this.random      = random;
-	this.authCerts   = deriveAuthCerts(cc, pkeyAlgo, signAlgo);
-    }
 
-    private CertificateList deriveAuthCerts(CertClient cc, 
-					    String pkeyAlgo,
-					    String signAlgo) {
-	
-	CertificateList list = CertificateList.create();
-
-	Certificate cert = getLocalCertificate(this.node, pkeyAlgo, signAlgo);
-	if ( cert == null ) {
-	    cert = getRemoteCertificate(this.node, cc, pkeyAlgo, signAlgo);
-	    addLocalCert(cert, pkeyAlgo, signAlgo);
+	try {
+	    this.node = InetAddress.getLocalHost().getHostName();
+	} catch ( UnknownHostException e ) {
+	    throw new RuntimeException("Unknown host exception");
 	}
 
+	this.random      = random;
+	this.nodeCert    = deriveNodeCert(pkeyAlgo, signAlgo);
+	this.serverCerts = deriveserverCerts(this.nodeCert.getAuthority(),
+					     this.nodeCert.getAuthorityForAuthority(),
+					     pkeyAlgo, 
+					     signAlgo);
+    }
+
+
+    private Certificate deriveNodeCert( String pkeyAlgo, String signAlgo) {
+
+	Certificate cert = obtainCertificate(this.node,
+					     TreeSecurityBox.getCertServer(),
+					     pkeyAlgo,
+					     signAlgo);
 	if ( cert == null )
-	    throw new RuntimeException("No Certificate Returned From Authority");
+	    throw new RuntimeException("No certificate returned from local authority");
 
-	list.addCertificate(cert);
+	cert.retain();
 
-	NodeID      parent = cert.getAuthorityForAuthority();
+	return cert;
+    }
+
+    private CertificateList deriveserverCerts(String local_cs, 
+					      String parent_cs,
+					      String pkeyAlgo,
+					      String signAlgo) {
+	
+	CertificateList list = CertificateList.create();
+	Certificate     cert;
+
+	String cs     = local_cs;
+	String parent = parent_cs;
+
 	while ( parent != null ) {
-	    cert = obtainCertificate(cert.getAuthority(), parent, pkeyAlgo, signAlgo);
+	    cert = obtainCertificate(cs, parent, pkeyAlgo, signAlgo);
 	    if ( cert == null )
 		throw new RuntimeException("No Certificate Returned From Authority");
 
+	    cert.retain();
 	    list.addCertificate(cert);
+
+	    cs     =  cert.getAuthority();
 	    parent =  cert.getAuthorityForAuthority();
 	}
 
 	return list;
     }
 
-    private Certificate obtainCertificate(NodeID principal,
-					  NodeID parent,
-					  String pkeyAlgo,
-					  String signAlgo) {
-
-	CertClient  client;
+    private static Certificate obtainCertificate(String principal,
+						 String cs,
+						 String pkeyAlgo,
+						 String signAlgo) {
 
 	// For each principal, there is only one certificate in the cache at most;
-	Certificate cert = getLocalCertificate(principal, pkeyAlgo, signAlgo);
+	Certificate cert = getLocalCertificate(principal, cs, pkeyAlgo, signAlgo);
 
-	if ( cert != null ) {
+	if ( cert != null )
 	    return cert;
-	}
-	    
-	client = new CertClient(parent);
-	cert   = getRemoteCertificate(principal, client, pkeyAlgo, signAlgo);
-	client.done();
-
-	addLocalCert(cert, pkeyAlgo, signAlgo);
-
-	return cert;
+	else 
+	    return getRemoteCertificate(principal, cs, pkeyAlgo, signAlgo);
     }
 
-    private Certificate getRemoteCertificate(NodeID who, 
-					     CertClient cc, 
-					     String pkeyAlgo, 
-					     String signAlgo) {
+    private static Certificate getRemoteCertificate(String who, 
+						    String authority,
+						    String pkeyAlgo, 
+						    String signAlgo) {
+	CertClient  cc = new CertClient(authority);
+	Certificate cert=null;
+
+	CertRequest req = CertRequest.make(who, pkeyAlgo,signAlgo);
 	try {
-	    CertRequest req = CertRequest.make(who, pkeyAlgo,signAlgo);
-	    return cc.getCertificate(req);
+	    cert = cc.getCertificate(req);
 	} catch (IOException e) {
 	    throw new RuntimeException("TreeAuthenticator: Certificate I/O Error" + e);
 	}
+	cc.done();
+
+	if ( cert != null )
+	    addLocalCertificate(cert, pkeyAlgo, signAlgo);
+
+	return cert;
     }
     
-    synchronized private static Certificate getLocalCertificate(NodeID principal,
+    synchronized private static Certificate getLocalCertificate(String principal,
+								String authority,
 								String pkeyAlgo,
 								String signAlgo) {
+	String          format;
+	CertificateList list;
+	Certificate     cert=null;
 	
-	String          format = new String(pkeyAlgo+signAlgo);
-	CertificateList list   = (CertificateList)localCerts.get(format);
-	Certificate     cert   = null;
+	if ( ! certCacheEnabled ) 
+	    return null;
 
-	if ( list != null )
-	    cert = list.findCertForNode(principal);
+	format = new String(pkeyAlgo+signAlgo);
+	list   = (CertificateList)localCerts.get(format);
+
+	if ( list != null ) {
+	    cert = list.findCert(principal, authority);
+	}
 
 	return cert;
     }
 
-    synchronized private static void addLocalCert(Certificate cert,
-						  String pkeyAlgo,
-						  String signAlgo) {
+    synchronized private static void addLocalCertificate(Certificate cert,
+							 String pkeyAlgo,
+							 String signAlgo) {
 	String          format; 
 	CertificateList list; 
 
-	/*
-	 * By not adding any certificates at all, cache is useless. This
-	 * way the cache is diabled. All other code unchanged.
-	 */
 	if ( ! certCacheEnabled ) 
 	    return;
 
-	/*
-	 *  Assuming a conductor node can not be its own certificate server;
-	 *  Otherwise, the cache may contain two certificates with same principal,
-	 *  A(conductor) by A(CS), and A(CS) by B(next level CS).
-	 */
-	if ( getLocalCertificate(cert.getNode(), pkeyAlgo, signAlgo) != null )
-	    throw new RuntimeException("Warning: certificate cache already contains the certificate to add");
+	if ( getLocalCertificate(cert.getNode(), 
+				 cert.getAuthority(), 
+				 pkeyAlgo, 
+				 signAlgo) != null )
+	    throw new RuntimeException("Warning: certificate already locally available");
 	
 	format = new String(pkeyAlgo+signAlgo);
+
 	list   = (CertificateList)localCerts.get(format);
-	
 	if ( list == null ) {
 	    list = CertificateList.create();
 	    localCerts.put(format, list);
 	}
+
 	list.addCertificate(cert);
     }
 
-
-    /**
-     * Self-tests procedure
-     *
-     * @param serverName the name of the certificate server
-     * @return no return value
-     */
-    private static void self_test(String serverName) {
-
-        InetAddress serverAddr = null;
-        CertClient  certClient;
-        int rand = (new SecureRandom()).nextInt();
-
-        try {
-            serverAddr = InetAddress.getByName(serverName);
-        } catch ( UnknownHostException e ) {
-            System.err.println("Unknown cert server address");
-            System.exit(1);
-        }
-
-        certClient = new CertClient(new NodeID(serverAddr));
-
-        TreeAuthenticator auth = 
-            TreeAuthenticator.getNewMessage(new ConnID(),
-                                             Direction.up,
-                                             "RSA",
-                                             "SHA-1/RSA/PKCS#1",
-                                             certClient,
-                                             rand);
-        System.out.println("auth is " + auth );
-    }                                        
-                                                                   
 }
