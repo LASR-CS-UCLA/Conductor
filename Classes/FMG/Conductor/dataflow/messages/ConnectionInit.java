@@ -15,7 +15,7 @@ import FMG.Conductor.util.*;
  * This object is fully recyclable to avoid frequent re-allocation.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 
 public class ConnectionInit extends Recyclable implements Message {
@@ -102,7 +102,6 @@ public class ConnectionInit extends Recyclable implements Message {
     */
    public static ConnectionInit getNewMessage(Socket s) throws IOException {
       DataInputStream is = new DataInputStream(s.getInputStream());
-      is.read();  /* read and discard the message type identifier */
       return getNewMessage(is);
    }
 

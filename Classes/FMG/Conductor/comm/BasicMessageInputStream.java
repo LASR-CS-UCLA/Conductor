@@ -23,7 +23,7 @@ import FMG.Conductor.util.Debug;
  * TODO: should this still be abstract?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $
+ * @version $Revision: 1.10 $
  * @see FMG.Conductor.comm.MessageInputStream
  * @see FMG.Conductor.comm.BasicMessageOutputStream
  */
@@ -54,6 +54,14 @@ public abstract class BasicMessageInputStream extends MessageInputStream {
     * FileInputStream or <code>shutdown()</code> will fail.
     */
    protected InputStream origIS;
+
+   /**
+    * Use an end marker to sanity check message lengths?  The value of
+    * this variable is obtained from the variable of the same name in
+    * <code>BasicMessageOutputStream</code>.
+    */
+   static boolean useMessageLengthGuard = 
+                         BasicMessageOutputStream.useMessageLengthGuard;
 
    /**
     * Create a input stream for reading messages.  Before reading any messages,
@@ -140,7 +148,19 @@ public abstract class BasicMessageInputStream extends MessageInputStream {
          throw new RuntimeException("Got message of unknown type:" + type);
       }
 
-      return prototypes[type].readNewMessage(is);
+      Message m = prototypes[type].readNewMessage(is);
+
+      if (useMessageLengthGuard) {
+         int eomMarker = is.read();
+
+         if (eomMarker != BasicMessageOutputStream.END_OF_MESSAGE_MARKER) {
+            throw new IOException("readMessage() end of message signature " + 
+                                  "not found.  Wrong number of bytes read " +
+                                  "for message " + m);
+         }
+      }
+
+      return m;
    }
 
    /**

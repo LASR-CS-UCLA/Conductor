@@ -12,6 +12,9 @@ UseSecurePlanning=true
 SecurityConfig=./security.cfg_${HOSTNAME}
 MeasurementMask=0x1
 
+# Debugging properties
+Debug.UseMessageLengthGuard=true
+
 # Properties for BasicMonitor
 BasicMonitor.MonitorPort=2003
 BasicMonitor.ProbeFreq=40000

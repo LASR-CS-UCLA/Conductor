@@ -5,6 +5,7 @@ import java.io.*;
 import FMG.Conductor.net.OutputCounter;
 import FMG.IPcept.*;
 import FMG.Conductor.util.Debug;
+import FMG.Conductor.Conductor;
 
 /**
  * The BasicMessageOutputStream is an implementation of MessageOutputStream
@@ -23,7 +24,7 @@ import FMG.Conductor.util.Debug;
  * TODO: should this still be abstract?
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  * @see FMG.Conductor.comm.BasicMessageInputStream
  * @see FMG.Conductor.comm.MessageOutputStream
  */
@@ -47,6 +48,19 @@ public abstract class BasicMessageOutputStream extends MessageOutputStream {
 
    /** Are we in the automatic flush mode? */
    protected boolean autoFlush = true;
+
+   /** 
+    * Use an end marker to sanity check message lengths?  This behavior is 
+    * configured using the Debug.UseMessageLengthGuard property. 
+    */
+   static boolean useMessageLengthGuard = 
+      Conductor.getBooleanProperty("Debug.UseMessageLengthGuard", false);
+
+   /**
+    * The value to use for the end of message marker.  This marker is only
+    * written if <code>useMessageLengthGuard</code> is true.
+    */
+   static byte END_OF_MESSAGE_MARKER = 0x55;
 
    /**
     * Create an output stream for writing messages.  Before writing any
@@ -82,6 +96,28 @@ public abstract class BasicMessageOutputStream extends MessageOutputStream {
     */
    public synchronized void writeMessage(Message m) throws IOException {
       os.write(m.getMessageID());
+      m.sendSelf(os);
+      if (useMessageLengthGuard) {
+         os.write(END_OF_MESSAGE_MARKER);
+      }
+      if (autoFlush) {
+         os.flush();
+      }
+   }
+
+   /**
+    * Write a message to the output stream without any extra framing.  Unlike
+    * <code>writeMessage()</code>, this method does not write out a message 
+    * type.  It is presumed that the receiver knows the message type to expect
+    * and will call <code>receiveSelf()</code> on a message of that type 
+    * directly.
+    * @param m The message to write to the stream.
+    * @return No return value.
+    * @exception java.io.IOException if there is an error writing to the
+    *                                underlying output stream.
+    */
+   public synchronized void writeUnframedMessage(Message m) 
+                                                   throws IOException {
       m.sendSelf(os);
       if (autoFlush) {
          os.flush();

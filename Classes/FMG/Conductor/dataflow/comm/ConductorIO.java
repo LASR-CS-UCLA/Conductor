@@ -30,7 +30,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.28 $
+ * @version $Revision: 1.29 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ServerSocket
@@ -139,7 +139,7 @@ public class ConductorIO extends IO {
    protected void doActiveStartup(ConnID connID, Direction dir) 
                                                         throws IOException {
       ConnectionInit m = ConnectionInit.getNewMessage(connID,dir);
-      os.writeMessage(m);
+      os.writeUnframedMessage(m);
       flushNeeded = true;
       m.recycle();
    }
