@@ -27,7 +27,7 @@ import FMG.Conductor.dataflow.comm.*;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.37 $
+ * @version $Revision: 1.38 $
  */
 
 public class Conductor {
@@ -401,6 +401,10 @@ public class Conductor {
          initialize(args);
       } catch (RuntimeException e) {
          e.printStackTrace();
+         System.exit(1);
+      } catch (ExceptionInInitializerError e) {
+         e.getException().printStackTrace();
+         System.exit(1);
       }
 
       Interface.createAndStart();
