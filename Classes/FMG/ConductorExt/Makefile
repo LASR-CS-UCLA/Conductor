@@ -1,4 +1,4 @@
-SUBDIRS = adaptors iface monitor security sosp
+SUBDIRS = adaptors iface monitor security sosp osdi
 
 TARGETS = 
 
