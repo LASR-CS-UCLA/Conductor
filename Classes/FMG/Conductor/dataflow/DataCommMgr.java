@@ -29,11 +29,11 @@ public class DataCommMgr {
       (new DataCommIn(s)).start();
    }
 
-   public void connectTo(ConnID connID, InetAddress addr) {
-      (new DataCommOut(connID, addr)).start();
+   public void connectTo(ConnID connID, NodeID addr) {
+      (new DataCommOut(connID, addr.getAddress())).start();
    }
 
-   public void connectToRaw(ConnID connID, InetAddress addr, int port) {
-      (new RawDataCommOut(connID, addr, port)).start();
+   public void connectToRaw(ConnID connID, NodeID addr, int port) {
+      (new RawDataCommOut(connID, addr.getAddress(), port)).start();
    }
 }
