@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.messages.*;
  * ugly!
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.20 $
+ * @version $Revision: 1.21 $
  *
  * @see FMG.Conductor.dataflow.comm.InputJob
  * @see FMG.Conductor.dataflow.comm.OutputJob
@@ -234,7 +234,14 @@ public abstract class IO extends StreamAccessor {
     */
    public boolean handleEventEntry(SwitchPlan sp) {
       sp.installAdaptors(session);
+
+      /*
+       * If any adaptors were installed, we gave away our upstream boundary.
+       * Make sure it's set correctly again.
+       */
       setUpstreamBoundary((UpstreamBoundary) sp.next(Direction.up));
+      manager.setUpstreamBoundary(upstreamBoundary);
+
       return true;
    }
 

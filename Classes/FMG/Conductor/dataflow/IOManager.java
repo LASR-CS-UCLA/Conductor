@@ -43,7 +43,7 @@ import java.io.*;
  *                 IO objects in pairs?
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.32 $
+ * @version $Revision: 1.33 $
  *
  * @see FMG.Conductor.dataflow.comm.Interceptor
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -346,6 +346,10 @@ public class IOManager {
                        "IOManager(" + dir + "): going away");
       }
       session.removeIOManager(dir);
+   }
+
+   public void setUpstreamBoundary(UpstreamBoundary bound) {
+      upstreamBoundary = bound;
    }
 
    /**
