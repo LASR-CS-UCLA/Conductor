@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.messages.Shutdown;
  * that it falls on segment boundaries.  How transparent is this?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.31 $
+ * @version $Revision: 1.32 $
  */
 
 public class AdaptorWindow extends StreamAccessor {
@@ -254,8 +254,25 @@ public class AdaptorWindow extends StreamAccessor {
    }
 
    /**
+    * Wait for a particular character to appear upstream and then
+    * move all available bytes into the window.  This function just
+    * casts the character to a byte and calls <code>expand(byte)</code>, 
+    * but it is useful to prevent code like <code>expand('a')</code> from 
+    * calling <code>expand(int)</code> inadvertently.
+    * @param targetChar The character to wait for before returning.
+    * @exception FMG.Conductor.dataflow.AsyncEventException is thrown
+    *                   if an event enters the window and is not
+    *                   completely handled within this call.
+    * @return The number of bytes moved into the window.
+    */
+   public final int expand(char targetChar) throws AsyncEventException {
+      return expand((byte) targetChar);
+   }
+
+   /**
     * Wait for a particular byte to appear upstream and then 
     * move all available bytes into the window.
+    * @param targetByte The byte to wait for before returning.
     * @exception FMG.Conductor.dataflow.AsyncEventException is thrown
     *                   if an event enters the window and is not
     *                   completely handled within this call.

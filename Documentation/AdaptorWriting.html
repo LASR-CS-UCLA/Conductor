@@ -2,7 +2,7 @@
 <title>Writing Adaptors for Conductor</title>
 <body>
 <h1>Writing Adaptors for Conductor 
-            <font size=1>(Last updated: $Date: 2000/11/23 00:40:48 $)</font> </h1>
+            <font size=1>(Last updated: $Date: 2000/11/30 01:33:44 $)</font> </h1>
 <h2>1. Introduction</h2>
 
 Adaptors operate on one direction of data flow.  Each adaptors should be
@@ -49,13 +49,18 @@ Several flavors of <code>expand()</code> are provided:
 <code>expand()</code></a>, 
 <a href="Classes/FMG/Conductor/dataflow/AdaptorWindow.html#expand(int)")
 <code>expand(<var>int</var>)</code></a>, 
+<a href="Classes/FMG/Conductor/dataflow/AdaptorWindow.html#expand(char)")
+<code>expand(<var>char</var>)</code></a>, 
 <a href="Classes/FMG/Conductor/dataflow/AdaptorWindow.html#expand(byte)")
 <code>expand(<var>byte</var>)</code></a>.  
 With no arguments, expand will block until at least one byte is available
 and then expand as far as possible.  If an integer option is specified,
 the window is expanded by at least that number of bytes (perhap more).
 If a byte argument is provided, the window will expand until the specified
-byte is added to the window.  Each of these forms returns the number of
+byte is added to the window.  Passing a char argument is equivalent to
+passing a byte argument.  The char form is provided only to prevent
+such calls (particularly calls like <code>expand('a')</code> from calling
+the int form).  Each of these forms returns the number of
 bytes added to the window.  
 <p>
 Several flavors of <code>contract()</code> are provided:
