@@ -21,7 +21,7 @@ public class PlanCommMgr {
 
    public void acceptIncoming(Socket s) {
       try {
-         PlanComm co = new PlanComm(s);
+         PlanComm co = new PlanComm(s, this);
          NodeID node = new NodeID(s.getInetAddress());
 
          if (Debug.level > Debug.PATH_OPEN_CLOSE) {
@@ -38,6 +38,11 @@ public class PlanCommMgr {
       }
    }
 
+   // called by the comm obj to remove itself upon failure
+   public synchronized void removeCommObj(NodeID node) {
+      commObjs.remove(node);
+   }
+
    /* find it, create one if not found */
    synchronized PlanComm getCommObj(NodeID node) {
       PlanComm co = (PlanComm) commObjs.get(node);
@@ -48,7 +53,7 @@ public class PlanCommMgr {
                Debug.println("Creating new path to " + node);
             }
 
-            co = new PlanComm(node.getAddress());
+            co = new PlanComm(node.getAddress(), this);
             commObjs.put(node, co);
          } catch (IOException e) {
             if (Debug.level > Debug.PATH_OPEN_CLOSE) {
