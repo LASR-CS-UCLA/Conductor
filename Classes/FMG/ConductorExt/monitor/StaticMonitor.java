@@ -17,7 +17,7 @@ import FMG.Conductor.net.AddressEntry;
  * properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
  */
 
 public class StaticMonitor extends EnvMonitor {
@@ -27,13 +27,15 @@ public class StaticMonitor extends EnvMonitor {
       AddressEntry localInterface;
       String source;
       Hashtable properties;
+      int ruleNum;
 
       protected LinkInfo(AddressEntry remoteNode, AddressEntry localInterface,
-                         String source, Hashtable properties) {
+                         String source, Hashtable properties, int ruleNum) {
          this.remoteNode = remoteNode;
          this.localInterface = localInterface;
          this.source = source;
          this.properties = properties;
+         this.ruleNum = ruleNum;
       }
 
       protected boolean isMatch(NodeID remoteNode, NodeID localInterface) {
@@ -49,7 +51,7 @@ public class StaticMonitor extends EnvMonitor {
          if (Debug.on) {
             Debug.println(Debug.PLANNING, Debug.MOREINFO,
                           "StaticMonitor: Adding info from " + source + 
-                          " for " + prefix);
+                          " for " + prefix + " using rule " + ruleNum);
          }
 
          Enumeration keys = properties.keys();
@@ -150,7 +152,7 @@ public class StaticMonitor extends EnvMonitor {
             }
 
             keepers.addElement(new LinkInfo(remoteNode, localInterface, 
-                                            filename, properties));
+                                            filename, properties, i));
          } catch (IOException e) {
             throw new RuntimeException("Error loading file '" + filename + 
                                        "': " + e);
@@ -230,14 +232,18 @@ public class StaticMonitor extends EnvMonitor {
                               NodeID nextNode, NodeID interfaceToNext) {
       LinkInfo ni;
 
-      ni = findLinkInfo(prevNode, interfaceToPrev);
-      if (ni != null) {
-         ni.addInfo(pi, "PrevLinkProps");
+      if (! prevNode.isNull()) {
+         ni = findLinkInfo(prevNode, interfaceToPrev);
+         if (ni != null) {
+            ni.addInfo(pi, "PrevLinkProps");
+         }
       }
 
-      ni = findLinkInfo(nextNode, interfaceToNext);
-      if (ni != null) {
-         ni.addInfo(pi, "NextLinkProps");
+      if (! nextNode.isNull()) {
+         ni = findLinkInfo(nextNode, interfaceToNext);
+         if (ni != null) {
+            ni.addInfo(pi, "NextLinkProps");
+         }
       }
    }
 
