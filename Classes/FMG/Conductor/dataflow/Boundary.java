@@ -155,7 +155,12 @@ public class Boundary extends Pointer {
 
    /* if something new bumps into us from outside, signal the accessor */
    public int handleNewAdjacent(Direction dir, StreamElem se) {
-      if (dir.equals(lockDir)) {
+      /*
+       * Note: if the accessor is null, then setUp/DownstreamBoundary() 
+       * has not been called yet.  Once it is, needsService() will also be 
+       * called.  So, in this case, we can do nothing here.
+       */
+      if (dir.equals(lockDir) && (accessor != null)) {
          accessor.needsService(this);
       }
       return 0;
@@ -169,7 +174,7 @@ public class Boundary extends Pointer {
          throw new RuntimeException("merge performed on non-boundary");
       }
 
-System.out.println("########## performing a merge!");
+//System.out.println("########## performing a merge!");
       synchronized (lock) {
          synchronized (other.lock) {
             if ((origLock != lock) || (otherOrigLock != other.lock)) {
