@@ -2,6 +2,7 @@ SUBDIRS =
 
 TARGETS = \
           Prioritizer.class \
+          UnPrioritizer.class \
 
 PROJECT_DIR=../../../../..
 

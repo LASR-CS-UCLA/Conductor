@@ -4,6 +4,14 @@ import FMG.Conductor.dataflow.*;
 import FMG.ConductorExt.adaptors.tools.*;
 import FMG.Conductor.util.Debug;
 
+/**
+ * Give a stream the highest possible priority.  Also, make lower priority
+ * streams wait 10 seconds before proceeding (to see if I have more write).
+ * <p>
+ * This adaptor works independently of all other adaptations.  This adaptor
+ * should be the last adaptor on a given node.
+ */
+
 public class Prioritizer extends Adaptor {
 
    PriorityWriter priorityWriter;
