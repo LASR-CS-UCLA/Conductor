@@ -43,6 +43,8 @@ void doClientProt(int s, int argc, char *argv[]) {
       if (i >= WARMUP_RUNS) {
          cumulative_rtt += rtt;
       }
+
+      sleep(1);
    }
 
    printf("Average round trip time was %lf microseconds\n", 
