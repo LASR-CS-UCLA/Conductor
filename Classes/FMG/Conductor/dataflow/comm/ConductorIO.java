@@ -37,6 +37,9 @@ public class ConductorIO extends IO {
          return;
       }
 
+      int messagesSent = 0;
+      int tensSent = 0;
+
       while (true) {    // Look to handle socket failures
          if (Debug.level > Debug.COMM_OPEN_CLOSE) {
             Debug.println("** Conductor output starting up");
@@ -46,6 +49,13 @@ public class ConductorIO extends IO {
             while ((inputEndpoint != null) || (outputEndpoint != null)) {
                try {
                   Message m = getAMessage();
+                  if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
+                     if (++messagesSent == 10) {
+                        messagesSent = 0;
+                        Debug.println("ConductorIO: sent " + 
+                                      ++tensSent + "0 messages");
+                     }
+                  }
                   if (Debug.level > Debug.COMM_MESSAGE_HANDLING) {
                      Debug.println("ConductorIO: sending " + m);
                   }
@@ -111,6 +121,9 @@ public class ConductorIO extends IO {
    }
 
    public void handleInputStream() {
+      int messagesReceived = 0;
+      int tensReceived = 0;
+
       while (true) {   // loop to handle socket failures
          waitForSocket();
 
@@ -122,6 +135,13 @@ public class ConductorIO extends IO {
                Message m = is.readMessage();
                if (Debug.level > Debug.COMM_MESSAGE_HANDLING) {
                   Debug.println("ConductorIO: receiving " + m);
+               }
+               if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
+                  if (++messagesReceived == 10) {
+                     messagesReceived = 0;
+                     Debug.println("ConductorIO: received " + 
+                                   ++tensReceived + "0 messages");
+                  }
                }
                putAMessage(m);
             }
