@@ -11,7 +11,7 @@ import FMG.Conductor.util.*;
  * This CertificateList class handles a list of Certificates. 
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  *
  * @see Certificate
  */
@@ -58,11 +58,20 @@ public class CertificateList extends Recyclable {
      */
     public void addCertificate(Certificate cert) {
         if (cert != null) {
-            list.addElement(cert);
-            // TODO: duplicate checking
+	    //            list.addElement(cert);    // like a queue
+	    list.insertElementAt(cert, 0);          // like a stack
         }
     }
     
+    public void removeOldestCertificate() {
+	if ( size() == 0 )
+	    return;
+
+	Certificate cert = (Certificate)list.firstElement();
+	list.removeElementAt(size()-1);
+	cert.recycle();
+    }
+
     /**
      * Finds those certificates associated with a specific node.
      *
@@ -135,7 +144,12 @@ public class CertificateList extends Recyclable {
             c.writeSelf(os);
         }
     }
-    
+
+
+    public int size() {
+	return list.size();
+    }
+
     /**
      * Gets the string representation of this CertificateList
      *
