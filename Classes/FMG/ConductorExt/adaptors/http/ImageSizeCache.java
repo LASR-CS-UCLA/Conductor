@@ -8,9 +8,11 @@ import FMG.Conductor.util.*;
  * This adaptor caches the sizes of images that pass by and uses this 
  * information to augment future HTML pages.  When an image size is known,
  * width and height attributes are added to IMG tags.
+ * <p>
+ * This adaptor should be used with a URLIdentifier adaptor on the same node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 public class ImageSizeCache extends HtmlAdaptor {
@@ -78,14 +80,16 @@ public class ImageSizeCache extends HtmlAdaptor {
    protected void cacheGifImageSize(String currentURL) 
                                              throws AsyncEventException {
       int availableBytes = window.countRemaining(currentPos);
-      if (availableBytes < 8) {
-         window.expand(8-availableBytes);
+      if (availableBytes < 10) {
+         window.expand(10-availableBytes);
       }
 
-      byte[] buf = new byte[8];
+      byte[] buf = new byte[10];
 
-      int width = (buf[4] & 0xFF) | ((buf[5] & 0xFF) << 8);
-      int height = (buf[6] & 0xFF) | ((buf[7] & 0xFF) << 8);
+      currentPos.getBytes(buf, 0, 0, 10);
+
+      int width = (buf[6] & 0xFF) | ((buf[7] & 0xFF) << 8);
+      int height = (buf[8] & 0xFF) | ((buf[9] & 0xFF) << 8);
 
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
@@ -94,6 +98,27 @@ public class ImageSizeCache extends HtmlAdaptor {
       }
 
       sizeCache.put(currentURL, new Dimensions(width, height));
+   }
+
+   public String getAbsoluteURL(String targetURL) {
+      if ((targetURL.length() >= 7) && 
+          targetURL.substring(0, 7).equalsIgnoreCase("http://")) {
+         // full URL
+         return targetURL;
+      }
+
+      String currentURL = (String) iac.lookup(URLIdentifier.COMM_TAG);
+
+      if (targetURL.charAt(0) == '/') {
+         // absolute without host name
+         String hostname = currentURL.substring(0, currentURL.indexOf('/'));
+         return "http://" + hostname + targetURL;
+      } else {
+         // relative
+         String directory = 
+                   currentURL.substring(0, currentURL.lastIndexOf('/') + 1);
+         return "http://" + directory + targetURL;
+      }
    }
 
    // returns change in size
@@ -117,8 +142,9 @@ public class ImageSizeCache extends HtmlAdaptor {
             }
 
             tag.setTagStart(p);
+
             if (tag.getName().equalsIgnoreCase("img")) {
-               String src = tag.getAttrValue("src");
+               String src = getAbsoluteURL(tag.getAttrValue("src"));
                if (src.substring(0,7).equalsIgnoreCase("http://")) {
                   Dimensions dim = 
                          (Dimensions) sizeCache.get(src.substring(7));
@@ -153,6 +179,8 @@ public class ImageSizeCache extends HtmlAdaptor {
                   }
                }
             }
+
+            contentLength -= p.movePastByte((byte) '>');
          }
       } finally {
          p.removeSelf();

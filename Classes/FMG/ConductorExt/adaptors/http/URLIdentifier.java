@@ -8,7 +8,7 @@ import FMG.Conductor.util.Debug;
  * stores it into the stream IAC for use by other adaptors.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public class URLIdentifier extends HttpRequestAdaptor {
@@ -25,7 +25,14 @@ public class URLIdentifier extends HttpRequestAdaptor {
    public void handleRequest(String path) {
       String hostname = header.getHeaderValue("Host");
 
-      iac.store(COMM_TAG, hostname + path, true);
+      String url = hostname + path;
+
+      if (Debug.on) {
+         Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                       this + ": Identified url " + url);
+      }
+
+      iac.store(COMM_TAG, url, true);
 
       writeHeaders();
    }

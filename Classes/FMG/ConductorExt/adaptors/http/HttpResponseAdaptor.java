@@ -12,7 +12,7 @@ import FMG.Conductor.util.*;
  * the content; override this method to write a useful adaptor.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.18 $      
+ * @version $Revision: 1.19 $      
  */
 
 public class HttpResponseAdaptor extends HttpAdaptor {
@@ -157,7 +157,7 @@ public class HttpResponseAdaptor extends HttpAdaptor {
       // get status line
       statusLine = new StatusLine(endOfPrevious);
 
-      if (Debug.on && (Debug.getLevel(Debug.ADAPTOR) > Debug.MOREINFO)) {
+      if (Debug.on && (Debug.getLevel(Debug.ADAPTOR) > Debug.EXTRAINFO)) {
          byte[] code = statusLine.getCode();
          Debug.println(this + ": Status is " + 
                        (char) code[0] + (char) code[1] + (char) code[2]);
@@ -172,7 +172,7 @@ public class HttpResponseAdaptor extends HttpAdaptor {
       while (true) {
          try {
             if (Debug.on) {
-               Debug.println(Debug.ADAPTOR, Debug.INFO,
+               Debug.println(Debug.ADAPTOR, Debug.MOREINFO,
                              this + ": reading headers");
             }
 
@@ -187,7 +187,7 @@ public class HttpResponseAdaptor extends HttpAdaptor {
                                 name + "=" + header.getHeaderValue(name));
                }
 
-               Debug.println(Debug.ADAPTOR, Debug.INFO, 
+               Debug.println(Debug.ADAPTOR, Debug.MOREINFO, 
                              this + ": handling content");
             }
 

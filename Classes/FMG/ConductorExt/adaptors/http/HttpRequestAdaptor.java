@@ -12,7 +12,7 @@ import FMG.Conductor.util.*;
  * to make a useful adaptor.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $      
+ * @version $Revision: 1.10 $      
  */
 
 public class HttpRequestAdaptor extends HttpAdaptor {
@@ -163,7 +163,7 @@ public class HttpRequestAdaptor extends HttpAdaptor {
       while (true) {
          try {
             if (Debug.on) {
-               Debug.println(Debug.ADAPTOR, Debug.INFO,
+               Debug.println(Debug.ADAPTOR, Debug.MOREINFO,
                              this + ": reading headers");
             }
 
@@ -178,7 +178,7 @@ public class HttpRequestAdaptor extends HttpAdaptor {
                                 name + "=" + header.getHeaderValue(name));
                }
 
-               Debug.println(Debug.ADAPTOR, Debug.INFO, this +
+               Debug.println(Debug.ADAPTOR, Debug.MOREINFO, this +
                              ": handling content");
             }
 
