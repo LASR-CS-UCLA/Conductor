@@ -35,7 +35,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.41 $
+ * @version $Revision: 1.42 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -69,6 +69,8 @@ public class ConductorIO extends IO {
     * write anything since the last flush?
     */
    protected boolean flushNeeded = false;
+
+   protected Shutdown prematureShutdownMessage = null;
 
    /**
     * Create a new ConductorIO object.  Initially, it will not be connected
@@ -134,6 +136,9 @@ public class ConductorIO extends IO {
     * @return No return value.
     */
    protected void createStreams() {
+      if (s == null) {
+         return;
+      }
       try {
          if (initialOutputBufferLimit != -1) {
             setOutputBufferingLimit(initialOutputBufferLimit);
@@ -216,12 +221,19 @@ public class ConductorIO extends IO {
 
                      os.writeMessage(m);
                      flushNeeded = true;
+                  } else {
+                     if (m instanceof Shutdown) {
+                        ((Recyclable) m).retain();
+                        triggerPrematureShutdown((Shutdown) m);
+                     }
                   }
                   ((Recyclable) m).recycle();
                }
             }
-            os.flush();
-            closeSocket();
+            if (os != null) {
+               os.flush();
+               closeSocket();
+            }
 
             if (Debug.on) {
                Debug.println(Debug.DATAFLOW, Debug.MOREINFO,
@@ -252,6 +264,12 @@ public class ConductorIO extends IO {
       }
    }
 
+   protected void triggerPrematureShutdown(Shutdown m) {
+      prematureShutdownMessage = m;
+      // kludge
+      setSocket(null);
+   }
+
    /**
     * This method contains the main body of code for the input thread.
     * Once a socket has been set, read messages from that socket and
@@ -272,6 +290,11 @@ public class ConductorIO extends IO {
 
       while (true) {   // loop to handle socket failures
          waitForSocket();
+
+         if (prematureShutdownMessage != null) {
+            manager.makeInputIO(this);
+            putAMessage(prematureShutdownMessage);
+         }
 
          if (Debug.on) {
             Debug.println(Debug.DATAFLOW, Debug.MOREINFO,

@@ -43,7 +43,7 @@ import java.io.*;
  *                 IO objects in pairs?
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.29 $
+ * @version $Revision: 1.30 $
  *
  * @see FMG.Conductor.dataflow.comm.Interceptor
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -374,5 +374,9 @@ public class IOManager {
          System.out.println("None.");
       }
            
+   }
+
+   public boolean isRootNode() {
+      return session.path.isRootNode();
    }
 }

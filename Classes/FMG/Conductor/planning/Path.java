@@ -104,11 +104,9 @@ import FMG.Conductor.dataflow.comm.FastPathIO;
  * for future processing.  Once a failed connection is re-established, the 
  * pending messages are moved back into the main queue and are processed
  * again.
- * <p>
- * TODO: when a path dies, cancel outstanding timer events.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.59 $
+ * @version $Revision: 1.60 $
  */
 
 public class Path extends Job implements Timeable {
@@ -767,19 +765,43 @@ public class Path extends Job implements Timeable {
                             " ms", planningDoneTime);
          }
       } else if (m instanceof PathClose) {
+         if (Debug.on) {
+            Debug.println(Debug.PLANNING, Debug.MOREINFO, 
+                          "Path: closing the path.");
+         }
+
          if (! isPlannerNode) {
-            if (! sendS(m)) {
-               pendingOutS.enqueue(m);
-               return false;
-            }
+            sendS(m);          // don't worry about success
          } else {
             m.recycle();
          }
+
+         emptyMessageQueues();
+         pathRequestOutstanding = false;  // don't keep trying
+
          setCurrentPlan(null);   // release the plan
          session.removePath();
-         return true;
+         return true;          // path thread should exit
       }
+
       return false;
+   }
+
+   protected void emptyMessageQueues() {
+      while (! pendingOutS.isEmpty()) {
+         ((Recyclable) pendingOutS.dequeue()).recycle();
+      }
+
+      while (! pendingOutC.isEmpty()) {
+         ((Recyclable) pendingOutC.dequeue()).recycle();
+      }
+
+      while (! incoming.isEmpty()) {
+         try {
+            ((Recyclable) incoming.getMessage()).recycle();
+         } catch (InterruptedException ignore) {
+         } catch (MessageFlowClosed ignore) {}
+      }
    }
 
    /**

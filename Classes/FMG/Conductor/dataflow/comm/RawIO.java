@@ -12,7 +12,6 @@ import FMG.Conductor.dataflow.messages.Shutdown;
 
 import java.net.*;
 import java.io.*;
-import java.util.Vector;
 
 /**
  * The RawIO object is used to handle both input and output from a socket
@@ -24,7 +23,7 @@ import java.util.Vector;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.32 $
+ * @version $Revision: 1.33 $
  */
 public class RawIO extends IO {
 
@@ -48,9 +47,6 @@ public class RawIO extends IO {
    /*
     * Startup synchronization.
     */
-
-   /** Synchronization object for controlling input startup */
-   private Object startLock = new Object();
 
    /** Tells the input thread when to start going */
    private boolean startInput = false;
@@ -77,10 +73,12 @@ public class RawIO extends IO {
    private boolean amBetweenSegments = true;
 
    /** A queue of messages yet to be delivered to the user. */
-   private Vector messageQueue = new Vector();
+   private MessageQueue messageQueue = new MessageQueue();
 
    /** is reliability enabled in this instance of Conductor? */
    private static boolean reliabilityEnabled = Conductor.reliabilityEnabled();
+
+   MessageQueue preStartQueue = new MessageQueue();
 
 
    /**
@@ -145,26 +143,12 @@ public class RawIO extends IO {
     * @return No return value.
     */
    public void startInput() {
-      synchronized (startLock) {
-         startInput = true;
-         startLock.notifyAll();
+      // push out any queued messages
+      while (! preStartQueue.isEmpty()) {
+         putAMessage(preStartQueue.dequeue());
       }
-   }
 
-   /**
-    * Wait until notification that it is ok to start reading from the
-    * input stream.  This method is used by the input thread to ensure
-    * that it doesn't start reading until the data path has been created.
-    * @return No return value.
-    */
-   protected void waitForStartInput() {
-      synchronized (startLock) {
-         while (! startInput) {
-            try {
-               startLock.wait();
-            } catch (InterruptedException e) {}
-         }
-      }
+      startInput = true;
    }
 
    /**
@@ -179,7 +163,6 @@ public class RawIO extends IO {
       Thread currentThread = Thread.currentThread();
 
       waitForSocket();
-      waitForStartInput();
 
       if (Measure.on && ((Measure.mask & Measure.DATAFLOW) != 0)) {
          Measure.println("RawIO data flow begins ");
@@ -190,6 +173,38 @@ public class RawIO extends IO {
                        "** RawIO: input starting up");
       }
       try {
+// TODO: what if a user pushes out his request and then does a half close
+//       ... maybe I should look for his input to close?
+//           -- perhaps do this AFTER I notice the ouptut closed?
+
+         // path isn't set up yet ... queue messages
+         while ((is!=null) && !startInput) {
+            Message m = is.readMessage();
+            if (!startInput && (m instanceof EOF) && manager.isRootNode()) {
+               /*
+                * The client closed before it got started.
+                * Get rid of the data path.  Once it's gone, the path
+                * object will also be killed.
+                */
+
+               if (Debug.on) {
+                  Debug.println(Debug.DATAFLOW, Debug.WARNING,
+                                "RawIO: Detected pre-mature close!");
+               }
+
+               manager.makeInputIO(this);
+               putAMessage(Shutdown.getNewMessage(Direction.neutral));
+
+               return;
+            }
+            preStartQueue.enqueue(m);
+         }
+
+         // push out any queued messages
+         while (! preStartQueue.isEmpty()) {
+            putAMessage(preStartQueue.dequeue());
+         }
+
          while (is!=null) {
             Message m = is.readMessage();
             if (Debug.on) {
@@ -306,8 +321,7 @@ public class RawIO extends IO {
       }
 
       while (! messageQueue.isEmpty()) {
-         Message m = (Message) messageQueue.firstElement();
-         messageQueue.removeElementAt(0);
+         Message m = messageQueue.dequeue();
          writeMessage(m);
       }
    }
@@ -331,7 +345,7 @@ public class RawIO extends IO {
                           " ... is this OK?");
          }
       }
-      messageQueue.addElement(m);
+      messageQueue.enqueue(m);
    }
 
    /**
