@@ -349,11 +349,14 @@ security module and which security modules are acceptable to the user.
 The name of the security configuration file is controlled by the
 SecurityConfig property (see above).
 
-The security configuration file contains a list of the classes that
-implement desirable security models, one per line.  The first line
-contains the name of the default module, which is used for all connections
-originating on this node.  Other nodes along this path will also use
-this class if it is listed in their configuration file.
+The security configuration file contains a list of the security
+models that are allowed on the local node, one per line.  The first
+line specifies the default model, which is used for all connections
+originating from this node.  Other nodes along this path will also use
+this model if it is listed in their configuration file.  Each model
+specification consists of a class name that implements the model and
+an optional argument used when instantiating that class (separated
+by a space).
 
 
 6. Writing extensions
