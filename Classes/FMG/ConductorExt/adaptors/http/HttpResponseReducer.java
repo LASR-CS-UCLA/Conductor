@@ -11,7 +11,7 @@ import FMG.Conductor.util.*;
 
 import FMG.ConductorExt.adaptors.tools.*;
 
-public class HttpResponseReducer extends HttpResponseAdaptor {
+public class HttpResponseReducer extends HtmlAdaptor {
 
    public HttpResponseReducer(AdaptorWindow window) {
       super(window);
@@ -119,58 +119,6 @@ System.out.println(instanceNum + ": Done with content");
          startP.removeSelf();
          if (endP != null) {
             endP.removeSelf();
-         }
-      }
-   }
-
-   // assumes we're adjacent to the tag
-   boolean testTagName(DataAccessPointer p, String name) 
-                                                throws AsyncEventException {
-      // ensure we know the case of the name
-      name = name.toLowerCase();
-
-      // ensure the tag is fully there
-      int tagLen = p.distanceTo((byte) '>');
-      if (tagLen == -1) {
-         window.expand('>');
-         tagLen = p.distanceTo((byte) '>');
-         if (tagLen == -1) {
-IOManager.dumpAllDatapaths();
-            throw new RuntimeException("This shouldn't happen");
-         }
-      }
-      tagLen--;       // don't include start bracket in lenth count
-
-      // check the size
-      if (name.length() > tagLen) {
-         return false;
-      }
-
-      // convert the name to bytes
-      byte[] nameBytes = name.getBytes();
-
-      for (int i=0; i<nameBytes.length; i++) {
-         if (nameBytes[i] != Bytes.toLowerCase(p.getByte(i+1))) {
-            return false;
-         }
-      }
-
-      return true;
-   }
-
-// TODO: it would be nice to constrain my movement to a given distance
-// NOTE: can do this if we use expand() instead of expand(byte) and then
-//       count bytes to make sure we don't go too far
-   /*
-    * advances to before the next tag
-    */
-   void advanceToTag(DataAccessPointer p) throws AsyncEventException {
-      int len = p.moveToByte((byte) '<');
-      if (len == -1) {
-         window.expand('<');
-         len = p.moveToByte((byte) '<');
-         if (len == -1) {
-            throw new RuntimeException("This shouldn't happen");
          }
       }
    }

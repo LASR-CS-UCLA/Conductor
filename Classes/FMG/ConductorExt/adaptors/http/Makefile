@@ -4,6 +4,7 @@ TARGETS = \
           HttpAdaptor.class \
           HttpRequestAdaptor.class \
           HttpResponseAdaptor.class \
+          HtmlAdaptor.class \
           HttpResponseReducer.class \
 
 PROJECT_DIR=../../../../..
