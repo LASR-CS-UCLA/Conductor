@@ -17,7 +17,7 @@ import FMG.Conductor.net.AddressEntry;
  * properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.15 $
+ * @version $Revision: 1.16 $
  */
 
 public class StaticMonitor extends EnvMonitor {
@@ -92,17 +92,21 @@ public class StaticMonitor extends EnvMonitor {
       propsLoader = new PropsLoader(true);
       defaultUserPrefs = propsLoader.getProps(DEFAULT_USER_PREFS_FILE);
       if (defaultUserPrefs == null) {
-         Debug.println(Debug.WARNING, "WARNING: StaticMonitor failed to " + 
-                       "load default user preferences file '" + 
-                       DEFAULT_USER_PREFS_FILE + "'");
+         if (Debug.on) {
+            Debug.println(Debug.WARNING, "WARNING: StaticMonitor failed to " + 
+                          "load default user preferences file '" + 
+                          DEFAULT_USER_PREFS_FILE + "'");
+         }
          defaultUserPrefs = new Hashtable();
       }
 
       nodeInfo = propsLoader.getProps(NODE_INFO_FILE);
       if (nodeInfo == null) {
-         Debug.println(Debug.WARNING, "WARNING: StaticMonitor failed to " + 
-                       "load node information file '" + 
-                       NODE_INFO_FILE + "'");
+         if (Debug.on) {
+            Debug.println(Debug.WARNING, "WARNING: StaticMonitor failed to " + 
+                          "load node information file '" + 
+                          NODE_INFO_FILE + "'");
+         }
          nodeInfo = new Hashtable();
       }
 
@@ -110,9 +114,11 @@ public class StaticMonitor extends EnvMonitor {
       if (linkProps != null) {
          linkInfo = processLinkInfo(linkProps);
       } else {
-         Debug.println(Debug.WARNING, "WARNING: StaticMonitor failed to " + 
-                       "load link information file '" + 
-                       LINK_INFO_FILE + "'");
+         if (Debug.on) {
+            Debug.println(Debug.WARNING, "WARNING: StaticMonitor failed to " + 
+                          "load link information file '" + 
+                          LINK_INFO_FILE + "'");
+         }
          linkInfo = new LinkInfo[0];
       }
    }
@@ -217,8 +223,10 @@ public class StaticMonitor extends EnvMonitor {
       if (props != null) {
          pi.copyInfo(props);
       } else {
-         Debug.println(Debug.WARNING, "Failed to load '" + filename + 
+         if (Debug.on) {
+            Debug.println(Debug.WARNING, "Failed to load '" + filename + 
                                       "', using previously loaded defaults.");
+         }
          pi.copyInfo(defaultUserPrefs);
       }
    }
