@@ -23,7 +23,7 @@ import FMG.Conductor.util.*;
  *       happens when a connection is partitioned and planning continues.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.20 $
+ * @version $Revision: 1.21 $
  *
  * @see FMG.Conductor.comm.BasicMessageInputStream
  */
@@ -205,13 +205,11 @@ public class PlanDistro extends PlanningMessage {
     * specified.  Further calls to addNode() and insertNode() should be
     * made to fill out the plan.
     * @param connID The id of the connection for which we are planning.
-    * @param version The version number for this plan.
     * @return A new (or recycled) and partially initialized PlanDistro message.
     */
-   public static PlanDistro getNewMessage(ConnID connID, int version) {
+   public static PlanDistro getNewMessage(ConnID connID) {
       PlanDistro m = (PlanDistro) recycler.getOne();
       m.initMessage(connID);
-      m.version = version;
       return m;
    }
 
