@@ -4,7 +4,7 @@ Getting         started with Conductor
 </title>
 <body>
 <h1>Getting started with Conductor 
-             <font size=1>(Last updated: $Date: 2001/01/26 20:13:31 $)</font> </h1>
+             <font size=1>(Last updated: $Date: 2001/01/30 20:44:03 $)</font> </h1>
 
 <h2>1.  Getting the software</h2>
 
@@ -160,8 +160,8 @@ procedure follows:
    <ol>
       <li>Go to the Conductor directory.
 
-      <li>Modify <code>config.in</code> to suit your system.  (in the 
-          top-level directory) to suit your installation.
+      <li>Modify <code>config.in</code> and <code>lib/config.h</code> to 
+          suit your system.
 
       <li>Modify the definitions of <code>HOME_INSTALL_DIR</code> and 
           <code>BIN_INSTALL_DIR</code> in <code>config.in</code>.
@@ -173,6 +173,21 @@ procedure follows:
    </ol>
 </td></tr></table>
 
+Once installed, Conductor can optionally be started automatically upon
+system startup.  During installation the startup script will be copied
+to <code>RC_INSTALL_DIR</code> (which is <code>/etc/rc.d/init.d</code>
+by default).  An additional symlink is generally required to
+cause the script to run upon startup.  For example,
+
+<ul type=none>
+   <li><kbd>cd /etc/rc.d/rc3.d</kbd>
+   <li><kbd>ln -s ../init.d/conductor S98conductor</kbd>
+</ul>
+
+would cause Conductor to start upon entry to run level 3 (after most
+everything else).  If this Conductor node should intercept client connections,
+the port numbers or protocol names can be placed in the file 
+<code>config/capture_ports</code> in the Conductor install directory.
 
 <h2>5.  Running Conductor</h2>
 
