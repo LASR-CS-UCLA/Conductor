@@ -25,7 +25,7 @@ import FMG.Conductor.planning.Path;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.22 $
+ * @version $Revision: 1.23 $
  * @see FMG.Conductor.dataflow.StreamAccessor
  * @see FMG.Conductor.planning.messages.PlanDistro
  */
@@ -227,7 +227,7 @@ public class SwitchPlan extends StreamElem implements Message {
       }
 
       for (int i=installed; adaptors[i]!=null; i++) {
-         if (adaptors[i] == targetAdaptor) {
+         if (adaptors[i].equals(targetAdaptor)) {
             return true;
          }
       }
