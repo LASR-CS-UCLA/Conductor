@@ -23,10 +23,15 @@ import  FMG.Conductor.extensions.security.hier.*;
  * and a random number.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */ 
 
 public class HierAuthenticator extends PlanningMessage {
+    /** Boolean indicating whether to cache certificates or not */
+    private static boolean   certCacheEnabled = HierSecurityBox.certificateCacheEnabled();
+
+    /** The certificates useful for forming the HierAuthenticator */
+    private static Hashtable localCerts = new Hashtable();
 
     /** The recycler used for messages of this type */
     private static Recycler  recycler = new Recycler(HierAuthenticator.class);
@@ -265,15 +270,60 @@ public class HierAuthenticator extends PlanningMessage {
 
       this.node        = NodeID.getNewLocalID();
       this.random      = random;
-      
+      this.nodeCert    = deriveNodeCert(cc,  pkeyAlgo, signAlgo);
+    }
+
+    private Certificate deriveNodeCert(CertClient cc, 
+				       String pkeyAlgo,
+				       String signAlgo) {
+	Certificate cert = getLocalCertificate(this.node, pkeyAlgo, signAlgo);
+	if ( cert == null ) {
+	    cert = getRemoteCertificate(this.node, cc, pkeyAlgo, signAlgo);
+	    addLocalCert(cert, pkeyAlgo, signAlgo);
+	}
+
+	if ( cert == null )
+	    throw new RuntimeException("No Certificate Returned From Authority");
+
+	return cert;
+    }
+
+    private Certificate getRemoteCertificate(NodeID who, 
+					     CertClient cc, 
+					     String pkeyAlgo, 
+					     String signAlgo) {
       try {
-          CertRequest req = CertRequest.make(node, pkeyAlgo,signAlgo);
-          this.nodeCert = cc.getCertificate(req);
+          CertRequest req = CertRequest.make(who, pkeyAlgo,signAlgo);
+          return cc.getCertificate(req);
       } catch (IOException e) {
-          System.err.println("HierAuthenticator: initialization failed" +
-                             e);
-          System.exit(1);
+	  throw new RuntimeException("HierAuthenticator: Certificate I/O Error" + e);
       }
+    }
+
+    synchronized private static Certificate getLocalCertificate(NodeID principal,
+								String pkeyAlgo,
+								String signAlgo) {
+	String          format = new String(pkeyAlgo+signAlgo);
+	return (Certificate)localCerts.get(format);
+    }
+
+    synchronized private static void addLocalCert(Certificate cert,
+						  String pkeyAlgo,
+						  String signAlgo) {
+	String          format; 
+
+	/*
+	 * By not adding any certificates at all, cache is useless. This
+	 * way the cache is diabled. All other code unchanged.
+	 */
+	if ( ! certCacheEnabled ) 
+	    return;
+
+	if ( getLocalCertificate(cert.getNode(), pkeyAlgo, signAlgo) != null )
+	    throw new RuntimeException("Warning: certificate cache already contains the certificate to add");
+	
+	format = new String(pkeyAlgo+signAlgo);
+	localCerts.put(format, cert);
     }
 
     /**
