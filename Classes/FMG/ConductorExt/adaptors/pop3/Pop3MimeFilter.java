@@ -18,7 +18,7 @@ import FMG.Conductor.util.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.16 $      
+ * @version $Revision: 1.17 $      
  */
 public class Pop3MimeFilter extends Pop3ResponseAdaptor {
 
@@ -202,7 +202,8 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
       } catch (RuntimeException e) {
          if (Debug.on) {
             Debug.println(Debug.ADAPTOR, Debug.WARNING, 
-                          this + " Failure handling message part: " + e);
+                          this + " Failure handling message part: ");
+            e.printStackTrace();
          }
       }
    }
