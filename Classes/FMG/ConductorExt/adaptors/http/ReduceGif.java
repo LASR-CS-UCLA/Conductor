@@ -63,23 +63,44 @@ System.out.println(this + ": Done with content");
       os.setAutoFlush(false);
 
       try {
-System.out.println("Decoding image");
-         GifImageDecoder decoder = new GifImageDecoder(is);
-         BufferedImage image = decoder.buffImage;
+	    int h,w;
+	    int bits=3;
+	    int color;
+	    int fullcolor;
+	    //    System.out.println("Decoding image");
+	    GifImageDecoder decoder = new GifImageDecoder(is);
+	    BufferedImage image = decoder.buffImage;
+	    
+	    //System.out.println("Encoding image (at low quality)");
+	    ColorConvertOp cco = new ColorConvertOp(image.getColorModel().getColorSpace(),ColorSpace.getInstance(ColorSpace.CS_GRAY),null);
+	    BufferedImage outimage = cco.filter(image,image);
+	    h = outimage.getHeight();
+	    w = outimage.getWidth();
+	    for(int x=0; x < w; x++) 
+		for(int y=0;y < h; y++) {
+		    //		    color = (int) ( (((outimage.getRGB(x,y) & 0xff) +1)/Math.pow(2,bits)) * (256/(Math.pow(2,bits)))) & 0xff;
+		    color = outimage.getRGB(x,y) & 0xff;
+		    color /= ((int) Math.pow(2,bits));
+		    color = color & 0xff;
+		    color *= (256/ (int) Math.pow(2,bits));
+		    color = color & 0xff;
+		    fullcolor = ((color << 16) + (color << 8) + (color));
+		    fullcolor = fullcolor & 0x00ffffff;
+		    outimage.setRGB(x,y, fullcolor);
 
-	 System.out.println("Encoding image (at low quality)");
-         ColorConvertOp cco = new ColorConvertOp(image.getColorModel().getColorSpace(),ColorSpace.getInstance(ColorSpace.CS_GRAY),null);
-	 GIFEncoder encoder = new GIFEncoder(cco.filter(image,null));
+		}
+	    GIFEncoder encoder = new GIFEncoder(outimage);
  
-	 encoder.Write(os);
-         os.close();
-
-         return os.bytesWritten();
+	    encoder.Write(os);
+	    os.close();
+	    return os.bytesWritten();
       } catch (Exception e) {
          e.printStackTrace();     
 	 throw new RuntimeException("Case not handled.");
       }
    }
+
+
 }
 
 
