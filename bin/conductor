@@ -62,7 +62,7 @@ case "$1" in
 
          # deal with the log file
          if [ -f $LOG_FILE ]; then
-            if [ "`ls -l $LOG_FILE | awk '{print $5}'`" -gt 20000 ]; then
+            if [ "`ls -l $LOG_FILE | awk '{print $5}'`" -gt 1000000 ]; then
                age_log $LOG_FILE
             fi
          fi
