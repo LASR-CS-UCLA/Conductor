@@ -120,8 +120,8 @@ public class KeyMessage extends SignedEncryptedPlanningMessage {
          // decode label length
          int labelLen = 0;
          for (int i=0; i<4; i++) {
-            labelLen += data[i];
             labelLen <<= 8;
+            labelLen += data[i];
          }
 
          // get the key label
