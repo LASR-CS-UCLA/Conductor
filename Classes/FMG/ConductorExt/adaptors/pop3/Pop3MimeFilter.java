@@ -18,7 +18,7 @@ import FMG.Conductor.util.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.15 $      
+ * @version $Revision: 1.16 $      
  */
 public class Pop3MimeFilter extends Pop3ResponseAdaptor {
 
@@ -184,17 +184,25 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
    // override in sub-class to handle parts of other types
    protected void handleMessagePart(Header header, DataAccessPointer endP) 
                                                throws AsyncEventException {
-      String contentType = header.getHeaderValue("Content-Type");
+      try {
+         String contentType = header.getHeaderValue("Content-Type");
 
-      if (contentType != null) {
-         if ((contentType.length() >= 9) && 
-             contentType.substring(0, 9).equalsIgnoreCase("multipart")) {
-            handleMultiPart(getBoundaryString(contentType), header, endP);
-         } else if ((contentType.length() >= 7) &&
-                    contentType.substring(0, 7).equalsIgnoreCase("message")) {
-            Header msgHeader = new Header(header.getPostPointer());
-            handleMessagePart(msgHeader, endP);
-            msgHeader.removeSelf();
+         if (contentType != null) {
+            if ((contentType.length() >= 9) && 
+                contentType.substring(0, 9).equalsIgnoreCase("multipart")) {
+               handleMultiPart(getBoundaryString(contentType), header, endP);
+            } else if ((contentType.length() >= 7) &&
+                       contentType.substring(0, 7).
+                                          equalsIgnoreCase("message")) {
+               Header msgHeader = new Header(header.getPostPointer());
+               handleMessagePart(msgHeader, endP);
+               msgHeader.removeSelf();
+            }
+         }
+      } catch (RuntimeException e) {
+         if (Debug.on) {
+            Debug.println(Debug.ADAPTOR, Debug.WARNING, 
+                          this + " Failure handling message part: " + e);
          }
       }
    }
