@@ -1,0 +1,149 @@
+package FMG.Conductor.extensions.security.cert;
+
+import java.util.*;
+import java.io.*;
+import java.net.*;
+
+import FMG.Conductor.comm.*;
+import FMG.Conductor.util.*;
+
+/**
+ * This CertificateList class handles a list of Certificates. 
+ *
+ * @author Jun Li (lijun@fmg.cs.ucla.edu)
+ * @version $Revision: 1.1 $
+ *
+ * @see Certificate
+ */
+public class CertificateList extends Recyclable {
+
+    /** the vector with each element a Certificate */
+    Vector list = new Vector();
+
+    /** The recycler used for this CertificateList class */
+    private static Recycler recycler = new Recycler(CertificateList.class);
+    
+    /*
+    public static CertificateList create() {
+	return (CertificateList)recycler.getOne();
+    }
+    */
+    
+    /**
+     * Returns a new(or recycled) CertificateList by reading from stream
+     *
+     * @param is the stream to read from
+     * @return a new(or recycled) CertificateList
+     */
+    public static CertificateList make(DataInputStream is) 
+	throws IOException {
+
+	CertificateList cl = (CertificateList)recycler.getOne();
+	cl.readSelf(is);
+	return cl;
+    }
+    
+    /**
+     * Gets all the certificates contained in this CertificateList.
+     *
+     * @return a enumertation of all certificate elements
+     */
+    public Enumeration getAll() {
+	return list.elements();
+    }
+    
+    /**
+     * Adds a new certificate into this CertificateList
+     *
+     * @param cert the new certificate to add
+     * @return no return value
+     */
+    public void addCertificate(Certificate cert) {
+	if (cert != null) {
+	    list.addElement(cert);
+	    // TODO: duplicate checking
+	}
+    }
+    
+    /**
+     * Finds those certificates associated with a specific node.
+     *
+     * @param node the id of the node whose certificates to be retrieved
+     * @return all certificates certifying this node
+     */
+    public Enumeration findCertsForNode(NodeID node) {
+	Vector sublist = new Vector();
+	Enumeration certs = list.elements();
+	
+	while (certs.hasMoreElements()) {
+	    Certificate c = (Certificate) certs.nextElement();
+	    if (c.getNode().equals(node)) {
+		sublist.addElement(c);
+	    }
+	}
+	
+	return sublist.elements();
+    }
+    
+    /**
+     * Updates this CertificateList with every certificate read from stream
+     * Presumably the infomation is written by writeSelf().
+     *
+     * @param is the stream from which to get information
+     * @return no return value
+     * @exception java.io.IOException if an error occurs while reading from the
+     *                                stream.
+     */
+    public void readSelf(DataInputStream is) throws IOException {
+	int size= is.readInt();
+	for ( int i=0; i< size; i++ ) {
+	    Certificate c = Certificate.make(is);
+	    addCertificate(c);
+	}
+    }
+    
+    /**
+     * Writes the information contained in this CertificateList to a stream
+     * Presumably the information is to be read by readSelf().
+     *
+     * @param os the output stream to write the elements of this CertificateList
+     * @return no return value
+     */
+    public void writeSelf(DataOutputStream os) throws IOException {
+	os.writeInt(list.size());
+	
+	Enumeration certs = list.elements();
+	while (certs.hasMoreElements()) {
+	    Certificate c = (Certificate) certs.nextElement();
+	    c.writeSelf(os);
+	}
+    }
+    
+    /**
+     * Gets the string representation of this CertificateList
+     *
+     * @return no return value
+     */
+    public String toString() {
+	String s="";
+	Enumeration certs = list.elements();
+	while (certs.hasMoreElements()) {
+	    Certificate c = (Certificate) certs.nextElement();
+	    s += c.toString() + "\n";
+	}
+	return s;
+    }
+    
+    /**
+     * Perform cleanup before allowing recycling to occur.  This method
+     * is called by the Recycler. 
+     * <p>
+     * Note:  Each certificate element needs separate recycling.
+     * @return No return value.
+     * @see FMG.Conductor.util.Recycler
+     */
+    public void recycling() {
+	super.recycling();
+	list.removeAllElements();
+    }
+}
