@@ -4,6 +4,7 @@ import java.util.*;
 import java.net.*;
 import java.io.*;
 import java.security.*;
+import xjava.security.Cipher;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;

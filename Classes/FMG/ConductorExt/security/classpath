@@ -1,6 +1,4 @@
-export CLASSPATH=\
-/home/conductor/Conductor/Classes:\
-/usr/local/java/lib/classes.zip:\
+export CLASSPATH=${CLASSPATH}:\
 /usr/local/FMG/Java/Classes/Cryptix:\
 /usr/local/FMG/Java/Classes/Cryptix/ALG_0-1-1.jar:\
 /usr/local/FMG/Java/Classes/Cryptix/ELGAMAL_0-1-1.jar:\
