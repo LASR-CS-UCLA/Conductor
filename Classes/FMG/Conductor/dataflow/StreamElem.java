@@ -1,7 +1,6 @@
 package FMG.Conductor.dataflow;
 
 import FMG.Conductor.util.*;
-import FMG.Conductor.dataflow.messages.DataSegment;
 
 public abstract class StreamElem extends LLElem {
 
@@ -27,15 +26,11 @@ public abstract class StreamElem extends LLElem {
          return 0;
       }
 
-      int dist = 0;
+      return length() + next(dir).distanceTo(other, dir);
+   }
 
-      for (StreamElem se = next(dir); se != other; se = se.next(dir)) {
-         if (se instanceof DataSegment) {
-            dist += ((DataSegment) se).length();
-         }
-      }
-
-      return dist;
+   public int length() {
+      return 0;
    }
 
    public int distanceTo(StreamElem other) {

@@ -27,7 +27,7 @@ public abstract class BasicMessageOutputStream extends MessageOutputStream {
       return table;
    }
 
-   public void writeMessage(Message m) throws IOException {
+   public synchronized void writeMessage(Message m) throws IOException {
       Integer i = (Integer) idTable.get(m.getClass());
 
       if (i == null) {
@@ -40,7 +40,7 @@ public abstract class BasicMessageOutputStream extends MessageOutputStream {
       os.flush();
    }
 
-   public void shutdown() {
+   public synchronized void shutdown() {
       try {
          os.flush();
          SocketControl.shutdown(origOS);

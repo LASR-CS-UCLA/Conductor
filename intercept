@@ -6,8 +6,10 @@ PROT=${3:-tcp}
 LOCALHOST=`hostname`
 
 ipfwadm -f -I
+#echo 0 > /proc/sys/net/ipv4/ip_forward
 
 if [ "$PROXY" != "" ]; then
+   echo 1 > /proc/sys/net/ipv4/ip_forward
    ipfwadm -a accept -I -P $PROT -S $LOCALHOST
    ipfwadm -a accept -I -P $PROT -D 0/0 $ORIG -r $PROXY
 fi

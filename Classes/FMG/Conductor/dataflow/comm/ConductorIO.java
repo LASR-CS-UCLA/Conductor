@@ -100,6 +100,7 @@ public class ConductorIO extends IO {
       } catch (IOException e) {
          if ((inputEndpoint != null) || (outputEndpoint != null)) {
             System.err.println("ConductorIO(input): " + e);
+            manager.connectionFailed();
          }
       }
       if (Debug.level > Debug.COMM_OPEN_CLOSE) {

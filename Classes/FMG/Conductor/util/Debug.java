@@ -6,14 +6,14 @@ public class Debug {
    /* levels above which these events are reported */
    public static final int RECYCLING = 1;
    public static final int SANITY_CHECK = 0;
-   public static final int PATH_RECEIVED = 1;
-   public static final int PATH_CLOSED = 0;
+   public static final int PATH_OPEN_CLOSE = 0;
+   public static final int PATH_DATA = 2;
    public static final int ADAPTOR_OPEN_CLOSE = 1;
-   public static final int ADAPTOR_DATA = 2;
+   public static final int ADAPTOR_DATA = 6;
    public static final int COMM_OPEN_CLOSE = 1;
-   public static final int COMM_MESSAGE_HANDLING = 2;
+   public static final int COMM_MESSAGE_HANDLING = 6;
    public static final int DATAFLOW_OPEN_CLOSE = 2;
-   public static final int DATAFLOW_MESSAGE_HANDLING = 2;
+   public static final int DATAFLOW_MESSAGE_HANDLING = 6;
    public static final int WARNING = 0;
 
    public static void setLevel(int newLevel) {

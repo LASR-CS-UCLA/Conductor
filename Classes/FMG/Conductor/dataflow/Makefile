@@ -7,6 +7,7 @@ TARGETS = \
           WindowBoundary.class \
           AdaptorWindow.class \
           IOManager.class \
+          IAC.class \
 
 .SUFFIXES: .java .class
 

@@ -139,7 +139,6 @@ public abstract class IO {
       }
    }
 
-/* TODO: call insert() and proceed() */
    public void putAMessage(Message m) {
       StreamElem newElem = (StreamElem) m;
 

@@ -38,6 +38,9 @@ public class NodeID {
       address[1] = other.address[1];
       address[2] = other.address[2];
       address[3] = other.address[3];
+
+      // invalidata cached InetAddress object
+      inaddr = null;
    }
 
    public InetAddress getAddress() {
@@ -58,6 +61,9 @@ public class NodeID {
       while (pos < 4) {
          pos += is.read(address, pos, 4-pos);
       }
+
+      // invalidata cached InetAddress object
+      inaddr = null;
    }
 
    public void writeSelf(DataOutputStream os) throws IOException {

@@ -21,7 +21,9 @@ fi
 
 if [ "`whoami`" = "root" ]; then
    trap intercept EXIT
-   intercept 4446 4446 tcp
+# don't do this anymore, right?
+#   intercept 4446 4446 tcp
+   echo "intercepting UDP path finder messages"
    intercept 4444 4444 udp
 fi
 

@@ -41,7 +41,7 @@ public abstract class BasicMessageInputStream extends MessageInputStream {
       return carray;
    }
 
-   public Message readMessage() throws IOException {
+   public synchronized Message readMessage() throws IOException {
       is.mark(MAX_MESSAGE_LEN);
 
       try {
@@ -80,7 +80,7 @@ public abstract class BasicMessageInputStream extends MessageInputStream {
       }
    }
 
-   public void shutdown() {
+   public synchronized void shutdown() {
       try {
 // TODO: This is wrong!  Both flows must cose first (in datacomm)!
 //       implement in sublcass

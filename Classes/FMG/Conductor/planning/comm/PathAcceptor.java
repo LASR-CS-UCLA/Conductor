@@ -62,7 +62,6 @@ public class PathAcceptor extends Thread {
             }
 
             path.handleMessage(pr);
-            pr.recycle();
 
          } catch (IOException e) {
             System.err.println("Error reading from finder socket:" + e);

@@ -1,6 +1,6 @@
 package FMG.Conductor.dataflow;
 
-import FMG.Conductor.dataflow.messages.DataSegment;
+import FMG.Conductor.dataflow.messages.DataFragment;
 import FMG.Conductor.util.Direction;
 
 class WindowBoundary extends StreamElem {
@@ -10,11 +10,11 @@ class WindowBoundary extends StreamElem {
 
       while (true) {
          StreamElem target = next(Direction.up);
-         if (!(target instanceof DataSegment)) {
+         if (!(target instanceof DataFragment)) {
             return distance;
          }
          swap(Direction.up);
-         distance += ((DataSegment) target).length();
+         distance += target.length();
       }
    }
 
@@ -23,24 +23,27 @@ class WindowBoundary extends StreamElem {
       while (distance > 0) {
          StreamElem se = next(Direction.up);
 
-         if (se instanceof DataSegment) {
-            DataSegment ds = (DataSegment) se;
-            if (distance >= ds.length()) {
-               distance -= ds.length();
-               swap(Direction.up);
-            } else {
-               DataSegment tail = ds.getTail(ds.length() - distance);
-               swap(Direction.up);
-               ds.truncateBy(distance);
-               insert(tail, Direction.up);
-               distance = 0;
+         if (distance >= se.length()) {
+            if (!(se instanceof DataFragment)) {
+               /*
+                * TODO: be careful that user defined pointers, and opposite 
+                *       flowing segments don't leave the window
+                */
+               System.err.println("**** Warning: swapping non-DataFragment (" 
+                                  + se + ") out of window");
             }
-         } else {
-// TODO: be careful that user defined pointers, and opposite flowing segments
-//       don't leave the window
-System.err.println("**** Warning: swapping non-DataSegment (" + se +
-                         ") out of window");
+
+            distance -= se.length();
             swap(Direction.up);
+         } else {
+            if (se instanceof DataFragment) {
+               DataFragment df = (DataFragment) se;
+               df.split(distance);
+               swap(Direction.up);
+               distance = 0;
+            } else {
+               throw new RuntimeException("This shouldn't happen.");
+            }
          }
       }
    }

@@ -24,7 +24,7 @@ public class PlanCommServer extends Thread {
 
    public static void createAndStart(PlanCommMgr pcm) {
       PlanCommServer pcs = new PlanCommServer(pcm);
-      pcs.setPriority(MIN_PRIORITY);
+      pcs.setPriority(MIN_PRIORITY+1);
       pcs.start();
    }
 

@@ -2,8 +2,7 @@ TARGETS = PlanningInputStream.class \
           PlanningOutputStream.class \
           PathAcceptor.class \
           PathFinder.class \
-          PlanCommIn.class \
-          PlanCommOut.class \
+          PlanComm.class \
           PlanCommServer.class \
 
 .SUFFIXES: .java .class

@@ -15,8 +15,8 @@ public class RawDataOutputStream extends MessageOutputStream {
    }
 
    public void writeMessage(Message m) throws IOException {
-      if (m instanceof DataSegment) {
-         ((DataSegment) m).writeRawBytes(os);
+      if (m instanceof DataFragment) {
+         ((DataFragment) m).writeRawBytes(os);
       } else if (m instanceof EOF) {
          shutdown();
       } else {

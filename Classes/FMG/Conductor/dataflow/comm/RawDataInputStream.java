@@ -21,7 +21,7 @@ public class RawDataInputStream extends MessageInputStream {
          throw new IOException("readMessage() called closed input stream");
       }
 
-      DataSegment m = DataSegment.getNewMessage();
+      DataFragment m = DataFragment.getNewMessage();
       try {
          m.readRawBytes(is);
          return m;

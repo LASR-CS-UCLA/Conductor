@@ -5,21 +5,21 @@ import java.io.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.Recycler;
 
-public class PlanPathInitMessage extends PlanningMessage {
+public class PlanPathInit extends PlanningMessage {
 
-   private static Recycler recycler = new Recycler(PlanPathInitMessage.class);
+   private static Recycler recycler = new Recycler(PlanPathInit.class);
 
    public NodeID nextNode = new NodeID();
 
-   public static PlanPathInitMessage getNewMessage(ConnID connID, NodeID addr) {
-      PlanPathInitMessage m = (PlanPathInitMessage) recycler.getOne();
+   public static PlanPathInit getNewMessage(ConnID connID, NodeID addr) {
+      PlanPathInit m = (PlanPathInit) recycler.getOne();
       m.initMessage(connID, addr);
       return m;
    }
 
-   public static PlanPathInitMessage getNewMessage(DataInputStream is) 
+   public static PlanPathInit getNewMessage(DataInputStream is) 
                                                         throws IOException {
-      PlanPathInitMessage m = (PlanPathInitMessage) recycler.getOne();
+      PlanPathInit m = (PlanPathInit) recycler.getOne();
       m.receiveSelf(is);
       return m;
    }

@@ -1,7 +1,7 @@
 TARGETS = PlanningMessage.class \
-          RootStartup.class \
+          TriggerPlanning.class \
           PathRequest.class \
-          PlanPathInitMessage.class \
+          PlanPathInit.class \
           PlanningInfo.class \
           PlanningDone.class \
           PlanDistro.class \

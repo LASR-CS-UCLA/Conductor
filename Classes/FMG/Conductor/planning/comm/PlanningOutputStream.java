@@ -8,7 +8,8 @@ import FMG.Conductor.planning.messages.*;
 
 public class PlanningOutputStream extends BasicMessageOutputStream {
    protected static Class[] recognizedMessages = {
-      PlanPathInitMessage.class,
+      TriggerPlanning.class,
+      PlanPathInit.class,
       PlanningInfo.class,
       PlanningDone.class,
       PlanDistro.class };

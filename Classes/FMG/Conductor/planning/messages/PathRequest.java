@@ -60,4 +60,10 @@ public class PathRequest extends PlanningMessage {
       os.writeInt(sourcePort);
       prevNode.writeSelf(os);
    }
+
+   public String toString() {
+      return "PathRequest[" + sourceAddr + "(" + sourcePort + "), " + 
+                              targetAddr + "(" + targetPort + "), " + 
+                              prevNode + "]";
+   }
 }

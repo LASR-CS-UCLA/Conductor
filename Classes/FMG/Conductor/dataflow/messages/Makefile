@@ -1,7 +1,7 @@
 TARGETS = \
           ConnectionInit.class \
           DataBlock.class \
-          DataSegment.class \
+          DataFragment.class \
           EOF.class \
           SwitchPlan.class \
 

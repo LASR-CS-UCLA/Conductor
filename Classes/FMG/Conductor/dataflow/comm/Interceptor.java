@@ -4,8 +4,7 @@ import java.net.*;
 import java.io.*;
 
 import FMG.Conductor.net.*;
-import FMG.Conductor.planning.*;
-import FMG.Conductor.planning.messages.RootStartup;
+import FMG.Conductor.planning.Path;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.Debug;
@@ -57,7 +56,7 @@ public class Interceptor extends Thread {
 
             /* setup path and start planning */
             Path p = new Path(id, sourceAddr, sourcePort, destAddr, destPort);
-            p.handleMessage(RootStartup.getNewMessage(id));
+            p.triggerPlanning();
          } catch (IOException e) {
             System.err.println("interceptor accept failed: " + e);
          }

@@ -96,6 +96,7 @@ public class SwitchPlan extends StreamElem implements Message {
 
    public void installAdaptors(Lock origLock) {
       String adaptor = getNextAdaptor();
+
       if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
          Debug.println("In installAdaptors, next adaptor is " + adaptor);
       }
@@ -108,7 +109,7 @@ public class SwitchPlan extends StreamElem implements Message {
 
          while (getNextAdaptor() != null) {
             l2 = new Lock();
-            new AdaptorWindow(adaptor, l1, l2, this);
+            new AdaptorWindow(adaptor, connID.duplicate(), l1, l2, this);
 
             l1 = new Lock(l2);
             adaptor = getNextAdaptor();
@@ -122,7 +123,7 @@ public class SwitchPlan extends StreamElem implements Message {
 
          origLock.split();
          l2 = new Lock(origLock);
-         new AdaptorWindow(adaptor, l1, l2, this);
+         new AdaptorWindow(adaptor, connID.duplicate(), l1, l2, this);
       }
    }
 

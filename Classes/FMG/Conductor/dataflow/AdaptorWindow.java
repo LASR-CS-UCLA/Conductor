@@ -1,6 +1,7 @@
 package FMG.Conductor.dataflow;
 
 import FMG.Conductor.util.*;
+import FMG.Conductor.comm.ConnID;
 import FMG.Conductor.dataflow.messages.*;
 import FMG.Conductor.dataflow.adaptors.*;
 
@@ -13,10 +14,12 @@ public class AdaptorWindow {
    protected Lock upstreamLock;
    protected LockMonitor lockMonitor = new LockMonitor();
 
+   protected ConnID connID;
+
    protected boolean inputClosed = false;
    protected boolean outputClosed = false;
 
-   public AdaptorWindow(String adaptor, Lock upstreamLock, 
+   public AdaptorWindow(String adaptor, ConnID connID, Lock upstreamLock, 
                         Lock downstreamLock, StreamElem where) {
       this.upstreamLock = upstreamLock;
       this.downstreamLock = downstreamLock;
@@ -29,8 +32,18 @@ public class AdaptorWindow {
       where.insert(tail,Direction.up);
       where.insert(head,Direction.up);
 
+      this.connID = connID;
+
       /* create and start adaptor */
       Adaptor.createNewAdaptor(adaptor, this);
+   }
+
+   public IAC getStreamIAC() {
+      return IAC.getStreamIAC(connID);
+   }
+
+   public IAC getNodeIAC() {
+      return IAC.getNodeIAC();
    }
 
    /* waits for a byte and then moves until it would block */
@@ -135,10 +148,10 @@ public class AdaptorWindow {
       int pos = 0;
 
       while (se != tail) {
-         if (se instanceof DataSegment) {
-            int len = ((DataSegment) se).length();
+         if (se instanceof DataFragment) {
+            int len = se.length();
             if (pos + len > targetPos) {
-               return ((DataSegment) se).getByte(targetPos - pos);
+               return ((DataFragment) se).getByte(targetPos - pos);
             }
             pos += len;
          }
@@ -152,14 +165,12 @@ public class AdaptorWindow {
       int pos = 0;
 
       while (se != tail) {
-         if (se instanceof DataSegment) {
-            int len = ((DataSegment) se).length();
-            if (pos + len > targetPos) {
-               ((DataSegment) se).setByte(targetPos - pos, b);
-               return;
-            }
-            pos += len;
+         int len = se.length();
+         if (pos + len > targetPos) {
+            ((DataFragment) se).setByte(targetPos - pos, b);
+            return;
          }
+         pos += len;
          se = se.next(Direction.up);
       }
       throw new RuntimeException("getByte(): accessed data outside of window");
@@ -174,14 +185,14 @@ public class AdaptorWindow {
       int bytesCopied = 0;
 
       while (se != tail) {
-         if (se instanceof DataSegment) {
-            DataSegment ds = (DataSegment) se;
-            int segLen = ds.length();
+         if (se instanceof DataFragment) {
+            DataFragment df = (DataFragment) se;
+            int segLen = df.length();
 
             if (segLen > start) {  /* found start? */
                /* get available bytes */
                int count = min(len - bytesCopied, segLen);
-               ds.getBytes(bytes, targetPos, start, count);
+               df.getBytes(bytes, targetPos, start, count);
                bytesCopied += count;
                targetPos += count;
                start = 0;   /* subsequent copies start from first byte */
@@ -206,17 +217,17 @@ public class AdaptorWindow {
    public void replaceBytes(byte[] bytes, int sourceStart, int sourceLen, 
                             int targetStart, int targetLen) {
       StreamElem se;
-      DataSegment first = null;  /* segment starting with first byte of data 
+      DataFragment first = null;  /* segment starting with first byte of data 
                                     to replace */
-      DataSegment last = null;   /* segment starting after last byte of data 
+      DataFragment last = null;   /* segment starting after last byte of data 
                                     to replace */
 
       /* find first segment */
       for (se = head.next(Direction.up); (se != tail); 
                                               se = se.next(Direction.up)) {
-         if (se instanceof DataSegment) {
-            DataSegment ds = (DataSegment) se;
-            int segLen = ds.length();
+         if (se instanceof DataFragment) {
+            DataFragment df = (DataFragment) se;
+            int segLen = df.length();
 
             if (segLen < targetStart) {
                /* not there yet */
@@ -224,11 +235,9 @@ public class AdaptorWindow {
             } else {
                if (targetStart != 0) {
                   /* split the segment if we didn't fall at the start of one */
-                  first = ds.getTail(segLen - targetStart - 1);
-                  ds.truncate(targetStart + 1);
-                  ds.insert(first, Direction.up);
+                  first = df.split(targetStart + 1);
                } else {
-                  first = ds;
+                  first = df;
                }
                break;
             }
@@ -241,9 +250,9 @@ public class AdaptorWindow {
 
       /* find last segment */
       for (se = first; (se != tail); se = se.next(Direction.up)) {
-         if (se instanceof DataSegment) {
-            DataSegment ds = (DataSegment) se;
-            int segLen = ds.length();
+         if (se instanceof DataFragment) {
+            DataFragment df = (DataFragment) se;
+            int segLen = df.length();
 
             if (segLen < targetLen) {
                /* not there yet */
@@ -251,11 +260,9 @@ public class AdaptorWindow {
             } else {
                if (targetLen != 0) {
                   /* split the segment if we didn't fall at the start of one */
-                  last = ds.getTail(segLen - targetLen);
-                  ds.truncate(targetLen);
-                  ds.insert(last, Direction.up);
+                  last = df.split(targetLen);
                } else {
-                  last = ds;
+                  last = df;
                }
                break;
             }
@@ -273,6 +280,7 @@ public class AdaptorWindow {
       while (se != last) {
          StreamElem nextElem = se.next(Direction.up);
          se.removeSelf();
+         se.recycle();
          se = nextElem;
       }
       /* Note: variable first is no longer valid here */
@@ -281,15 +289,13 @@ public class AdaptorWindow {
 
       /* insert the new data */
       while (sourceLen > 0) {
-         DataSegment newSegment = DataSegment.getNewMessage(bytes, 
+         DataFragment newFragment = DataFragment.getNewMessage(bytes, 
                                                        sourceStart, sourceLen);
-         sourceLen -= newSegment.length();
-         sourceStart += newSegment.length();
-         last.insert(newSegment, Direction.down);
+         sourceLen -= newFragment.length();
+         sourceStart += newFragment.length();
+         last.insert(newFragment, Direction.down);
       }
    }
-
-/* TODO: add IAC operations */
 
    public int size() {
       return tail.distanceTo(head, Direction.down);

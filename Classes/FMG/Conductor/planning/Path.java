@@ -13,35 +13,42 @@ import FMG.Conductor.dataflow.messages.SwitchPlan;
 
 // TODO: when a path dies, cancel outstanding timer events
 
-public class Path implements Timeable {
+public class Path extends Job implements Timeable {
 
    static final long UDP_TIMEOUT = 10000;  /* in millisec */
 
+   /* static info for Path class */
    static Hashtable pathList = new Hashtable();
    static Timer timer = Timer.createTimer();
    static PlanCommMgr commMgr;
    static NodeID localhost = NodeID.getNewLocalID();
 
+   /* info about this connection */
    ConnID connID = new ConnID();
    NodeID sourceAddr = new NodeID();
    int sourcePort;
    NodeID targetAddr = new NodeID();
    int targetPort;
-   MessageSync outCQ;       /* outbound queue -> client */
-   MessageSync outSQ;       /* outbound queue -> server */
+
+   /* communication mechanisms */
+   PlanComm outC;       /* outbound comm -> client */
+   PlanComm outS;       /* outbound comm -> server */
+
+   /* new messages, yet to be processed */
+   MessageSync incoming = new MessageSync();
+   /* messages which can't be processed until outC!=null */
+   MessageQueue pendingOutC = new MessageQueue(); 
+   /* messages which can't be processed until outS!=null */
+   MessageQueue pendingOutS = new MessageQueue();
+
+   /* structures for path operations */
+   Planner planner;
+   PlanDistro currentPlan;
+   IOManager serverManager;
    NodeID prevNode = new NodeID();
    NodeID nextNode = new NodeID();
-   MessageQueue pendingFromC=new MessageQueue(); /* delayed msgs from client */
-   MessageQueue pendingFromS=new MessageQueue(); /* delayed msgs from server */
-
    boolean isRootNode = false;
    boolean isPlannerNode = false;
-
-   Planner planner;
-
-   PlanDistro currentPlan;
-
-   IOManager serverManager;
 
    public Path(ConnID connID, NodeID sourceAddr, int sourcePort, 
                               NodeID targetAddr, int targetPort) {
@@ -53,6 +60,10 @@ public class Path implements Timeable {
 
       addPath(this);
 
+      if (sourceAddr.equals(localhost)) {
+         isRootNode = true;
+      }
+
       if (targetAddr.equals(localhost)) {
          // i'm the planner
          isPlannerNode = true;
@@ -63,11 +74,10 @@ public class Path implements Timeable {
                                    targetAddr.getAddress(), targetPort, 
                                    this.connID);
          serverManager = IOManager.findIOManager(this.connID, Direction.up);
-      } else {
-         commMgr.seekPath(connID, sourceAddr, sourcePort, 
-                                  targetAddr, targetPort);
-         timer.signalAfter(UDP_TIMEOUT, this);
       }
+
+      // Start thread to process messages
+      ThreadRecycler.startNewJob(this, Thread.MIN_PRIORITY + 1);
    }
 
    public static void setPlanCommMgr(PlanCommMgr pcm) {
@@ -82,37 +92,42 @@ public class Path implements Timeable {
       return (Path) pathList.get(connID);
    }
 
-   protected void sendC(Message m) throws MessageFlowClosed {
-      if (outCQ == null) {
-         throw new MessageFlowClosed("Attempted send with no connection");
+   protected boolean sendC(PlanningMessage m) {
+      if (outC == null) {
+         return false;
       }
 
       try {
-         outCQ.putMessage(m);
-      } catch (MessageFlowClosed e) {
-         outCQ = null;
-         throw e;
+         outC.sendMessage(m);
+         return true;
+      } catch (IOException e) {
+         outC = null;
+         return false;
       }
    }
 
-   protected void sendS(Message m) throws MessageFlowClosed {
-      if (outSQ == null) {
-         throw new MessageFlowClosed("Attempted send with no connection");
+   protected boolean sendS(PlanningMessage m) {
+      try {
+         if (outS!=null) {
+            outS.sendMessage(m);
+            return true;
+         }
+      } catch (IOException e) {
+         outS = null;
       }
 
-      try {
-         outSQ.putMessage(m);
-      } catch (MessageFlowClosed e) {
-         outSQ = null;
-         commMgr.seekPath(connID, sourceAddr, sourcePort, 
-                                  targetAddr, targetPort);
-         timer.signalAfter(UDP_TIMEOUT, this);
-         throw e;
+      if (Debug.level > Debug.PATH_OPEN_CLOSE) {
+         Debug.println("Plan path to server is closed!!!");
       }
+
+      commMgr.seekPath(connID, sourceAddr, sourcePort, 
+                               targetAddr, targetPort);
+      timer.signalAfter(UDP_TIMEOUT, this);
+      return false;
    }
 
    public synchronized void timeExpired() {
-       if (outSQ != null) {
+       if (outS != null) {
           return;
        }
 
@@ -121,60 +136,95 @@ public class Path implements Timeable {
        timer.signalAfter(UDP_TIMEOUT, this);
    }
 
-   public synchronized void handleMessage(PlanningMessage m) {
-/*
- * TODO: should we instead just send a messag to the message object which
- * tells it to call the appropriate method call on this path?
- * Could even take this further and never even call handleMessage ... CommIn
- * can just determine the right path and call a message method.
- */
+   public void triggerPlanning() {
+      handleMessage(TriggerPlanning.getNewMessage(connID));
+   }
 
-      if (Debug.level > Debug.PATH_RECEIVED) {
+   public synchronized void handleMessage(PlanningMessage m) {
+      try {
+         incoming.putMessage(m);
+      } catch (MessageFlowClosed e) {
+         throw new RuntimeException("This shouldn't happen");
+      }
+   }
+
+   public void run() {
+      try {
+         while (true) {
+            processMessage((PlanningMessage) incoming.getMessage());
+         }
+      } catch (InterruptedException e) {
+         throw new RuntimeException("This shouldn't happen");
+      } catch (MessageFlowClosed e) {
+         throw new RuntimeException("This shouldn't happen");
+      }
+   }
+
+   public void processMessage(PlanningMessage m) {
+
+      if (Debug.level > Debug.PATH_DATA) {
          Debug.println("Path: handling " + m);
       }
 
-      if (m instanceof RootStartup) {
-         m.recycle();
-         isRootNode = true;
-         try {
-            sendS(PlanningInfo.getNewMessage(connID, localhost));
-            sendS(PlanningDone.getNewMessage(connID));
-         } catch (MessageFlowClosed e) {
-            if (Debug.level > Debug.PATH_CLOSED) {
-               Debug.println("Plan path to server is closed!!!");
+      if (m instanceof TriggerPlanning) {
+
+         if (isRootNode) {
+            m.recycle();
+
+            if (isPlannerNode) {
+               throw new RuntimeException("Not implemented");
             }
-            pendingFromC.enqueue(m);
+
+            // Start planning
+            processMessage(PlanningDone.getNewMessage(connID));
+         } else {  /* not the root node */
+            // Forward to the next node toward the client
+            if (! sendC(m)) {
+               m.recycle();
+               // just drop the message, somone else will trigger planning
+            }
          }
       } else if (m instanceof PathRequest) {
-
          /* record identity of previous node */
          prevNode.copy(((PathRequest)m).prevNode);
 
-         /* get the queue for existing or new connection to prev node */
-         outCQ = commMgr.getOutboundQueue(prevNode);
-
-         /* send init to that prev node */
-         try {
-            sendC(PlanPathInitMessage.getNewMessage(connID, localhost));
-
-            // handle pending messages
-            while (!pendingFromS.isEmpty()) {
-               handleMessage((PlanningMessage) pendingFromS.dequeue());
-            }
-         } catch (MessageFlowClosed e) {}
-
-      } else if (m instanceof PlanPathInitMessage) {
          m.recycle();
 
+         /* get the queue for existing or new connection to prev node */
+         outC = commMgr.getCommObj(prevNode);
+
+         /* send init to that prev node */
+         PlanPathInit ppi = PlanPathInit.getNewMessage(connID, localhost);
+         if (sendC(ppi)) {
+
+            // put pending messages back into the queue for processing
+            try {
+               while (!pendingOutC.isEmpty()) {
+                  incoming.putMessage(pendingOutC.dequeue());
+               }
+            } catch (MessageFlowClosed e) {
+               throw new RuntimeException("This shouldn't happen");
+            }
+         } else {
+            ppi.recycle();
+         }
+
+      } else if (m instanceof PlanPathInit) {
          /* record the identity of the next node */
-         nextNode = ((PlanPathInitMessage) m).nextNode;
+         nextNode.copy(((PlanPathInit) m).nextNode);
 
-         /* record the approriate queue */
-         outSQ = commMgr.getOutboundQueue(nextNode);
+         m.recycle();
 
-         // handle pending messages
-         while (!pendingFromC.isEmpty()) {
-            handleMessage((PlanningMessage) pendingFromC.dequeue());
+         /* record the approriate comm object */
+         outS = commMgr.lookupCommObj(nextNode);
+
+         // put pending messages back into the queue for processing
+         try {
+            while (!pendingOutS.isEmpty()) {
+               incoming.putMessage(pendingOutS.dequeue());
+            }
+         } catch (MessageFlowClosed e) {
+            throw new RuntimeException("This shouldn't happen");
          }
       } else if (m instanceof PlanningInfo) {
          if (isPlannerNode) {
@@ -184,13 +234,8 @@ public class Path implements Timeable {
             m.recycle();
          } else {
             // forward info to planner
-            try {
-               sendS(m);
-            } catch (MessageFlowClosed e) {
-               if (Debug.level > Debug.PATH_CLOSED) {
-                  Debug.println("Plan path to server is closed!!!");
-               }
-               pendingFromC.enqueue(m);
+            if (! sendS(m)) {
+               pendingOutS.enqueue(m);
             }
          }
       } else if (m instanceof PlanningDone) {
@@ -199,18 +244,18 @@ public class Path implements Timeable {
 
             // complete and distribute plan
             planner.addInfo(localhost);
-            handleMessage(planner.formulatePlan());
+            processMessage(planner.formulatePlan());
          } else {
-            try {
-               // send local info and forward done message
-               sendS(PlanningInfo.getNewMessage(connID, localhost));
-               sendS(m);
-            } catch (MessageFlowClosed e) {
-// TODO: what if the first works, but the second fails?
-               if (Debug.level > Debug.PATH_CLOSED) {
-                  Debug.println("Plan path to server is closed!!!");
-               }
-               pendingFromC.enqueue(m);
+            PlanningInfo localInfo = 
+                           PlanningInfo.getNewMessage(connID, localhost);
+            if (!sendS(localInfo)) {
+               localInfo.recycle();
+               pendingOutS.enqueue(m);
+               return;
+            }
+            if (!sendS(m)) {
+               pendingOutS.enqueue(m);
+               return;
             }
          }
       } else if (m instanceof PlanDistro) {
@@ -231,13 +276,8 @@ public class Path implements Timeable {
 
          // forward to the next node
          if (! isRootNode) {
-            try {
-               sendC(m);
-            } catch (MessageFlowClosed e) {
-               if (Debug.level > Debug.PATH_CLOSED) {
-                  Debug.println("Plan path to server is closed!!!");
-               }
-               pendingFromS.enqueue(m);
+            if (!sendC(m)) {
+               pendingOutC.enqueue(m);
             }
          }
       }

@@ -7,10 +7,11 @@ import java.io.IOException;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.comm.*;
+import FMG.Conductor.util.Debug;
 
 public class PlanCommMgr {
 
-   protected Hashtable outQueues = new Hashtable();
+   protected Hashtable commObjs = new Hashtable();
    protected PathFinder pathFinder = new PathFinder();
 
    public PlanCommMgr() {
@@ -18,28 +19,52 @@ public class PlanCommMgr {
       PathAcceptor.createAndStart();
    }
 
-   protected MessageSync connectTo(NodeID node) {
-      MessageSync mq = new MessageSync();
-      outQueues.put(node, mq);
-      PlanCommOut.createAndStart(mq, node.getAddress());
-      return mq;
-   }
-
    public void acceptIncoming(Socket s) {
-      MessageSync mq = new MessageSync();
-      /* TODO: what do we do if this address is already in the list? */
-      outQueues.put(new NodeID(s.getInetAddress()), mq);
-      PlanCommOut.createAndStart(mq, s);
+      try {
+         PlanComm co = new PlanComm(s);
+         NodeID node = new NodeID(s.getInetAddress());
+
+         if (Debug.level > Debug.PATH_OPEN_CLOSE) {
+            Debug.println("Accepted new path to " + node);
+         }
+
+         /* TODO: what do we do if this address is already in the list? */
+         commObjs.put(node, co);
+      } catch (IOException e) {
+         // failed to create new PlanComm();
+         if (Debug.level > Debug.WARNING) {
+            Debug.println("WARNING: failure accepting planning connection");
+         }
+      }
    }
 
-   MessageSync getOutboundQueue(NodeID addr) {
-      MessageSync mq = (MessageSync) outQueues.get(addr);
+   /* find it, create one if not found */
+   synchronized PlanComm getCommObj(NodeID node) {
+      PlanComm co = (PlanComm) commObjs.get(node);
 
-      if (mq == null) {
-         mq = connectTo(addr);
+      if (co == null) {
+         try {
+            if (Debug.level > Debug.PATH_OPEN_CLOSE) {
+               Debug.println("Creating new path to " + node);
+            }
+
+            co = new PlanComm(node.getAddress());
+            commObjs.put(node, co);
+         } catch (IOException e) {
+            if (Debug.level > Debug.PATH_OPEN_CLOSE) {
+               Debug.println("Failed (" + e +
+                             ") to create planning connection to " + node);
+            }
+            return null;
+         }
       }
 
-      return mq;
+      return co;
+   }
+
+   /* find it, return null if not found */
+   synchronized PlanComm lookupCommObj(NodeID node) {
+      return (PlanComm) commObjs.get(node);
    }
 
    public void seekPath(ConnID connID, NodeID sourceAddr, int sourcePort,

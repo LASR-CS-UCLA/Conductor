@@ -2,6 +2,7 @@ package FMG.Conductor.dataflow;
 
 import FMG.Conductor.dataflow.comm.*;
 import FMG.Conductor.dataflow.messages.*;
+import FMG.Conductor.planning.Path;
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 
@@ -23,6 +24,7 @@ public class IOManager {
    protected IO outputIO;
 
    protected Direction dir;
+   protected ConnID connID = new ConnID();
 
    public static IOManager findIOManager(ConnID connID, Direction dir) {
       if (dir.isUp()) {
@@ -84,6 +86,7 @@ public class IOManager {
                     Direction.up);
 
       this.dir = Direction.down;
+      this.connID = id.duplicate();
       addToList(this, id, Direction.down);
 
       outputIO = new RawIO(s, id, outputEndpoint, outputLock, this);
@@ -103,6 +106,7 @@ public class IOManager {
                     Direction.down);
 
       this.dir = Direction.up;
+      this.connID = id.duplicate();
       addToList(this, id, Direction.up);
 
       outputIO = new RawIO(sourceAddr, sourcePort, destAddr, destPort, 
@@ -122,6 +126,7 @@ public class IOManager {
                     dir.opposite());
 
       this.dir = dir;
+      this.connID = id.duplicate();
 
       addToList(this, id, dir);
 
@@ -137,6 +142,7 @@ public class IOManager {
       this.outputLock = outputLock;
 
       this.dir = dir;
+      this.connID = id.duplicate();
 
       addToList(this, id, dir);
 
@@ -195,6 +201,12 @@ public class IOManager {
       inputLock.unlock();
       if (inputIO == null) {
          makeInputIO(outputIO);
+      }
+   }
+
+   public void connectionFailed() {
+      if (dir.isUp()) {
+         Path.findPath(connID).triggerPlanning();
       }
    }
 }
