@@ -36,7 +36,7 @@ System.out.println("password response: " + response);
 System.out.println("Setting the priority to " + priority);
 
                // set up the priority and handle the rest of the stream 
-               preResponsePointer.removeSelf();
+               writeResponse();
                window.requestDownstreamBuffering(AdaptorWindow.MIN_BUFFERING);
                PriorityWriter priorityWriter = 
                       new PriorityWriter(window, priority, getNodeIAC());
