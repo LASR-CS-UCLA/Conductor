@@ -7,6 +7,7 @@ PlanningPort=2001
 DataPort=2002
 DataQueuingLimit=200
 ThreadCacheLimit=100
+ReliabilityEnabled=true
 
 # Properties for BasicMonitor
 BasicMonitor.MonitorPort=2003

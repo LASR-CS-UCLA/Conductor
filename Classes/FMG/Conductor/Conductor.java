@@ -13,8 +13,22 @@ import FMG.Conductor.util.Measure;
 public class Conductor {
    private static Properties props = new Properties();
 
+   private static boolean reliabilityEnabled;
+
    public static void main(String[] args) {
       (new Conductor()).go(args);
+   }
+
+   public static boolean getBooleanProperty(String name, 
+                                            boolean defaultValue) {
+      String value = props.getProperty(name);
+      if (value == null) {
+         return defaultValue;
+      } else {
+         return (value.equalsIgnoreCase("true") || 
+                 value.equals("1") || 
+                 value.equalsIgnoreCase("yes"));
+      }
    }
 
    public static int getIntProperty(String name, int defaultValue) {
@@ -43,6 +57,10 @@ public class Conductor {
       } catch (IOException e) { }
    }
 
+   public static boolean reliabilityEnabled() {
+      return reliabilityEnabled;
+   }
+
    private void usage() {
       System.out.println("Usage:  Conductor [-v] [-m] [<port>]");
       System.out.println("");
@@ -62,6 +80,8 @@ public class Conductor {
       boolean measure = false;
 
       readPropertiesFile();
+
+      reliabilityEnabled = getBooleanProperty("ReliabilityEnabled", true);
 
       /* look for options */
       while ((i < args.length) && args[i].startsWith("-")) {

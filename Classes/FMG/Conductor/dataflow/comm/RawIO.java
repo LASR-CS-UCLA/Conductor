@@ -1,6 +1,7 @@
 package FMG.Conductor.dataflow.comm;
 
 import FMG.Conductor.util.*;
+import FMG.Conductor.Conductor;
 import FMG.IPcept.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
@@ -25,7 +26,9 @@ public class RawIO extends IO {
    protected RawDataInputStream is;
 
    // an ack waiting to be returned
-   private SegmentAck ack;
+   private SegmentAck ack = null;
+
+   private static boolean reliabilityEnabled = Conductor.reliabilityEnabled();
 
    /* create RawIO for client end */
    public RawIO(Socket s, ConnID id, UpstreamBoundary upstreamBoundary, 
@@ -127,12 +130,10 @@ public class RawIO extends IO {
          }
          while (!upstreamClosed) {
             Message m = getAMessage();
-// TODO: what if it's an upward moving event ... in particular an EOF?
             if (m != null) {
                if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
                   Debug.println("RawIO: delivering " + m);
                }
-//Debug.timedPrintln("RawIO, writing message: " + m);
                os.writeMessage(m);
 
                if (ack != null) {
@@ -140,7 +141,6 @@ public class RawIO extends IO {
                   ack = null;
                }
 
-//Debug.timedPrintln("RawIO, done writing message: " + m);
                ((Recyclable) m).recycle();
             }
          }
@@ -185,7 +185,9 @@ public class RawIO extends IO {
          if (ack != null) {
             throw new RuntimeException("Unexpected event");
          }
-         ack = SegmentAck.getNewMessage(df.segmentID());
+         if (reliabilityEnabled) {
+            ack = SegmentAck.getNewMessage(df.segmentID());
+         }
       }
       return true;
    }
