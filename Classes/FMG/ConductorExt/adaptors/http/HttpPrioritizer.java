@@ -8,16 +8,40 @@ import FMG.Conductor.dataflow.*;
  * based on data size.  Smaller content is given priority over larger 
  * content.
  * <p>
+ * Options to this adaptor take the form <code>[delay [size-margin]]</code>
+ * where <code>delay</code> is the amount of time to wait before allowing 
+ * lower-priority traffic to flow after higher priority traffic has stopped,
+ * and <code>size-margin</code> is the size difference that must be present
+ * before the delay will occur.
+ * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $      
+ * @version $Revision: 1.9 $      
  */
 
 public class HttpPrioritizer extends HttpResponseAdaptor {
+
+   private static final long DEFAULT_DELAY = 5000;
+   private static final int DEFAULT_MARGIN = 1000000;
+
+   private long delay = DEFAULT_DELAY;
+
+   private int margin = DEFAULT_MARGIN;
 
    PriorityWriter priorityWriter;
 
    public HttpPrioritizer(AdaptorWindow window, String parameter) {
       super(window, parameter);
+
+      if (parameter != null) {
+         int spacePos = parameter.indexOf(' ');
+         if (spacePos == -1) {  // only one param?
+            delay = Long.parseLong(parameter);
+         } else {               // more than one param
+            delay = Long.parseLong(parameter.substring(0, spacePos));
+            margin = Integer.parseInt(parameter.substring(spacePos+1, 
+                                                          parameter.length()));
+         }
+      }
    }
 
    protected void handleContent(int contentLength, String contentType, 
@@ -39,7 +63,7 @@ public class HttpPrioritizer extends HttpResponseAdaptor {
 
    public void handleFlow() {
       priorityWriter = new PriorityWriter(window, 0, 
-                                          5000, 1000000, getNodeIAC());
+                                          delay, margin, getNodeIAC());
       window.requestDownstreamBuffering(AdaptorWindow.MIN_BUFFERING);
       super.handleFlow();
    }
