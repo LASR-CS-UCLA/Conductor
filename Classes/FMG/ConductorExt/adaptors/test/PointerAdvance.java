@@ -9,8 +9,7 @@ public class PointerAdvance extends Adaptor {
    public PointerAdvance(AdaptorWindow window) {
       super(window);
       if (Debug.on) {
-         Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                       "New PointerAdvance instantiated");
+         Debug.println(Debug.ADAPTOR, Debug.INFO, this + " instantiated");
       }
    }
 
@@ -26,7 +25,7 @@ public class PointerAdvance extends Adaptor {
             int len = window.expand();
             if (Debug.on) {
                Debug.println(Debug.ADAPTOR, Debug.DATA,
-                             "NullAdaptor: moving " + len + " bytes");
+                             this + ": moving " + len + " bytes");
             }
             window.contract(len);
          } catch (InputClosedException e) {

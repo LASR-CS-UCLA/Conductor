@@ -17,7 +17,7 @@ public class HttpGifReducer extends HttpResponseAdaptor {
    public void handleHttpFlow() {
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                       "HttpGifReducer: reading headers");
+                       this + ": reading headers");
       }
 
       try {
@@ -30,12 +30,13 @@ public class HttpGifReducer extends HttpResponseAdaptor {
          Enumeration names = getHeaderNames();
          while (names.hasMoreElements()) {
             String name = (String) names.nextElement();
-            Debug.println(Debug.ADAPTOR, Debug.EXTRAINFO, "Header: " + name + 
+            Debug.println(Debug.ADAPTOR, Debug.EXTRAINFO, 
+                          this + ": Header: " + name + 
                           "=" + getHeaderValue(name));
          }
 
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                       "HttpGifReducer: handling content");
+                       this + ": handling content");
       }
 
       String contentType = getHeaderValue("Content-Type");
@@ -101,12 +102,12 @@ System.out.println("new color depth is " + newColorDepth);
             int len = window.expand();
             if (Debug.on) {
                Debug.println(Debug.ADAPTOR, Debug.DATA,
-                             "NullAdaptor: moving " + len + " bytes");
+                             this + ": moving " + len + " bytes");
             }
             window.contract(len);
          } catch (OutputClosedException e) {
             Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                          "HttpGifReducer: output closed unexpectedly");
+                          this + ": output closed unexpectedly");
             return;
          } catch (InputClosedException e) {
             if (Debug.on) {
@@ -114,15 +115,14 @@ System.out.println("new color depth is " + newColorDepth);
             }
             window.contract();
             window.closeOutput();
-            Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                          "HttpGifReducer: closed");
+            Debug.println(Debug.ADAPTOR, Debug.INFO, this + ": closed");
             return;
          } catch (PlanChangedException e) {
              window.contract();
              window.advanceSwitchPlan();
          } catch (AsyncEventException e) {
              Debug.println(Debug.ADAPTOR, Debug.WARNING, 
-                           "Got an unexpected exception");
+                           this + ":Got an unexpected exception");
              return;
          }
       }

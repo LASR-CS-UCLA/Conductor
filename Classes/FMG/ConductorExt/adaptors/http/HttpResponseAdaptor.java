@@ -175,8 +175,8 @@ public class HttpResponseAdaptor extends HttpAdaptor {
                                 name + "=" + getHeaderValue(name));
                }
 
-               Debug.println(Debug.ADAPTOR, Debug.INFO, this +
-                             ": handling content");
+               Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                             this + ": handling content");
             }
 
             String contentType = getHeaderValue("Content-Type");
@@ -221,7 +221,7 @@ public class HttpResponseAdaptor extends HttpAdaptor {
             throw new RuntimeException("Case not handled.");
          } catch (AsyncEventException e) {
              Debug.println(Debug.ADAPTOR, Debug.WARNING,
-                           "Got an unexpected exception");
+                           this + ": Got an unexpected exception");
              return;
          }
       }

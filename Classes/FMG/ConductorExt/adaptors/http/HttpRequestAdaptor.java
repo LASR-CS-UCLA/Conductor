@@ -166,7 +166,7 @@ public class HttpRequestAdaptor extends HttpAdaptor {
             handleRequest(requestLine.getTarget());
          } catch (OutputClosedException e) {
             Debug.println(Debug.ADAPTOR, Debug.INFO,
-                          "HttpRequestAdaptor: output closed unexpectedly");
+                          this + ": output closed unexpectedly");
             return;
          } catch (InputClosedException e) {
             if (Debug.on) {
@@ -174,14 +174,13 @@ public class HttpRequestAdaptor extends HttpAdaptor {
             }
             window.contract();
             window.closeOutput();
-            Debug.println(Debug.ADAPTOR, Debug.INFO,
-                          "HttpRequestAdaptor: closed");
+            Debug.println(Debug.ADAPTOR, Debug.INFO, this + ": closed");
             return;
          } catch (PlanChangedException e) {
             throw new RuntimeException("Case not handled.");
          } catch (AsyncEventException e) {
              Debug.println(Debug.ADAPTOR, Debug.WARNING,
-                           "Got an unexpected exception");
+                           this + ": Got an unexpected exception");
              return;
          }
       }
@@ -191,7 +190,7 @@ public class HttpRequestAdaptor extends HttpAdaptor {
    public void handleRequest(String url) {
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                       "HttpRequestAdaptor: Got request for " + url);
+                       this + ": Got request for " + url);
       }
 
       writeHeaders();
