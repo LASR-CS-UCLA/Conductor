@@ -106,7 +106,7 @@ import FMG.Conductor.dataflow.comm.FastPathIO;
  * again.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.63 $
+ * @version $Revision: 1.64 $
  */
 
 public class Path extends Job implements Timeable {
@@ -713,6 +713,8 @@ public class Path extends Job implements Timeable {
             // complete and distribute plan
             planner.addInfo(localInfo);
             localInfo.recycle();
+
+//FMG.ConductorExt.iface.TestInterface.doTest();
 
             Measure.TimeOfDay startTime = null;
             if (Measure.on && ((Measure.mask & Measure.PLANNING) != 0)) {

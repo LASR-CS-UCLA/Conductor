@@ -1,6 +1,7 @@
 SUBDIRS = 
 
 TARGETS = CommandLineInterface.class \
+          TestInterface.class \
 
 PROJECT_DIR = ../../../..
 
