@@ -28,7 +28,7 @@ import FMG.Conductor.iface.Interface;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.43 $
+ * @version $Revision: 1.44 $
  */
 
 public class Conductor {
@@ -408,11 +408,8 @@ public class Conductor {
    void go(String[] args) {
       try {
          initialize(args);
-      } catch (RuntimeException e) {
+      } catch (Throwable e) {
          e.printStackTrace();
-         System.exit(1);
-      } catch (ExceptionInInitializerError e) {
-         e.getException().printStackTrace();
          System.exit(1);
       }
 
