@@ -1,4 +1,4 @@
-SUBDIRS = tools basic http pop3 fake test
+SUBDIRS = tools basic general http pop3 fake test
 
 TARGETS = NullAdaptor.class \
           StreamSaver.class \
