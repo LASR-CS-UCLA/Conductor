@@ -209,7 +209,7 @@ public class Path extends Job implements Timeable {
          m.recycle();
 
          // if we don't have an outgoing path, establish one now
-         if (outS == null) {
+         if ((outS == null) && !isRootNode) {
             requestPath(false);
          }
 
