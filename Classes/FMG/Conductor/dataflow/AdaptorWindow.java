@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.messages.Shutdown;
  * that it falls on segment boundaries.  How transparent is this?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.29 $
+ * @version $Revision: 1.30 $
  */
 
 public class AdaptorWindow extends StreamAccessor {
@@ -264,6 +264,12 @@ public class AdaptorWindow extends StreamAccessor {
    public int expand(byte targetByte) throws AsyncEventException {
       int bytesAdded = 0;
       StreamElem seen;
+
+      // TODO: This happens if we've previously called expand and discovered 
+      //       that the input is closed.  Is this the right thing to do?
+      if (upstreamClosed) {
+         throw new InputClosedException();
+      }
 
       seen = upstreamBoundary.next(Direction.down);
 
