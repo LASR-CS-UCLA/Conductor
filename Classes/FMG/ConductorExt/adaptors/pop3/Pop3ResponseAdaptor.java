@@ -17,7 +17,7 @@ import FMG.Conductor.util.*;
  * response to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $      
+ * @version $Revision: 1.10 $      
  */
 
 public class Pop3ResponseAdaptor extends Pop3Adaptor {
@@ -100,6 +100,10 @@ public class Pop3ResponseAdaptor extends Pop3Adaptor {
             distance += (lineLen +1);
          }
          return distance;
+      }
+
+      public int length() {
+         return preP.distanceTo(postP, Direction.up);
       }
 
    }

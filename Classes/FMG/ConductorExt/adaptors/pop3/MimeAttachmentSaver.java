@@ -19,7 +19,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $      
+ * @version $Revision: 1.10 $      
  */
 public class MimeAttachmentSaver extends Pop3MimeFilter {
 
@@ -86,13 +86,12 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
          return;
       }
 
+      if (storageAccess == null) {
+         storageAccess = new StorageAccess(STORAGE_MODULE_NAME);
+      }
+
       // determine name of save file
       StorageAccess.WriteAccess saveAccess = getSaveAccess(header);
-
-      if (storageAccess == null) {
-         super.handleMessagePart(header, endP);
-         return;
-      }
 
       // save the attachment
       try {
