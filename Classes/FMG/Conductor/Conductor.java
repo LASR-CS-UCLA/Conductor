@@ -20,6 +20,10 @@ public class Conductor {
          i++;
       }
 
+      // Set up monitoring and planning
+      Path.setEnvMonitor(new EnvMonitor());
+      Planner.setPlannerClass(StaticPlanner.class);
+
       PlanCommMgr pcm = new PlanCommMgr();
       Path.setPlanCommMgr(pcm);
 

@@ -146,9 +146,41 @@ public class AdaptorWindow {
       }
    }
 
-   // TODO: finish
-   public int expand(char targetChar) {
-      return 0;
+   // Move until the given character is found
+   public int expand(char targetChar) throws AsyncEventException, 
+                                             InterruptedException {
+      int bytesAdded = 0;
+      StreamElem seen;
+      byte targetByte = (byte) targetChar;
+
+      lockMonitor.lockAll();
+
+      seen = tail.next(Direction.down);
+
+      try {
+         while (true) {
+            checkForUpwardEvent();
+
+            /* bytes available? */
+            bytesAdded += tail.moveToNextEvent();
+
+            /* Look at newly encorporated bytes.  Are we done? */
+            while (seen.next(Direction.up)!=tail) {
+               if (seen.containsByte(targetByte)) {
+                  return bytesAdded;
+               }
+               seen = seen.next(Direction.up);
+            }
+
+            checkForDownwardEvent();
+
+            /* wait for more events or data */
+            lockMonitor.waitAll();
+         }
+      } finally {
+         /* no matter how we leave, we must unlock all locks */
+         lockMonitor.unlockAll();
+      }
    }
 
    public void advanceSwitchPlan() throws InterruptedException {
@@ -192,6 +224,11 @@ System.out.println(this.toString());
          se = se.next(Direction.up);
       }
       throw new RuntimeException("getByte(): accessed data outside of window");
+   }
+
+   // TODO: is this the right way to do this?
+   public int getInteger(int targetPos) {
+      return 0;
    }
 
    public void replaceByte(int targetPos, byte b) {

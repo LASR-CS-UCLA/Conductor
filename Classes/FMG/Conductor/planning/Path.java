@@ -22,6 +22,7 @@ public class Path extends Job implements Timeable {
    static Timer timer = Timer.createTimer();
    static PlanCommMgr commMgr;
    static NodeID localhost = NodeID.getNewLocalID();
+   static EnvMonitor envMonitor = new EnvMonitor();
 
    /* info about this connection */
    ConnID connID = new ConnID();
@@ -68,7 +69,7 @@ public class Path extends Job implements Timeable {
       if (targetAddr.equals(localhost)) {
          // i'm the planner
          isPlannerNode = true;
-         planner = new Planner(connID);
+         planner = Planner.getPlanner(connID);
 
          // connect to server
          IOManager.createRawServer(sourceAddr.getAddress(), sourcePort, 
@@ -79,6 +80,10 @@ public class Path extends Job implements Timeable {
 
       // Start thread to process messages
       ThreadRecycler.startNewJob(this, Thread.MIN_PRIORITY + 1);
+   }
+
+   public static void setEnvMonitor(EnvMonitor newMonitor) {
+      envMonitor = newMonitor;
    }
 
    public static void setPlanCommMgr(PlanCommMgr pcm) {
@@ -239,7 +244,7 @@ public class Path extends Job implements Timeable {
          if (isPlannerNode) {
 
             // TODO: expand planning info beyond node id
-            planner.addInfo(((PlanningInfo) m).node);
+            planner.addInfo((PlanningInfo) m);
             m.recycle();
          } else {
             // forward info to planner
@@ -248,15 +253,17 @@ public class Path extends Job implements Timeable {
             }
          }
       } else if (m instanceof PlanningDone) {
+         PlanningInfo localInfo = 
+                         envMonitor.getLocalInfo(connID, localhost, 
+                                                 prevNode, nextNode, 
+                                                 isPlannerNode, isRootNode);
          if (isPlannerNode) {
             m.recycle();
 
             // complete and distribute plan
-            planner.addInfo(localhost);
+            planner.addInfo(localInfo);
             processMessage(planner.formulatePlan());
          } else {
-            PlanningInfo localInfo = 
-                           PlanningInfo.getNewMessage(connID, localhost);
             if (!sendS(localInfo)) {
                localInfo.recycle();
                pendingOutS.enqueue(m);

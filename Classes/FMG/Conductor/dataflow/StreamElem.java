@@ -33,6 +33,10 @@ public abstract class StreamElem extends LLElem {
       return 0;
    }
 
+   public boolean containsByte(byte targetByte) {
+      return false;
+   }
+
    public int distanceTo(StreamElem other) {
       if (other == this) {
          return 0;

@@ -17,7 +17,6 @@ public class DataFragment extends StreamElem implements Message {
    /* used for encoding and decoding booleans for transmission */
    private static final byte IS_SEGMENTED = 0x1;
    private static final byte IS_EOS       = 0x2;
-   private static final byte HAS_ACK      = 0x4;
 
    /*
     * True if this is a real segment.  False if this is a bunch of 
@@ -38,13 +37,6 @@ public class DataFragment extends StreamElem implements Message {
     */
    protected int segmentID;
 
-   /*
-    * ID of last segment received at endpoint
-    */
-   protected int lastAck;
-   // TODO: make explicit ack packets combine themselves with the
-   //       next data packet
-
    public static DataFragment getNewMessage() throws IOException {
       DataFragment df = (DataFragment) recycler.getOne();
       df.data = DataBlock.getNewMessage();
@@ -52,7 +44,6 @@ public class DataFragment extends StreamElem implements Message {
       df.last = 0;
 
       df.segmentID = 0;
-      df.lastAck = 0;
 
       return df;
    }
@@ -75,8 +66,6 @@ public class DataFragment extends StreamElem implements Message {
       df.first = 0;
       len = df.data.storeBytes(bytes, start, len);
       df.last = len - 1;
-
-      df.lastAck = 0;
 
       return df;
    }
@@ -102,7 +91,6 @@ public class DataFragment extends StreamElem implements Message {
       df.segmented = segmented;
       df.segmentID = segmentID;
       df.endOfSegment = endOfSegment;
-      df.lastAck = lastAck;
 
       // Truncate original fragment
       last = first + length - 1;
@@ -143,11 +131,6 @@ public class DataFragment extends StreamElem implements Message {
       if (segmented && endOfSegment) {
          segmentID = is.readInt();
       }
-      if ((flags & HAS_ACK) > 0) {
-         lastAck = is.readInt();
-      } else {
-         lastAck = 0;
-      }
 
       /* get the data */
       int len = is.readInt();
@@ -162,17 +145,12 @@ public class DataFragment extends StreamElem implements Message {
 
    public void sendSelf(DataOutputStream os) throws IOException {
       byte flags = (byte) ((endOfSegment ? IS_EOS : 0) | 
-                           (segmented ? IS_SEGMENTED : 0) |
-                           (lastAck != 0 ? HAS_ACK : 0));
+                           (segmented ? IS_SEGMENTED : 0));
 
       os.writeByte(flags);
 
       if (segmented && endOfSegment) {
          os.writeInt(segmentID);
-      }
-
-      if (lastAck != 0) {
-         os.writeInt(lastAck);
       }
 
       /* send data */
@@ -210,6 +188,15 @@ public class DataFragment extends StreamElem implements Message {
 
    public int length() {
       return last - first + 1;
+   }
+
+   public boolean containsByte(byte targetByte) {
+      for (int i = first; i <= last; i++) {
+         if (data.data[i] == targetByte) {
+            return true;
+         }
+      }
+      return false;
    }
 
    public void recycling() {
@@ -251,10 +238,6 @@ public class DataFragment extends StreamElem implements Message {
       this.segmentID = segmentID;
       segmented = true;
       endOfSegment = endOfSegment;
-   }
-
-   public void setLastAck(int ackID) {
-      lastAck = ackID;
    }
 
    public int nextSegmentID() {

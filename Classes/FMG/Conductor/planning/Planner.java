@@ -1,92 +1,47 @@
 package FMG.Conductor.planning;
 
-import java.util.*;
-import java.io.*;
+import java.lang.reflect.*;
 
 import FMG.Conductor.planning.messages.*;
-import FMG.Conductor.comm.*;
-import FMG.Conductor.util.*;
+import FMG.Conductor.comm.ConnID;
 
-public class Planner {
+public abstract class Planner {
 
-   private static final String CONFIG_FILE = "./adaptors.cfg";
+   ConnID connID = new ConnID();
+   private static Constructor plannerConstructor;
 
-   protected PlanDistro plan;     /* plan being formulated */
-   protected int version = 0;
-   protected ConnID connID = new ConnID();
-
-   private int nodeNum;    /* counts nodes as we add them */
-
-   /*
-    * Vectors of adaptor lists.  Each element of each list is an array
-    * of strings.  Each string is the name of one of the adaptors to install
-    * on a node.
-    */
-   Vector upConfig = new Vector();
-   Vector downConfig = new Vector();
-
-   public Planner(ConnID connID) {
+   protected Planner(ConnID connID) {
       this.connID.copy(connID);
-      readConfigFile();
    }
 
-   private void readAdaptorsForNode(BufferedReader config, Vector list) 
-                                                    throws IOException {
-      String line = config.readLine();
-      StringTokenizer st = new StringTokenizer(line," \t\n\r", false);
-      String[] adaptors = new String[st.countTokens()];
-      int i = 0;
+   public static Planner getPlanner(ConnID connID) {
+      if (plannerConstructor == null) {
+         return new StaticPlanner(connID);
+      } else {
+         try {
+            Object[] args = new Object[1];
+            args[0] = connID;
 
-      while (st.hasMoreTokens()) {
-         adaptors[i++] = st.nextToken();
+            return (Planner) plannerConstructor.newInstance(args);
+         } catch (Exception e) {
+            throw new RuntimeException("Could not instantiate planner: " + e);
+         }
       }
-
-      list.addElement(adaptors);
    }
 
-   private void readConfigFile() {
+   public static void setPlannerClass(Class plannerClass) {
       try {
-         BufferedReader config = new BufferedReader(
-                                  new FileReader(CONFIG_FILE));
-         int numNodes = 0;
+         Class[] args = new Class[1];
+         args[0] = ConnID.class;
 
-         while (config.read() == '+') {
-            numNodes++;
-            readAdaptorsForNode(config, upConfig);
-         }
-
-         for (int i = 0; i<numNodes; i++) {
-            if (i > 0) {
-               config.read();
-            }
-            readAdaptorsForNode(config, downConfig);
-         }
-
-         config.close();
-      } catch (IOException e) {
-         System.err.println("Error reading config file (" +
-                            CONFIG_FILE + "): " + e);
-         System.exit(1);
+         plannerConstructor = plannerClass.getConstructor(args);
+      } catch (Exception e) {
+         throw new RuntimeException("Could not get constructor for planner: " 
+                                           + e);
       }
    }
 
-   public void addInfo(NodeID node) {
-      if (plan == null) {
-         plan = PlanDistro.getNewMessage(connID, version++);
-         nodeNum = 0;
-      }
+   public abstract void addInfo(PlanningInfo pi);
 
-      // add info toward plan
-      plan.addNode(node, (String[]) upConfig.elementAt(nodeNum), 
-                         Direction.up);
-      plan.insertNode(node, (String[]) downConfig.elementAt(nodeNum++), 
-                            Direction.down);
-   }
-
-   public PlanDistro formulatePlan() {
-      PlanDistro tempPlan = plan;
-      plan = null;
-
-      return tempPlan;
-   }
+   public abstract PlanDistro formulatePlan();
 }
