@@ -1,0 +1,22 @@
+#!/bin/sh
+export CLASSPATH=/h/users/yarvis/Classes:.
+export LD_LIBRARY_PATH=/h/users/yarvis/Conductor/lib
+export PATH=${PATH}:/usr/local/java/bin
+
+if [ "$1" = "jd" ]; then
+   shift
+   PROG=/home/yarvis/Download/Java/jd/jd.sh
+elif [ "$1" = "jdb" ]; then
+   shift
+   PROG=jdb
+else
+   PROG=java
+fi
+
+if [ "`whoami`" = "root" ]; then
+   trap intercept EXIT
+   intercept 4446 4446 tcp
+   intercept 4444 4444 udp
+fi
+
+$PROG Conductor $*

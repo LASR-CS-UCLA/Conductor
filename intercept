@@ -1,0 +1,13 @@
+#!/bin/sh
+
+ORIG=$1
+PROXY=$2
+PROT=${3:-tcp}
+LOCALHOST=`hostname`
+
+ipfwadm -f -I
+
+if [ "$PROXY" != "" ]; then
+   ipfwadm -a accept -I -P $PROT -S $LOCALHOST
+   ipfwadm -a accept -I -P $PROT -D 0/0 $ORIG -r $PROXY
+fi
