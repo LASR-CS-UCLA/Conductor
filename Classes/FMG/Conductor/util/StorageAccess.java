@@ -37,7 +37,7 @@ import FMG.Conductor.Conductor;
  * to an input or output stream and the absolute name of the file.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 
 public final class StorageAccess {
@@ -335,7 +335,8 @@ public final class StorageAccess {
    /**
     * Obtain write access to an arbitrary file.  This will only succeed if
     * the object is authenticated and if the authenticated user would 
-    * normally have access to the specified file.
+    * normally have access to the specified file.  If the file exists,
+    * it will be overwritten.
     * @param filename The absolute name of the file for which write access 
     *                 is desired.
     * @reutrn A new WriteAccess object if access is allowed, or null if access
@@ -344,9 +345,31 @@ public final class StorageAccess {
     *                                          to the file does not exist.
     */
    public WriteAccess writeFile(String filename) throws FileNotFoundException {
+      return writeFile(filename, false);
+   }
+
+   /**
+    * Obtain write access to an arbitrary file.  This will only succeed if
+    * the object is authenticated and if the authenticated user would 
+    * normally have access to the specified file.
+    * @param filename The absolute name of the file for which write access 
+    *                 is desired.
+    * @param append Should the file be appended, if it exists?
+    * @reutrn A new WriteAccess object if access is allowed, or null if access
+    *         is denied.
+    * @exception java.io.FileNotFoundException Thrown if the directory path
+    *                                          to the file does not exist.
+    */
+   public WriteAccess writeFile(String filename, boolean append) 
+                                              throws FileNotFoundException {
       if (isAuthenticated() && userCanWrite(authenticatedUser, filename)) {
-         WriteAccess access = new WriteAccess(new FileOutputStream(filename), 
-                                              filename);
+         WriteAccess access;
+         try {
+            access = new WriteAccess(new FileOutputStream(filename, append), 
+                                     filename);
+         } catch (IOException e) {
+            throw new FileNotFoundException(e.toString());
+         }
 
          changeOwnership(filename, authenticatedUID, authenticatedGID);
 
@@ -387,28 +410,23 @@ public final class StorageAccess {
    }
 
    /**
-    * Obtain write access to a file in the working directory.
-    * @param filename A relative filename.
-    * @param allowOverwrite Should any existing file be overwritten?
-    * @return A new WriteAccess object, or null if the file exists and
-    *         allowOverwrite is false.
-    */
-   public WriteAccess writeWorkingFile(String filename, 
-                                       boolean allowOverwrite) {
-      if ((! allowOverwrite) && workingFileExists(filename)) {
-         return null;
-      } else {
-         return writeWorkingFile(filename);
-      }
-   }
-
-   /**
     * Obtain write access to a file in the working directory.  If the
     * file exists, it is overwritten.
     * @param filename A relative filename.
     * @return A new WriteAccess object.
     */
    public WriteAccess writeWorkingFile(String filename) {
+      return writeWorkingFile(filename, false);
+   }
+
+
+   /**
+    * Obtain write access to a file in the working directory.
+    * @param filename A relative filename.
+    * @param append Should we append to the file, if it exists?
+    * @return A new WriteAccess object.
+    */
+   public WriteAccess writeWorkingFile(String filename, boolean append) {
       if (moduleDir == null) {
          return null;
       }
@@ -416,9 +434,10 @@ public final class StorageAccess {
       File file = new File(moduleDir, filename);
       WriteAccess access;
       try {
-         access = new WriteAccess(new FileOutputStream(file), 
+         access = new WriteAccess(new FileOutputStream(file.getAbsolutePath(),
+                                                       append), 
                                   file.getAbsolutePath());
-      } catch (FileNotFoundException e) {
+      } catch (IOException e) {
          throw new RuntimeException("This shouldn't happen.");
       }
 

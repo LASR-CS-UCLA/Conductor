@@ -19,7 +19,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $      
+ * @version $Revision: 1.8 $      
  */
 public class MimeAttachmentSaver extends Pop3MimeFilter {
 
@@ -147,10 +147,15 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
       }
 
       // make sure it's unique, or uniquify it
-      StorageAccess.WriteAccess access = 
-                 storageAccess.writeWorkingFile(filename, false);
+      StorageAccess.WriteAccess access = null;
+      if (! storageAccess.workingFileExists(filename)) {
+         access = storageAccess.writeWorkingFile(filename);
+      }
       for (int i = 0; access == null; i++) {
-         access = storageAccess.writeWorkingFile(filename + "." + i);
+         String unique = filename + "." + i:
+         if (! storageAccess.workingFileExists(unique)) {
+            access = storageAccess.writeWorkingFile(unique);
+         }
       }
 
       return access;
