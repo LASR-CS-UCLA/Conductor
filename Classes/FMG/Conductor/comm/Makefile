@@ -1,6 +1,8 @@
-TARGETS = ConnID.class \
+TARGETS = NodeID.class \
+          ConnID.class \
           Message.class \
-          MessageFactory.class \
+          MessageInputStream.class \
+          MessageOutputStream.class \
           MessageFlowClosed.class \
           MessageQueue.class \
           MessageSync.class \

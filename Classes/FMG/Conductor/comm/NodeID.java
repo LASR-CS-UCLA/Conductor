@@ -1,0 +1,86 @@
+package FMG.Conductor.comm;
+
+import java.net.*;
+import java.io.*;
+
+public class NodeID {
+   private byte[] address;
+   private InetAddress inaddr;
+
+   public NodeID(InetAddress addr) {
+      address = addr.getAddress();
+      inaddr = addr;
+   }
+
+   public NodeID(DataInputStream is) throws IOException {
+      this();
+      readSelf(is);
+   }
+
+   public NodeID() {
+      address = new byte[4];
+   }
+
+   public static NodeID getNewLocalID() {
+      try {
+         return new NodeID(InetAddress.getLocalHost());
+      } catch (UnknownHostException e) {
+         throw new RuntimeException("Couldn't get local address.");
+      }
+   }
+
+   public void copy(NodeID other) {
+      address[0] = other.address[0];
+      address[1] = other.address[1];
+      address[2] = other.address[2];
+      address[3] = other.address[3];
+   }
+
+   public InetAddress getAddress() {
+      try {
+         if (inaddr == null) {
+            inaddr = InetAddress.getByName(toString());
+         }
+         return inaddr;
+      } catch (UnknownHostException e) {
+         throw new RuntimeException("Couldn't make InetAddress object " +
+                                    "from IP address.");
+      }
+   }
+
+   public void readSelf(DataInputStream is) throws IOException {
+      int pos = 0;
+
+      while (pos < 4) {
+         pos += is.read(address, pos, 4-pos);
+      }
+   }
+
+   public void writeSelf(DataOutputStream os) throws IOException {
+      os.write(address, 0, 4);
+   }
+
+   public String toString() {
+      return "" + ((int) address[0] & 0xFF) + "." +
+                  ((int) address[1] & 0xFF) + "." +
+                  ((int) address[2] & 0xFF) + "." +
+                  ((int) address[3] & 0xFF);
+   }
+
+   public int hashCode() {
+      return (address[0] << 24) | (address[1] << 16) +
+             (address[2] << 8) + address[3];
+   }
+
+   public boolean equals(Object o) {
+      if ((o!=null) && (o instanceof NodeID)) {
+         NodeID other = (NodeID) o;
+         return ((address[0] == other.address[0]) && 
+                 (address[1] == other.address[1]) &&
+                 (address[2] == other.address[2]) &&
+                 (address[3] == other.address[3]));
+      } else {
+         return false;
+      }
+   }
+}

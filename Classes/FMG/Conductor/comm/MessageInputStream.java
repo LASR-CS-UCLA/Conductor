@@ -1,0 +1,68 @@
+package FMG.Conductor.comm;
+
+import java.io.*;
+import java.lang.reflect.*;
+
+public abstract class MessageInputStream {
+
+   private static final String creationMethodName = "getNewMessage";
+   private Object[] creationArgs = new Object[1];
+   protected Method[] creators;
+   protected DataInputStream is;
+
+   protected MessageInputStream(InputStream is, Method[] creators) {
+      this.is = new DataInputStream(is);
+      this.creators = creators;
+      creationArgs[0] = this.is;
+   }
+
+   protected static Method[] makeCreatorsArray(Class[] recognizedMessages) {
+      Class[] argTypes = { DataInputStream.class };
+      Method[] carray = new Method[recognizedMessages.length];
+      int i = 0;
+
+      try {
+         for (i=0; i<recognizedMessages.length; i++) {
+            carray[i] = recognizedMessages[i].
+                                getMethod(creationMethodName, argTypes);
+         }
+      } catch (NoSuchMethodException e) {
+         throw new RuntimeException("Couldn't get method " +
+                                    creationMethodName + "(...) " +
+                                    "for class " +
+                                    recognizedMessages[i].getName());
+      }
+
+      return carray;
+   }
+
+   public Message readMessage() throws IOException {
+      int type = is.read();
+
+      if (type<0) {
+         throw new IOException("Bad read");
+      }
+
+      if ((type >= creators.length) || (creators[type] == null)) {
+         throw new RuntimeException("Got message of unknown type:" + type);
+      } else {
+         try {
+            return (Message) creators[type].invoke(null, creationArgs);
+         } catch (InvocationTargetException e) {
+            Throwable origE = e.getTargetException();
+            if (origE instanceof IOException) {
+               throw (IOException) origE;
+            } else if (origE instanceof RuntimeException) {
+               throw (RuntimeException) origE;
+            } else {
+               throw new RuntimeException(creationMethodName + 
+                                          " threw unexpected exception: " + 
+                                          origE);
+            }
+         } catch (Exception e) {
+            throw new RuntimeException("Error calling " + creationMethodName + 
+                                       " on object: " + e);
+         }
+      }
+   }
+}

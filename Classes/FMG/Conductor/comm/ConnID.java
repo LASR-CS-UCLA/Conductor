@@ -4,43 +4,45 @@ import java.io.*;
 import java.net.*;
 
 public class ConnID implements Serializable {
-   private int node;
+   private static NodeID localID = NodeID.getNewLocalID();
+
+   private NodeID node = new NodeID();
    private long time;
-   private static int localAddress;
 
-   static {
-      try {
-         byte address[] = InetAddress.getLocalHost().getAddress();
-         localAddress = (address[0] << 24) | (address[1] << 16) + 
-                        (address[2] << 8) + address[3];
-      } catch (UnknownHostException e) {
-         throw new RuntimeException("Couldn't get local host info: " + e);
-      }
-   }
-
-   public ConnID() {
-      node = localAddress;
+   public void makeNewUnique() {
+      node.copy(localID);
       time = System.currentTimeMillis();
    }
 
-   public ConnID(DataInputStream is) throws IOException {
-      node = is.readInt();
+   public void copy(ConnID other) {
+      node.copy(other.node);
+      time = other.time;
+   }
+
+   public ConnID duplicate() {
+      ConnID cid = new ConnID();
+      cid.copy(this);
+      return cid;
+   }
+
+   public void readSelf(DataInputStream is) throws IOException {
+      node.readSelf(is);
       time = is.readLong();
    }
 
-   public void writeToStream(DataOutputStream os) throws IOException{
-      os.writeInt(node);
+   public void writeSelf(DataOutputStream os) throws IOException{
+      node.writeSelf(os);
       os.writeLong(time);
    }
 
    public int hashCode() {
-      return (node ^ (int) time);
+      return (node.hashCode() ^ (int) time);
    }
 
    public boolean equals(Object o) {
       if ((o!=null) && (o instanceof ConnID)) {
          ConnID other = (ConnID) o;
-         return (node == other.node) && (time == other.time);
+         return (node.equals(other.node)) && (time == other.time);
       } else {
          return false;
       }

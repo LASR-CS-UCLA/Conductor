@@ -10,6 +10,7 @@ import FMG.Conductor.dataflow.*;
 public class Interceptor extends Thread {
    ServerSocket server;
    DataCommMgr dcm = DataCommMgr.getDataCommMgr();
+   NodeID localhost = NodeID.getNewLocalID();
 
    public Interceptor(int port) {
       try {
@@ -21,10 +22,14 @@ public class Interceptor extends Thread {
    }
 
    public void run() {
+
+      ConnID id = new ConnID();
+
       while (true) {
          try {
             Socket s = server.accept();
-            ConnID id = new ConnID();
+            id.makeNewUnique();
+
 System.out.println("Intercepted a connection for " +
                    SocketControl.getLocalAddress(s) + " " +
                    SocketControl.getLocalPort(s));
@@ -34,10 +39,10 @@ System.out.println("Intercepted a connection for " +
             dcm.acceptRawIncoming(id, s);
 
             /* setup flow and start planning */
-            Path p = new Path(id, InetAddress.getLocalHost(),
-                              SocketControl.getLocalAddress(s), 
+            Path p = new Path(id, localhost,
+                              new NodeID(SocketControl.getLocalAddress(s)), 
                               SocketControl.getLocalPort(s));
-            p.handleMessage(new RootStartup(id));
+            p.handleMessage(RootStartup.getNewMessage(id));
          } catch (IOException e) {
             System.out.println("interceptor accept failed: " + e);
          }
