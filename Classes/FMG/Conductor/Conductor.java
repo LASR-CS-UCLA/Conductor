@@ -5,7 +5,6 @@ import java.util.*;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.*;
-import FMG.Conductor.monitor.EnvMonitor;
 import FMG.Conductor.dataflow.comm.*;
 import FMG.Conductor.util.Debug;
 import FMG.Conductor.util.Measure;
@@ -45,46 +44,6 @@ public class Conductor {
          FileInputStream fis = new FileInputStream(propFile);
          props.load(fis);
       } catch (IOException e) { }
-   }
-
-   public void setupPlanner() {
-      String plannerName = props.getProperty("PlannerClass");
-      if (plannerName == null) {
-         if (Debug.level > Debug.WARNING) {
-            Debug.println("Using default planner");
-         }
-         Planner.setPlannerClass(StaticPlanner.class);
-      } else {
-         try {
-            Class plannerClass = Class.forName(plannerName);
-            Planner.setPlannerClass(plannerClass);
-         } catch (Exception e) {
-            System.out.println("Failure loading planner");
-            e.printStackTrace();
-            System.exit(1);
-         }
-      }
-   }
-
-   public void setupMonitor() {
-      String monitorName = props.getProperty("MonitorClass");
-
-      if (monitorName == null) {
-         EnvMonitor.setMonitor(new EnvMonitor());
-         if (Debug.level > Debug.WARNING) {
-            Debug.println("Using default environment monitor");
-         }
-      } else {
-         try {
-            Class monitorClass = Class.forName(monitorName);
-            EnvMonitor monitor = (EnvMonitor) monitorClass.newInstance();
-            EnvMonitor.setMonitor(monitor);
-         } catch (Exception e) {
-            System.out.println("Failure loading environment monitor");
-            e.printStackTrace();
-            System.exit(1);
-         }
-      }
    }
 
    private void usage() {
@@ -141,9 +100,6 @@ public class Conductor {
          }
          Measure.turnOn();
       }
-
-      setupPlanner();
-      setupMonitor();
 
       /* Get ready to handle planning paths */
       PlanCommMgr pcm = new PlanCommMgr();
