@@ -2,7 +2,7 @@
 <title>Writing Adaptors for Conductor</title>
 <body>
 <h1>Writing Adaptors for Conductor 
-            <font size=1>(Last updated: $Date: 2000/10/28 19:02:50 $)</font> </h1>
+            <font size=1>(Last updated: $Date: 2000/10/30 20:14:29 $)</font> </h1>
 <h2>1. Introduction</h2>
 
 Adaptors operate on one direction of data flow.  Each adaptors should be
@@ -268,7 +268,21 @@ Each <code>IAC</code> object provides the following operations:
    <dd>Remove an object stored under a particular key.</dd>
 </dl>
 
-<h2>6. Security Adaptors</h2>
+<h2>6. Supporting Standard Interfaces</h2>
+
+Converting tools and existing code to operate on an adaptor window can be
+tricky.  If the code in question uses the <code>InputStream</code>. and
+<code>OutputStream</code> interfaces, than you may wish to use the
+<code>WindowInputStream</code> and <code>WindowOutputStream</code> classes
+(in the <code>FMG.ConductorExt.adaptors.tools</code> package), which
+map the java I/O interface into window operations.  Using these classes,
+a piece of adapting code that expects these interfaces can transparently
+read data from the window, arbitrarily process that data and write the
+results back to the window.  However, since Conductor cannot determine
+what modifications (if any) were performed on the data, all data processed
+in this way becomes a single semantic segment.
+
+<h2>7. Security Adaptors</h2>
 
 Conductor can provide a secure planning mechanism.  When secure planning
 is used, Conductor can also provide key distribution for encryption and
