@@ -19,7 +19,7 @@ import FMG.Conductor.util.*;
  * The PlanPathInit object is fully recyclable.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  *
  * @see FMG.Conductor.comm.BasicMessageInputStream
  */
@@ -119,7 +119,7 @@ public class PlanPathInit extends PlanningMessage {
       initMessage(connID);
 
       nextNode.copy(addr);
-      yourInterface.copy(yourInterface);
+      this.yourInterface.copy(yourInterface);
    }
 
    /**
