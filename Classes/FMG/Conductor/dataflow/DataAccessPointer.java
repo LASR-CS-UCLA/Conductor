@@ -19,7 +19,7 @@ import FMG.Conductor.util.*;
  * The adaptor need not participate in segmentation at this level.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.14 $
+ * @version $Revision: 1.15 $
  *
  * @see FMG.Conductor.dataflow.AdaptorWindow#insertPointer
  */
@@ -161,7 +161,7 @@ public class DataAccessPointer extends Pointer {
 
    /**
     * Replace the specified portion of the stream with a set of bytes
-    * from a byte array.  The pointer will move past the replaced bytes.
+    * from a byte array.
     * @param bytes The source array.
     * @param sourceStart The index of the first byte to copy from the 
     *                    source array.
@@ -247,8 +247,7 @@ public class DataAccessPointer extends Pointer {
 
    /**
     * Replace the specified portion of the stream with a set of
-    * bytes from a byte array.  The pointer will move past the replaced
-    * bytes.
+    * bytes from a byte array.
     * @param bytes The source array.
     * @param sourceStart The index of the first byte to copy from the
     *                    source array.
@@ -283,7 +282,7 @@ public class DataAccessPointer extends Pointer {
 
    /**
     * Do the actual replacement work for the various flavors of 
-    * ReplaceBytes.  The pointer will move past the replaced bytes.
+    * ReplaceBytes.
     * @param bytes The source array.
     * @param sourceStart The index of the first byte to copy from the
     *                    source array.
