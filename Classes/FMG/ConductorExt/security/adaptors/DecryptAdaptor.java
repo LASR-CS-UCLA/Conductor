@@ -84,22 +84,43 @@ public class DecryptAdaptor extends Adaptor {
             }
             processWindow(len);
             window.contract(pointer);
+                  } catch (InputClosedException e) {
+            if (window.size() != 0) {
+               Debug.println(this +
+                             " WARNING: shutting down with non-empty window");
+            }
+   
+            pointer.removeSelf();
+            window.contract();
+            window.closeOutput();
+            if (Debug.on) {
+               Debug.println(Debug.ADAPTOR, Debug.INFO,
+                             this + " input closed");
+            }
+            return;
+         } catch (OutputClosedException e) {
+            if (window.size() != 0) {
+               Debug.println(this +
+                             " WARNING: shutting down with non-empty window");
+            }
+            
+            if (Debug.on) {
+               Debug.println(Debug.ADAPTOR, Debug.INFO,
+                             this + " output closed");
+            }
+            window.closeInput();
+            return;
+         } catch (PlanChangedException e) {
+            if (Debug.on) {
+               Debug.println(Debug.ADAPTOR, Debug.INFO,
+                             this + " plan changed");
+            }
+            pointer.removeSelf();
+            window.contract();
+            window.advanceSwitchPlan();
+            window.insertPointer(pointer);
          } catch (AsyncEventException e) {
-            if (window.inputClosed() || window.outputClosed()) {
-               if (Debug.on) {
-                  Debug.print(Debug.ADAPTOR, Debug.INFO, ")");
-               }
-               pointer.removeSelf();
-               window.contract();
-               window.closeOutput();
-               return;
-            }
-            if (window.switchPlanInWindow()) {
-               processWindow(window.size());
-               pointer.removeSelf();
-               window.advanceSwitchPlan();
-               window.insertPointer(pointer);
-            }
+            throw new RuntimeException("Case not handled");
          }
       }
    }
