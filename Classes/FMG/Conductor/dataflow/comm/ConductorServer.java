@@ -19,7 +19,7 @@ import FMG.Conductor.dataflow.*;
  * <code>DataPort</code> property in the Conductor properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.15 $
+ * @version $Revision: 1.16 $
  *
  * @see FMG.Conductor.dataflow.comm.ConductorIO
  */
@@ -45,7 +45,7 @@ public class ConductorServer extends Thread {
     */
    protected ConductorServer() {
       super();
-      if (Debug.on && (Debug.level > Debug.DEBUG_AID)) {
+      if (Debug.on) {
          setName("ConductorServer");
       }
       setPriority(MIN_PRIORITY + 1);
@@ -71,7 +71,7 @@ public class ConductorServer extends Thread {
             Socket s = ss.accept();
 
             if (Debug.on) {
-               Debug.println(Debug.DATAFLOW_OPEN_CLOSE,
+               Debug.println(Debug.DATAFLOW, Debug.MOREINFO,
                              "Got data connection from " + s.getInetAddress());
             }
 

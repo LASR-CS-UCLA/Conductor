@@ -33,7 +33,7 @@ import FMG.Conductor.util.Debug;
  * TODO: See the race condition outlined in the description of getCommObj().
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.17 $
+ * @version $Revision: 1.18 $
  */
 
 public class PlanCommMgr {
@@ -72,7 +72,7 @@ public class PlanCommMgr {
          NodeID node = new NodeID(s.getInetAddress());
 
          if (Debug.on) {
-            Debug.println(Debug.PATH_OPEN_CLOSE, 
+            Debug.println(Debug.PLANNING, Debug.INFO, 
                           "Accepted new path to " + node);
          }
 
@@ -81,7 +81,7 @@ public class PlanCommMgr {
       } catch (IOException e) {
          // failed to create new PlanComm();
          if (Debug.on) {
-            Debug.println(Debug.WARNING,
+            Debug.println(Debug.PLANNING, Debug.WARNING,
                           "WARNING: failure accepting planning connection");
          }
       }
@@ -121,7 +121,7 @@ public class PlanCommMgr {
       if (co == null) {
          try {
             if (Debug.on) {
-               Debug.println(Debug.PATH_OPEN_CLOSE, 
+               Debug.println(Debug.PLANNING, Debug.INFO, 
                              "Creating new path to " + node);
             }
 
@@ -129,7 +129,7 @@ public class PlanCommMgr {
             commObjs.put(node, co);
          } catch (IOException e) {
             if (Debug.on) {
-               Debug.println(Debug.PATH_OPEN_CLOSE, "Failed (" + e +
+               Debug.println(Debug.PLANNING, Debug.INFO, "Failed (" + e +
                              ") to create planning connection to " + node);
             }
             return null;
@@ -179,7 +179,7 @@ public class PlanCommMgr {
             break;
          } catch (IOException e) {
             if (Debug.on) {
-               Debug.println(Debug.WARNING, 
+               Debug.println(Debug.PLANNING, Debug.WARNING, 
                              "Exception sending path request: " + e);
             }
          }

@@ -12,7 +12,7 @@ import FMG.Conductor.util.Debug;
  * affect on teh NullSecurityBox.
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 
 public class NullSecurityBox extends SecurityBox {
@@ -35,7 +35,7 @@ public class NullSecurityBox extends SecurityBox {
     */
    public void handleIncoming(PlanningMessage m) {
       if (Debug.on) {
-         Debug.println(Debug.SECURITY, 
+         Debug.println(Debug.SECURITY, Debug.MOREINFO, 
                        "NullSecurityBox.handleIncoming(" + m + ")");
       }
       coordinator.deliverToPath(m);
@@ -51,7 +51,7 @@ public class NullSecurityBox extends SecurityBox {
     */
    public boolean handleOutgoingToServer(PlanningMessage m) {
       if (Debug.on) {
-         Debug.println(Debug.SECURITY,
+         Debug.println(Debug.SECURITY, Debug.MOREINFO, 
                        "NullSecurityBox.handleOutgoingToServer(" + m + ")");
       }
       return coordinator.sendSToNet(m);
@@ -67,7 +67,7 @@ public class NullSecurityBox extends SecurityBox {
     */
    public boolean handleOutgoingToClient(PlanningMessage m) {
       if (Debug.on) {
-         Debug.println(Debug.SECURITY,
+         Debug.println(Debug.SECURITY, Debug.MOREINFO, 
                        "NullSecurityBox.handleOutgoingToClient(" + m + ")");
       }
       return coordinator.sendCToNet(m);

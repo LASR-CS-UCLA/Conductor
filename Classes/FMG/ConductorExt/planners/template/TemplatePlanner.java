@@ -197,7 +197,7 @@ e.printStackTrace();
       // if first node in downstream direction isn't the client, add it
       addEndpointIfNotPresent(plan, serverNode, Direction.up);
 
-      if (Debug.on && (Debug.level > Debug.PLANNING_INFO)) {
+      if (Debug.on && (Debug.getLevel() > Debug.PLANNING_INFO)) {
          if (bestEffNet == null) {
             Debug.println("TemplatePlanner: Found no matching plans!!!");
          } else {

@@ -12,7 +12,7 @@ import java.util.Enumeration;
  *       at a given millisecond.  Some sort of sorted vector would be better.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  *
  * @see FMG.Conductor.util.Timeable
  */
@@ -32,7 +32,7 @@ public class Timer extends Thread {
     */
    protected Timer() {
       super();
-      if (Debug.on && (Debug.level > Debug.DEBUG_AID)) {
+      if (Debug.on) {
          setName("Timer");
       }
    }

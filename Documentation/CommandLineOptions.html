@@ -9,6 +9,7 @@ Conductor's usage is as follows:
 <ul type=none>
    <li><code>
 	Conductor [-v] [-m] [-E] [-?] [-L<var>&lt;local-address&gt;</var>] 
+                  [-V<var>&lt;module&gt;</var>=<var>&lt;level&gt;</var>]
                   [-P<var>&lt;filename&gt;</var>] 
 	          [-D<var>&lt;propanme&gt;</var>=<var>&lt;value&gt;</var> ...] 
                   [<var>&lt;port&gt;</var> ...]</code>
@@ -30,8 +31,15 @@ Port numbers must occur last (after all options) on the command line.
 <table width=90% align=center>
    <tr>
       <th align=left valign=top>-v</th>
-      <td>Increase Conductor's verbosity.  Multiple v's can be used
-          for increasing effect.</td>
+      <td>Increase Conductor's global verbosity level.  Multiple v's can 
+          be used for increasing effect.</td>
+   </tr>
+
+   <tr>
+      <th align=left valign=top>
+                  -V<var>&lt;module&gt;</var>=<var>&lt;level&gt;</var></th>
+      <td>Set the verbosity level of a particular Conductor module.  This
+          setting overrides the global verbosity setting.</td>
    </tr>
 
    <tr>

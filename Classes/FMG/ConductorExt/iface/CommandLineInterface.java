@@ -12,7 +12,7 @@ public class CommandLineInterface extends Interface {
 
    private void setupThread(Thread myThread) {
       myThread.setPriority(Thread.MIN_PRIORITY);
-      if (Debug.on && (Debug.level > Debug.DEBUG_AID)) {
+      if (Debug.on) {
          myThread.setName("CommandLineInterface");
       }
    }
@@ -27,17 +27,27 @@ public class CommandLineInterface extends Interface {
             if (s.equals("q") || s.equals("quit")) {
                System.exit(0);
 
-            } else if (s.startsWith("v")) {
-               String arg = (s.startsWith("v ") ? s.substring(2) : 
-                                                  s.substring(1));
+            } else if (s.startsWith("v") || s.startsWith("V")) {
+               if (! Debug.on) {
+                  System.out.println("Debugging not enabled, " + 
+                                     "verbosity not set!"); 
+                  continue;
+               }
+
+               String arg = ((s.startsWith("v ") || s.startsWith("V ")) ? 
+                                       s.substring(2) : s.substring(1));
                try {
-                  int newVerbosity = Integer.parseInt(arg);
-                  if (Debug.on) {
+                  int equalsPos = arg.indexOf("=");
+                  if (equalsPos == -1) {
+                     int newVerbosity = Integer.parseInt(arg);
                      Debug.setLevel(newVerbosity);
                      Debug.println("Verbosity level is now " + newVerbosity);
                   } else {
-                     Debug.println("Debugging not enabled, verbosity " + 
-                                   "not set!"); 
+                     String module = arg.substring(0, equalsPos);
+                     int newVerbosity = Integer.parseInt(
+                                          arg.substring(equalsPos+1, 
+                                                        arg.length()));
+                     Debug.setLevel(module, newVerbosity);
                   }
                } catch (NumberFormatException e) {
                   System.out.println("Couldn't parse arg.  " + 

@@ -43,7 +43,7 @@ import java.io.*;
  *                 IO objects in pairs?
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.26 $
+ * @version $Revision: 1.27 $
  *
  * @see FMG.Conductor.dataflow.comm.Interceptor
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -304,7 +304,7 @@ public class IOManager {
     */
    public void forwardSwitchPlan(SwitchPlan m) {
       if (Debug.on) {
-         Debug.println(Debug.DATAFLOW_OPEN_CLOSE, 
+         Debug.println(Debug.DATAFLOW, Debug.MOREINFO, 
                        "In IOManager:forwardSwitchPlan");
       }
 
@@ -338,7 +338,7 @@ public class IOManager {
          session.path.shutdownPath();
       }
       if (Debug.on) {
-         Debug.println(Debug.DATAFLOW_OPEN_CLOSE, 
+         Debug.println(Debug.DATAFLOW, Debug.MOREINFO, 
                        "IOManager(" + dir + "): going away");
       }
       session.removeIOManager(dir);

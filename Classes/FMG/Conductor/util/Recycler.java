@@ -17,7 +17,7 @@ import java.util.Vector;
  *       for reuse).
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.13 $
+ * @version $Revision: 1.14 $
  *
  * @see FMG.Conductor.util.Recyclable
  */
@@ -48,7 +48,7 @@ public final class Recycler {
     * @param objectClass the class of objects to produce from this recycler.
     */
    public Recycler(Class objectClass) {
-      if (Debug.on && (Debug.level > Debug.SANITY_CHECK)) {
+      if (Debug.on && (Debug.getLevel() > Debug.SANITY_CHECK)) {
          for (Class c = objectClass; 
               (c != null) && !c.equals(Recyclable.class); 
               c = c.getSuperclass());
@@ -82,7 +82,7 @@ public final class Recycler {
       try {
 
          // for debugging only
-         if (Debug.on && (Debug.level >= Debug.RECYCLING)) {
+         if (Debug.on && (Debug.getLevel(Debug.RECYCLER) >= Debug.INFO)) {
             numInstantiated++;
             if ((numInstantiated % 100) == 0) {
                Debug.println("" + numInstantiated + " instances of " +

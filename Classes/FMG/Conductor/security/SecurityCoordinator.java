@@ -51,7 +51,7 @@ import FMG.Conductor.comm.*;
  *       This should be fixed.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  */
 
 public final class SecurityCoordinator {
@@ -140,7 +140,8 @@ public final class SecurityCoordinator {
                                 line + "'");
 
                   // Help writers of security boxes find errors!
-                  if (Debug.on && (Debug.level > Debug.SECURITY)) {
+                  if (Debug.on && (Debug.getLevel(Debug.SECURITY) > 
+                                                    Debug.MOREINFO)) {
                      Debug.println("The above error was caused by:");
 
                      if (e instanceof ExceptionInInitializerError) {
@@ -374,7 +375,7 @@ public final class SecurityCoordinator {
                // Is the requested box allowed?
                if (allowedBox(requestedBoxDescription)) {
                   if (Debug.on) {
-                     Debug.println(Debug.SECURITY,
+                     Debug.println(Debug.SECURITY, Debug.MOREINFO,
                                    "Instantiating security box: " + 
                                    requestedBoxDescription);
                   }

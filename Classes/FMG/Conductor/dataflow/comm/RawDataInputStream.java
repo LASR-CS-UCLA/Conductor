@@ -14,7 +14,7 @@ import FMG.Conductor.util.*;
  * EOF object when the end of the stream is reached.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.14 $
+ * @version $Revision: 1.15 $
  *
  * @see FMG.Conductor.dataflow.messages.DataFragment
  * @see FMG.Conductor.dataflow.messages.EOF
@@ -61,7 +61,7 @@ public class RawDataInputStream extends MessageInputStream {
          m.recycle();
          closed=true;
          if (Debug.on) {
-            Debug.println(Debug.DATAFLOW_OPEN_CLOSE, 
+            Debug.println(Debug.DATAFLOW, Debug.MOREINFO, 
                           "Raw input closing: " + e);
          }
          return EOF.getNewMessage(Direction.neutral);

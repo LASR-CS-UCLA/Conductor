@@ -9,8 +9,10 @@ package FMG.Conductor.util;
  * output.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.19 $
+ * @version $Revision: 1.20 $
  */
+
+import java.util.Hashtable;
 
 public final class Debug {
    /**
@@ -19,72 +21,143 @@ public final class Debug {
    public static final boolean on = true;
 
    /**
-    * The current debug level of the system.
+    * The current global debug level of the system.
     */
-   public static int level;
+   protected static int globalLevel;
 
-      /** The level above which recycling events are reported */
-   public static final int RECYCLING = 1;
-      /** The level above which sanity checks (ie, assert) are preformed */
+   /** Debug levels for particular modules.  */
+   protected static Hashtable levels = new Hashtable();
+
+   /*
+    * Module names.
+    */
+
+   /** The name of the planning module */
+   public static final String PLANNING="Planning";
+
+   /** The name of the dataflow module */
+   public static final String DATAFLOW="Dataflow";
+
+   /** The name of the recycling module */
+   public static final String RECYCLER="Recycler";
+
+   /** The name of the module for adaptors */
+   public static final String ADAPTOR="Adaptor";
+
+   /** The name of the security module */
+   public static final String SECURITY="Security";
+
+   /*
+    * Debug levels.
+    */
+
+   /** The level above which sanity checks (ie, assert) are preformed */
    public static final int SANITY_CHECK = 0;
-      /** The level above which debugging aids are turned on */
-   public static final int DEBUG_AID = 0;
-      /** The level above which general planning path info is reported */
-   public static final int PATH_INFO = 1;
-      /** The level above which planning path opens and closes are reported */
-   public static final int PATH_OPEN_CLOSE = 1;
-      /** The level above which planning path dataflow is logged */
-   public static final int PATH_DATA = 2;
-      /** The level above which adaptor starts and stops are reported */
-   public static final int ADAPTOR_OPEN_CLOSE = 1;
-      /** The level above which adaptor dataflow is reported */
-   public static final int ADAPTOR_DATA = 6;
-      /** The level above which adaptor status info is reported */
-   public static final int ADAPTOR_INFO = 2;
-      /** The level above which data path opens and closes are reported */
-   public static final int DATAFLOW_OPEN_CLOSE = 2;
-      /** The level above which data path info is reported */
-   public static final int DATAFLOW_MESSAGE_INFO = 3;
-      /** The level above which data path messages are logged */
-   public static final int DATAFLOW_MESSAGE_HANDLING = 4;
-      /** The level above which data path messages are logged in detail */
-   public static final int DATA_DETAIL = 6;
-      /** The level above which security actions are reported */
-   public static final int SECURITY = 2;
-      /** The level above which major plan formulation events are reported */
-   public static final int PLANNING_INFO = 1;
-      /** The level above which warning messages are produced */
-   public static final int WARNING = 0;
 
+   /** The level for printing basic debugging info */
+   public static final int INFO = 1;
+
+   /** The level for printing slightly more verbose debugging info */
+   public static final int MOREINFO = 2;
+
+   /** The level for printing even more verbose debugging info */
+   public static final int EXTRAINFO = 3;
+
+   /** The level for printing detailed debugging info */
+   public static final int DETAIL = 4;
+
+   /** The debugging level for dumping data to the screen */
+   public static final int DATA = 6;
+
+   /** The level above which warning messages are produced */
+   public static final int WARNING = 0;
+   
    /**
-    * Sets the current debugging level of the system.
+    * Sets the default debugging level of the system.
     * @param newLevel The new debugging level.
     * @return No return value
     */
    public static void setLevel(int newLevel) {
-      level = newLevel;
+      globalLevel = newLevel;
    }
 
    /**
-    * Print the message if the current level is above the threshold.
-    * @param threshold The verbosity threshold above which to print messages.
-    * @param msg The string to print.
+    * Sets the debugging level of the system for a particular module.
+    * @param module The name of the module.
+    * @param newLevel The new debugging level.
     * @return No return value
     */
-   public static void print(int threshold, String msg) {
-      if (level > threshold) {
-         print(msg);
+   public static void setLevel(String module, int newLevel) {
+      levels.put(module, new Integer(newLevel));
+   }
+
+   /**
+    * Obtain the global debugging level of Conductor.
+    * @return The global debuggin level of Conductor.
+    */
+   public static final int getLevel() {
+      return globalLevel;
+   }
+
+   /**
+    * Obtain the debugging level of a particular module.
+    * @param module The name of the module.
+    * @return The debuggin level of the named module.
+    */
+   public static final int getLevel(String module) {
+      if (module == null) {
+         return globalLevel;
+      }
+
+      Integer ret = (Integer) levels.get(module);
+      if (ret == null) {
+         return globalLevel;
+      } else {
+         return ret.intValue();
       }
    }
 
    /**
-    * Prints the given string without adding a newline.
+    * Print the given debugging message if the treshold of the given module
+    * exceeds the given level.
+    * @param module The module in question.
+    * @param threshold The threshold over which to print the message.
+    * @param msg The mssage to print.
+    */
+   public static final void print(String module, int threshold, String msg) {
+      print(module, threshold, msg, true, false);
+   }
+
+   /**
+    * Print the message if the global level is above the threshold.
+    * @param threshold The verbosity threshold above which to print messages.
     * @param msg The string to print.
     * @return No return value
     */
-   public static void print(String msg) {
+   public static final void print(int threshold, String msg) {
+      print(null, threshold, msg, true, false);
+   }
+
+   /**
+    * Unconditionally prints the given string without adding a newline.
+    * @param msg The string to print.
+    * @return No return value
+    */
+   public static final void print(String msg) {
       System.out.print(msg);
       System.out.flush();
+   }
+
+   /**
+    * Print the given debugging message if the treshold of the given module
+    * exceeds the given level.  A newline is printed after the message.
+    * @param module The module in question.
+    * @param threshold The threshold over which to print the message.
+    * @param msg The mssage to print.
+    * @return No return value.
+    */
+   public static final void println(String module, int threshold, String msg) {
+      print(module, threshold, msg, true, false);
    }
 
    /**
@@ -94,10 +167,8 @@ public final class Debug {
     * @param msg The string to print.
     * @return No return value
     */
-   public static void println(int threshold, String msg) {
-      if (level > threshold) {
-         println(msg);
-      }
+   public static final void println(int threshold, String msg) {
+      print(null, threshold, msg, true, false);
    }
 
    /**
@@ -110,55 +181,48 @@ public final class Debug {
    }
 
    /**
-    * Print the message with a timestamp and a newline if the current level 
-    * is above the threshold.
-    * @param threshold The verbosity threshold above which to print messages.
-    * @param msg The string to print.
-    * @return No return value
+    * Print the given debugging message if the treshold of the given module
+    * exceeds the given level.  A newline is optionally printed after the 
+    * message.  A timestamp can optionally preceed the message.  If 
+    * <code>null</code> is passed for the module, the global threshold is 
+    * used.
+    * @param module The module in question.
+    * @param threshold The threshold over which to print the message.
+    * @param msg The mssage to print.
+    * @param newline Should a newline be printed?
+    * @param timestamp Should a timestamp be printed?
+    * @return No return value.
     */
-   public static void timedPrintln(int threshold, String msg) {
-      if (level > threshold) {
-         timedPrintln(msg);
+   public static final void print(String module, int threshold, 
+                                  String msg,
+                                  boolean newline, boolean timestamp) {
+      if (getLevel(module) > threshold) {
+         print(msg, newline, timestamp);
       }
    }
 
    /**
-    * Prints the given string with a timestamp at the beginning and newline 
-    * at the end.
-    * @param msg The string to print.
-    * @return No return value
+    * Unconditionally print the given debugging message.
+    * A newline is optionally printed after the 
+    * message.  A timestamp can optionally preceed the message.
+    * @param msg The mssage to print.
+    * @param newline Should a newline be printed?
+    * @param timestamp Should a timestamp be printed?
+    * @return No return value.
     */
-   public static void timedPrintln(String msg) {
-      System.out.print("%% ");
-      System.out.print(System.currentTimeMillis());
-      System.out.print(": ");
-      System.out.println(msg);
-   }
-
-   /**
-    * Print the message with a timestamp if the current level 
-    * is above the threshold.
-    * @param threshold The verbosity threshold above which to print messages.
-    * @param msg The string to print.
-    * @return No return value
-    */
-   public static void timedPrint(int threshold, String msg) {
-      if (level > threshold) {
-         timedPrint(msg);
+   public static final void print(String msg,
+                                  boolean newline, boolean timestamp) {
+      if (timestamp) {
+         System.out.print("%% ");
+         System.out.print(System.currentTimeMillis());
+         System.out.print(": ");
       }
-   }
-
-   /**
-    * Prints the given string with a timestamp at the beginning but without
-    * a newline at the end.
-    * @param msg The string to print.
-    * @return No return value
-    */
-   public static void timedPrint(String msg) {
-      System.out.print("%% ");
-      System.out.print(System.currentTimeMillis());
-      System.out.print(": ");
-      System.out.print(msg);
+      if (newline) {
+         System.out.println(msg);
+      } else {
+         System.out.print(msg);
+         System.out.flush();
+      }
    }
 
    /**

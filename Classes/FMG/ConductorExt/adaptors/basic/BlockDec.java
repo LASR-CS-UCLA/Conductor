@@ -15,9 +15,9 @@ public class BlockDec extends Adaptor {
    public BlockDec(AdaptorWindow window) {
       super(window);
       if (Debug.on) {
-         Debug.println(Debug.ADAPTOR_OPEN_CLOSE, "New BlockDec instantiated");
+         Debug.println(Debug.ADAPTOR, Debug.INFO, "New BlockDec instantiated");
 
-         if (Debug.level > Debug.ADAPTOR_DATA) {
+         if (Debug.getLevel(Debug.ADAPTOR) > Debug.DATA) {
             e = echochars[(instances++) % echochars.length];
          }
       }
@@ -37,7 +37,7 @@ public class BlockDec extends Adaptor {
 
    public void handleFlow() {
       if (Debug.on) {
-         Debug.print(Debug.ADAPTOR_OPEN_CLOSE, "(");
+         Debug.print(Debug.ADAPTOR, Debug.INFO, "(");
       }
 
       window.insertPointer(pointer);
@@ -46,7 +46,7 @@ public class BlockDec extends Adaptor {
          try {
             window.expand();
             if (Debug.on) {
-               Debug.println(Debug.ADAPTOR_DATA, window.toString());
+               Debug.println(Debug.ADAPTOR, Debug.DATA, window.toString());
             }
 
             while (window.size() > 5) {
@@ -55,14 +55,14 @@ public class BlockDec extends Adaptor {
             }
 
             if (Debug.on) {
-               Debug.println(Debug.ADAPTOR_DATA, window.toString());
+               Debug.println(Debug.ADAPTOR, Debug.DATA, window.toString());
             }
 
             doDec(window.size());
             window.contract(pointer);
 
             if (Debug.on) {
-               Debug.println(Debug.ADAPTOR_DATA, window.toString());
+               Debug.println(Debug.ADAPTOR, Debug.DATA, window.toString());
             }
          } catch (AsyncEventException e) {
             if (window.inputClosed() || window.outputClosed()) {
@@ -70,7 +70,7 @@ public class BlockDec extends Adaptor {
                pointer.removeSelf();
                window.contract();
                if (Debug.on) {
-                  Debug.print(Debug.ADAPTOR_OPEN_CLOSE,")");
+                  Debug.print(Debug.ADAPTOR, Debug.INFO,")");
                }
                window.closeOutput();
                return;

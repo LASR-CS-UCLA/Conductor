@@ -37,7 +37,7 @@ import FMG.Conductor.extensions.security.chain.messages.ChainAuthenticator;
  * maintained for later usage.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class ChainMasterAuthenticator {
     /** The boolean whether to check the status of a certificate for verification*/
@@ -112,7 +112,7 @@ public class ChainMasterAuthenticator {
             ChainAuthenticator auth = (ChainAuthenticator)authList.elementAt(i);
 
             if ( Debug.on)
-                Debug.println(Debug.SECURITY, 
+                Debug.println(Debug.SECURITY, Debug.MOREINFO, 
                               "[secbox] "+auth + " is being processed");
 
             Certificate cert = getAuthenticCertificate(auth);
@@ -129,7 +129,7 @@ public class ChainMasterAuthenticator {
 							 sbox.getPubKeyAlgo());
 		verifiedPubkeyPool.put(node, pk);
                 if ( Debug.on)
-                    Debug.println(Debug.SECURITY, 
+                    Debug.println(Debug.SECURITY, Debug.MOREINFO, 
                                   "[secbox] pub key for "+node+" is authenticated and added");
             }
             auth.recycle();
@@ -207,7 +207,7 @@ public class ChainMasterAuthenticator {
         /* don't bother if we don't trust this host */
         if (!ChainSecurityBox.trusted(auth.getNode())) {
             if ( Debug.on)
-                Debug.println(Debug.SECURITY, 
+                Debug.println(Debug.SECURITY, Debug.MOREINFO, 
                               "[secbox] "+auth.getNode()+"not trusted");
             return null;
         }
@@ -217,7 +217,7 @@ public class ChainMasterAuthenticator {
             Certificate c = (Certificate) certs.nextElement();
 
 	    if ( Debug.on)
-		Debug.println(Debug.SECURITY, 
+		Debug.println(Debug.SECURITY, Debug.MOREINFO, 
                               "[secbox] Verifying node cert "+c);
 	    
 	    if (verifyCertificate(c)) {
@@ -245,11 +245,12 @@ public class ChainMasterAuthenticator {
     private boolean verifyCertificate(Certificate cert) {
 
         if ( Debug.on)
-            Debug.println(Debug.SECURITY, "[secbox] Verifying "+cert);
+            Debug.println(Debug.SECURITY, Debug.MOREINFO, 
+                          "[secbox] Verifying "+cert);
 
         if (! ChainSecurityBox.trusted(cert.getNode())) {
             if ( Debug.on)
-                Debug.println(Debug.SECURITY, 
+                Debug.println(Debug.SECURITY, Debug.MOREINFO, 
                               "[secbox] "+cert.getNode()+" not trusted");
             return false;
         }
@@ -262,13 +263,13 @@ public class ChainMasterAuthenticator {
             
             if (cert.getAuthority().equals(localCS)) {
                 if ( Debug.on)
-                    Debug.println(Debug.SECURITY, 
+                    Debug.println(Debug.SECURITY, Debug.MOREINFO, 
                                   "[secbox] Local certificate server");
 
                 boolean res = cert.verify(sbox.getSignAlgo(), localCSKey, checkCertStatus);
 
                 if ( Debug.on)
-                    Debug.println(Debug.SECURITY, 
+                    Debug.println(Debug.SECURITY, Debug.MOREINFO, 
                                   "[secbox] Verification: " + res);
 
                 return res;

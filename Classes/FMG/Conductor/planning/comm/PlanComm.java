@@ -29,7 +29,7 @@ import FMG.Conductor.dataflow.SessionTable;
  * node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PlanningMessage
@@ -133,14 +133,14 @@ public class PlanComm extends Job {
          while (true) {
             PlanningMessage m = (PlanningMessage) input.readMessage();
             if (Debug.on) {
-               Debug.println(Debug.PATH_DATA, "## Got: " + m);
+               Debug.println(Debug.PLANNING, Debug.DATA, "## Got: " + m);
             }
             sessionTable.getSession(m.connID).getPath().
                                               handleIncomingFromNet(m);
          }
       } catch (IOException e) {
          if (Debug.on) {
-            Debug.println(Debug.PATH_OPEN_CLOSE, 
+            Debug.println(Debug.PLANNING, Debug.INFO, 
                           "PlanComm: input stream from " + addr + " failed");
          }
          // remove self from eligible list
@@ -164,7 +164,7 @@ public class PlanComm extends Job {
     */
    public void sendMessage(PlanningMessage m) throws IOException {
       if (Debug.on) {
-         Debug.println(Debug.PATH_DATA, "## Sending: " + m);
+         Debug.println(Debug.PLANNING, Debug.DATA, "## Sending: " + m);
       }
       output.writeMessage(m);
       m.recycle();
@@ -177,7 +177,7 @@ public class PlanComm extends Job {
     *         an error occurs.
     */
    public void run() {
-      if (Debug.on && (Debug.level > Debug.DEBUG_AID)) {
+      if (Debug.on) {
          currentThread.setName("PlanComm(" + addr.getHostAddress() + ")");
       }
       handleInput();

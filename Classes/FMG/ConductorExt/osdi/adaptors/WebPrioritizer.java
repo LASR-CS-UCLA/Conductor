@@ -32,7 +32,7 @@ public class WebPrioritizer extends Adaptor implements PriorityWriter {
       }
 
       if (Debug.on) {
-         Debug.println(Debug.ADAPTOR_OPEN_CLOSE, 
+         Debug.println(Debug.ADAPTOR, Debug.INFO, 
                        "New WebPrioritizer instantiated");
       }
    }

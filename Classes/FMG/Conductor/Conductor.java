@@ -27,7 +27,7 @@ import FMG.Conductor.dataflow.comm.*;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.34 $
+ * @version $Revision: 1.35 $
  */
 
 public class Conductor {
@@ -210,6 +210,7 @@ public class Conductor {
     */
    private void usage() {
       System.out.println("Usage:  Conductor [-v] [-m] [-E] [-?] " + 
+                         "[-V<module>=<level>]" +
                          "[-L<local-address>] " +
                          "[-P<propsfile>] [-D<propanme>=<value>] [<port>]");
       System.out.println("");
@@ -220,6 +221,10 @@ public class Conductor {
       System.out.println("           - must be root if port is speficied");
       System.out.println("     -v: verbose mode");
       System.out.println("           - more v's give more verbosity");
+      System.out.println("     -V: set the verbosity of a module to the " + 
+                                                              "given level");
+      System.out.println("           - overrides the global verbosity level " +
+                                                        "for that module");
       System.out.println("     -m: measurement mode");
       System.out.println("     -?: get this message");
       System.out.println("     -P: set the name of the properties file");
@@ -284,6 +289,24 @@ public class Conductor {
                throw new RuntimeException("Unknown local address: " + addr);
             }
 
+         } else if (args[i].startsWith("-V")) {
+            int equalsPos = args[i].indexOf('=');
+            if (equalsPos == -1) {
+               System.err.println("Missing '=' in option: " + args[i]);
+               System.err.println("");
+               usage();
+               System.exit(1);
+            }
+
+            String module = args[i].substring(2, equalsPos);
+            String strLevel = args[i].substring(equalsPos+1, args[i].length());
+
+            if (Debug.on) {
+               Debug.setLevel(module, Integer.parseInt(strLevel));
+            } else {
+               System.out.println("Debugging is not enabled, " + 
+                                  "verbosity not set!");
+            }
          } else {
             char[] buf = new char[args[i].length()-1];
             args[i].getChars(1, args[i].length(), buf, 0);
@@ -304,6 +327,8 @@ public class Conductor {
                      System.exit(0);
                   default:
                      System.err.println("Invalid option: " + buf[j]);
+                     System.err.println("");
+                     usage();
                      System.exit(1);
                }
             }
@@ -319,7 +344,7 @@ public class Conductor {
             Debug.setLevel(debugLevel);
             Debug.println("Verbosity level: " + debugLevel);
          } else {
-            Debug.println("Debugging not enabled, verbosity not set!");
+            System.out.println("Debugging not enabled, verbosity not set!");
          }
       }
 

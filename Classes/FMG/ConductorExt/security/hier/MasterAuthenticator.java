@@ -46,7 +46,7 @@ import FMG.Conductor.extensions.security.hier.messages.HierAuthenticator;
  * The verified public keys for each conductor node is maintained for later usage.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 public class MasterAuthenticator {
     /** The maximum number of certificates that can be cached */
@@ -97,7 +97,8 @@ public class MasterAuthenticator {
     public void update(HierAuthenticator auth) {
 
         if ( Debug.on)
-            Debug.println(Debug.SECURITY, "[secbox] "+auth + " is being processed");            
+            Debug.println(Debug.SECURITY, Debug.MOREINFO, 
+                          "[secbox] "+auth + " is being processed");            
         
         Certificate cert = getAuthenticCertificate(auth);
         
@@ -109,11 +110,12 @@ public class MasterAuthenticator {
             
             addVerifiedPubkey(node, pk, rand);
             if ( Debug.on)
-                Debug.println(Debug.SECURITY, 
-                              "[secbox] pub key for "+node+" is authenticated and added");
+                Debug.println(Debug.SECURITY, Debug.MOREINFO,
+                              "[secbox] pub key for "+node+
+                              " is authenticated and added");
         } else {
             if ( Debug.on)
-                Debug.println(Debug.SECURITY, 
+                Debug.println(Debug.SECURITY, Debug.MOREINFO,
                               "Authentication not passed: "+auth);
         }
     }
@@ -146,7 +148,7 @@ public class MasterAuthenticator {
      *         null is returned.
      */
     public KeyDistro getKeyDistro(NodeID node, String label, byte[] skey, ConnID connID) {
-        if ( Debug.on && (Debug.level > Debug.SECURITY )) {
+        if ( Debug.on && (Debug.getLevel(Debug.SECURITY) > Debug.MOREINFO )) {
             Debug.print("[secbox] getKeyDistro("+node+","+label+",");
             Debug.print("["+skey.length+"|"+Debug.printableString(skey, 0, skey.length-1));
             Debug.println("],"+connID+")");
@@ -171,7 +173,7 @@ public class MasterAuthenticator {
              * TODO: one node can get KeyDistro generated but his peer can not.
              */
             if ( Debug.on) {
-                Debug.println(Debug.SECURITY, 
+                Debug.println(Debug.SECURITY, Debug.MOREINFO, 
                               "[secbox] No public key verified for node "+node);
             }
             return null;   
@@ -209,7 +211,7 @@ public class MasterAuthenticator {
         /* don't bother if we don't trust this host */
         if (!HierSecurityBox.trusted(auth.getNode())) {
             if ( Debug.on) 
-                Debug.println(Debug.SECURITY, 
+                Debug.println(Debug.SECURITY, Debug.MOREINFO, 
                               "[secbox] "+auth.getNode()+"not trusted");
             return null;
         }
@@ -248,7 +250,8 @@ public class MasterAuthenticator {
         PublicKey csPubKey;
 
         if ( Debug.on)
-            Debug.println(Debug.SECURITY, "[secbox] Verifying "+cert);
+            Debug.println(Debug.SECURITY, Debug.MOREINFO, 
+                          "[secbox] Verifying "+cert);
 
         csPubKey = getCSPublicKey(cert.getAuthority());
 
@@ -257,7 +260,7 @@ public class MasterAuthenticator {
                 verified = cert.verify(sbox.getSignAlgo(), csPubKey);
                 
                 if ( Debug.on)
-                    Debug.println(Debug.SECURITY, 
+                    Debug.println(Debug.SECURITY, Debug.MOREINFO,
                                   "[secbox] Verification: " + verified);
             } else {
                 CertClient   cc =  new CertClient(cert.getAuthorityForAuthority());

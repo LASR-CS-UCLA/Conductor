@@ -19,9 +19,9 @@ public class FastPathIO extends Job {
                                      InetAddress sourceAddr, int sourcePort,
                                      InetAddress destAddr, int destPort) {
       if (Debug.on) {
-         Debug.println(Debug.DATAFLOW_OPEN_CLOSE, 
+         Debug.println(Debug.DATAFLOW, Debug.MOREINFO, 
                        "FastpathIO: Bypassing conductor.");
-         Debug.println(Debug.DATAFLOW_OPEN_CLOSE,
+         Debug.println(Debug.DATAFLOW, Debug.MOREINFO,
                        "Attempting to masquerade as " + sourceAddr);
 
       }
@@ -36,7 +36,7 @@ public class FastPathIO extends Job {
          if (Debug.on) {
             Debug.println(Debug.WARNING,
                           "Warning: Failed to masquerade as source");
-            Debug.println(Debug.DATAFLOW_OPEN_CLOSE, "Error was: " + e);
+            Debug.println(Debug.DATAFLOW, Debug.MOREINFO, "Error was: " + e);
          }
          try {
             serverSocket = new Socket(destAddr, destPort);
@@ -78,7 +78,7 @@ public class FastPathIO extends Job {
       byte[] buffer = new byte[BUFFER_SIZE];
       int len;
 
-      if (Debug.on && (Debug.level > Debug.DEBUG_AID)) {
+      if (Debug.on) {
          currentThread.setName("FastPathIO(" + dir + ")");
       }
 

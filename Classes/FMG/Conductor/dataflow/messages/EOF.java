@@ -17,7 +17,7 @@ import FMG.Conductor.net.*;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  */
 
 public class EOF extends StreamElem implements Message {
@@ -163,7 +163,7 @@ public class EOF extends StreamElem implements Message {
               !se.flowDir().isUp(); 
               se = next(Direction.up)) {
             if (Debug.on) {
-               Debug.println(Debug.DATAFLOW_MESSAGE_HANDLING,
+               Debug.println(Debug.DATAFLOW, Debug.DETAIL,
                              "Reverse EOF, destroying " + se);
             }
             se.removeSelf();

@@ -25,7 +25,7 @@ import FMG.Conductor.planning.Path;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.18 $
+ * @version $Revision: 1.19 $
  * @see FMG.Conductor.dataflow.StreamAccessor
  * @see FMG.Conductor.planning.messages.PlanDistro
  */
@@ -293,7 +293,7 @@ public class SwitchPlan extends StreamElem implements Message {
            adaptor = getNextAdaptor(session)) {
 
          if (Debug.on) {
-            Debug.println(Debug.DATAFLOW_OPEN_CLOSE,
+            Debug.println(Debug.DATAFLOW, Debug.MOREINFO,
                           "In installAdaptors, next adaptor is " + adaptor);
          }
 
@@ -376,7 +376,8 @@ public class SwitchPlan extends StreamElem implements Message {
     */
    public boolean handleEntry(StreamAccessor sa) {
       if (Debug.on) {
-         Debug.println(Debug.DATAFLOW_MESSAGE_INFO, sa + ": got SwitchPlan");
+         Debug.println(Debug.DATAFLOW, Debug.EXTRAINFO, 
+                       sa + ": got SwitchPlan");
       }
 
       return sa.handleEventEntry(this);
@@ -390,7 +391,7 @@ public class SwitchPlan extends StreamElem implements Message {
     */
    public boolean handleExit(StreamAccessor sa) {
       if (Debug.on) {
-         Debug.println(Debug.DATAFLOW_MESSAGE_INFO, 
+         Debug.println(Debug.DATAFLOW, Debug.EXTRAINFO, 
                        sa + ": SwitchPlan exiting");
       }
 

@@ -23,10 +23,10 @@ public class SOSPPower4 extends SOSPAdaptor {
    public SOSPPower4(AdaptorWindow window) {
       super(window);
       if (Debug.on) {
-         Debug.println(Debug.ADAPTOR_OPEN_CLOSE, 
+         Debug.println(Debug.ADAPTOR, Debug.INFO, 
                        "New SOSPPower4 instantiated");
 
-         if (Debug.level > Debug.ADAPTOR_DATA) {
+         if (Debug.getLevel(Debug.ADAPTOR) > Debug.DATA) {
             e = echochars[(instances++) % echochars.length];
          }
       }
@@ -53,7 +53,7 @@ public class SOSPPower4 extends SOSPAdaptor {
    public void handleFlow() {
 
       if (Debug.on) {
-         Debug.print(Debug.ADAPTOR_OPEN_CLOSE, "(");
+         Debug.print(Debug.ADAPTOR, Debug.INFO, "(");
       }
 
       BlockModPointer pointer = new BlockModPointer();
@@ -104,7 +104,7 @@ public class SOSPPower4 extends SOSPAdaptor {
                   pointer.removeSelf();
                   window.contract();
                   if (Debug.on) {
-                     Debug.print(Debug.ADAPTOR_OPEN_CLOSE, ")");
+                     Debug.print(Debug.ADAPTOR, Debug.INFO, ")");
                   }
                   window.closeOutput();
                   return;

@@ -57,7 +57,7 @@ import FMG.Conductor.util.*;
  * in the IAC object for that stream using the key label as the identifier.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  *
  * @see FMG.Conductor.security.SecurityCoordinator
  * @see FMG.Conductor.security.SessionKey
@@ -84,7 +84,7 @@ public abstract class SecurityBox {
    public SecurityBox(SecurityCoordinator coordinator, String param) {
       this.coordinator = coordinator;
       if (Debug.on) {
-         Debug.println(Debug.SECURITY,
+         Debug.println(Debug.SECURITY, Debug.MOREINFO, 
                        "Security box " + this.getClass().getName() + 
                        " instantiated with parameter " + param);
       }

@@ -149,7 +149,7 @@ public abstract class ExtensionSecurityBox extends SecurityBox {
      */
     public void handleIncoming(PlanningMessage m) {
         if (Debug.on) {
-            Debug.println(Debug.SECURITY, 
+            Debug.println(Debug.SECURITY, Debug.MOREINFO,
                           "[secbox] handleIncoming(" + m + ") ");
         }
 
@@ -298,7 +298,7 @@ public abstract class ExtensionSecurityBox extends SecurityBox {
 
     public boolean handleOutgoingToServer(PlanningMessage m) {
         if (Debug.on) {
-            Debug.println(Debug.SECURITY,
+            Debug.println(Debug.SECURITY, Debug.MOREINFO,
                           "[secbox] handleOutgoingToServer(" + m + ")");
         }
 	if ( m instanceof PlanningInfo ) {
@@ -343,7 +343,7 @@ public abstract class ExtensionSecurityBox extends SecurityBox {
 
     public boolean handleOutgoingToClient(PlanningMessage m) {
         if (Debug.on) {
-            Debug.println(Debug.SECURITY, 
+            Debug.println(Debug.SECURITY, Debug.MOREINFO,
                           "[secbox] handleOutgoingToClient(" + m + ")");
         }
 
@@ -684,7 +684,7 @@ public abstract class ExtensionSecurityBox extends SecurityBox {
 
         if ( pk == null ) {
             if (Debug.on) {
-                Debug.println(Debug.SECURITY, 
+                Debug.println(Debug.SECURITY, Debug.MOREINFO,
                               "[secbox] No public key verified for node "+node);
             }
             return null;   

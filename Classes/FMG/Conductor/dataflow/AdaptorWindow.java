@@ -33,7 +33,7 @@ import FMG.Conductor.dataflow.messages.*;
  * that it falls on segment boundaries.  How transparent is this?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.25 $
+ * @version $Revision: 1.26 $
  */
 
 public class AdaptorWindow extends StreamAccessor {
@@ -465,7 +465,7 @@ if (upstreamBoundary.safeNext(Direction.down) != downstreamBoundary) {
       sb.append("AdaptorWindow[");
       sb.append(adaptorName);
       sb.append("]");
-      if (Debug.on && (Debug.level > Debug.DATA_DETAIL)) {
+      if (Debug.on && (Debug.getLevel(Debug.DATAFLOW) > Debug.DATA)) {
          sb.append("{");
          for (StreamElem se = downstreamBoundary; 
               (se != upstreamBoundary); 

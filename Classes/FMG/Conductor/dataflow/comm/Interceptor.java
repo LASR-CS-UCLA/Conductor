@@ -20,7 +20,7 @@ import FMG.Conductor.planning.Path;
  * In particular, there will be one per port number being intercepted.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.22 $
+ * @version $Revision: 1.23 $
  *
  * @see FMG.IPcept.ServerSocketControl
  * @see FMG.Conductor.dataflow.IOManager
@@ -48,7 +48,7 @@ public class Interceptor extends Thread {
     * @param sessionTable The global object holding the list of sessions.
     */
    protected Interceptor(int port, SessionTable sessionTable) {
-      if (Debug.on && (Debug.level > Debug.DEBUG_AID)) {
+      if (Debug.on) {
          setName("Interceptor(" + port + ")");
       }
 
@@ -95,7 +95,7 @@ public class Interceptor extends Thread {
             Socket s = server.accept();
 
             if (Debug.on) {
-               Debug.println(Debug.DATAFLOW_OPEN_CLOSE,
+               Debug.println(Debug.DATAFLOW, Debug.MOREINFO,
                                "Intercepted a connection for " +
                                SocketControl.getLocalAddress(s) + " " +
                                SocketControl.getLocalPort(s));

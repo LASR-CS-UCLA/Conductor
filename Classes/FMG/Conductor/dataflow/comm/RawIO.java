@@ -20,7 +20,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.25 $
+ * @version $Revision: 1.26 $
  */
 public class RawIO extends IO {
 
@@ -176,20 +176,20 @@ public class RawIO extends IO {
       }
 
       if (Debug.on) {
-         Debug.println(Debug.DATAFLOW_OPEN_CLOSE, 
+         Debug.println(Debug.DATAFLOW, Debug.MOREINFO, 
                        "** RawIO: input starting up");
       }
       try {
          while (is!=null) {
             Message m = is.readMessage();
             if (Debug.on) {
-               Debug.println(Debug.DATAFLOW_MESSAGE_HANDLING, 
+               Debug.println(Debug.DATAFLOW, Debug.DETAIL, 
                              "RawIO: got " + m);
             }
             putAMessage(m);
          }
          if (Debug.on) {
-            Debug.println(Debug.DATAFLOW_OPEN_CLOSE,
+            Debug.println(Debug.DATAFLOW, Debug.MOREINFO,
                           "** RawIO: input handler ended");
          }
       } catch (IOException e) {
@@ -212,7 +212,7 @@ public class RawIO extends IO {
             try {
                // Try to masquerade as the source
                if (Debug.on) {
-                  Debug.println(Debug.DATAFLOW_OPEN_CLOSE,
+                  Debug.println(Debug.DATAFLOW, Debug.MOREINFO,
                                 "Attempting to masquerade as " + sourceAddr);
                }
                setSocket(SocketControl.createUnproxiedSocket(
@@ -220,23 +220,24 @@ public class RawIO extends IO {
             } catch (IOException e) {
                // Fall back on normal method
                if (Debug.on) {
-                  Debug.println(Debug.WARNING,
+                  Debug.println(Debug.DATAFLOW, Debug.WARNING,
                                 "Warning: Failed to masquerade as source");
-                  Debug.println(Debug.DATAFLOW_OPEN_CLOSE, "Error was: " + e);
+                  Debug.println(Debug.DATAFLOW, Debug.MOREINFO, 
+                                "Error was: " + e);
                }
                setSocket(new Socket(destAddr, destPort));
             }
          }
 
          if (Debug.on) {
-            Debug.println(Debug.DATAFLOW_OPEN_CLOSE,
+            Debug.println(Debug.DATAFLOW, Debug.MOREINFO,
                           "** RawIO: output starting up");
          }
          while (!upstreamClosed) {
             Message m = getAMessage();
             if (m != null) {
                if (Debug.on) {
-                  Debug.println(Debug.DATAFLOW_MESSAGE_HANDLING,
+                  Debug.println(Debug.DATAFLOW, Debug.DETAIL,
                                 "RawIO: delivering " + m);
                }
                os.writeMessage(m);
@@ -253,7 +254,7 @@ public class RawIO extends IO {
          putAMessage(EOF.getNewMessage(Direction.up));
       } finally {
          if (Debug.on) {
-            Debug.println(Debug.DATAFLOW_OPEN_CLOSE,
+            Debug.println(Debug.DATAFLOW, Debug.MOREINFO,
                           "** RawIO: output handler ended");
          }
       }
@@ -273,7 +274,7 @@ public class RawIO extends IO {
       super.handleEventEntry(sp);
 
       if (Debug.on) {
-         Debug.println(Debug.DATAFLOW_MESSAGE_INFO,
+         Debug.println(Debug.DATAFLOW, Debug.EXTRAINFO,
                        "RawIO: turning around SwitchPlan");
       } 
 
@@ -295,7 +296,7 @@ public class RawIO extends IO {
     */
    public boolean handleEventEntry(SegmentAck incomingAck) {
       if (Debug.on) {
-         Debug.println(Debug.DATAFLOW_MESSAGE_HANDLING,
+         Debug.println(Debug.DATAFLOW, Debug.DETAIL,
                        "RawIO: got ack: " + incomingAck);
       }
       incomingAck.removeSelf();
@@ -340,7 +341,7 @@ public class RawIO extends IO {
 
       if (eof.flowDir().isUp()) {
          if (Debug.on) {
-            Debug.println(Debug.DATAFLOW_OPEN_CLOSE,
+            Debug.println(Debug.DATAFLOW, Debug.MOREINFO,
                           "** RawIO: shutdown(input) for reverse close");
          }
          is.shutdown();

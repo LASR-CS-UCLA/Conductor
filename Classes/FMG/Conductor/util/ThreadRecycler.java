@@ -17,7 +17,7 @@ import java.util.Vector;
  * The threads used to execute the supplied jobs are of type RecyclableThread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
  *
  * @see FMG.Conductor.util.Job
  * @see FMG.Conductor.util.RecyclableThread
@@ -83,7 +83,7 @@ public final class ThreadRecycler {
 
       synchronized (lock) {
          if (ready.isEmpty()) {
-            if (Debug.on && (Debug.level > Debug.RECYCLING)) {
+            if (Debug.on && (Debug.getLevel(Debug.RECYCLER) > Debug.INFO)) {
                numInstantiated++;
                if ((numInstantiated % 10) == 0) {
                   Debug.println("ThreadRecycler created " + numInstantiated + 

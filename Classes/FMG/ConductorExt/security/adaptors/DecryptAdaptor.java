@@ -28,10 +28,10 @@ public class DecryptAdaptor extends Adaptor {
    public DecryptAdaptor(AdaptorWindow window) {
       super(window);
       if (Debug.on) {
-         Debug.println(Debug.ADAPTOR_OPEN_CLOSE, 
+         Debug.println(Debug.ADAPTOR, Debug.INFO,
                        "[Decryptor] New DecryptAdaptor instantiated");
 
-         if (Debug.level > Debug.ADAPTOR_DATA) {
+         if (Debug.getLevel(Debug.ADAPTOR) > Debug.DATA) {
             e = echochars[(instances++) % echochars.length];
          }
       }
@@ -60,12 +60,12 @@ public class DecryptAdaptor extends Adaptor {
 
    public void handleFlow() {
       if (Debug.on) {
-         Debug.print(Debug.ADAPTOR_OPEN_CLOSE, "[Decryptor] (");
+         Debug.print(Debug.ADAPTOR, Debug.INFO, "[Decryptor] (");
       }
 
       window.insertPointer(pointer);
 
-      if ( Debug.on && (Debug.level > Debug.ADAPTOR_INFO )) {
+      if ( Debug.on && (Debug.getLevel(Debug.ADAPTOR) > Debug.MOREINFO )) {
 	 Debug.println("[Decryptor] Cipher Properties of this Decryptor:");
 	 Debug.println("[Decryptor]       Algorithm:" + cipher.getAlgorithm());
 	 Debug.println("[Decryptor]       Mode     :" + cipher.getMode());
@@ -78,7 +78,7 @@ public class DecryptAdaptor extends Adaptor {
          try {
             int len = window.expand();
             if (Debug.on) {
-               Debug.println(Debug.ADAPTOR_DATA, 
+               Debug.println(Debug.ADAPTOR, Debug.DATA, 
                              "[Decryptor] moving " + len + " bytes");
             }
             processWindow(len);
@@ -86,7 +86,7 @@ public class DecryptAdaptor extends Adaptor {
          } catch (AsyncEventException e) {
             if (window.inputClosed() || window.outputClosed()) {
                if (Debug.on) {
-                  Debug.print(Debug.ADAPTOR_OPEN_CLOSE, ")");
+                  Debug.print(Debug.ADAPTOR, Debug.INFO, ")");
                }
                pointer.removeSelf();
                window.contract();
@@ -116,7 +116,7 @@ public class DecryptAdaptor extends Adaptor {
 	  throw new RuntimeException("Interrupted");
       } 
 
-      if (Debug.on && (Debug.level > Debug.ADAPTOR_INFO )) {
+      if (Debug.on && (Debug.getLevel(Debug.ADAPTOR) > Debug.MOREINFO )) {
 	  Debug.print("[Decryptor] Decryption key: ["+keyBytes.length +"|");
 	  Debug.println(Debug.printableString(keyBytes, 0, keyBytes.length-1)+"]");
       }
@@ -130,7 +130,7 @@ public class DecryptAdaptor extends Adaptor {
 
       pointer.getBytes(in, 0, 0, len);
       
-      if (Debug.on && (Debug.level > Debug.ADAPTOR_DATA)) {
+      if (Debug.on && (Debug.getLevel(Debug.ADAPTOR) > Debug.DATA)) {
 	  Debug.print("[Decryptor] before decryption: ["+len+"|");
 	  Debug.println(Debug.printableString(in , 0, len-1)+"]");
       }
@@ -140,7 +140,7 @@ public class DecryptAdaptor extends Adaptor {
       if ( out.length != len )
 	  throw new RuntimeException("Length change after decryption");
 
-      if (Debug.on && (Debug.level > Debug.ADAPTOR_DATA)) {
+      if (Debug.on && (Debug.getLevel(Debug.ADAPTOR) > Debug.DATA)) {
 	  Debug.print("[Decryptor] after  decryption: ["+out.length+"|");
 	  Debug.println(Debug.printableString(out, 0, out.length-1)+"]");
       }

@@ -40,7 +40,7 @@ import FMG.Conductor.extensions.security.tree.messages.TreeAuthenticator;
  * The verified public keys for each conductor node is maintained for later usage.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class TreeMasterAuthenticator {
 
@@ -68,7 +68,7 @@ public class TreeMasterAuthenticator {
     public void update(TreeAuthenticator auth) {
 
         if ( Debug.on)
-            Debug.println(Debug.SECURITY,
+            Debug.println(Debug.SECURITY, Debug.MOREINFO,
                           "[secbox] "+auth + " is being processed");            
         
         Certificate cert = getAuthenticCertificate(auth);
@@ -85,11 +85,11 @@ public class TreeMasterAuthenticator {
 						     sbox.getPubKeyAlgo());
             addVerifiedPubkey(node, pk);
             if ( Debug.on) 
-                Debug.println(Debug.SECURITY,
+                Debug.println(Debug.SECURITY, Debug.MOREINFO,
                               "[secbox] pub key for "+node+" is authenticated and added");
         } else {
             if ( Debug.on)
-                Debug.println(Debug.SECURITY,
+                Debug.println(Debug.SECURITY, Debug.MOREINFO,
                               "Authentication not passed: "+auth);
         }
     }
@@ -128,7 +128,7 @@ public class TreeMasterAuthenticator {
         /* don't bother if we don't trust this host */
         if (!TreeSecurityBox.trusted(auth.getNode())) {
             if ( Debug.on)
-                Debug.println(Debug.SECURITY,
+                Debug.println(Debug.SECURITY, Debug.MOREINFO,
                               "[secbox] "+auth.getNode()+"not trusted");
             return null;
         }
@@ -155,7 +155,8 @@ public class TreeMasterAuthenticator {
     private boolean verifyCertificate(Certificate cert, CertificateList list) {
 
         if ( Debug.on)
-            Debug.println(Debug.SECURITY, "[secbox] Verifying "+cert);
+            Debug.println(Debug.SECURITY, Debug.MOREINFO, 
+                          "[secbox] Verifying "+cert);
 
         PublicKey   csPubKey;
         Certificate authCert;

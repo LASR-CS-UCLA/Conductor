@@ -24,9 +24,9 @@ public class SOSPPower1 extends SOSPAdaptor {
    public SOSPPower1(AdaptorWindow window) {
       super(window);
       if (Debug.on) {
-         Debug.println(Debug.ADAPTOR_OPEN_CLOSE,
+         Debug.println(Debug.ADAPTOR, Debug.INFO,
                        "New SOSPPower1 instantiated");
-         if (Debug.level > Debug.ADAPTOR_DATA) {
+         if (Debug.getLevel(Debug.ADAPTOR) > Debug.DATA) {
             e = echochars[(instances++) % echochars.length];
          }
       }
@@ -52,14 +52,14 @@ public class SOSPPower1 extends SOSPAdaptor {
       iac.remove("Adjustment");
       if (adjustment != null) {
          if (Debug.on) {
-            Debug.println(Debug.ADAPTOR_INFO, 
+            Debug.println(Debug.ADAPTOR, Debug.MOREINFO, 
                           "Got adjustment value of " + adjustment);
          }
          responseTimeEstimate += (adjustment.intValue() * 0.5);
       }
 
       if (Debug.on) {
-         Debug.println(Debug.ADAPTOR_INFO, 
+         Debug.println(Debug.ADAPTOR, Debug.MOREINFO, 
                        "Using new response time estimate of " + 
                        responseTimeEstimate);
       }
@@ -69,7 +69,7 @@ public class SOSPPower1 extends SOSPAdaptor {
    public void handleFlow() {
 
       if (Debug.on) {
-         Debug.print(Debug.ADAPTOR_OPEN_CLOSE, "(");
+         Debug.print(Debug.ADAPTOR, Debug.INFO, "(");
       }
 
       BlockModPointer pointer = new BlockModPointer();
@@ -141,7 +141,7 @@ public class SOSPPower1 extends SOSPAdaptor {
                   pointer.removeSelf();
                   window.contract();
                   if (Debug.on) {
-                     Debug.print(Debug.ADAPTOR_OPEN_CLOSE, ")");
+                     Debug.print(Debug.ADAPTOR, Debug.INFO, ")");
                   }
                   window.closeOutput();
                   return;

@@ -7,7 +7,7 @@ import FMG.Conductor.util.*;
  * funtion is to call <code>handleInputStream()</code> on an IO object.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  *
  * @see FMG.Conductor.dataflow.comm.IO
  * @see FMG.Conductor.util.Job
@@ -34,7 +34,7 @@ class InputJob extends Job {
     * @return No return value.
     */
    public void run() {
-      if (Debug.on && (Debug.level > Debug.DEBUG_AID)) {
+      if (Debug.on) {
          currentThread.setName("InputJob(" + target + ")");
       }
       target.handleInputStream();

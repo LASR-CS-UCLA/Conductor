@@ -32,7 +32,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.35 $
+ * @version $Revision: 1.36 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ServerSocket
@@ -177,14 +177,15 @@ public class ConductorIO extends IO {
 
       while (true) {    // Look to handle socket failures
          if (Debug.on) {
-            Debug.println(Debug.DATAFLOW_OPEN_CLOSE, 
+            Debug.println(Debug.DATAFLOW, Debug.MOREINFO, 
                           "** Conductor output starting up");
          }
 
          try {
             while ((! upstreamClosed) || (! downstreamClosed)) {
                Message m = getAMessage();
-               if (Debug.on && (Debug.level > Debug.DATAFLOW_MESSAGE_INFO)) {
+               if (Debug.on && (Debug.getLevel(Debug.DATAFLOW) > 
+                                     Debug.EXTRAINFO)) {
                   messagesSent++;
                   if ((messagesSent % 10) == 0) {
                      Debug.println("ConductorIO: sent " + 
@@ -192,7 +193,7 @@ public class ConductorIO extends IO {
                   }
                }
                if (Debug.on) {
-                  Debug.println(Debug.DATAFLOW_MESSAGE_HANDLING,
+                  Debug.println(Debug.DATAFLOW, Debug.DETAIL,
                                 "ConductorIO: sending " + m);
                }
 
@@ -209,7 +210,7 @@ public class ConductorIO extends IO {
             closeSocket();
 
             if (Debug.on) {
-               Debug.println(Debug.DATAFLOW_OPEN_CLOSE,
+               Debug.println(Debug.DATAFLOW, Debug.MOREINFO,
                              "** ConductorIO: output handler closed socket");
             }
             manager.connectionEnded(false);
@@ -259,7 +260,7 @@ public class ConductorIO extends IO {
          waitForSocket();
 
          if (Debug.on) {
-            Debug.println(Debug.DATAFLOW_OPEN_CLOSE,
+            Debug.println(Debug.DATAFLOW, Debug.MOREINFO,
                           "** Conductor input starting up");
          }
          try {
@@ -277,10 +278,10 @@ public class ConductorIO extends IO {
 
                /* establish a segment ID on non-block segments */
                if (Debug.on) {
-                  Debug.println(Debug.DATAFLOW_MESSAGE_HANDLING,
+                  Debug.println(Debug.DATAFLOW, Debug.DETAIL,
                                 "ConductorIO: receiving " + m);
 
-                  if (Debug.level > Debug.DATAFLOW_MESSAGE_INFO) {
+                  if (Debug.getLevel(Debug.DATAFLOW) > Debug.EXTRAINFO) {
                      messagesReceived++;
                      if ((messagesReceived % 10) == 0) {
                         Debug.println("ConductorIO: received " + 
@@ -291,7 +292,7 @@ public class ConductorIO extends IO {
                putAMessage(m);
             }
             if (Debug.on) {
-               Debug.println(Debug.DATAFLOW_OPEN_CLOSE, 
+               Debug.println(Debug.DATAFLOW, Debug.MOREINFO, 
                              "** ConductorIO: input handler ended");
             }
             return;
@@ -309,7 +310,7 @@ public class ConductorIO extends IO {
 //       if not, send retrans request here.
             } else {
                if (Debug.on) {
-                  Debug.println(Debug.DATAFLOW_OPEN_CLOSE, 
+                  Debug.println(Debug.DATAFLOW, Debug.MOREINFO, 
                                 "** ConductorIO(input): ending on " + 
                                   "close or error");
                }

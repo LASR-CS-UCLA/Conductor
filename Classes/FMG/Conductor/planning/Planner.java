@@ -34,7 +34,7 @@ import FMG.Conductor.comm.*;
  * calling <code>createPlanner()</code>.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.15 $
+ * @version $Revision: 1.16 $
  *
  * @see FMG.Conductor.planning.StaticPlanner
  */
@@ -55,7 +55,8 @@ public abstract class Planner {
       String plannerName = Conductor.getProperty("PlannerClass");
       if (plannerName == null) {
          if (Debug.on) {
-            Debug.println(Debug.WARNING, "Using default planner");
+            Debug.println(Debug.PLANNING, Debug.WARNING, 
+                          "Using default planner");
          }
          setPlannerClass(StaticPlanner.class);
       } else {

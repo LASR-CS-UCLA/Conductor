@@ -108,7 +108,7 @@ import FMG.Conductor.dataflow.comm.FastPathIO;
  * TODO: when a path dies, cancel outstanding timer events.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.49 $
+ * @version $Revision: 1.50 $
  */
 
 public class Path extends Job implements Timeable {
@@ -247,8 +247,8 @@ public class Path extends Job implements Timeable {
                                 NodeID targetAddr, int targetPort,
                                 Socket rawSocket) {
       if (Debug.on) {
-         Debug.println(Debug.PATH_OPEN_CLOSE, "Creating path from " + 
-                            sourceAddr + "/" + sourcePort + 
+         Debug.println(Debug.PLANNING, Debug.INFO, 
+                       "Creating path from " + sourceAddr + "/" + sourcePort + 
                             " to " + targetAddr + "/" + targetPort);
       }
 
@@ -313,8 +313,9 @@ public class Path extends Job implements Timeable {
             File netFile = new File(CONDUCTOR_NET_FILE);
             conductorNet = new AddressList(netFile);
             if (Debug.on) {
-               Debug.println(Debug.PATH_INFO, "Conductor network for this " +
-                             "edge node is " + conductorNet);
+               Debug.println(Debug.PLANNING, Debug.INFO, 
+                             "Conductor network for this edge node is " + 
+                             conductorNet);
             }
          } catch (IOException e) {
             throw new RuntimeException("Failure reading conductor " + 
@@ -452,7 +453,7 @@ public class Path extends Job implements Timeable {
       }
 
       if (Debug.on) {
-         Debug.println(Debug.PATH_OPEN_CLOSE, 
+         Debug.println(Debug.PLANNING, Debug.INFO, 
                        "Plan path to server is closed!!!");
       }
 
@@ -498,7 +499,7 @@ public class Path extends Job implements Timeable {
       }
 
       if (Debug.on) {
-         Debug.println(Debug.PATH_OPEN_CLOSE, 
+         Debug.println(Debug.PLANNING, Debug.INFO, 
                        "Timer expired, retransmitting PathRequest");
       }
 
@@ -556,7 +557,7 @@ public class Path extends Job implements Timeable {
     * @return No return value.  Only retruns once the path is closed.
     */
    public void run() {
-      if (Debug.on && (Debug.level > Debug.DEBUG_AID)) {
+      if (Debug.on) {
          currentThread.setName("Path");
       }
 
@@ -588,7 +589,7 @@ public class Path extends Job implements Timeable {
    public boolean processMessage(PlanningMessage m) {
 
       if (Debug.on) {
-         Debug.println(Debug.PATH_DATA, "Path: handling " + m);
+         Debug.println(Debug.PLANNING, Debug.DETAIL, "Path: handling " + m);
       }
       
       if (m instanceof TriggerPlanning) {
