@@ -1,4 +1,12 @@
 RSN:
+	for security purposes, it shouldn't be so easy to get a handle on
+	objects for other streams
+		- Path, IAC, IOManager, others?
+			- remove all "public static"s!?!?!?
+		- perhaps we need one object (an instance), that objects 
+		  associated with this stream have access to, that holds
+		  handles to these objects
+
 	include developer info in README
 		- instructions on how to build adaptors, extensions, and 
 		  security modules
