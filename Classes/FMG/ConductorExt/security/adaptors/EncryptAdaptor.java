@@ -57,6 +57,10 @@ public class EncryptAdaptor extends Adaptor {
    protected void initCipher() {
       key = getKey();
 
+      if (Debug.on) {
+         Debug.print(Debug.ADAPTOR, Debug.INFO, "[Encryptor] Got my key");
+      }
+
       try {
 	  cipher = Cipher.getInstance(getKeyLabel() + "/" + DEFAULT_MODE);
 	  cipher.initEncrypt(key);
@@ -66,20 +70,6 @@ public class EncryptAdaptor extends Adaptor {
       } catch ( KeyException e ) {
 	  throw new RuntimeException("KeyException in cipher initialization");
       }
-   }
-
-   public void handleFlow() {
-      if (Debug.on) {
-         Debug.print(Debug.ADAPTOR, Debug.INFO, "[Encryptor] (");
-      }
-
-      initCipher();
-
-      if (Debug.on) {
-         Debug.print(Debug.ADAPTOR, Debug.INFO, "[Encryptor] Got my key");
-      }
-
-      window.insertPointer(pointer);
 
       if ( Debug.on && (Debug.getLevel(Debug.ADAPTOR) > Debug.MOREINFO )) {
 	 Debug.println("[Encryptor] Cipher Properties of this Encryptor:");
@@ -89,6 +79,15 @@ public class EncryptAdaptor extends Adaptor {
 	 Debug.println("[Encryptor]       Provider :" + cipher.getProvider());
 	 Debug.println("[Encryptor]       Blocksize:" + cipher.blockSize());
       }
+
+   }
+
+   public void handleFlow() {
+      if (Debug.on) {
+         Debug.print(Debug.ADAPTOR, Debug.INFO, "[Encryptor] (");
+      }
+
+      window.insertPointer(pointer);
 
       while (true) {
          try {
@@ -170,6 +169,10 @@ public class EncryptAdaptor extends Adaptor {
       if (Debug.on && (Debug.getLevel(Debug.ADAPTOR) > Debug.DETAIL)) {
 	  Debug.print("[Encryptor] before encryption: ["+len+"|");
 	  Debug.println(Debug.printableString(in , 0, len-1)+"]");
+      }
+
+      if (cipher == null) {
+         initCipher();
       }
 
       out = cipher.crypt(in);
