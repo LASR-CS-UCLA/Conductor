@@ -20,7 +20,7 @@ import FMG.Conductor.planning.Path;
  * In particular, there will be one per port number being intercepted.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.21 $
+ * @version $Revision: 1.22 $
  *
  * @see FMG.IPcept.ServerSocketControl
  * @see FMG.Conductor.dataflow.IOManager
@@ -107,9 +107,6 @@ public class Interceptor extends Thread {
 
             Session session = sessionTable.createUniqueSession();
 
-            /* setup endpoint */
-            IOManager.createRawClient(s, session);
-
             NodeID sourceAddr = new NodeID(SocketControl.getPeerAddress(s));
             if (sourceAddr.isLoopback()) {
                sourceAddr = localhost;
@@ -120,7 +117,7 @@ public class Interceptor extends Thread {
 
             /* setup path and start planning */
             Path p = new Path(session, sourceAddr, sourcePort, 
-                                       destAddr, destPort);
+                                       destAddr, destPort, s);
             p.triggerPlanning();
          } catch (IOException e) {
             System.err.println("interceptor accept failed: " + e);

@@ -28,7 +28,7 @@ import FMG.Conductor.dataflow.SessionTable;
  * <i>AcceptorPort</i> property in the Conductor properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.15 $
+ * @version $Revision: 1.16 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PathRequest
@@ -125,7 +125,7 @@ public class PathAcceptor extends Thread {
             session = sessionTable.getSession(pr.connID);
             if (session.getPath() == null) {
                new Path(session, pr.sourceAddr, pr.sourcePort, 
-                                 pr.targetAddr, pr.targetPort);
+                                 pr.targetAddr, pr.targetPort, null);
             }
 
             // session.path will be filled in during path construction

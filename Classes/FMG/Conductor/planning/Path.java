@@ -13,6 +13,7 @@ import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.messages.SwitchPlan;
 import FMG.Conductor.monitor.EnvMonitor;
 import FMG.Conductor.security.SecurityCoordinator;
+import FMG.Conductor.dataflow.comm.FastPathIO;
 
 
 /**
@@ -107,7 +108,7 @@ import FMG.Conductor.security.SecurityCoordinator;
  * TODO: when a path dies, cancel outstanding timer events.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.45 $
+ * @version $Revision: 1.46 $
  */
 
 public class Path extends Job implements Timeable {
@@ -235,12 +236,15 @@ public class Path extends Job implements Timeable {
     * node, the server endpoint of the datapath is started up.
     * @param session The object holding the parts of this session.
     * @param sourceAddr The address of the client node.
-    * @param sourcePort the port number used at the client endpoint.
+    * @param sourcePort The port number used at the client endpoint.
     * @param targetAddr The address of the server node.
-    * @param targetPort the port number used at the server endpoint.
+    * @param targetPort The port number used at the server endpoint.
+    * @param rawSocket The raw client socket from which this connection came 
+    *                  (null if this isn't the client node).
     */
    public Path(Session session, NodeID sourceAddr, int sourcePort, 
-                                NodeID targetAddr, int targetPort) {
+                                NodeID targetAddr, int targetPort,
+                                Socket rawSocket) {
       if (Debug.on) {
          Debug.println(Debug.PATH_OPEN_CLOSE, "Creating path from " + 
                             sourceAddr + "/" + sourcePort + 
@@ -257,12 +261,20 @@ public class Path extends Job implements Timeable {
 
       connID = session.getConnID();
 
-      isRootNode = sourceAddr.isLocalNode();
+      isRootNode = (rawSocket != null);
+      isPlannerNode = (targetAddr.isLocalNode() || 
+                       (isEdgeNode && 
+                        ! conductorNet.isInList(targetAddr.getBytes())));
 
-      if (targetAddr.isLocalNode() || 
-          (isEdgeNode && ! conductorNet.isInList(targetAddr.getBytes()))) {
-         // i'm the planner
-         isPlannerNode = true;
+      if (isPlannerNode && isRootNode) {
+         // Conductor should get out of the way
+         FastPathIO.createDatapath(rawSocket, 
+                                   sourceAddr.getAddress(), sourcePort, 
+                                   targetAddr.getAddress(), targetPort);
+         // Don't do any more startup
+         return;
+
+      } else if (isPlannerNode) {
          planner = Planner.createPlanner(connID, sourceAddr, sourcePort, 
                                                  targetAddr, targetPort);
 
@@ -271,6 +283,9 @@ public class Path extends Job implements Timeable {
                                    targetAddr.getAddress(), targetPort, 
                                    session);
          serverManager = session.getIOManager(Direction.up);
+
+      } else if (isRootNode) {
+         IOManager.createRawClient(rawSocket, session);
       }
 
       securityCoordinator = new SecurityCoordinator(session,
@@ -495,6 +510,11 @@ public class Path extends Job implements Timeable {
     * @return No return value.
     */
    public void triggerPlanning() {
+      // if I'm both root an planner, don't plan
+      if (isRootNode && isPlannerNode) {
+         return;
+      }
+
       handleMessage(TriggerPlanning.getNewMessage(connID));
    }
 

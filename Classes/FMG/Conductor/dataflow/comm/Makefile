@@ -1,4 +1,5 @@
 TARGETS = \
+          FastPathIO.class \
           RawDataInputStream.class \
           RawDataOutputStream.class \
           DataFlowInputStream.class \

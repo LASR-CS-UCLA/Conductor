@@ -38,9 +38,12 @@ import java.io.*;
  *       specialize once a call is made to establish function (ie, handle this
  *       raw socket, or handle this Conductor socket, or handle this 
  *       SwitchPlan message).
+ *
+ *        9/19/00: Now that we have a session object, do we need to create
+ *                 IO objects in pairs?
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.25 $
+ * @version $Revision: 1.26 $
  *
  * @see FMG.Conductor.dataflow.comm.Interceptor
  * @see FMG.Conductor.dataflow.comm.ConductorServer
