@@ -19,7 +19,7 @@ import FMG.Conductor.util.*;
  * The PlanPathInit object is fully recyclable.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  *
  * @see FMG.Conductor.comm.BasicMessageInputStream
  */
@@ -34,6 +34,12 @@ public class PlanPathInit extends PlanningMessage {
     * message). 
     */
    public NodeID nextNode = new NodeID();
+
+   /**
+    * The interface from which we received a PathRequest message that 
+    * triggered this response.
+    */
+   public NodeID yourInterface = new NodeID();
 
    /** The message id assigned to messages of this type */
    private static int messageID = -1;
@@ -80,9 +86,10 @@ public class PlanPathInit extends PlanningMessage {
     * @param addr The id of the node sending the message
     * @return A new (or recycled) and initialized PlanPathInit message.
     */
-   public static PlanPathInit getNewMessage(ConnID connID, NodeID addr) {
+   public static PlanPathInit getNewMessage(ConnID connID, NodeID addr, 
+                                            NodeID yourInterface) {
       PlanPathInit m = (PlanPathInit) recycler.getOne();
-      m.initMessage(connID, addr);
+      m.initMessage(connID, addr, yourInterface);
       return m;
    }
 
@@ -107,10 +114,12 @@ public class PlanPathInit extends PlanningMessage {
     * @param addr The id of the node sending the message
     * @return No return value.
     */
-   protected void initMessage(ConnID connID, NodeID addr) {
+   protected void initMessage(ConnID connID, NodeID addr, 
+                              NodeID yourInterface) {
       initMessage(connID);
 
       nextNode.copy(addr);
+      yourInterface.copy(yourInterface);
    }
 
    /**
@@ -125,6 +134,7 @@ public class PlanPathInit extends PlanningMessage {
    public void receiveSelf(DataInputStream is) throws IOException {
       super.receiveSelf(is);
       nextNode.readSelf(is);
+      yourInterface.readSelf(is);
    }
 
    /**
@@ -139,6 +149,7 @@ public class PlanPathInit extends PlanningMessage {
    public void sendSelf(DataOutputStream os) throws IOException {
       super.sendSelf(os);
       nextNode.writeSelf(os);
+      yourInterface.writeSelf(os);
    }
 
    /** 

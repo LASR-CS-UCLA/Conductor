@@ -106,7 +106,7 @@ import FMG.Conductor.dataflow.comm.FastPathIO;
  * again.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.70 $
+ * @version $Revision: 1.71 $
  */
 
 public class Path extends Job implements Timeable {
@@ -122,6 +122,9 @@ public class Path extends Job implements Timeable {
    /** Minimum timeout to wait for a PlanPathInit (in millisec) */
    private static final long MIN_UDP_TIMEOUT = 
                    Conductor.getIntProperty("MinPlanPathInitTimeout", 500);
+
+   private static final boolean NAT_IN_USE = 
+                   Conductor.getBooleanProperty("NATinUse", true);
 
    /** The timer object used to implement a timeout */
    private static Timer timer = Timer.createTimer();
@@ -691,7 +694,8 @@ public class Path extends Job implements Timeable {
          outC = commMgr.getCommObj(prevNode, prevInterface);
 
          /* send init to that prev node */
-         PlanPathInit ppi = PlanPathInit.getNewMessage(connID, localhost);
+         PlanPathInit ppi = PlanPathInit.getNewMessage(connID, localhost, 
+                                                       prevInterface);
 
          if (sendC(ppi)) {
 
@@ -715,14 +719,19 @@ public class Path extends Job implements Timeable {
          /* record the identity of the next node */
          nextNode.copy(ppi.nextNode);
 
-         m.recycle();
-
          /* record the approriate comm object */
          outS = commMgr.lookupCommObj(nextNode);
          pathRequestOutstanding = false;
 
          /* record the interface we use to talk to the next node */
-         interfaceToNext.copy(outS.getLocalInterface());
+         if (NAT_IN_USE) {
+            // with NAT, only the downstream node can know our address
+            interfaceToNext.copy(ppi.yourInterface);
+         } else {
+            interfaceToNext.copy(outS.getLocalInterface());
+         }
+
+         m.recycle();
 
          // put pending messages back into the queue for processing
          try {

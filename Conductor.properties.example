@@ -30,6 +30,7 @@
 #MaxPlanPathInitTimeout=10000
 #MinPlanPathInitTimeout=500
 #CheckForPrematureClose=true
+#NATinUse=true
 
 #
 # Debugging properties
