@@ -19,7 +19,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.18 $      
+ * @version $Revision: 1.19 $      
  */
 public class MimeAttachmentSaver extends Pop3MimeFilter {
 
@@ -55,7 +55,7 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
       String contentType = header.getHeaderValue("Content-Type");
 
       // not interested in multipart content (take it appart first)
-      if ((contentType != null) &&
+      if ((contentType != null) && (contentType.length() >= 9) &&
           contentType.substring(0, 9).equalsIgnoreCase("multipart")) {
          super.handleMessagePart(header, endP);
          return;
