@@ -23,7 +23,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.42 $
+ * @version $Revision: 1.43 $
  */
 public class RawIO extends IO {
 
@@ -102,6 +102,12 @@ public class RawIO extends IO {
 
    /** Number of single-byte segments received.  Measurement use only! */
    int numSingleSegments = 0;
+
+   /** 
+    * Number of chunks of single-byte segments received.  Measurement 
+    * use only! 
+    */
+   int numSingleSegmentChunks = 0;
 
 
    /**
@@ -337,8 +343,8 @@ public class RawIO extends IO {
          if (Measure.on && ((Measure.mask & Measure.SEGMENTATION) != 0)) {
             Measure.println("Original stream length: " + 
                                                       originalStreamLen);
-            Measure.println("Number of one-byte segments: " + 
-                                                      numSingleSegments);
+            Measure.println("Number of one-byte segments: " + numSingleSegments
+                            + " (in " + numSingleSegmentChunks + " chunks)");
             Measure.println("Number of block segments: " + 
                                                       numBlockSegments);
             Measure.println("Total bytes received in block segments: " + 
@@ -480,6 +486,7 @@ public class RawIO extends IO {
                numBlockSegments++;
                totalBlockSegmentSize += bytesInCurrentSegment;
             } else {
+               numSingleSegmentChunks++;
                numSingleSegments += bytesInCurrentSegment;
             }
 
