@@ -22,7 +22,7 @@ $(NET_OBJS): $(PROJECT_DIR)/java_home
 $(EXT_OBJS): $(PROJECT_DIR)/java_home
 
 libcondutil.so: $(UTIL_OBJS)
-	cc -shared -Wl,-soname,libcondutil.so -o libcondutil.so $(UTIL_OBJS)
+	cc -lcrypt -lcrypto -shared -Wl,-soname,libcondutil.so -o libcondutil.so $(UTIL_OBJS)
 
 libcondnet.so: $(NET_OBJS)
 	cc -shared -Wl,-soname,libcondnet.so -o libcondnet.so $(NET_OBJS)
