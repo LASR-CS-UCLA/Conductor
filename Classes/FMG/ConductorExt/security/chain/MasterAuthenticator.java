@@ -37,7 +37,7 @@ import FMG.Conductor.extensions.security.chain.messages.ChainAuthenticator;
  * maintained for later usage.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class MasterAuthenticator {
     
@@ -305,7 +305,7 @@ public class MasterAuthenticator {
         
         try { 
             // The address of the local certificate server
-            NodeID    localCS   = sbox.getCertServer();
+            NodeID    localCS   = ChainSecurityBox.getCertServer();
             // the public key of the local certificate server
             PublicKey localCSKey= sbox.getCertServerPublicKey();
             
