@@ -113,6 +113,13 @@ System.out.println("Using new response time estimate of " +
                window.contract(pointer);
 
                iac.store("Wakeup", new Object());
+
+               // wait for reader to finish reading
+               iac.waitFor("Sleep");
+               iac.remove("Sleep");
+               pointer.interfaceOff();
+               window.contract(pointer);
+
             } catch (AsyncEventException e) {
                if (window.inputClosed()) {
                   pointer.removeSelf();

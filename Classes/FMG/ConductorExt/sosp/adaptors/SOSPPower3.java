@@ -104,7 +104,6 @@ public class SOSPPower3 extends SOSPAdaptor {
                // send everything once we're sure it's time
                waitForTime(sendTime);
                window.contract(pointer);
-System.out.println("Contracted last line");
             } catch (AsyncEventException e) {
                if (window.inputClosed()) {
                   pointer.removeSelf();

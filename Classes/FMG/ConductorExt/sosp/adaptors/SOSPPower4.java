@@ -84,12 +84,14 @@ public class SOSPPower4 extends SOSPAdaptor {
 
                   skipBlock(pointer, size, (i<(numSamples-1)));
                }
-System.out.println("Getting last line");
+
 
                getNextLine(pointer);               /* get adjustment */
-System.out.println("Storing");
+
+// Got all the data, so put the interface to sleep
+               iac.store("Sleep", new Object());
+
                iac.store("Adjustment", new Integer(readInt(pointer)));
-System.out.println("Stored");
                /* delete the line */
                pointer.replaceBytes(outbuf, 0, 0, 0, 
                                     pointer.distanceTo((byte)'\n') + 1);
