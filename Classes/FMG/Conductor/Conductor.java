@@ -17,10 +17,6 @@ public class Conductor {
       (new Conductor()).go(args);
    }
 
-   static {
-      readPropertiesFile();
-   }
-
    public static int getIntProperty(String name, int defaultValue) {
       String value = props.getProperty(name);
       if (value == null) {
@@ -43,7 +39,7 @@ public class Conductor {
       try {
          File propFile = new File("Conductor.properties");
          FileInputStream fis = new FileInputStream(propFile);
-         props.load(fis);
+//         props.load(fis);
       } catch (IOException e) { }
    }
 
@@ -64,6 +60,8 @@ public class Conductor {
       int i = 0;
       int debugLevel = 0;
       boolean measure = false;
+
+      readPropertiesFile();
 
       /* look for options */
       while ((i < args.length) && args[i].startsWith("-")) {
