@@ -87,7 +87,7 @@ public class GifImageDecoder {
    */
    int trans_pixel = -1;
    
-  public GifImageDecoder(InputStream is) 
+  public GifImageDecoder(InputStream is,int bits) 
                          throws IOException, Exception {
 
     // Create a buffer
@@ -120,10 +120,18 @@ public class GifImageDecoder {
     int i, j;
     i = num_colors;
     j = i * 3;
+    int k = 0;
     while (i > 0) {
       int b = 0xFF & colormap[--j];
       int g = 0xFF & colormap[--j];
       int r = 0xFF & colormap[--j];
+      k = (int) ((r + b + g) / 3);
+      k = k & 0xff;
+      k /= ((int) Math.pow(2,bits));
+      k = k & 0xff;
+      k *= (256 / (int) (Math.pow(2,bits)));
+      k = k & 0xff;
+      r = g = b = k;
       pixelMap[--i] = (( r << 16) + ( g << 8) + b) + (0xff << 24);
 
     }
@@ -509,7 +517,7 @@ public class GifImageDecoder {
 	Graphics g;
 	GifImageDecoder gid;
 	try {
-	    gid = new GifImageDecoder(System.in);
+	    gid = new GifImageDecoder(System.in,4);
 
 	mainFrame = new JFrame();
 	mainFrame.setSize(gid.getImage().getWidth()+40,gid.getImage().getHeight()+40);
