@@ -26,7 +26,7 @@ installlocal:: $(TARGETS) $(PROJECT_DIR)/java_home
 	   sed 's%^INSTALL_DIR=$$%INSTALL_DIR=$(HOME_INSTALL_DIR)%' | \
 	   sed 's%^IPCEPT_PATH=.*$$%IPCEPT_PATH=$(IPCEPT_PATH)%' |    \
 	   sed 's%^IPCEPT_LIB=.*$$%IPCEPT_LIB=$(IPCEPT_LIB)%' |       \
-	   sed 's%^CRYPTIX_PATH=.*$$%CRYPTIX_PATH=$(CRYPTIX_PATH)%'   \
+	   sed 's%^CRYPTIX_PATH=.*$$%CRYPTIX_PATH=$(CRYPTIX_PATH)%' | \
 	   sed 's%^PERL=.*$$%PERL=$(PERL)%'   \
 	                         > $(HOME_INSTALL_DIR)/bin/Conductor
 	chmod 755 $(HOME_INSTALL_DIR)/bin/Conductor
