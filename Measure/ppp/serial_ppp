@@ -1,0 +1,19 @@
+#!/bin/sh
+
+if [ "$1" = "server" ]; then
+
+   exec /usr/sbin/pppd /dev/ttyS0 57600 mru 1500 crtscts \
+                       netmask 255.255.255.0 `hostname`: lock asyncmap 0 \
+                       debug local
+
+elif [ "$1" = "client" ]; then
+
+   exec /usr/sbin/pppd /dev/ttyS0 57600 mru 1500 -detach `hostname`: \
+                       ipcp-accept-remote lock asyncmap 0 \
+                       crtscts debug passive local
+
+else
+
+   echo "Usage: $0 <client | server>"
+
+fi
