@@ -9,7 +9,7 @@ import FMG.Conductor.dataflow.*;
  * content.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $      
+ * @version $Revision: 1.6 $      
  */
 
 public class HttpPrioritizer extends HttpResponseAdaptor {
@@ -25,9 +25,18 @@ public class HttpPrioritizer extends HttpResponseAdaptor {
    protected void handleContent(int contentLength, String contentType, 
                                                    String contentEncoding) 
                                                throws AsyncEventException {
-      writeHeaders();
-      priorityWriter.setPriority(-contentLength);
-      priorityWriter.writeData(contentLength);
+      // figure the length including headers
+      int totalLen = contentLength + 
+                       window.getPosition(header.getPostPointer());
+
+      // remove header pointers
+      firstLine.getPrePointer().removeSelf();
+      firstLine.getPostPointer().removeSelf();
+      header.removeSelf();
+
+      // write the data at the correct priority level
+      priorityWriter.setPriority(-totalLen);
+      priorityWriter.writeData(totalLen);
    }
 
    public void handleFlow() {
