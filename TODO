@@ -1,10 +1,13 @@
 RSN:
-	Write more adaptors.
+
+        An adaptor that is first (or last?) in the stream that goes away 
+	prematurely (on purpose) causes boundaries to be merged ... must
+	let the IO managers know about this so that the "datapath" command
+	will work (among other possible problems).
+
 	Shutdown objects should do more cleanup of the data stream and
 	  then self destruct. (will RawIO handle a shutdown after it has
 	  sent one?)
-	Allow adaptors to suggest the correct amount of buffering to 
-	  inter-adaptor gaps, adaptors, and the socket objects
 	Handle adaptors that throw RuntimeException
 
 	SwitchPlan should fail adaptors that need to go away.  Adaptors that
