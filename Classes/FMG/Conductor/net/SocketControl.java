@@ -33,6 +33,12 @@ public class SocketControl {
       shutdownSock(s, 1);
    }
 
+   public static Socket createUnproxiedSocket(InetAddress destAddr, 
+             int destPort) throws IOException {
+      return createUnproxiedSocket(destAddr, destPort, null, 0);
+   }
+
+
    protected static native void shutdownInputStream(FileInputStream is)
                                                     throws IOException;
    protected static native void shutdownOutputStream(FileOutputStream os)
