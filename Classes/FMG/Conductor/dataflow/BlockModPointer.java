@@ -28,7 +28,7 @@ import FMG.Conductor.util.Direction;
  * TODO: deal with segment numbering issues
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 
 public class BlockModPointer extends DataAccessPointer {
@@ -156,13 +156,13 @@ public class BlockModPointer extends DataAccessPointer {
     * @param distance The number of bytes to advance past.
     * @return No return value.
     */
-   public void advance(int distance) {
+   public int advance(int distance) {
       if (blockModMode) {
          // remember the boundary of what was already downstream
          StreamElem oldNext = next(Direction.down);
 
          // advance the requested distance
-         super.advance(distance);
+         int distMoved = super.advance(distance);
 
 // TODO: what if segment combination occurs?  oldNext will still be there
 
@@ -180,8 +180,9 @@ public class BlockModPointer extends DataAccessPointer {
                ((DataFragment) se).makeBlock();
             }
          }
+         return distMoved;
       } else {
-         super.advance(distance);
+         return super.advance(distance);
       }
    }
 

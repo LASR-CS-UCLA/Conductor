@@ -33,7 +33,7 @@ import FMG.Conductor.dataflow.messages.*;
  * that it falls on segment boundaries.  How transparent is this?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.24 $
+ * @version $Revision: 1.25 $
  */
 
 public class AdaptorWindow extends StreamAccessor {
@@ -300,10 +300,10 @@ public class AdaptorWindow extends StreamAccessor {
 
    /**
     * Contract out the entire contents of the window.
-    * @return No return value.
+    * @return The number of bytes contracted out.
     */
-   public void contract() {
-      contract(upstreamBoundary);
+   public int contract() {
+      return contract(upstreamBoundary);
    }
 
    /**
@@ -311,19 +311,20 @@ public class AdaptorWindow extends StreamAccessor {
     * operation, the pointer will be inside the window, adjacent to the 
     * donwstream boundary.
     * @param p The pointer that indicates where to contract to.
-    * @return No return value.
+    * @return The number of bytes contracted out.
     */
-   public void contract(Pointer p) {
-      downstreamBoundary.moveToPointer(p);
+   public int contract(Pointer p) {
+      return downstreamBoundary.moveToPointer(p);
    }
 
    /**
     * Contract the given number of bytes out of the window.
     * @param n The number of bytes to push out of the window.
-    * @return No return value.
+    * @return The number of bytes actually contracted (which could be les than 
+    *         <code>n</code>.
     */
-   public void contract(int n) {
-      downstreamBoundary.advance(n);
+   public int contract(int n) {
+      return downstreamBoundary.advance(n);
    }
 
    /**

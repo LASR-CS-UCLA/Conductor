@@ -32,7 +32,7 @@ import FMG.Conductor.util.IntP;
  * higher-level operations should be used.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $
+ * @version $Revision: 1.10 $
  */
 
 public class Boundary extends Pointer {
@@ -395,6 +395,11 @@ public class Boundary extends Pointer {
 
          }
       }
+   }
+
+   /* don't do this without making it safe */
+   public int advance() {
+      throw new RuntimeException("This operation is not implemented");
    }
 
 }

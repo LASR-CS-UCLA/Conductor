@@ -19,7 +19,7 @@ import FMG.Conductor.util.*;
  * The adaptor need not participate in segmentation at this level.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  *
  * @see FMG.Conductor.dataflow.AdaptorWindow#insertPointer
  */
@@ -31,7 +31,7 @@ public class DataAccessPointer extends Pointer {
     * Attempting to access a byte outside the window will result in a
     * runtime exception.
     * @param targetPos The relative position of the desired byte.
-    * @return The requested byte.
+    * @return True iff the byte was found and the pointer moved.
     */
    public byte getByte(int targetPos) {
       StreamElem se = next(Direction.up);
@@ -52,32 +52,35 @@ public class DataAccessPointer extends Pointer {
 
    /**
     * Move the pointer to the first occurrance of the given byte.
-    * If the byte is not in the stream, a runtime exception will occur.
+    * If the byte is not in the stream, the pointer will not move
+    * and false will be returned.
     * @param b The byte to move to.
-    * @return No return value.
+    * @return True iff the byte was found and the pointer moved.
     */
-   public void moveToByte(byte b) {
+   public boolean moveToByte(byte b) {
       int dist = distanceTo(b);
       if (dist == -1) {
-         throw new RuntimeException("Attempt to move to non-existent byte");
+         return false;
       } else {
          advance(dist);
+         return true;
       }
    }
 
    /**
     * Move the pointer to the character after the first occurrance of 
     * the given byte.
-    * If the byte is not in the stream, a runtime exception will occur.
+    * If the byte is not in the stream, the pointer will not move
+    * and false will be returned.
     * @param b The byte to move past.
-    * @return No return value.
+    * @return True iff the byte was found and the pointer moved.
     */
-   public void movePastByte(byte b) {
-      int dist = distanceTo(b);
-      if (dist == -1) {
-         throw new RuntimeException("Attempt to move to non-existent byte");
+   public boolean movePastByte(byte b) {
+      if (moveToByte(b)) {
+         advance(1);
+         return true;
       } else {
-         advance(dist+1);
+         return false;
       }
    }
 

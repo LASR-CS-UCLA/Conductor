@@ -8,7 +8,7 @@ import FMG.Conductor.util.Direction;
  * that data flow in an upstream manner.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $
+ * @version $Revision: 1.10 $
  */
 
 abstract class Pointer extends StreamElem {
@@ -23,29 +23,55 @@ abstract class Pointer extends StreamElem {
    }
 
    /**
-    * Advance the pointer upstream by a certain number of bytes.  It is
-    * assumed that the given number of bytes are present before the
-    * next boundary.
+    * Advance the pointer upstream by a certain number of bytes.  If the
+    * given number of bytes are not present, this call with advance the
+    * pointer to the edge of the window.
     * @param distance The number of bytes to move past.
-    * @return No return value.
+    * @return The distance actually traveled, which may be less than 
+    *         <code>distance</code>.
     */
-   public void advance(int distance) {
-      while (distance > 0) {
+   public int advance(int distance) {
+      int distToGo = distance;
+
+      while (distToGo > 0) {
          StreamElem se = next(Direction.up);
 
-         if (distance >= se.length()) {
+         if (se.isBoundary()) {
+            return (distance - distToGo);
+         }
 
-            distance -= se.length();
+         if (distToGo >= se.length()) {
+
+            distToGo -= se.length();
             super.swap(Direction.up);
          } else {
             // This must be a data fragment!!!
             DataFragment df = (DataFragment) se;
-            if (! df.migrateBytesTo(next(Direction.down), distance)) {
-               df.split(distance);
+            if (! df.migrateBytesTo(next(Direction.down), distToGo)) {
+               df.split(distToGo);
                super.swap(Direction.up);
             }
-            distance = 0;
+            distToGo = 0;
          }
       }
+
+      return distance;
+   }
+
+   /**
+    * Advance the pointer upstream to the edge of the window.
+    * @return The number of bytes passed.
+    */
+   public int advance() {
+      int dist = 0;
+
+      StreamElem se = next(Direction.up);
+      while (!se.isBoundary()) {
+         dist += se.length();
+         super.swap(Direction.up);
+         se = next(Direction.up);
+      }
+
+      return dist;
    }
 }

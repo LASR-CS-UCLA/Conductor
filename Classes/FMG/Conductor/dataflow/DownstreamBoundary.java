@@ -11,7 +11,7 @@ import FMG.Conductor.dataflow.messages.DataFragment;
  * to each.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $
+ * @version $Revision: 1.10 $
  *
  * @see FMG.Conductor.dataflow.UpstreamBoundary
  */
@@ -50,54 +50,60 @@ public class DownstreamBoundary extends Boundary {
 
    /**
     * Used during contract operations, this method moves the boundary
-    * past the given number of bytes of data.  It is assumed that at least
-    * this number of bytes are available before the next boundary.
-    * Any user-level stream elements encountered will be left in the window
-    * in the order they were encountered.
+    * past the given number of bytes of data.  If the window is smaller
+    * than the given number of bytes, the pointer will be advanced
+    * as far as possible.  Any user-level stream elements encountered will 
+    * be left in the window in the order they were encountered.
     * @param distance The number of bytes to pass.
-    * @return No return value.
+    * @return The number of bytes passe (which can be less than 
+    *         <code>distance</code>
     * @see FMG.Conductor.dataflow.AdaptorWindow#contract(int)
     */
-   public void advance(int distance) {
+   public int advance(int distance) {
       Object origLock = lock;
       synchronized(lock) {
          waitForQueueSpace();
 
          /* make sure the lock wasn't swapped on us while we waited */
          if (origLock != lock) {
-            advance(distance);
-            return;
+            return advance(distance);
          }
 
          int downCount = 0;
          StreamElem prevPos = this;
 
-         while (distance > 0) {
+         int distToGo = distance;
+
+         while (distToGo > 0) {
             StreamElem se = prevPos.next(Direction.up);
+
+            if (se.isBoundary()) {
+               break;
+            }
 
             if (se.isUserLevel()) {
                prevPos = se;     // skip this one to keep it in the window
-            } else if (distance >= se.length()) {
+            } else if (distToGo >= se.length()) {
 
-               distance -= se.length();
+               distToGo -= se.length();
                se.removeSelf();
                safeInsert(se, Direction.down);
                downCount += se.proceed();
             } else {
                // This must be a data fragment!!!
                DataFragment df = (DataFragment) se;
-               if (! df.migrateBytesTo(safeNext(Direction.down), distance)) {
-                  df.split(distance);
+               if (! df.migrateBytesTo(safeNext(Direction.down), distToGo)) {
+                  df.split(distToGo);
                   df.removeSelf();
                   safeInsert(df, Direction.down);
                   downCount += df.proceed();
                }
-               distance = 0;
+               distToGo = 0;
             }
          }
 
-
          adjustQueueSize(downCount);
+         return (distance - distToGo);
       }
    } 
 
@@ -108,10 +114,10 @@ public class DownstreamBoundary extends Boundary {
     * Any user-level stream elements encountered will be left in the window
     * in the order they were encountered.
     * @param p The pointer to move to.
-    * @return No return value.
+    * @return The number of bytes passed
     * @see FMG.Conductor.dataflow.AdaptorWindow#contract(FMG.Conductor.dataflow.Pointer)
     */
-   public void moveToPointer(Pointer p) {
+   public int moveToPointer(Pointer p) {
       Object origLock = lock;
       synchronized (lock) {
          int downCount = 0;
@@ -119,9 +125,10 @@ public class DownstreamBoundary extends Boundary {
          waitForQueueSpace();
 
          if (origLock != lock) {
-            moveToPointer(p);
-            return;
+            return moveToPointer(p);
          }
+
+         int distance = 0;
 
          StreamElem prevPos = this;
          for (StreamElem target=prevPos.next(Direction.up); target != p;
@@ -129,10 +136,14 @@ public class DownstreamBoundary extends Boundary {
             if (target.isUserLevel()) {
                prevPos = target;
             } else {
-               safeSwap(Direction.up);
+               distance += target.length();
+               target.removeSelf();
+               safeInsert(target, Direction.down);
                adjustQueueSize(target.proceed());
             }
          }
+
+         return distance;
       }
    }  
 
