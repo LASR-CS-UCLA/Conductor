@@ -1,0 +1,18 @@
+<html>
+<title>Writting a Conductor Planner</title>
+<body>
+<h1>Writing a Conductor Planner</h1>
+The <code>StaticPlanner</code> can be replaced with a custom planner.
+The custom planner should be a subclass of <code>Planner</code>.
+Your planner will probably also require additional planning information
+to be passed to the planner.  This information should be transmitted
+in the <var>info</var> class member, which is essentially a hash table.
+You can either use the <code>StaticMonitor</code> or create a subclass of 
+<code>EnvMonitor</code> to cause the required planning information to be 
+delivered to your planner.
+<p>
+You can cause Conductor to use your custom planner and custom environment
+monitor using the <code>Conductor.properties</code> file.  More information
+is available <a href=ConductorProperties.html>here</a>.
+</body>
+</html>

@@ -1,11 +1,15 @@
-Secure planning is enabled using the property UseSecurePlanning
-(see Conductor/Documentation/ConductorProperties).  When enabled,
-a configuration file determines the default security module and which
+<html>
+<title>Securing Planning in Conductor</title>
+<body>
+<h1>Securing Planning in Conductor</h1>
+Secure planning is enabled using the property <code>UseSecurePlanning</code>
+(see <a href=ConductorProperties.html>ConductorProperties.html</a>).  When 
+enabled, a configuration file determines the default security module and which
 security modules are acceptable to the user.
-
+<p>
 The name of the security configuration file is controlled by the
-SecurityConfig property.
-
+<code>SecurityConfig</code> property.
+<p>
 The security configuration file contains a list of the security models that
 are allowed on the local node, one per line.  The first line specifies
 the default model, which is used for all connections originating from
@@ -13,5 +17,7 @@ this node.  Other nodes along this path will also use this model if it is
 listed in their configuration file.  Each model specification consists
 of a class name that implements the model and an optional argument used
 when instantiating that class (separated by a space).
-
+<p>
 Configuration of each planning model is specific to that model.
+</body>
+</html>

@@ -1,0 +1,199 @@
+<html>
+<title>Conductor Properties</title>
+<body>
+Conductor is configured using the properties file.  By default the name of
+the properties file is Conductor.properties, which should be located in the
+main Conductor directory.  A different configuration file can be specified
+on the <a href=CommandLineOptions.html>command line</a>.
+<p>
+Properties are listed in the properties file one per line.  Each line
+contains an attributed and a value, separated by an equals sign.
+Blank lines are ignored.  Comments follow a pound symbol ('#')
+on any line.  A sample <code>Conductor.properties</code> file can be 
+found in <code>Conductor/Conductor.properties.example</code>.
+
+<p>
+
+Each property has a type: <var>boolean</var>, <var>int</var>, 
+<var>string</var>, or <var>filename</var>.  Properties of
+type <var>boolean</var> are considered <var>true</var> iff they have the 
+value <code>true</code>, <code>1</code>, or <code>yes</code> 
+(<var>false</var> otherwise).  Propreties of type <var>filename</var> can 
+contain the substring <code>${HOSTNAME}</code> which will be replaced by 
+the local hostname.  Values of type <var>int</var> can be specified in any 
+manner acceptable to <code>Integer.parseInt()</code>.
+<p>
+The following properties are used to configure which version of an
+extensible module to use:
+
+<p>
+<table width=90% align=center border>
+   <tr>
+      <th>Property Name</th>
+      <th>Type</th>
+      <th>Default Value</th>
+      <th>Description</th>
+   </tr>
+   <tr>
+      <td>PlannerClass</td>
+      <td>string</td>
+      <td>FMG.Conductor.planning.StaticPlanner</td>
+      <td>The class of the planner module to use.  Must be a subclass
+	  of <code>FMG.Conductor.planning.Planner</code>.
+   </tr>
+   <tr>
+      <td>MonitorClass</td>
+      <td>string</td>
+      <td>FMG.Conductor.monitor.DefaultMonitor</td>
+      <td>The class of the environment monitor to use.  Must be a sub-class of
+	  <code>FMG.Conductor.monitor.EnvMonitor</code>.</td>
+   </tr>
+
+   </tr>
+   <tr>
+      <td>InterfaceClass</td>
+      <td>string</td>
+      <td>FMG.Conductor.Interface</td>
+      <td>The class of the object that runs the interface.  Must be a sub-class
+	  of <code>FMG.Conductor.Interface</code>.
+      <td>
+   </tr>
+</table>
+<p>
+The following properties are used to configure Conductor's behavior:
+<p>
+
+<table width=90% align=center border>
+   <tr>
+      <th>Property Name</th>
+      <th>Type</th>
+      <th>Default Value</th>
+      <th>Description</th>
+   </tr>
+   <tr>
+      <td>AcceptorPort</td>
+      <td>int</td>
+      <td>4444</td>
+      <td>The UDP port number used for path finding.</td>
+   </tr>
+   <tr>
+      <td>PlanningPort</td>
+      <td>int</td>
+      <td>4445</td>
+      <td>The TCP port number used for planning path connections.</td>
+   </tr>
+   <tr>
+      <td>DataPort</td>
+      <td>int</td>
+      <td>4446</td>
+      <td>The TCP port number used for datapath connections.</td>
+   </tr>
+   <tr>
+      <td>DataQueuingLimit</td>
+      <td>int</td>
+      <td>Integer.MAX_VALUE</td>
+      <td>The number of data messages that are allowed to queue between
+          windows in the data path.</td>
+   </tr>
+   <tr>
+      <td>ThreadCacheLimit</td>
+      <td>int</td>
+      <td>Integer.MAX_VALUE</td>
+      <td>The maximum number of running threads that will be cached for
+          future use when they exit.  Once the max number of threads is
+          cached, subsequent exiting threads are allowed to die.</td>
+   </tr>
+   <tr>
+      <td>ReliabilityEnabled</td>
+      <td>boolean</td>
+      <td>true</td>
+      <td>Controls whether the reliability features are turned on.</td>
+   </tr>
+   <tr>
+      <td>UseSecurePlanning</td>
+      <td>boolean</td>
+      <td>false</td>
+      <td>Controls whether a security module will be used to protect
+          planning messages.</td>
+   </tr>
+   <tr>
+      <td>SecurityConfig</td>
+      <td>filename</td>
+      <td>./config/security.cfg</td>
+      <td>The name of the configuration file for secure planning.</td>
+   </tr>
+   <tr>
+      <td>MeasurementMask</td>
+      <td>int</td>
+      <td>0</td>
+      <td>Allows selected portions of measurement code to be enabled.
+          See <code>FMG.Conductor.util.Measure</code> for more details.  
+          This option has no effect unless measurement mode is enabled via 
+          the -m command line option.</td>
+   </tr>
+   <tr>
+      <td>SocketSendBufferLimit</td>
+      <td>int</td>
+      <td>(none)</td>
+      <td>Set the output buffering limit on inter-Conductor data stream
+          sockets by setting the <code>SO_SNDBUF</code> socket option.</td>
+   </tr>
+   <tr>
+      <td>ConductorNetFile</td>
+      <td>filename</td>
+      <td>./config/ConductorNet</td>
+      <td>Enabled by the -E option, this file specifies which nodes and
+          networks are part of the Conductor network, and which are not.</td>
+   </tr>
+   <tr>
+      <td>Debug.UseMessageLengthGuard</td>
+      <td>boolean</td>
+      <td>false</td>
+      <td>Turn on a safety feature that ensures that the same number of
+          bytes are read and written during the transmission of each
+          message.  This feature requries a one-byte-per-message overhead,
+          so it is normally turned off.</td>
+   </tr>
+</table>
+
+<p>
+The following properties are interpreted by Conductor modules:
+<p>
+
+<table width=90% align=center border>
+   <tr>
+      <th>Property Name</th>
+      <th>Type</th>
+      <th>Default Value</th>
+      <th>Description</th>
+   </tr>
+   <tr>
+      <td>StaticMonitor.ConfigFile</td>
+      <td>filename</td>
+      <td>./config/planning_info.cfg</td>
+      <td>The file from which planning information should be read from
+for this node.</td>
+   </tr>
+   <tr>
+      <td>BasicMonitor.MonitorPort</td>
+      <td>int</td>
+      <td>4447</td>
+      <td>The UDP port number used for probes.</td>
+   </tr>
+   <tr>
+      <td>BasicMonitor.ProbeFreq</td>
+      <td>int</td>
+      <td>20000</td>
+      <td>The frequency (in milliseconds) with which proves are sent.</td>
+   </tr>
+   <tr>
+      <td>BasicMonitor.SampleFreq</td>
+      <td>int</td>
+      <td>5000</td>
+      <td>The frequency (in milliseconds) with which throughput is updated.</td>
+   </tr>
+</table>
+<p>
+
+Properties for other modules can be found in the documentation for that
+modules.  In particular, see <a href=StaticPlanner.html>StaticPlanner.html</a>.

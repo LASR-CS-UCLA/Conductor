@@ -1,4 +1,9 @@
-1. Overview
+<html>
+<title>Configuring Conductor's Static Planner</title>
+<body>
+<h1>Configuring Conductor's Static Planner</h2>
+
+<h2>1. Overview</h2>
 
 The StaticPlanner is a simple example of a planner that is very useful
 for debugging and demonstration purposes.  The plan, in this case, is a
@@ -7,40 +12,55 @@ The plan configuration specifies which adaptors to put on each node,
 but the identities of specific nodes to put them on.  A plan is generated
 by matching the first node in the connection with the first node in the
 configuration, and so on.
+<p>
+<strong>Warning:</strong> Since the StaticPlanner is intended for
+debuggin and demo purposes, it is not very robust or forgiving, nor is
+it very user-friendly.  Use it at your own risk.
 
-Warning: Since the StaticPlanner is intended for debuggin and demo purposes,
-it is not very robust or forgiving, nor is it very user-friendly.  Use it
-at your own risk.
 
-
-2. Properties
+<h2>2. Properties</h2>
 
 The PlannerClass property is used to configure which planner Conductor
 will use.  Since the StaticPlanner is the default, this property should
 not be used when the StaticPlanner is desired.
-
+<p>
 Several Conductor properties can be used to customize the behavior of
 the StaticPlanner:
-
-	StaticPlanner.IncludeAllNodes
-		Type: boolean		Default value: false
-
-		Normally, the StaticPlanner does not include a node in
-		a plan if no adaptors are to be depoyed on that node.
-		If this property is set to "true", all nodes will be
-		included in the plan.
-
-	StaticPlanner.ConfigFile
-		Type: filename		Default value: ./adaptors.cfg
-
-		The default configuration file.   For more information,
-		see Section 3.4
-
-	StaticPlanner.ConfigFile.<N>		(where <N> is an int)
-		Type: filename		Default value: (none)
-
-		The configuration file to use for connections to port <N>.
-		For more information see Section 3.3.
+<p>
+<table width=90% align=center border>
+   <tr>
+      <th>Property Name</th>
+      <th>Type</th>
+      <th>Default Value</th>
+      <th>Description</th>
+   </tr>
+   <tr>
+      <td>StaticPlanner.IncludeAllNodes</td>
+      <td>boolean</td>
+      <td>false</td>
+      <td>Normally, the StaticPlanner does not include a node in
+          a plan if no adaptors are to be depoyed on that node.
+          If this property is set to "true", all nodes will be
+          included in the plan.</td>
+   </tr>
+   <tr>
+      <td>StaticPlanner.ConfigFile</td>
+      <td>filename</td>
+      <td>./adaptors.cfg</td>
+      <td>The default configuration file.   For more information,
+          see <a href=#SEC3_4>Section 3.4</a></td>
+   </tr>
+   <tr>
+      <td>StaticPlanner.ConfigFile.<var>&lt;N&gt;</var>	
+          <font size=-1>(where <var>&lt;N&gt;</var> is an int)</font></td>
+      <td>filename</td>
+      <td>(none)</td>
+      <td>The configuration file to use for connections to port 
+          <var>&lt;N&gt;</var>.  For more information see 
+          <a href=#SEC3_3>Section 3.3</a>.</td>
+   </tr>
+</table>
+<p>
 
 When Conductor is run from an NFS mounted directory, it may be useful
 to include ${HOSTNAME} in the names of specified configuration files.
@@ -49,27 +69,27 @@ For more information about Conductor properties, see
 Conductor/Documentation/ConductorProperties.
 
 
-3. Specifying a planning configuration
+<h2>3. Specifying a planning configuration</h2>
 
 The configuration used for planning can be specified in several ways.
 For each connection the StaticPlanner uses the first configuration it
 finds from the following sources (in the order given):
 
-3.1 Config file specified in planning info
+<h3>3.1 Config file specified in planning info</h3>
 
 The static planner will look for the attribute
-"UserPrefs.StaticPlanner.configFile" in the planning information it
-receives from the client node.  If present, the value for this attribute
-specifies the name of the file from which to read the configuration.
-This file is expected to be found on the planner node.
-
+<code>UserPrefs.StaticPlanner.configFile</code> in the planning 
+information it receives from the client node.  If present, the value for 
+this attribute specifies the name of the file from which to read the 
+configuration.  This file is expected to be found on the planner node.
+<p>
 The easiest way to cause this attribute to be set in the planning
 information is to use the StaticMonitor.
-
+<p>
 More information about the proper format for the configuration file can
-be found in Section 4.
+be found in <a href=SEC4>Section 4</a>.
 
-3.2 Config embeded in planning info
+<h3>3.2 Config embeded in planning info</h3>
 
 The planning configuration can be imbeded directly into the planning
 information obtained from the client node.  The adaptors to deploy on a
@@ -79,98 +99,112 @@ is required on a given node, adaptor names (fully qualified class names)
 should be separated by a space.  Adaptors will be deployed on the node
 in the order specified.  An empty value should be used when no adaptors
 are required.
-
+<p>
 For adaptors to deploy in the upstream direction, the attribute
-"UserPrefs.StaticPlanner.upConfig.<N>" is used, where <N> is replaced
-by the node number.  The first node (client) is number 0.  Similarly,
-for adaptors to deploy in the downstream direction, the attribute
-"UserPrefs.StaticPlanner.downConfig.<N>" is used.
-
+<code>UserPrefs.StaticPlanner.upConfig.<var>&lt;N&gt;</var></code>
+is used, where <var>&lt;N&gt;</var> is replaced by the node
+number.  The first node (client) is number 0.  Similarly, for
+adaptors to deploy in the downstream direction, the attribute
+<code>UserPrefs.StaticPlanner.downConfig.<var>&lt;N&gt;</var></code> is used.
+<p>
 For example, consider the following set of adaptors to be deployed on a
 4 node network.
 
+<pre>
 	  A      ->      B  C     ->               ->       D
 	Client -------- Node 1 --------- Node 2 --------- Server
 	         <-       E       <-      F  G     <-       H
+</pre>
 
 The following attribute/value pairs should be delivered in the client's
 planning information:
-
-	UserPrefs.StaticPlanner.upConfig.0=A
-	UserPrefs.StaticPlanner.upConfig.1=B C
-	UserPrefs.StaticPlanner.upConfig.2=
-	UserPrefs.StaticPlanner.upConfig.3=D
-
-	UserPrefs.StaticPlanner.downConfig.0=
-	UserPrefs.StaticPlanner.downConfig.1=E
-	UserPrefs.StaticPlanner.downConfig.2=G F
-	UserPrefs.StaticPlanner.downConfig.3=H
-
+<p>
+<ul type = none>
+   <li>UserPrefs.StaticPlanner.upConfig.0=A
+   <li>UserPrefs.StaticPlanner.upConfig.1=B C
+   <li>UserPrefs.StaticPlanner.upConfig.2=
+   <li>UserPrefs.StaticPlanner.upConfig.3=D
+   <li>
+   <li>UserPrefs.StaticPlanner.downConfig.0=
+   <li>UserPrefs.StaticPlanner.downConfig.1=E
+   <li>UserPrefs.StaticPlanner.downConfig.2=G F
+   <li>UserPrefs.StaticPlanner.downConfig.3=H
+</ul>
+<p>
 Note that if there are more configuration entries than actual nodes in
 the connection, the extra entries will be ignored.  If there are more
 nodes than entries an error will likely result.
-
+<p>
 The easiest way to cause these attributes to be set in the planning
 information is to use the StaticMonitor.
 
-3.3 Protocol-specific config file specified in conductor properties
+<h3><a name=SEC3_3>3.3 Protocol-specific config file specified in conductor properties</a></h3>
 
-The Conductor property "StaticPlanner.ConfigFile.<N>" can be used to
-specify a configuration file to use for particular protocols, where <N>
-is replaced by the destination port number used by that protocol (eg,
-80 for HTTP).
-
+The Conductor property
+<code>StaticPlanner.ConfigFile.<var>&lt;N&gt;</var></code> can be used
+to specify a configuration file to use for particular protocols, where
+<var>&lt;N&gt;</var> is replaced by the destination port number used by
+that protocol (eg, 80 for HTTP).
+<p>
 More information about the proper format for the configuration file can
-be found in Section 4.
+be found in <a href=#SEC4>Section 4</a>.
 
-3.4 Default config file
+<h3><a name=SEC3_4>3.4 Default config file</a></h3>
 
-The Conductor property "StaticPlanner.ConfigFile" can be used to specify
-a default configuration file to use when no other configuration has
-been specified.  The default value for this property is "./adaptors.cfg"
-
+The Conductor property <code>StaticPlanner.ConfigFile</code> can be
+used to specify a default configuration file to use when no other
+configuration has been specified.  The default value for this property
+is <code>./adaptors.cfg</code>
+<p>
 More information about the proper format for the configuration file can
-be found in Section 4.
+be found in <a href=#SEC4>Section 4</a>.
 
 
-4. The configuration file format
+<h3><a name=SEC4>4. The configuration file format</a></h3>
 
 As described above, the planning configuration for a given connection
 can be read from a file.  Each configuration file specifies the set of
 adaptors to run on each node in each direction.
-
+<p>
 Each configuration file consists of two sections.  Lines in the first
 section begin with a plus ('+') and indicate the adaptors to deply in
 the upstream direction.  Each line contains a space-delimeted list of
 fully-qualified adaptor class names.  Lines in the second section begin
-with a minus ('-') and indicate the adpators to deploy in the downstream
-direction.  The format is the same as the first section.  There MUST be
-the same number of lines in the first and second sections.
-
+with a minus ('-') and indicate the adpators to deploy in the
+downstream direction.  The format is the same as the first section.
+There <strong>MUST</strong> be the same number of lines in the first and
+second sections.
+<p>
 For example, consider the following set of adaptors to be deployed on a
 4 node network.
 
+<pre>
 	  A      ->      B  C     ->               ->       D
 	Client -------- Node 1 --------- Node 2 --------- Server
 	         <-       E       <-      F  G     <-       H
+</pre>
 
 The following configuration file could be used to generate the corresponding
 plan:
-
-	+ A
-	+ B C
-	+
-	+ D
-	-
-	- E
-	- G F
-	- H
-
+<p>
+<ul type=none>
+   <li><code>+ A</code>
+   <li><code>+ B C</code>
+   <li><code>+</code>
+   <li><code>+ D</code>
+   <li><code>-</code>
+   <li><code>- E</code>
+   <li><code>- G F</code>
+   <li><code>- H</code>
+</ul>
+<p>
 Notice that both the upstream and downstream sections of the file
 sequentially list nodes from client to server.  Within a given node,
 adaptors are listed in the direction of data flow (so, B is listed before
 C and G is listed before F).
-
+<p>
 Note that if there are more entries in the configuration than nodes,
 some adpators will not be deployed.  Also, if there are more nodes than
 entries in the configuration, an error will result.
+</body>
+</html>

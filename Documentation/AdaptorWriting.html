@@ -1,0 +1,223 @@
+<html>
+<title>Writing Adaptors for Conductor</title>
+<body>
+<h1>Writing Adaptors for Conductor</h1>
+<h2>1. Introduction</h2>
+
+Adaptors operate on one direction of data flow.  Each adaptors should be
+a subclass of Adaptor and should implement <code>handleFlow()</code>.  Each 
+adaptor has its own thread.  The <code>handleFlow()</code> method is called 
+at the start of the life of the thread.  When <code>handleFlow()</code> 
+returns, the adaptor will be removed from the data stream.  If the stream 
+has not closed when <code>handleFlow()</code> returns, data will continue 
+to flow unadapted.
+
+<h2>2. The Adaptor Window</h2>
+
+The part of the data stream that an adaptor has access to is called a
+<em>window</em>.  An instance variable <var>window</var> is inherited by
+all adaptors from the Adaptor base class, providing all window operations.
+A window has two pointers into the data stream, a head and a tail.
+Adaptors adjust their view on the data stream by moving their head
+and tail along the stream using the <code>window.expand()</code> and
+<code>window.contract()</code> operations.  The <code>expand()</code>
+operation adds more bytes to the window by moving the tail.  The
+<code>contract()</code> operation shrinks the window by moving the head
+(passing those bytes to the next window).  You can think of this as the
+adaptor window moving along the data stream (or the data stream moving
+past the window ... it's all relative).
+
+<pre>
+                 window      window
+                  tail        head
+                    |           |
+                    v           v
+====================+===========+========================>  data stream
+                   /             \
+                  |     window    |
+                  +---------------+
+                 <--             <--
+               expand()        contract()
+</pre>
+
+Several versions of <code>expand()</code> are provided.  With no arguments,
+expand will block until at least one byte is available and then expand
+as far as possible.  If an integer option is specified, the window is
+expanded by at least that number of bytes (perhap more).  If a byte
+argument is provided, the window will expand until the specified byte
+is added to the window.  Each of these forms returns the number of bytes
+added to the window.
+<p>
+Several versions of <code>contract()</code> are provided.  With no
+arguments, all data in the window is pushed out of the window.  When an
+integer argument is provided, that number of bytes are pushed off the
+head of the window.  If a <code>Pointer</code> is given as an argument,
+the window is contracted up to that pointer (see <a href=#SEC4>Section 4</a>).
+
+<h2>3. Events</h2>
+
+One or both of these methods can throw <code>AsyncEventException</code>.
+When this occurs, one of the following happened:  the downstream endpoint
+closed, the upstream endpoint closed, or <code>SwitchPlan</code> occurred.
+By calling <code>inputClosed()</code>, <code>outputClosed()</code>,
+and <code>switchPlanInWindow()</code>, it is possible to determine what
+event occurred.  When the input closes, no more data will be available
+for <code>expand()</code> operations.  Final data manipulation should be
+done, the window should be contracted, and the output should be closed
+using <code>closeOutput()</code>.  If the output closes, no more data can
+be output using <code>contract()</code>.  Normally, the adaptor should
+exit at this point.
+<p>
+The interface for handling replanning and failures is not yet complete.
+You may wish to assume that a <code>SwitchPlan</code> event will not occur.
+<p>
+The null adaptor 
+(<code>FMG.Conductor.extensions.adaptors.basic.NullAdaptor</code>)
+provides a nice framework for handling exceptions.
+
+<h2><a name=SEC4>4. Data Access</a></h2>
+
+Access to the window is possible using one or more
+<code>DataAccessPointer</code> objects.  The <code>DataAccessPointer</code>
+can be moved within the window and allows the adaptor to read and modify
+data relative to the position of the pointer.
+<p>
+Several window operations are provided to operate on pointers.
+
+<dl>
+   <dt><code>insertPointer(<var>Pointer</var>)</code></dt>
+   <dd>Insert a pointer at the head of the window.</dd>
+   <dt><code>contract(<var>Pointer</var>)</code></dt>
+   <dd>Contract the window up to the position of the pointer.</dd>
+   <dt><code>getPosition(<var>Pointer</var>)</code></dt>
+   <dd>Count the number of bytes from the head of the window to
+      the pointer. </dd>
+   <dt><code>countRemaining(<var>Pointer</var>)</code></dt>
+   <dd>Count the number of bytes from the pointer to the tail of
+       the window.</dd>
+</dl>
+
+A pointer can be moved within the window using the following pointer 
+operators:
+
+<dl>
+   <dt><code>moveToByte(<var>byte</var>)</code></dt>
+   <dd>Advance the pointer to immediately before the next instance 
+       of the given byte.</dd>
+   <dt><code>movePastByte(<var>byte</var>)</code></dt>
+   <dd>Advance the pointer to immediately after the next instance
+       of the given byte.</dd>
+   <dt><code>advance(<var>int</var>)</code></dt>
+   <dd>Advance the pointer past int bytes.</dd>
+</dl>
+
+Care should be taken to ensure that no attempt is made to advance beyond
+the tail of the window.
+<p>
+Access to the data stream is possible using the following pointer operators:
+
+<dl>
+   <dt><code>distanceTo(<var>byte</var>)</code>
+   <dd>Determine the distance to the next instance of the given byte.</dd>
+   <dt><code>getByte(<var>int</var>)</code></dt>
+   <dd>Get the byte at a position relative to the pointer.</dd>
+   <dt><code>getBytes(<var>byte[]</var>, <var>int</var>, <var>int</var>, 
+                       <var>int</var>)</code></dt>
+   <dd>Copy a chunk of bytes from the stream into the given byte 
+       array.</dd>
+</dl>
+
+Modifications to the data stream are possible using the following operators:
+
+<dl>
+   <dt><code>replaceByte(<var>int</var>, <var>byte</var>)</code></dt>
+   <dd>Replace a byte at the given position with the given new value.</dd>
+   <dt><code>replaceByte(<var>byte[]</var>, <var>int</var>, <var>int</var>, 
+                          <var>int</var>, <var>int</var>)</code></dt>
+   <dd>Replace a group of bytes at the given position with another 
+       group of bytes from the given array.</dd>
+</dl>
+
+Methods that modify the data stream automatically maintain proper
+segmentation.  If you replace a chunk of bytes, segments are combined as
+needed to put those bytes in the same segment.  It is up to the adaptor to
+operate on the data in semantically meaningful ways.  For instance, a stream
+cipher should replace each byte individually, leaving one-byte segments.
+An adaptor that adds <code>lowsrc</code> attributes to <code>img</code>
+tags in HTML should relace everything between "<" and ">" with one (or
+more) replace operation(s).
+<p>
+For operations that require multiple operations which form a single semantic
+operation or for operations that extend beyond the edge of the window, use
+the <code>BlockModPointer</code>.  The <code>BlockModPointer</code> adds
+the methods <code>blockmodStart()</code> and <code>blockModEnd()</code>.
+When in block modification mode, the pointer causes all segments operated
+on to become part of a single segment.  Also, all data passed as the
+<code>BlockModPointer</code> advances while in block modification mode
+will become part of that segment.
+
+<h2>5. Inter-adaptor Communication</h2>
+
+Adaptors can communicate with one another using the inter-adaptor
+communication facility.  Inter-adaptor communiation is localized to each
+node.  No inter-node communication facility is currently present, besides
+the data stream itself.  The <code>IAC</code> is actually two caches.
+One cache is for stream-specific data, the other is for node-global data.
+The window methods <code>getStreamIAC()</code> and <code>getNodeIAC()</code>
+are provided to obtain access to <code>IAC</code> objects.
+<p>
+Each IAC object provides the following operations:
+
+<dl>
+   <dt><code>lookup(<var>String</var>)</code></dt>
+   <dd>Get an object stored under a particular key.  If it's not
+       present, return null.</dd>
+   <dt><code>waitFor(<var>String</var>)</code></dt>
+   <dd>Get an object stored under a particular key.  If it's not
+       present, wait for it to be stored.</dd>
+   <dt><code>store(<var>String</var>, <var>Object</var>)</code></dt>
+   <dd>Store an object under a particular key.  If another object
+       exists with that key, overwrite it.</dd>
+   <dt><code>store(<var>String</var>, <var>Object</var>, 
+                   <var>boolean</var>)</code></dt>
+   <dd>Store an object under a particular key, with optional overwrite.</dd>
+   <dt><code>remove(<var>String</var>)</code></dt>
+   <dd>Remove an object stored under a particular key.</dd>
+</dl>
+
+<h2>6. Security Adaptors</h2>
+
+Conductor can provide a secure planning mechanism.  When secure planning
+is used, Conductor can also provide key distribution for encryption and
+decryption adaptors.
+<p>
+To allow key distribution, an adaptor must be prepared to generate a key
+for distribution by Conductor.  Security adaptors should implement two
+extra methods: <code>getKeyLabel()</code> and <code>generateKey()</code>. 
+When a pair of adaptors (say encryption and decryption) are used, only one 
+should implement these methods.
+<p>
+<code>getKeyLabel()</code> returns a <var>String</var> which provides a
+key label.  After selecting a set of adaptors for a stream, Conductor will
+query each adaptor for a key label.  Conductor will request generation
+of and distribute one key for each unique label.  So, a different key
+label should be used for each non-interopeable key.  For instance,
+if two adaptors encrypt using DES, they can have the same key label.
+However, an adaptor that encrypts using a differen algorithm should have
+a different label, since it would need a differen key.
+<p>
+Key generation is accomplished through a call to
+<code>generateKey()</code>, which returns a byte array.  Each generated
+key is security delivered to each node that requires a key with that
+key label.  The keys are delivered to adaptors using the IAC mechanism.
+Thus, each adaptor can obtain the key by calling
+
+<pre>
+	(byte[])getStreamIAC().waitFor(getKeyLabel())
+</pre>
+
+Click <a href="SecurePlanning.html">here</a> for more information on secure
+planning.
+
+</body>
+</html>

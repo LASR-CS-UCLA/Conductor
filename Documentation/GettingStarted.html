@@ -43,7 +43,7 @@ The firewall control utility is expected to be installed in either
 
 The Conductor source code lives in CVS.  To get the code, type
 <ul type=none>
-	<li><code>cvs checkout Conductor</code>
+	<li><kbd>cvs checkout Conductor</kbd>
 </ul>
 
 The rest of this document will assume that you performed this command
@@ -52,10 +52,10 @@ in your home directory, so you will now have the directory
 
 <h3>1.5  Setting up your environment</h3>
 
-To build Conductor using <code>BuildAll</code> or make, you should ensure 
-that <code>javac</code> is in your <code>PATH</code>.  To run Conductor, 
-ensure that java is in your <code>PATH</code>.  Typically, they live in 
-<code>/usr/local/java/bin</code>.
+To build Conductor using <code>BuildAll</code> or <code>make</code>, you 
+should ensure that <code>javac</code> is in your <code>PATH</code>.  To 
+run Conductor, ensure that java is in your <code>PATH</code>.  Typically, 
+they live in <code>/usr/local/java/bin</code>.
 
 <h2>2.  The file hierarchy</h2>
 
@@ -70,9 +70,9 @@ ensure that java is in your <code>PATH</code>.  Typically, they live in
    <th align=left valign=top><code>Conductor/Classes</code></th>
    <td width=10>
    <td> In this directory tree, you will find all of the Java source for
-	Conductor.  Running <code>make</code> in this directory will build 
+	Conductor.  Running <kbd>make</kbd> in this directory will build 
         <code>Conductor.class</code> and all dependencies.  Running
-        <code>make allclean</code> will remove all <code>*.class</code>
+        <kbd>make allclean</kbd> will remove all <code>*.class</code>
 	files.  Note that neither command will descend into the extensions
 	directory.
    </td>
@@ -82,7 +82,7 @@ ensure that java is in your <code>PATH</code>.  Typically, they live in
    <th align=left valign=top><code>Conductor/Classes/extensions</code></th>
    <td width=10>
    <td> This directory tree contains all of the extensions upon which the
-	main Conductor code does NOT depend.  Running <code>make</code> in 
+	main Conductor code does NOT depend.  Running <kbd>make</kbd> in 
         this directory will build all extensions.
    </td>
  </tr>
@@ -146,12 +146,12 @@ ensure that java is in your <code>PATH</code>.  Typically, they live in
 
 <h2>3.  Building Conductor</h2>
 
-The easiest way to build Conductor is to us the <code>BuildAll</code>
+The easiest way to build Conductor is to us the <kbd>BuildAll</kbd>
 script in the top level directory.  The <code>BuildAll</code> command 
 will clean all parts of Conductor and then build the java class files, 
 extensions, and libraries.
 <p>
-You can also build Conductor using <code>make</code> in the root directory 
+You can also build Conductor using <kbd>make</kbd> in the root directory 
 or any subdirectory (to build parts of Conductor).  However, the extensions 
 and security code will not automatically be build.  Use <code>make</code> 
 in <code>Conductor/Classes/extensions</code> and 
@@ -205,8 +205,8 @@ The client node must have the IPcept loadable kernel module loaded
 when you run conductor.  To load IPcept, do the following:
 
 <ul type=none>
-   <li><code>cd ~/IPcept</code>
-   <li><code>make start</code>
+   <li><kbd>cd ~/IPcept</kbd>
+   <li><kbd>make start</kbd>
 </ul>
 
 You will be prompted by sudo for a password.  Enter your normal password.
@@ -215,8 +215,8 @@ You only need to load IPcept once, each time you boot your system.
 If you want to unload IPcept, do the following
 
 <ul type=none>
-   <li><code>cd ~/IPcept</code>
-   <li><code>make stop</code>
+   <li><kbd>cd ~/IPcept</kbd>
+   <li><kbd>make stop</kbd>
 </ul>
 
 You may be asked for your password.  If the operation fails, make sure
@@ -242,7 +242,7 @@ There are several sample files checked into CVS.  For starters, use no
 adaptors by typing
 
 <ul type=none>
-   <li><code>ln -s adaptors.cfg.none adaptors.cfg</code>
+   <li><kbd>ln -s adaptors.cfg.none adaptors.cfg</kbd>
 </ul>
 
 More information about these configuration files can be found 
@@ -254,7 +254,7 @@ More information about these configuration files can be found
 Conductor is invoked as follows
 
 <ul type=none>
-   <li></code>Conductor [-v] [port]</code>
+   <li></kbd>Conductor [-v] [port]</kbd>
 </ul>
 
 If you run an installed copy of Conductor, the configuration
@@ -275,15 +275,17 @@ So, for example, if the client is <em>yeager</em> and the server is
 respective machines to capture telnet traffic.
 
 <table>
-   <tr><th align=left>on yeager:</th><td>sudo ./Conductor -vvv 23</td>
-   <tr><th align=left>on hinge:</th><td>Conductor -vvv</td>
+   <tr><th align=left>on yeager:</th>
+       <td><kbd>sudo ./Conductor -vvv 23</kbd></td>
+   <tr><th align=left>on hinge:</th>
+       <td><kbd>Conductor -vvv</kbd></td>
 </table>
 
 Once Conductor is running, simply run the application on the client
 (<em>yeager</em>):
 
 <ul type=none>
-   <li><code>telnet hinge</code>
+   <li><kbd>telnet hinge</kbd>
 </ul>
 
 <h3>5.5  Using with more than two machines</h3>
@@ -296,17 +298,21 @@ For example, if we want the machine york to sit between yeager and hinge
 in the above example, we would do the following on yeager as <em>root</em>:
 
 <ul type=none>
-   <li><code>route add hinge gw york metric 1</code>
+   <li><kbd>route add hinge gw york metric 1</kbd>
 </ul>
 
 Now we would do the following:
 
 <table>
-   <tr><th align=left>on yeager:</th><td>sudo ./Conductor -vvv 23</td>
-   <tr><th align=left>on york:</th><td>sudo ./Conductor -vvv</td>
-   <tr><th align=left>on hinge:</th><td>Conductor -vvv</td>
+   <tr><th align=left>on yeager:</th>
+       <td><kbd>sudo ./Conductor -vvv 23</kbd></td>
+   <tr><th align=left>on york:</th>
+       <td><kbd>sudo ./Conductor -vvv</kbd></td>
+   <tr><th align=left>on hinge:</th>
+       <td><kbd>Conductor -vvv</kbd></td>
 </table>
 
 Note that sudo is required on all nodes, but the server.  Also note that
 the port number is only required on the client.
 </body>
+</html>

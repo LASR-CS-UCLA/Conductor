@@ -1,0 +1,119 @@
+<html>
+<title>Conductor Command-line Options</title>
+<body>
+<h1>Conductor Command-line Options</h1>
+<h2>1. Usage</h2>
+
+Conductor's usage is as follows:
+
+<ul type=none>
+   <li><code>
+	Conductor [-v] [-m] [-E] [-?] [-L<var>&lt;local-address&gt;</var>] 
+                  [-P<var>&lt;filename&gt;</var>] 
+	          [-D<var>&lt;propanme&gt;</var>=<var>&lt;value&gt;</var> ...] 
+                  [<var>&lt;port&gt;</var> ...]</code>
+</ul>
+
+<h2>2. Interception ports</h2>
+
+One or more port numbers can be specified for interception by Conductor.
+Locally initiated connections that are destined for a matching remote
+port number will be intercepted by Conductor.  
+<p>
+Zero or more port numbers can be specified.  If any port numbers are
+specified, Conductor must be run as <em>root</em>.
+<p>
+Port numbers must occur last (after all options) on the command line.
+
+<h2>3. Conductor options</h2>
+
+<table width=90% align=center>
+   <tr>
+      <th align=left valign=top>-v</th>
+      <td>Increase Conductor's verbosity.  Multiple v's can be used
+          for increasing effect.</td>
+   </tr>
+
+   <tr>
+      <th align=left valign=top> -P<var>&lt;filename&gt;</var> </th>
+      <td> Specify a different properties file.  </td>
+   </tr>
+
+   <tr>
+      <th align=left valign=top>
+	-D<var>&lt;propname&gt;</var>=<var>&lt;value&gt;</var>
+      </th>
+      <td>Override the value of a property with the given value.
+          If a property name is given alone, the default value of
+          "true" is assigned to that property.</td>
+   </tr>
+
+   <tr>
+      <th align=left valign=top> -m </th>
+      <td> Enable measuremnt mode.  </td>
+   </tr>
+
+   <tr>
+      <th align=left valign=top> -L<var>&lt;address&gt;</var> </th>
+      <td>Set Conductor's notion of the local node address.
+          This option is useful when the node has multiple interfaces.
+          This option does not affect Conductor's notion of the local
+          host name.</td>
+   </tr>
+
+   <tr>
+      <th align=left valign=top> -E </th>
+      <td>This node is an edge node.  Consult a file to determine what
+          destinations are part of the Conductor net and which are not.
+          See more documentation in "EdgeNodes."</td>
+   </tr>
+
+   <tr>
+      <th align=left valign=top>-?</th>
+      <td>Obtain a usage message.</td>
+   </tr>
+</table>
+<p>
+<h2>4. Meta-options</h2>
+
+The following options control java invocation.
+
+To pass arguments to the java runtime, add an addition "-" to the begining
+of the option.  For example, to get verbose garbage collection messages,
+invoke
+<p>
+
+<ul type=none>
+    <li><code>Conductor --verbosegc -vvv</code>
+</ul>
+
+<p>
+The following options are also available:
+<p>
+
+<table width=90% align=center>
+   <tr>
+      <th align=left valign=top> -jdb </th>
+      <td> Run Conductor under JDB.  </td>
+   </tr>
+
+   <tr>
+      <th align=left valign=top> -nice </th>
+      <td> Run Conductor under maxiumum niceness.  </td>
+   </tr>
+
+   <tr>
+      <th align=left valign=top> -strace </th>
+      <td>Trace Conductor with strace.  Use this option with care as 
+          it is not compatible with native threads.  </td>
+   </tr>
+</table>
+
+
+<p>
+Care should be taken when combining -jdb, -nice, and/or -strace options.
+
+<h2>5. To root or not to root</h2>
+TODO: finish
+</body>
+</html>
