@@ -265,7 +265,7 @@ public class Exeplan1 {
 		AV1.addElement(A1);
 		if(ae.Adapter.Unary>1) { 
 		    Adaptation A2=new Adaptation(ae.Adapter);
-		    if(ae.Adapter.AdapterName.indexOf("Trigger_")>-1) {
+		    if(ae.Adapter.AdapterName.indexOf(A2.Part(4))>-1) {
 			s=new String(A2.Part(3));
 		    } else {
 			s=new String(A2.Part(2));
