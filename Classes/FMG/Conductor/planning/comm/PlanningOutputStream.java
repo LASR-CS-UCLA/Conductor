@@ -5,13 +5,14 @@ import java.io.OutputStream;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.messages.*;
+import FMG.Conductor.security.*;
 
 public class PlanningOutputStream extends BasicMessageOutputStream {
    protected static Class[] recognizedMessages = {
       PlanPathInitMessage.class,
-      PlanningInfo.class,
+      SecPlanningInfo.class,
       PlanningDone.class,
-      PlanDistro.class };
+      SecPlanDistro.class };
 
    private static Hashtable table = makeIDTable(recognizedMessages);
 
