@@ -3,7 +3,7 @@
 #include <unistd.h>
 #include <stdlib.h>
 
-#define BYTES_TO_PUMP 1024000*5
+#define BYTES_TO_PUMP 1024000*50
 
 #define READ_SIZE 10240
 
@@ -75,7 +75,7 @@ sleepTime = delay;
 //         printf("sleeping for %ld mics\n", sleepTime);
          usleep(sleepTime);
       } else {
-         printf("Warning, not sleeping\n");
+//         printf("Warning, not sleeping\n");
       }
    }
 
