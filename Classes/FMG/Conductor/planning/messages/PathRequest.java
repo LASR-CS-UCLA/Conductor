@@ -3,7 +3,7 @@ package FMG.Conductor.planning.messages;
 import java.io.*;
 import java.net.*;
 
-import FMG.Conductor.planning.*;
+import FMG.Conductor.comm.*;
 
 public class PathRequest extends PlanningMessage {
 
@@ -12,9 +12,9 @@ public class PathRequest extends PlanningMessage {
    public int targetPort;
    public InetAddress prevNode;
 
-   public PathRequest(PathID pathID, InetAddress source, InetAddress 
+   public PathRequest(ConnID connID, InetAddress source, InetAddress 
                       targetAddr, int targetPort,  InetAddress prevNode) {
-      super(pathID);
+      super(connID);
 
       this.targetAddr = targetAddr;
       this.targetPort = targetPort;

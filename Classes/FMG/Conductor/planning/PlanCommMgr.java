@@ -5,6 +5,7 @@ import java.net.Socket;
 import java.util.Hashtable;
 import java.io.IOException;
 
+import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.comm.*;
 
 public class PlanCommMgr {
@@ -42,13 +43,12 @@ System.out.println("Got a new connection from " + s.getInetAddress());
       return mq;
    }
 
-   public void seekPath(PathID pathID, InetAddress source, 
+   public void seekPath(ConnID connID, InetAddress source, 
                         InetAddress targetAddr, int targetPort) {
       try {
-         pathFinder.sendPathRequest(pathID, source, targetAddr, targetPort);
+         pathFinder.sendPathRequest(connID, source, targetAddr, targetPort);
       } catch (IOException e) {
-         System.err.println("Exception sending path request: " + e);
-         System.exit(1);
+         throw new RuntimeException("Exception sending path request: " + e);
       }
    }
 }

@@ -3,12 +3,12 @@ package FMG.Conductor.planning.messages;
 import java.io.*;
 import java.net.*;
 
-import FMG.Conductor.planning.*;
+import FMG.Conductor.comm.ConnID;
 
 public class PlanningDone extends PlanningMessage {
 
-   public PlanningDone(PathID pathID) {
-      super(pathID);
+   public PlanningDone(ConnID connID) {
+      super(connID);
    }
 
    public PlanningDone(DataInputStream is) throws IOException {

@@ -5,14 +5,14 @@ import java.net.*;
 import java.util.Vector;
 import java.util.Enumeration;
 
-import FMG.Conductor.planning.PathID;
+import FMG.Conductor.comm.ConnID;
 
 public class PlanDistro extends PlanningMessage {
 
    protected Vector nodes = new Vector();
 
-   public PlanDistro(PathID pathID) {
-      super(pathID);
+   public PlanDistro(ConnID connID) {
+      super(connID);
    }
 
    public PlanDistro(DataInputStream is) throws IOException {

@@ -3,14 +3,14 @@ package FMG.Conductor.planning.messages;
 import java.io.*;
 import java.net.*;
 
-import FMG.Conductor.planning.*;
+import FMG.Conductor.comm.ConnID;
 
 public class PlanPathInitMessage extends PlanningMessage {
 
    public InetAddress nextNode;
 
-   public PlanPathInitMessage(PathID pathID, InetAddress addr) {
-      super(pathID);
+   public PlanPathInitMessage(ConnID connID, InetAddress addr) {
+      super(connID);
 
       nextNode = addr;
    }

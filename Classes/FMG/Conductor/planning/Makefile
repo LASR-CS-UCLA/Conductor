@@ -1,8 +1,4 @@
-TARGETS = PathClosed.class \
-          PathID.class \
-          MessageQueue.class \
-          MessageSync.class \
-          PlanCommMgr.class \
+TARGETS = PlanCommMgr.class \
           Path.class \
 
 .SUFFIXES: .java .class

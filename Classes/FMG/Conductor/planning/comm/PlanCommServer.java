@@ -18,8 +18,7 @@ public class PlanCommServer extends Thread {
       try {
          s = new ServerSocket(PLAN_COMM_SERVER_PORT);
       } catch (IOException e) {
-         System.err.println("Could not bind to plan comm port: " + e);
-         System.exit(1);
+         throw new RuntimeException("Could not bind to plan comm port: " + e);
       }
    }
 

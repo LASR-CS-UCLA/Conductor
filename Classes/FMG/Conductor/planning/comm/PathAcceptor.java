@@ -19,15 +19,13 @@ public class PathAcceptor extends Thread {
       try {
          in = new DatagramSocket(ACCEPTOR_PORT);
       } catch (SocketException e) {
-         System.err.println("Couldn't create path finder socket " + e);
-         System.exit(1);
+         throw new RuntimeException("Couldn't create path finder socket " + e);
       }
 
       try {
          localAddress = InetAddress.getLocalHost();
       } catch (UnknownHostException e) {
-         System.err.println("Couldn't get local host info: " + e);
-         System.exit(1);
+         throw new RuntimeException("Couldn't get local host info: " + e);
       }
    }
 
@@ -54,9 +52,9 @@ public class PathAcceptor extends Thread {
             pr = getNextRequest();
             System.out.println("Got a request");
 
-            path = Path.findPath(pr.pathID);
+            path = Path.findPath(pr.connID);
             if (path == null) {
-               path = new Path(pr.pathID, pr.source, pr.targetAddr, 
+               path = new Path(pr.connID, pr.source, pr.targetAddr, 
                                pr.targetPort);
             }
 

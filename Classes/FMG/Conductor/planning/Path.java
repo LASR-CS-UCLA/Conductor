@@ -5,6 +5,7 @@ import java.net.*;
 import java.io.IOException;
 
 import FMG.Conductor.util.*;
+import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.comm.*;
 import FMG.Conductor.planning.messages.*;
 
@@ -17,7 +18,7 @@ public class Path implements Timeable {
    static PlanCommMgr commMgr;
    static InetAddress localhost;
 
-   PathID pathID;
+   ConnID connID;
    InetAddress source;
    InetAddress targetAddr;
    int targetPort;
@@ -37,23 +38,22 @@ public class Path implements Timeable {
       try {
          localhost = InetAddress.getLocalHost();
       } catch (UnknownHostException e) {
-         System.err.println("Couldn't get local host address: " + e);
-         System.exit(1);
+         throw new RuntimeException("Couldn't get local host address: " + e);
       }
    }
 
-   public Path(PathID pathID, InetAddress source, InetAddress targetAddr, 
+   public Path(ConnID connID, InetAddress source, InetAddress targetAddr, 
                                  int targetPort) {
       if (targetAddr.equals(localhost)) {
          // TODO: establish local connection here
          isPlannerNode = true;
       } else {
-         commMgr.seekPath(pathID, source, targetAddr, targetPort);
+         commMgr.seekPath(connID, source, targetAddr, targetPort);
          timer.signalAfter(UDP_TIMEOUT, this);
       }
 
       this.source = source;
-      this.pathID = pathID;
+      this.connID = connID;
       this.targetAddr = targetAddr;
       this.targetPort = targetPort;
 
@@ -65,36 +65,36 @@ public class Path implements Timeable {
    }
 
    private static synchronized void addPath(Path path) {
-      pathList.put(path.pathID, path);
+      pathList.put(path.connID, path);
    }
 
-   public static synchronized Path findPath(PathID pathID) {
-      return (Path) pathList.get(pathID);
+   public static synchronized Path findPath(ConnID connID) {
+      return (Path) pathList.get(connID);
    }
 
-   protected void sendC(PlanningMessage m) throws PathClosed {
+   protected void sendC(Message m) throws MessageFlowClosed {
       if (outCQ == null) {
-         throw new PathClosed("Attempted send with no connection");
+         throw new MessageFlowClosed("Attempted send with no connection");
       }
 
       try {
          outCQ.putMessage(m);
-      } catch (PathClosed e) {
+      } catch (MessageFlowClosed e) {
          outCQ = null;
          throw e;
       }
    }
 
-   protected void sendS(PlanningMessage m) throws PathClosed {
+   protected void sendS(Message m) throws MessageFlowClosed {
       if (outSQ == null) {
-         throw new PathClosed("Attempted send with no connection");
+         throw new MessageFlowClosed("Attempted send with no connection");
       }
 
       try {
          outSQ.putMessage(m);
-      } catch (PathClosed e) {
+      } catch (MessageFlowClosed e) {
          outSQ = null;
-         commMgr.seekPath(pathID, source, targetAddr, targetPort);
+         commMgr.seekPath(connID, source, targetAddr, targetPort);
          timer.signalAfter(UDP_TIMEOUT, this);
          throw e;
       }
@@ -105,11 +105,11 @@ public class Path implements Timeable {
           return;
        }
 
-       commMgr.seekPath(pathID, source, targetAddr, targetPort);
+       commMgr.seekPath(connID, source, targetAddr, targetPort);
        timer.signalAfter(UDP_TIMEOUT, this);
    }
 
-   public synchronized void handleMessage(PlanningMessage m) {
+   public synchronized void handleMessage(Message m) {
 /*
  * TODO: should we instead just send a messag to the message object which
  * tells it to call the appropriate method call on this path?
@@ -121,9 +121,9 @@ System.out.println("Handling message type " + m.getClass().getName());
 System.out.println("Doing root startup");
          isRootNode = true;
          try {
-            sendS(new PlanningInfo(pathID, localhost));
-            sendS(new PlanningDone(pathID));
-         } catch (PathClosed e) {
+            sendS(new PlanningInfo(connID, localhost));
+            sendS(new PlanningDone(connID));
+         } catch (MessageFlowClosed e) {
             pendingFromC.enqueue(m);
          }
       } else if (m instanceof PathRequest) {
@@ -136,13 +136,13 @@ System.out.println("Doing root startup");
 
          /* send init to that prev node */
          try {
-            sendC(new PlanPathInitMessage(pathID, localhost));
+            sendC(new PlanPathInitMessage(connID, localhost));
 
             // handle pending messages
             while (!pendingFromS.isEmpty()) {
                handleMessage(pendingFromS.dequeue());
             }
-         } catch (PathClosed e) {}
+         } catch (MessageFlowClosed e) {}
 
       } else if (m instanceof PlanPathInitMessage) {
          System.out.println("Got connected");
@@ -160,13 +160,13 @@ System.out.println("Doing root startup");
       } else if (m instanceof PlanningInfo) {
          if (isPlannerNode) {
             if (plan == null) {
-               plan = new PlanDistro(pathID);
+               plan = new PlanDistro(connID);
             }
             plan.addNode(((PlanningInfo) m).node);
          } else {
             try {
                sendS(m);
-            } catch (PathClosed e) {
+            } catch (MessageFlowClosed e) {
                pendingFromC.enqueue(m);
             }
          }
@@ -179,10 +179,10 @@ System.out.println("Planner sending plan");
 
                // TODO: create and/or hook up data handler
             } else {
-               sendS(new PlanningInfo(pathID, localhost));
+               sendS(new PlanningInfo(connID, localhost));
                sendS(m);
             }
-         } catch (PathClosed e) {
+         } catch (MessageFlowClosed e) {
             pendingFromC.enqueue(m);
          }
       } else if (m instanceof PlanDistro) {
@@ -190,7 +190,7 @@ System.out.println("Got plan");
          if (! isRootNode) {
             try {
                sendC(m);
-            } catch (PathClosed e) {
+            } catch (MessageFlowClosed e) {
                pendingFromS.enqueue(m);
             }
          }

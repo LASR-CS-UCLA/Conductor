@@ -4,7 +4,7 @@ import java.io.*;
 import java.net.*;
 
 import FMG.Conductor.planning.messages.PathRequest;
-import FMG.Conductor.planning.PathID;
+import FMG.Conductor.comm.ConnID;
 
 public class PathFinder {
    DatagramSocket out;
@@ -15,16 +15,14 @@ public class PathFinder {
       try {
          localAddress = InetAddress.getLocalHost();
       } catch (UnknownHostException e) {
-         System.err.println("Couldn't get local host info: " + e);
-         System.exit(1);
+         throw new RuntimeException("Couldn't get local host info: " + e);
       }
 
       /* set up outgoing socket */
       try {
          out = new DatagramSocket();
       } catch (SocketException e) {
-          System.err.println("Could not set up socket: " + e);
-          System.exit(1);
+          throw new RuntimeException("Could not set up socket: " + e);
       }
    }
 
@@ -47,10 +45,10 @@ public class PathFinder {
                                 pr.targetAddr, PathAcceptor.ACCEPTOR_PORT);
    }
 
-   public synchronized void sendPathRequest(PathID pathID, InetAddress source, 
+   public synchronized void sendPathRequest(ConnID connID, InetAddress source, 
                                      InetAddress targetAddr, int targetPort) 
                                                throws IOException {
-      PathRequest pr = new PathRequest(pathID, source, 
+      PathRequest pr = new PathRequest(connID, source, 
                                        targetAddr, targetPort, localAddress);
       out.send(makePacket(pr));
    }
