@@ -11,7 +11,7 @@ import FMG.Conductor.util.*;
  * This CertificateList class handles a list of Certificates. 
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  *
  * @see Certificate
  */
@@ -109,6 +109,20 @@ public class CertificateList extends Recyclable {
         }
         
         return null;
+    }
+
+
+    public boolean containsCertServer(NodeID cs) {
+        Enumeration certs = list.elements();
+        
+        while (certs.hasMoreElements()) {
+            Certificate c = (Certificate) certs.nextElement();
+            if (c.getAuthority().equals(cs)) {
+                return true;
+            }
+        }
+
+	return false;
     }
     
     /**
