@@ -29,10 +29,10 @@ import FMG.Conductor.comm.ConnID;
  * should contain a fully qualified class name.  The default planner
  * class is StaticPlanner.  A new planner, of the
  * type specified, can be generated for a particular connection by
- * calling <code>getPlanner()</code>.
+ * calling <code>createPlanner()</code>.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $
+ * @version $Revision: 1.10 $
  *
  * @see FMG.Conductor.planning.StaticPlanner
  */
@@ -81,7 +81,7 @@ public abstract class Planner {
     * @param connID The id of the connection that needs a new planner.
     * @return A new planner object for this connection.
     */
-   public static Planner getPlanner(ConnID connID) {
+   public static Planner createPlanner(ConnID connID) {
       if (plannerConstructor == null) {
          return new StaticPlanner(connID);
       } else {

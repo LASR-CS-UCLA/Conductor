@@ -106,7 +106,7 @@ import FMG.Conductor.security.SecurityCoordinator;
  * TODO: when a path dies, cancel outstanding timer events.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.36 $
+ * @version $Revision: 1.37 $
  */
 
 public class Path extends Job implements Timeable {
@@ -241,7 +241,7 @@ public class Path extends Job implements Timeable {
       if (targetAddr.isLocalNode()) {
          // i'm the planner
          isPlannerNode = true;
-         planner = Planner.getPlanner(connID);
+         planner = Planner.createPlanner(connID);
 
          // connect to server
          IOManager.createRawServer(sourceAddr.getAddress(), sourcePort, 
