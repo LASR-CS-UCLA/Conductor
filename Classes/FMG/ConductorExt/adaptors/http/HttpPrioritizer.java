@@ -9,7 +9,7 @@ import FMG.Conductor.dataflow.*;
  * content.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $      
+ * @version $Revision: 1.7 $      
  */
 
 public class HttpPrioritizer extends HttpResponseAdaptor {
@@ -18,8 +18,6 @@ public class HttpPrioritizer extends HttpResponseAdaptor {
 
    public HttpPrioritizer(AdaptorWindow window) {
       super(window);
-      priorityWriter = new PriorityWriter(window, 0, 
-                                          5000, 1000000, getNodeIAC());
    }
 
    protected void handleContent(int contentLength, String contentType, 
@@ -40,6 +38,8 @@ public class HttpPrioritizer extends HttpResponseAdaptor {
    }
 
    public void handleFlow() {
+      priorityWriter = new PriorityWriter(window, 0, 
+                                          5000, 1000000, getNodeIAC());
       window.requestDownstreamBuffering(AdaptorWindow.MIN_BUFFERING);
       super.handleFlow();
    }
