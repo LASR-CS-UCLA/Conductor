@@ -30,12 +30,15 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.25 $
+ * @version $Revision: 1.26 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ServerSocket
  */
 public class ConductorIO extends IO {
+
+   /** The system environment monitor to which we report stream activity. */
+   protected static EnvMonitor envMonitor = null;
 
    /** The input stream used to read messages from the socket */
    protected BasicMessageInputStream is;
@@ -71,6 +74,21 @@ public class ConductorIO extends IO {
       startThreads();
    }
 
+   /** 
+    * Set the identity of our EnvMonitor object which we use to report
+    * stream activity.  This method can be called only once, for
+    * security reasons.  Subsequent calls will result in a runtime exception.
+    * @param envMonitor The new EnvMonitor object.
+    * @return No return value.
+    */
+   public static void setEnvMonitor(EnvMonitor newEnvMonitor) {
+      if (envMonitor == null) { 
+         envMonitor = newEnvMonitor;
+      } else {
+         throw new RuntimeException("This shouldn't happen");
+      }
+   }  
+
    /**
     * Tell each message type handled by this class to register itself
     * with the BasicMessageInputStream.  This method must be called before
@@ -99,11 +117,11 @@ public class ConductorIO extends IO {
          is = new DataFlowInputStream(s.getInputStream());
 
          if (os != null) {
-            EnvMonitor.getMonitor().unregisterOutputStream(os);
+            envMonitor.unregisterOutputStream(os);
          }
          os = new DataFlowOutputStream(s.getOutputStream());
          os.setAutoFlush(false);
-         EnvMonitor.getMonitor().registerOutputStream(nextNode, os);
+         envMonitor.registerOutputStream(nextNode, os);
       } catch (IOException e) {
          throw new RuntimeException(e.toString());
       }
@@ -185,8 +203,8 @@ public class ConductorIO extends IO {
          } catch (IOException e) {
             if (upstreamClosed && downstreamClosed) {
                // connection is done, forget the failure
-               EnvMonitor.getMonitor().unregisterOutputStream(os);
-               EnvMonitor.getMonitor().unregisterDatapath(connID, nextNode);
+               envMonitor.unregisterOutputStream(os);
+               envMonitor.unregisterDatapath(connID, nextNode);
 
                System.err.println("** ConductorIO(output): ending on " + 
                                   "close or error");
@@ -199,8 +217,8 @@ public class ConductorIO extends IO {
 
             System.err.println("ConductorIO(output): " + e);
             try {
-               EnvMonitor.getMonitor().unregisterOutputStream(os);
-               EnvMonitor.getMonitor().unregisterDatapath(connID, nextNode);
+               envMonitor.unregisterOutputStream(os);
+               envMonitor.unregisterDatapath(connID, nextNode);
                os.flush();
                s.close();
                s = null;
@@ -305,9 +323,8 @@ public class ConductorIO extends IO {
                                  ConductorServer.CONDUCTOR_PORT));
 
    /* TODO: should register actual link param desires (from plan) */
-            EnvMonitor.getMonitor().
-                         registerDatapath(sp.connID, nextNode, 
-                                          LinkParams.MAX_PARAMS);
+            envMonitor.registerDatapath(sp.connID, nextNode, 
+                                        LinkParams.MAX_PARAMS);
    
             /* do active startup */
             doActiveStartup(sp.connID, sp.direction());
@@ -316,7 +333,7 @@ public class ConductorIO extends IO {
             if (! nextNode.equals(newNextNode)) {
                /* nope! */
                Debug.println("Re-connecting data socket");
-               EnvMonitor.getMonitor().unregisterDatapath(sp.connID, nextNode);
+               envMonitor.unregisterDatapath(sp.connID, nextNode);
                try {
                   os.flush();
                   s.close();
@@ -327,15 +344,15 @@ public class ConductorIO extends IO {
                                     ConductorServer.CONDUCTOR_PORT));
 
 /* TODO: should register actual link param desires (from plan) */
-               EnvMonitor.getMonitor().registerDatapath(sp.connID, nextNode, 
-                                                        LinkParams.MAX_PARAMS);
+               envMonitor.registerDatapath(sp.connID, nextNode, 
+                                           LinkParams.MAX_PARAMS);
 
                /* do active startup */
                doActiveStartup(sp.connID, sp.direction());
             } else {
 /* TODO: should register actual link param desires (from plan) */
-               EnvMonitor.getMonitor().registerDatapath(sp.connID, nextNode, 
-                                                        LinkParams.MAX_PARAMS);
+               envMonitor.registerDatapath(sp.connID, nextNode, 
+                                           LinkParams.MAX_PARAMS);
             }
          }
       } catch (IOException e) {
@@ -391,8 +408,8 @@ public class ConductorIO extends IO {
       super.close(dir);
 
       /* unregister os with monitor */
-      EnvMonitor.getMonitor().unregisterOutputStream(os);
-      EnvMonitor.getMonitor().unregisterDatapath(connID, nextNode);
+      envMonitor.unregisterOutputStream(os);
+      envMonitor.unregisterDatapath(connID, nextNode);
    }
 
    /**

@@ -106,7 +106,7 @@ import FMG.Conductor.security.SecurityCoordinator;
  * TODO: when a path dies, cancel outstanding timer events.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.37 $
+ * @version $Revision: 1.38 $
  */
 
 public class Path extends Job implements Timeable {
@@ -116,22 +116,22 @@ public class Path extends Job implements Timeable {
     */
 
    /** Length of the timeout waiting for a PlanPathInit (in millisec) */
-   static final long UDP_TIMEOUT = 10000;
+   private static final long UDP_TIMEOUT = 10000;
 
    /** The list of all path objects, indexed by connection id */
-   static Hashtable pathList = new Hashtable();
+   private static Hashtable pathList = new Hashtable();
 
-   /** The timer object used to implement th timeout */
-   static Timer timer = Timer.createTimer();
+   /** The timer object used to implement a timeout */
+   private static Timer timer = Timer.createTimer();
 
    /** The commMgr used to communicate with the comm objects */
-   static PlanCommMgr commMgr;
+   protected static PlanCommMgr commMgr = null;
 
    /** A cached copy of the local host id */
-   static NodeID localhost = NodeID.getNewLocalID();
+   private static NodeID localhost = NodeID.getNewLocalID();
 
    /** The local enivronment monitor */
-   EnvMonitor envMonitor = EnvMonitor.getMonitor();
+   protected static EnvMonitor envMonitor = null;
 
 
    /*
@@ -139,75 +139,75 @@ public class Path extends Job implements Timeable {
     */
 
    /** The id of the connection this path is working for */
-   ConnID connID = new ConnID();
+   protected ConnID connID = new ConnID();
 
    /** The address of the client endpoint of the user-level connection */
-   NodeID sourceAddr = new NodeID();
+   protected NodeID sourceAddr = new NodeID();
 
    /** The port number of the client endpoint of the user-level connection */
-   int sourcePort;
+   protected int sourcePort;
 
    /** The address of the server endpoint of the user-level connection */
-   NodeID targetAddr = new NodeID();
+   protected NodeID targetAddr = new NodeID();
 
    /** The port number of the client endpoint of the user-level connection */
-   int targetPort;
+   protected int targetPort;
 
    /*
     * Communication mechanisms
     */
 
    /** The object to use to send along the path toward the client. */
-   PlanComm outC;
+   protected PlanComm outC;
 
    /** The object to use to send along the path toward the server. */
-   PlanComm outS;
+   protected PlanComm outS;
 
    /** New messages, yet to be processed. */
-   MessageSync incoming = new MessageSync();
+   private MessageSync incoming = new MessageSync();
 
    /** Messages which can't be processed until outC!=null */
-   MessageQueue pendingOutC = new MessageQueue(); 
+   private MessageQueue pendingOutC = new MessageQueue(); 
 
    /** Messages which can't be processed until outS!=null */
-   MessageQueue pendingOutS = new MessageQueue();
+   private MessageQueue pendingOutS = new MessageQueue();
 
    /** The security input and output filter for this path. */
-   SecurityCoordinator securityCoordinator;
+   private SecurityCoordinator securityCoordinator;
 
    /*
     * Structures for path operations
     */
 
    /** The planner object (on the planner node only) */
-   Planner planner;
+   private Planner planner;
 
    /** The last distributed plan. */
-   PlanDistro currentPlan;
+   private PlanDistro currentPlan;
 
    /** An object used to synchronize setting and getting the current plan.  */
-   Object planSync = new Object();
+   private Object planSync = new Object();
 
    /** 
     * An interface to the datapath assocaited with this planning path.  This
     * is used to tell the datapath to implement a new plan.
     */
-   IOManager serverManager;
+   private IOManager serverManager;
 
    /** The previous node along the path.  */
-   NodeID prevNode = new NodeID();
+   protected NodeID prevNode = new NodeID();
 
    /** The next node along the path.  */
-   NodeID nextNode = new NodeID();
+   protected NodeID nextNode = new NodeID();
 
    /** Is this the root node for the current planning operation? */
-   boolean isRootNode = false;
+   protected boolean isRootNode = false;
 
    /** Is this the planner node for the current planning operation? */
-   boolean isPlannerNode = false;
+   protected boolean isPlannerNode = false;
 
    /** Are we waiting for PlanPathInit? */
-   boolean pathRequestOutstanding = false;
+   private boolean pathRequestOutstanding = false;
 
    /**
     * Create a new Path object for a connection specified by the connection id
@@ -271,12 +271,33 @@ public class Path extends Job implements Timeable {
 
    /**
     * Set the identity of our PlanCommMgr object which we use to interface
-    * with the comm objects and talk to Path objects on other nodes.
+    * with the comm objects and talk to Path objects on other nodes.  This
+    * method can be called only once, for security reasons.  Subsequent
+    * calls will result in a runtime exception.
     * @param pcm The new PlanCommMgr object.
     * @return No return value.
     */
    public static void setPlanCommMgr(PlanCommMgr pcm) {
-      commMgr = pcm;
+      if (commMgr == null) {
+         commMgr = pcm;
+      } else {
+         throw new RuntimeException("This shouldn't happen");
+      }
+   }
+
+   /**
+    * Set the identity of our EnvMonitor object which we use to get
+    * planning information.  This method can be called only once, for 
+    * security reasons.  Subsequent calls will result in a runtime exception.
+    * @param envMonitor The new EnvMonitor object.
+    * @return No return value.
+    */
+   public static void setEnvMonitor(EnvMonitor newEnvMonitor) {
+      if (envMonitor == null) {
+         envMonitor = newEnvMonitor;
+      } else {
+         throw new RuntimeException("This shouldn't happen");
+      }
    }
 
    /**

@@ -19,46 +19,42 @@ import FMG.Conductor.planning.messages.PlanningInfo;
  * period.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  *
  * @see FMG.Conductor.monitor.DefaultMonitor
  */
 
 public abstract class EnvMonitor {
 
-   /** The current environment monitor */
-   private static EnvMonitor monitor;
-
    /**
-    * Determine and create the desired environment monitor.
-    * The default monitor class is DefaultMonitor.
+    * Determine the correct type of environment monitor and create one.
+    * The user can controll the type using the MonitorClass property.
+    * If none is psecified, the default monitor class is DefaultMonitor.
+    * @return A new environment monitor of the type requested by the user.
     */
-   static {
+   public static EnvMonitor createMonitor() {
+      /* 
+       * Normally this is only called once, so we're not too concerned
+       * with efficiency.
+       */
       String monitorName = Conductor.getProperty("MonitorClass");
 
       if (monitorName == null) {
          if (Debug.level > Debug.WARNING) {
             Debug.println("Using default environment monitor");
          }
-         monitor = new DefaultMonitor();
+         return new DefaultMonitor();
       } else {
          try {
             Class monitorClass = Class.forName(monitorName);
-            monitor = (EnvMonitor) monitorClass.newInstance();
+            return (EnvMonitor) monitorClass.newInstance();
          } catch (Exception e) {
             System.out.println("Failure loading environment monitor");
             e.printStackTrace();
             System.exit(1);
+            return null;  // to allow compilation
          }
       }
-   }
-
-   /**
-    * The accessor function ot the current environment monitor.
-    * @return The current environment monitor.
-    */
-   public static EnvMonitor getMonitor() {
-      return monitor;
    }
 
    /**

@@ -3,13 +3,14 @@ package FMG.Conductor;
 import java.io.*;
 import java.util.*;
 
-import FMG.Conductor.comm.*;
-import FMG.Conductor.planning.*;
-import FMG.Conductor.dataflow.comm.*;
 import FMG.Conductor.dataflow.IOManager;
 import FMG.Conductor.util.Debug;
 import FMG.Conductor.util.Measure;
 import FMG.Conductor.security.SecurityCoordinator;
+import FMG.Conductor.monitor.EnvMonitor;
+import FMG.Conductor.comm.*;
+import FMG.Conductor.planning.*;
+import FMG.Conductor.dataflow.comm.*;
 
 /**
  * The Conductor class is the main class for the Conductor system.
@@ -25,7 +26,7 @@ import FMG.Conductor.security.SecurityCoordinator;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.27 $
+ * @version $Revision: 1.28 $
  */
 
 public class Conductor {
@@ -291,6 +292,11 @@ public class Conductor {
       /* Get ready to handle planning paths */
       PlanCommMgr pcm = new PlanCommMgr();
       Path.setPlanCommMgr(pcm);
+
+      /* Get ready to monitor conditions */
+      EnvMonitor envMonitor = EnvMonitor.createMonitor();
+      ConductorIO.setEnvMonitor(envMonitor);
+      Path.setEnvMonitor(envMonitor);
 
       /* Start accepting streams from other Conductor nodes */
       ConductorServer.createAndStart();
