@@ -25,7 +25,7 @@ public class SOSPPower3 extends SOSPAdaptor {
    public SOSPPower3(AdaptorWindow window) {
       super(window);
       if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-         Debug.println("New SOSPCompress instantiated");
+         Debug.println("New SOSPPower3 instantiated");
       }
       if (Debug.level > Debug.ADAPTOR_DATA) {
          e = echochars[(instances++) % echochars.length];
@@ -98,11 +98,13 @@ public class SOSPPower3 extends SOSPAdaptor {
                pointer.insertBytes(diffBytes, 0, diffBytes.length);
                pointer.advance(diffBytes.length);
                diffBytes[0]=(byte)'\n';
+               pointer.insertBytes(diffBytes, 0, 1);
                pointer.advance(1);
 
                // send everything once we're sure it's time
                waitForTime(sendTime);
                window.contract(pointer);
+System.out.println("Contracted last line");
             } catch (AsyncEventException e) {
                if (window.inputClosed()) {
                   pointer.removeSelf();

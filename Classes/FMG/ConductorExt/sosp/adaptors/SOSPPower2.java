@@ -1,5 +1,7 @@
 package FMG.Conductor.dataflow.adaptors;
 
+import java.util.Date;
+
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
@@ -23,7 +25,7 @@ public class SOSPPower2 extends SOSPAdaptor {
    public SOSPPower2(AdaptorWindow window) {
       super(window);
       if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-         Debug.println("New SOSPCompress instantiated");
+         Debug.println("New SOSPPower2 instantiated");
       }
       if (Debug.level > Debug.ADAPTOR_DATA) {
          e = echochars[(instances++) % echochars.length];
@@ -63,7 +65,8 @@ public class SOSPPower2 extends SOSPAdaptor {
 
                getNextLine(pointer);               /* get sleep time */
                int sleepTime = readInt(pointer);
-               iac.store("SendTime", futureDate(sleepTime));
+               Date sendTime = futureDate(sleepTime);
+               iac.store("SendTime", sendTime);
                /* delete the line */
                pointer.replaceBytes(outbuf, 0, 0, 0, 
                                     pointer.distanceTo((byte)'\n') + 1);

@@ -29,6 +29,10 @@ public class InterfaceControl extends StreamElem implements Message {
    }
 
    public void sendSelf(DataOutputStream os) throws IOException {
+      throw new RuntimeException("This shouldn't happen");
+   }
+
+   public void doIt() {
       if (turnOn == true) {
          System.out.println("Turning interface on at: " + new Date());
       } else {

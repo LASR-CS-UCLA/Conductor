@@ -74,6 +74,12 @@ public class ConductorIO extends IO {
                         }
                      }
                   }
+                  // HACK for SOSP
+                  if (m instanceof InterfaceControl) {
+                     ((InterfaceControl) m).doIt();
+                     ((Recyclable) m).recycle();
+                     m = null;
+                  }
                   if (m != null) {
                      if (s!=null) {
                         os.writeMessage(m);

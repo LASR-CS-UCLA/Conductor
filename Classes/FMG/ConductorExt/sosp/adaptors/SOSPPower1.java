@@ -26,7 +26,7 @@ public class SOSPPower1 extends SOSPAdaptor {
    public SOSPPower1(AdaptorWindow window) {
       super(window);
       if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-         Debug.println("New SOSPCompress instantiated");
+         Debug.println("New SOSPPower1 instantiated");
       }
       if (Debug.level > Debug.ADAPTOR_DATA) {
          e = echochars[(instances++) % echochars.length];
@@ -52,9 +52,12 @@ public class SOSPPower1 extends SOSPAdaptor {
       Integer adjustment = (Integer) iac.lookup("Adjustment");
       iac.remove("Adjustment");
       if (adjustment != null) {
+System.out.println("Got adjustment value of " + adjustment);
          responseTimeEstimate += (adjustment.intValue() * 0.5);
       }
 
+System.out.println("Using new response time estimate of " + 
+                   responseTimeEstimate);
       return new Integer(responseTimeEstimate);
    }
 
@@ -109,7 +112,7 @@ public class SOSPPower1 extends SOSPAdaptor {
                pointer.interfaceOn();
                window.contract(pointer);
 
-               iac.store("Wakeup", null);
+               iac.store("Wakeup", new Object());
             } catch (AsyncEventException e) {
                if (window.inputClosed()) {
                   pointer.removeSelf();

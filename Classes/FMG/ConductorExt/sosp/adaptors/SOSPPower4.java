@@ -23,7 +23,7 @@ public class SOSPPower4 extends SOSPAdaptor {
    public SOSPPower4(AdaptorWindow window) {
       super(window);
       if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-         Debug.println("New SOSPCompress instantiated");
+         Debug.println("New SOSPPower4 instantiated");
       }
       if (Debug.level > Debug.ADAPTOR_DATA) {
          e = echochars[(instances++) % echochars.length];
@@ -32,7 +32,8 @@ public class SOSPPower4 extends SOSPAdaptor {
       iac = window.getStreamIAC();
    }
 
-   public void skipBlock(BlockModPointer pointer, int len)
+   public void skipBlock(BlockModPointer pointer, int len, 
+                         boolean contract)
                          throws InterruptedException, AsyncEventException {
       while (len > 0) {
          if (window.countRemaining(pointer) == 0) {
@@ -40,7 +41,9 @@ public class SOSPPower4 extends SOSPAdaptor {
          }
          int toGo = min(len, window.countRemaining(pointer));
          pointer.advance(toGo);
-         window.contract(pointer);
+         if (contract) {
+            window.contract(pointer);
+         }
          len -= toGo;
       }
    }
@@ -65,12 +68,6 @@ public class SOSPPower4 extends SOSPAdaptor {
                pointer.movePastByte((byte) '\n');
                window.contract(pointer);           /* push it out */
 
-               getNextLine(pointer);               /* get adjustment */
-               iac.store("Adjustment", new Integer(readInt(pointer)));
-               /* delete the line */
-               pointer.replaceBytes(outbuf, 0, 0, 0, 
-                                    pointer.distanceTo((byte)'\n') + 1);
-
                getNextLine(pointer);               /* get # of samples */
                int numSamples = readInt(pointer);
                pointer.movePastByte((byte) '\n');
@@ -85,8 +82,20 @@ public class SOSPPower4 extends SOSPAdaptor {
                   pointer.movePastByte((byte) '\n');
                   window.contract(pointer);         /* push them out */
 
-                  skipBlock(pointer, size);
+                  skipBlock(pointer, size, (i<(numSamples-1)));
                }
+System.out.println("Getting last line");
+
+               getNextLine(pointer);               /* get adjustment */
+System.out.println("Storing");
+               iac.store("Adjustment", new Integer(readInt(pointer)));
+System.out.println("Stored");
+               /* delete the line */
+               pointer.replaceBytes(outbuf, 0, 0, 0, 
+                                    pointer.distanceTo((byte)'\n') + 1);
+               /* push out last image */
+               window.contract(pointer);
+
             } catch (AsyncEventException e) {
                if (window.inputClosed()) {
                   pointer.removeSelf();
