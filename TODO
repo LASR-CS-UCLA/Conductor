@@ -10,13 +10,20 @@ RSN:
 	  sent one?)
 	Handle adaptors that throw RuntimeException
 
-	SwitchPlan should fail adaptors that need to go away.  Adaptors that
-	don't need to go away shouldn't see it.
-	Need a rollback mechanism.  Should be able to say ... rollback to.
-	  Adaptor can do it or fail.
-
 	clean up IOManager/IO code
 		- should probably have exactly 2 threads ... always
+
+	Implement Switching Plans
+		An adaptor receiving SwitchPlan may:
+		1. Fail
+		2. push out it's current window and forward the SwitchPlan
+		3. request retransmission begining at an appropriate point
+		   for option 2 to occur
+			- note that in order for this to work, the adaptor
+			  must segment in a way that prevents data from
+			  being delivered (and acknowleged)
+
+	Implement Recovery
 
 Performance
 
