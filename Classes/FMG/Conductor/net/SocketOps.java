@@ -7,6 +7,11 @@ import FMG.Conductor.util.Debug;
 
 public class SocketOps {
 
+   public static final int TOS_LOWDELAY = 0x10;
+   public static final int TOS_THROUGHPUT = 0x08;
+   public static final int TOS_RELIABILITY = 0x04;
+   public static final int TOS_LOWCOST = 0x02;
+
    /**
     * Load the native code.
     */
@@ -135,6 +140,18 @@ public class SocketOps {
       setPriority(fd, pri);
    }
 
+   public static void setTOS(Socket s, int tos) throws IOException {
+      int fd = getFD(s);
+
+      if (Debug.on) {
+         Debug.println(Debug.SOCKET, Debug.EXTRAINFO,
+                       "SocketOps: setting TOS on file desciptor " + 
+                       fd + " to " + tos);
+      }
+
+      setTOS(fd, tos);
+   }
+
    /**
     * Call <code>shutdown()</code> on a file descriptor.
     * @param fd The file descriptor to operate on.
@@ -165,6 +182,8 @@ public class SocketOps {
 
    protected static native void setPriority(int fd, int pri)
                                                          throws IOException;
+
+   protected static native void setTOS(int fd, int tos) throws IOException;
 
    /**
     * Obtain the file descriptor (in the C/Unix sense) from a given

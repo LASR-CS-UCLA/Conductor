@@ -32,7 +32,7 @@ import FMG.Conductor.dataflow.Session;
  * node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.26 $
+ * @version $Revision: 1.27 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PlanningMessage
@@ -58,6 +58,9 @@ public class PlanComm extends Job {
 
    private static final int PLAN_COMM_PRIORITY = 
                Conductor.getIntProperty("PlanCommPriority", -1);
+
+   private static final boolean PLAN_COMM_LOWDELAY = 
+               Conductor.getBooleanProperty("PlanCommLowDelay", false);
 
    /** The ID of the node on the remote end of this connection. */
    protected NodeID node = new NodeID();
@@ -119,6 +122,10 @@ public class PlanComm extends Job {
          SocketOps.setPriority(s, PLAN_COMM_PRIORITY);
       }
 
+      if (PLAN_COMM_LOWDELAY) {
+         SocketOps.setTOS(s, SocketOps.TOS_LOWDELAY);
+      }
+
       /* on active startup side, write local host id as first data */
       OutputStream rawOut = s.getOutputStream();
       localhost.writeSelf(rawOut);
@@ -160,6 +167,10 @@ public class PlanComm extends Job {
 
       if (PLAN_COMM_PRIORITY >= 0) {
          SocketOps.setPriority(s, PLAN_COMM_PRIORITY);
+      }
+
+      if (PLAN_COMM_LOWDELAY) {
+         SocketOps.setTOS(s, SocketOps.TOS_LOWDELAY);
       }
 
       /* on passive startup side, read local host id as first data */

@@ -1,4 +1,5 @@
 #include <netinet/in.h>
+#include <netinet/ip.h>
 #include <sys/socket.h>
 #include "FMG_Conductor_net_SocketOps.h"
 
@@ -61,6 +62,24 @@ JNIEXPORT void JNICALL Java_FMG_Conductor_net_SocketOps_setPriority
                                        &priority, sizeof(int))<0) {
       jclass excl = env->FindClass("java/io/IOException");
       env->ThrowNew(excl, "setsockopt(...SO_PRIORITY...) failed");
+      return;
+   }
+}
+
+/*
+ * Class:     FMG_Conductor_net_SocketOps
+ * Method:    setTOS
+ * Signature: (II)V
+ */
+JNIEXPORT void JNICALL Java_FMG_Conductor_net_SocketOps_setTOS
+  (JNIEnv *env, jclass thisClass, jint fd, jint typeOfService) {
+   int tos = typeOfService;  /* Make sure we get the operand type right */
+
+   tos = IPTOS_TOS(tos);
+
+   if (setsockopt((int) fd, SOL_IP, IP_TOS, &tos, sizeof(int))<0) {
+      jclass excl = env->FindClass("java/io/IOException");
+      env->ThrowNew(excl, "setsockopt(...SO_TOS...) failed");
       return;
    }
 }

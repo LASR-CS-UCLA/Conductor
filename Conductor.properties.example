@@ -26,6 +26,7 @@
 #HomeWorkingDir=conductor
 #PlanCommInactivityTimeout=3600
 #PlanCommPriority=6
+#PlanCommLowDelay=true
 
 #
 # Debugging properties
