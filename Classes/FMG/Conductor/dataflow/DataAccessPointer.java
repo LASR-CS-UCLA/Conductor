@@ -19,7 +19,7 @@ import FMG.Conductor.util.*;
  * The adaptor need not participate in segmentation at this level.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $
+ * @version $Revision: 1.10 $
  *
  * @see FMG.Conductor.dataflow.AdaptorWindow#insertPointer
  */
@@ -221,15 +221,15 @@ public class DataAccessPointer extends Pointer {
             DataFragment df = (DataFragment) se;
             int segLen = df.length();
 
-            if (segLen <= targetLen) {
+            if (segLen < targetLen) {
                /* not there yet */
                targetLen -= segLen;
             } else {
-               if (targetLen != 0) {
+               if (targetLen != segLen) {
                   /* split the segment if we didn't fall at the start of one */
                   last = df.split(targetLen);
                } else {
-                  last = df;
+                  last = df.next(Direction.up);
                }
                break;
             }
@@ -247,9 +247,16 @@ public class DataAccessPointer extends Pointer {
       se = first;
       while (se != last) {
          StreamElem nextElem = se.next(Direction.up);
-/* TODO: deal with non-data segments */
-         segmentID = ((DataFragment) se).segmentID();
-         atEOS = ((DataFragment) se).isEndOfSegment();
+         if (se instanceof DataFragment) {
+            DataFragment df = (DataFragment) se;
+            segmentID = df.segmentID();
+            atEOS = df.isEndOfSegment();
+         } else {
+// TODO: do we really want to removeSelf if it's not a DataFragment?
+            Debug.println(Debug.DATAFLOW, Debug.WARNING, 
+                          "WARNING: poorly supported case in " + 
+                          "DataAccessPointer.replaceBytes()");
+         }
          se.removeSelf();
          se.recycle();
          se = nextElem;
