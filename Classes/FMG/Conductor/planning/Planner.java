@@ -34,7 +34,7 @@ import FMG.Conductor.comm.*;
  * calling <code>createPlanner()</code>.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.13 $
+ * @version $Revision: 1.14 $
  *
  * @see FMG.Conductor.planning.StaticPlanner
  */
@@ -42,7 +42,7 @@ import FMG.Conductor.comm.*;
 public abstract class Planner {
 
    /** The id of the connection that this planner is planning for */
-   ConnID connID = new ConnID();
+   protected ConnID connID = new ConnID();
 
    /** The constructor to use when creating new planners */
    private static Constructor plannerConstructor;
