@@ -15,6 +15,14 @@ extern "C" {
 JNIEXPORT jint JNICALL Java_FMG_Conductor_util_ExternalInfo_doServiceLookup
   (JNIEnv *, jclass, jstring);
 
+/*
+ * Class:     FMG_Conductor_util_ExternalInfo
+ * Method:    getUserHomedir
+ * Signature: (Ljava/lang/String;)Ljava/lang/String;
+ */
+JNIEXPORT jstring JNICALL Java_FMG_Conductor_util_ExternalInfo_getUserHomedir
+  (JNIEnv *, jclass, jstring);
+
 #ifdef __cplusplus
 }
 #endif

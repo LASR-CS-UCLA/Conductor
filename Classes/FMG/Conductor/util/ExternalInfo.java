@@ -4,7 +4,7 @@ package FMG.Conductor.util;
  * Obtain system information or other information external to Conductor.
  *
  * @author Mark Yarvis (yarvis@fmg.c.sucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 public class ExternalInfo {
@@ -66,5 +66,13 @@ public class ExternalInfo {
     *         -1 if no such service exists.
     */
    private static native int doServiceLookup(String name);
+
+   /**
+    * Use the native library function getpwnam() to obtain a user's home 
+    * directory
+    * @param username The name of the desired user.
+    * @return The home directory of that user or NULL if the user is not known.
+    */
+   public static native String getUserHomedir(String username);
 
 }
