@@ -118,6 +118,7 @@ public class WebPrioritizer extends Adaptor implements PriorityWriter {
 
    public boolean doAWriteCycle() {
       int winSize = window.size();
+System.out.println(this + " doing a write");
 //System.out.println("Window size is " + winSize);
       if (winSize > WRITE_GRANULARITY) {
 //System.out.println("contracting " + WRITE_GRANULARITY + " bytes");

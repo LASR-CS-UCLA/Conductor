@@ -79,7 +79,7 @@ public class PriorityWriteSync {
 
          if (newJob != currentJob) {
             currentJob = newJob;
-//System.out.println("New current job is " + currentJob);
+System.out.println("New current job is " + currentJob);
             schedLock.notifyAll();
          }
       }
