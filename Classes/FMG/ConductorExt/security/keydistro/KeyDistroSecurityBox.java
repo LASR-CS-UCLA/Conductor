@@ -18,7 +18,7 @@ import FMG.Conductor.Conductor;
  * locally.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $      
+ * @version $Revision: 1.7 $      
  */
 public class KeyDistroSecurityBox extends SecurityBox {
 
@@ -42,6 +42,8 @@ public class KeyDistroSecurityBox extends SecurityBox {
    protected Vector keyMessagesToBeSent = new Vector();
 
    protected IAC iac;
+
+   private boolean alreadyMadeKeys = false;
 
    static {
       if ( Security.getProvider("cryptix.provider.Cryptix") == null ) {
@@ -152,7 +154,10 @@ public class KeyDistroSecurityBox extends SecurityBox {
              }
              km.recycle();
           } else {   // if it's nonlocal, cache it
-             keyMessagesToBeSent.addElement(km);
+             // try to send, but if we fail, store it for later
+             if (!coordinator.sendCToNet(km)) {
+                keyMessagesToBeSent.addElement(km);
+             }
           }
       } else {
          if (Debug.on) {
@@ -184,7 +189,9 @@ public class KeyDistroSecurityBox extends SecurityBox {
       // if it's a PlanDistro
       if (m instanceof PlanDistro) {
          // if I'm the planner
-         if (coordinator.isPlannerNode()) {
+         if (coordinator.isPlannerNode() && !alreadyMadeKeys) {
+            alreadyMadeKeys = true;
+
             // find out what keys are needed ...
             Enumeration sessionKeys = getRequiredSessionKeys((PlanDistro) m);
 
@@ -203,17 +210,21 @@ public class KeyDistroSecurityBox extends SecurityBox {
                      iac.store(keyLabel, key);
                   } else {
                      // create a signed and encrypted message
-                     keyMessagesToBeSent.addElement(
+                     KeyMessage km = 
                           KeyMessage.getNewMessage(m.connID, key, keyLabel, 
                                                    localNode, targetNode, 
                                                    privateKey,
-                                                   getPublicKey(targetNode)));
+                                                   getPublicKey(targetNode));
+                     // try to send, otherwise store it for later
+                     if (!coordinator.sendCToNet(km)) {
+                        keyMessagesToBeSent.addElement(km);
+                     }
                   }
                }
             }
          }
 
-         // send key messages (on failure, return false)
+         // send remaining key messages (on failure, return false)
          while (keyMessagesToBeSent.size() != 0) {
             if (Debug.on) {
                Debug.println(Debug.SECURITY, Debug.MOREINFO, 
@@ -236,7 +247,7 @@ public class KeyDistroSecurityBox extends SecurityBox {
       }
 
       if (coordinator.sendCToNet(m)) {
-         // success, empty key cache
+         alreadyMadeKeys = false;   // reset for next time
          return true;
       } else {
          return false;
