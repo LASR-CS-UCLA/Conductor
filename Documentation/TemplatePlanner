@@ -1,48 +1,247 @@
 1. Introduction
 
 The template planner allows dynamic planning based on a set of templates
-that describe possible solutions to network problems.  
+that provide candidate solutions to network problems.  The inputs to
+the template planner are a set of user preferences, node and network
+characteristics along the planning path, and a set of available templates.
+Each template describes a pattern of adaptor deployment and the resulting
+effect on the network, nodes, and data.
+
+A template specifies a generic set of nodes on which adaptors will be
+placed, the adaptors that will be deployed on each node, the resources
+that will be required on each node, the effect on the data, and the
+effect on network characteristics.
+
+A template can be applied to a network by matching the template node
+to real Conductor-enabled nodes in the network.  If there are more 
+Conductor-enabled nodes in the network than there are nodes in the
+template, there may be many ways to apply a given template.
+
+The best template, and the best applicaiton of that template to a given
+network, is determined by examining the characteristics of the network,
+available node resources, and the user's preferences.  The user is able to
+specify what effective network characteristics (on an end-to-end basis)
+are desired and what modifications to the data characteristics are most
+(or least) desired.
+
 
 2. Attributes
 
-names
-values
-assignments
-comparisons
-aggregated comparisons
-mods
+Node and link characteristics are specified in terms of attributes.
+Each attribute has a name and a value.  These attributes are specified
+in templates and in the planning information provided by nodes (which
+includes node resources, network characteristics, and user preferences).
+Conductor treats attribute names transparently, so the actual names don't
+matter.  However, Conductor matches attribute names in templates with
+those in the planning information, so they must be consistent.
+
+* Names: An attribute name consists of any number of upper- or lower-case 
+letters.  Other characters may also work, but their use is not supported.
+
+* Values: An attribute can take on a value in one of three types: boolean, 
+long, or double.  Type conversion is automatic, but it strongly suggested
+that typing be consistent between different specifications of the same
+attribute.  A numeric value may be followed by K, M, or G to indicate
+the corresponding magnitudes.
+
+* Assignments: An atribute value is specified in an assignment.  The format
+of an assignment is "name=value".  For instance to specify that the 
+bandwidth of a link is 10Mb, we might use the assignment "bw=10M"
+
+* Comparision: Requirements are specified with attribute comparisions,
+testing the value of a given attribute.  A comparison consists of an
+attribute name, a comparison operator, and a value.  The following
+comparison operators are currently valid (==, !=, >, >=, <, <=).
+Following from the above example, "bw>5M" would evaluate to true.
+
+* Aggregated Comparison: Some comparisons are made not with the
+characteristics of one link or one node, but with the characteristics
+of the entire network.  For instance, we may require that the minimum
+bandwidth of any link be greater than 5 Mb/s.  In this case, we need to
+include an aggregating operator with the comparison.  The aggregating
+operator is a string following the attribute name and separated by
+a period.  Valid aggregating operators are "ave", "sum", "min", "max."
+So, the above example would be coded as "bw.min>5M".
+
+* Modifiers: Templates indicate the way in which they modify the effective
+characteristics of the nework using attribute modifiers.  An attribute
+modifier consists of an atribute name, a modification operator, and
+a value.  Valid modification operators are "=", "+=", "-=", "*=", and "/=".
+So, if application of a template doubles the effective bandwidth on a
+link, it would specify "bw*=2".
 
 
 3. Templates
 
-File name:
-	TemplatePlanner.TemplateDir=./templates
+Each template is stored in an individual file.  The files are stored in
+a directory given by the Conductor property "TemplatePlanner.TemplateDir".
+The default template directory is "./config/templates".  The name of each
+template file should end in ".t".
 
-File format:
-	Protocol.i=range
-	DataMod.n=string
-	NumNodes=int
+Each template file consists of property/value pairs of the form
+"property=value", one per line.  Some properties require lists
+of values.  In this case, several properties are used in the form
+"property.<n>=value", Where <n> is replaced with sequential numbers
+starting at 0 (<i> is also used below).
 
-For each node n:
-	Node.n.UpAdaptor.i=classname
-	Node.n.DownAdaptor.i=classname
-	Node.n.Requirement.i=attribute comparison
+The following properties are used to describe the overall properties
+of a template:
 
-For each link n:
-	Link.n.Effect.i=attribute mod
+   Protocol.<i>=range
+   A list of protocols for which this template is useful.	Aprotocol
+   is  specified using the destination port number for a connection (ie,
+   the well known port number).  Each range can be a single number or
+   an inclusive range in the form "min-max".
+
+   DataMod.<i>=string
+   A list of ways in which the application of this template modifies
+   the data delivered to the application.  For instance, if an adaptor
+   turns color images into black-and-white, the value "ColorRemoval"
+   might be appropraite.  These strings can be arbitrary and are matched
+   to the user preferences below.
+
+   NumNodes=int
+   The number of nodes in this template.
+
+The following properties are specified for each node <n> (starting at 0):
+
+   Node.<n>.UpAdaptor.<i>=Class-Name
+   The list of adaptors that will deployed in the upstream direction
+   (from the client to the server) on node <n>.  They are listed in the
+   order in which data will pass through.  Each adaptor is specified
+   using it's fully-qualified class name.
+
+   Node.<n>.DownAdaptor.<i>=Class-Name
+   The list of adaptors that will deployed in the downstream direction
+   (from the server to the client) on node <n>.  They are listed in the
+   order in which data will pass through.  Each adaptor is specified
+   using it's fully-qualified class name.
+
+   Node.<n>.Requirement.<i>=Attribute-Comparison
+   The list of resource requirements for this node.  Typically, these will
+   be the minimum requirements for the adaptors that will be deployed
+   (perhaps cpu cycels and storage space).  The attribute name should
+   match one of the node resources specified by that node.
+
+The following properties are specified for each link <l> (starting at
+0), which is the link upstream (toward the server) from the node with
+the same number:
+
+   Link.<l>.Effect.<i>=Attribute-Modifier
+   The list of effects on this link by the application of this template.
+   Note that when template nodes do not correspond to adjacent physical
+   nodes, several links may be affected.  This modification is applied
+   to the matching link quality (specified below), and provides
+   the "effective characteristic" after the adaptation is applied.
+   For instance, data compression might double the "effective bandwidth"
+   of a link.
+
+The above properties make up the entire contents of a template file and
+may be specified in any order.  Except for "Protocol.<i>" and "NumNodes",
+properties (and lists of properties) can be omited when no value(s)
+are required.
 
 
-4. User Input
+4. Node Input
 
-in planning info from first node:
-	UserPrefs.DataMods.Preferred.i=string
-	UserPrefs.DataMods.Bad.i=string
-	UserPrefs.LinkRequirements.i=aggregated attribute comparison
+During the planning process, each node provides local information to the
+centralized planner.  This local planning information is provided by the
+"monitor" module in each Conductor node.  The StaticMonitor is one easy
+way to specify this information at each node.
 
 
-5. Node Input
+Each node should provide the following properties:
 
-in planning info from each node:
-	NextLinkProps.Quality.i=attribute
-if no next props for a link, then
-	PrevLinkProps.Quality.i=attribute
+   NodeProps.Resource.<i>=Attribute
+   A list of node resources available at this node.  Typically one would
+   specify attributed such as cpu cycles and storage space available.
+
+   NodeProps.Adaptor.<i>=Class-Name
+   A list of adaptors available on this node.  Each entry should be a
+   fully-qualified class name.
+
+   NextLinkProps.Quality.<i>=Attribute
+   A list of attributed describing the quality of the upstream (toward
+   the server) link.
+
+   PrevLinkProps.Quality.<i>=Attribute
+   A list of attributed describing the quality of the downstream (toward
+   the client) link.  NOTE: currently the previous link properties are
+   only used if no next link properties have been specified for the
+   adjacent node.
+
+The names of the attributes specified in the above properties should
+typically match with the names of the attributes specified in the
+templates and the user requirements.
+
+5. User Input
+
+The planning information provided by the client node should also provide
+the user's preferences specified in the following properties:
+
+   UserPrefs.DataMods.Preferred.<i>=string
+   A list of data modifications preferred by the user.  These
+   modifications should match those specified in the template.  The list
+   should be specified in order of the user's preference.
+
+   UserPrefs.DataMods.Bad.<i>=string
+   A list of data modifications unacceptable to the user.  These modifications
+   should match those specified in the template.
+
+   UserPrefs.LinkRequirements.<i>=Aggregated-Attribute-Comparison
+   A list of user requirements for the effective characteristics (after
+   the effects of adaptation) of the end-to-end network.
+
+
+6. The Planning Algorithm
+
+The planning algorithm formulates a plan based on the templates, the
+node inputs, and the user inputs.  The algorithm takes each template,
+determines if it is basically suitable, and then tries to apply it to
+the network by matching the template nodes to the real network nodes in
+all possible configurations.  Each configuration is tested to see if the
+network meets the template's requirements and if the resulting "effective"
+network characteristics meet the user's requirements.  Each acceptable
+application of a template is scored, and the highest scoring application
+of a template is used to generate a plan.
+
+The following is pseudo-code of the algorithm:
+
+	for each template {
+	   if (the network has too few nodes)
+	      try next template
+	   if (this protocol isn't in the template's protcol list)
+	      try next template
+	   if (one of the template data modes appears in the user's 
+	       unacceptable data mod list)
+	      try next template
+
+	   for each matchup of template nodes to network nodes {
+	      for each node {
+	         if (the node resources don't meet the requirements from 
+	             the template)
+	            try another matchup
+              }
+
+	      for each link {
+	         compute the effective link characteristics after adaptation
+	      }
+
+	      if (the aggregate effective network characteristics don't 
+	          meet the user requriemetns)
+	         try another matchup
+
+	      compute the score for this application of the template
+	   }
+	}
+
+	generate plan for highest scoring application of a template
+
+Scoring is currently a little primitive, but it works like this:
+
+	1. Start at some large number
+	2. Subtract 100 points for each adaptor deployed
+	3. For each data modification subtract 20 points times the rank 
+	   (in order of the user's preference for that modification)
+	4. Subtract 20 points for each Conductor node required (including 
+	   the endpoints even if adaptation is not occurring there)
