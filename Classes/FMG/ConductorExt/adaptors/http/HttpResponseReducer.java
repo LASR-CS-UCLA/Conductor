@@ -238,6 +238,8 @@ System.out.println("test succeeded");
    }
 
 // TODO: it would be nice to constrain my movement to a given distance
+// NOTE: can do this if we use expand() instead of expand(byte) and then
+//       count bytes to make sure we don't go too far
    /*
     * advances to before the next tag
     */
