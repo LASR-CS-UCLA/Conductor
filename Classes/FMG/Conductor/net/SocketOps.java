@@ -120,7 +120,7 @@ public class SocketOps {
 
       if (Debug.on) {
          Debug.println(Debug.SOCKET, Debug.EXTRAINFO, 
-                       "SocketOps: setting input buffer of file descriptor " + 
+                       "SocketOps: setting output buffer of file descriptor " + 
                        fd + " to " + size);
       }
 
