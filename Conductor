@@ -8,9 +8,12 @@ if [ "$1" = "jd" ]; then
    PROG=/home/yarvis/Download/Java/jd/jd.sh
 elif [ "$1" = "jdb" ]; then
    shift
-   PROG=jdb
+   PROG="jdb FMG.Conductor.Conductor"
+elif [ "$1" = "towerj" ]; then
+   shift
+   PROG=conductor
 else
-   PROG=java
+   PROG="java FMG.Conductor.Conductor"
 fi
 
 if [ "`whoami`" = "root" ]; then
@@ -19,4 +22,4 @@ if [ "`whoami`" = "root" ]; then
    intercept 4444 4444 udp
 fi
 
-$PROG FMG.Conductor.Conductor $*
+$PROG $*
