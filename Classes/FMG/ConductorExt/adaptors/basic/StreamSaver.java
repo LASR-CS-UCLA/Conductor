@@ -70,6 +70,7 @@ public class StreamSaver extends Adaptor {
                   if (Debug.on) {
                      Debug.print(Debug.ADAPTOR, Debug.INFO, ")");
                   }
+                  p.removeSelf();
                   out.close();
                   window.closeOutput();
                   return;
