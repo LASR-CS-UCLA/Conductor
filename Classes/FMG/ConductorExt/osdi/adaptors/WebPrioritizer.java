@@ -8,7 +8,7 @@ public class WebPrioritizer extends Adaptor implements PriorityWriter {
    /// used by getHeaderLine
    private byte[] buf = new byte[200];
 
-   protected static int WRITE_GRANULARITY = 10240;
+   protected static int WRITE_GRANULARITY = 1024;
 
    protected static String SYNC_KEY = "WebPrioritizer.SYNC";
 
@@ -92,7 +92,7 @@ public class WebPrioritizer extends Adaptor implements PriorityWriter {
                contentBytesWritten = -1 * window.getPosition(p);
                p.removeSelf();
 
-//System.out.println("job length is " + contentLen);
+System.out.println("job length is " + contentLen);
 
                prioritySync.createWriteJob(this, contentLen);
                try {
@@ -162,15 +162,15 @@ public class WebPrioritizer extends Adaptor implements PriorityWriter {
 
       } else {
 
-         if (window.dataAvailable()) {
-            window.expand();
-            return doAWriteCycle();
-         }
-
          window.contract(winSize);
          contentBytesWritten += winSize;
 
-         return false;
+         if (window.dataAvailable()) {
+            window.expand();
+         }
+
+System.out.println("Job of priority " + contentLen + " has " + window.size() + " bytes left");
+         return (window.size() != 0);
 
       }
    }
