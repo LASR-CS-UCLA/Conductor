@@ -60,7 +60,7 @@ System.out.println("new color depth is " + newColorDepth);
             window.contract();
          } else {
             writeHeaders();
-            out.supressFlush(true);
+            out.setSupressFlush(true);
             processGif(in, out, 2);
             window.contract();
          }
