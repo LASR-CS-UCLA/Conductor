@@ -5,6 +5,8 @@ import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.messages.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.monitor.*;
+import FMG.Conductor.Conductor;
+import FMG.Conductor.net.SocketOps;
 
 import java.net.*;
 import java.io.*;
@@ -30,7 +32,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.31 $
+ * @version $Revision: 1.32 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ServerSocket
@@ -39,6 +41,13 @@ public class ConductorIO extends IO {
 
    /** The system environment monitor to which we report stream activity. */
    protected static EnvMonitor envMonitor = null;
+
+   /** 
+    * The size to set the sockets send buffer.  The default, -1, means 
+    * don't set it. 
+    */
+   protected static int OutputBufferLimit = 
+                    Conductor.getIntProperty("SocketSendBufferLimit", -1);
 
    /** The input stream used to read messages from the socket */
    protected BasicMessageInputStream is;
@@ -112,6 +121,10 @@ public class ConductorIO extends IO {
     */
    protected void createStreams() {
       try {
+         if (OutputBufferLimit != -1) {
+            SocketOps.setOutputBuffer(s, OutputBufferLimit);
+         }
+
          nextNode = new NodeID(s.getInetAddress());
          is = new DataFlowInputStream(s.getInputStream());
 

@@ -3,7 +3,7 @@ package FMG.Conductor.comm;
 import java.io.*;
 
 import FMG.Conductor.net.OutputCounter;
-import FMG.IPcept.*;
+import FMG.Conductor.net.SocketOps;
 import FMG.Conductor.util.Debug;
 import FMG.Conductor.Conductor;
 
@@ -24,7 +24,7 @@ import FMG.Conductor.Conductor;
  * TODO: should this still be abstract?
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
  * @see FMG.Conductor.comm.BasicMessageInputStream
  * @see FMG.Conductor.comm.MessageOutputStream
  */
@@ -143,7 +143,7 @@ public abstract class BasicMessageOutputStream extends MessageOutputStream {
    public synchronized void shutdown() {
       try {
          os.flush();
-         SocketControl.shutdown(origOS);
+         SocketOps.shutdown(origOS);
       } catch (IOException e) {
          System.err.println("Caught exception shutting down " + 
                             "MessageOutputStream: " + e);

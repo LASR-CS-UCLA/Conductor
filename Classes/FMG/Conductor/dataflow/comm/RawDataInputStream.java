@@ -4,7 +4,7 @@ import java.io.*;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.messages.*;
-import FMG.IPcept.*;
+import FMG.Conductor.net.SocketOps;
 import FMG.Conductor.util.*;
 
 /**
@@ -14,7 +14,7 @@ import FMG.Conductor.util.*;
  * EOF object when the end of the stream is reached.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
  *
  * @see FMG.Conductor.dataflow.messages.DataFragment
  * @see FMG.Conductor.dataflow.messages.EOF
@@ -74,7 +74,7 @@ public class RawDataInputStream extends MessageInputStream {
     */
    public void shutdown() {
       try {
-         SocketControl.shutdown(is);
+         SocketOps.shutdown(is);
       } catch (IOException e) {
          throw new RuntimeException("Unexpected IOException on shutdown: " + 
                                     e);

@@ -5,7 +5,7 @@ import java.io.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.messages.*;
 import FMG.Conductor.util.Debug;
-import FMG.IPcept.*;
+import FMG.Conductor.net.SocketOps;
 
 /**
  * The RawDataOutputStream class is designed to allow messages to be written
@@ -18,7 +18,7 @@ import FMG.IPcept.*;
  * flushes are recommended.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  *
  * @see FMG.Conductor.comm.Message
  */
@@ -83,7 +83,7 @@ public class RawDataOutputStream extends MessageOutputStream {
    public void shutdown() {
       try {
          flush();
-         SocketControl.shutdown(os);
+         SocketOps.shutdown(os);
       } catch (IOException e) {
          if (Debug.level > Debug.WARNING) {
             System.out.println("WARNING: shutdown failed: " + e);

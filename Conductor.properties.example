@@ -11,6 +11,7 @@ ReliabilityEnabled=true
 UseSecurePlanning=true
 SecurityConfig=./security.cfg_${HOSTNAME}
 MeasurementMask=0x1
+SocketSendBufferLimit=1024
 
 # Debugging properties
 Debug.UseMessageLengthGuard=true
