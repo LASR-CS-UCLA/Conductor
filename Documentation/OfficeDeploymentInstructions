@@ -17,7 +17,7 @@
 	lever%  vi /usr/local/etc/distfiles/distfile.redhat-7.0
 
 5. Rdist files to client:
-	lever%  /usr/local/etc/linux_rdist client
+	lever%  /usr/local/etc/linux_rdist client conductor
 
 
 ** To set up adaptation of the POP protocol:
