@@ -29,7 +29,7 @@ import FMG.Conductor.comm.NodeID;
  * <i>AcceptorPort</i> property in the Conductor properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.19 $
+ * @version $Revision: 1.20 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PathRequest
@@ -84,7 +84,7 @@ public class PathAcceptor extends Thread {
     */
    public static void createAndStart(SessionTable sessionTable) {
       PathAcceptor pa = new PathAcceptor(sessionTable);
-      pa.setPriority(MIN_PRIORITY);
+      pa.setPriority(MAX_PRIORITY - 1);
       pa.start();
    }
 
