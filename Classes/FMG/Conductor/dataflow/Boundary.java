@@ -32,7 +32,7 @@ import FMG.Conductor.util.IntP;
  * higher-level operations should be used.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  */
 
 public class Boundary extends Pointer {
@@ -43,7 +43,7 @@ public class Boundary extends Pointer {
     * <i>DataQueuingLimit</i> property.  The default value is 
     * <code>Integer.MAX_VALUE</code>
     */
-   private static int queuingLimit = 
+   protected static int queuingLimit = 
              Conductor.getIntProperty("DataQueuingLimit", Integer.MAX_VALUE);
 
    /** The boundary object paired with this one.  */

@@ -33,7 +33,7 @@ import FMG.Conductor.dataflow.messages.*;
  * that it falls on segment boundaries.  How transparent is this?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.22 $
+ * @version $Revision: 1.23 $
  */
 
 public class AdaptorWindow extends StreamAccessor {
@@ -189,6 +189,10 @@ public class AdaptorWindow extends StreamAccessor {
             throw new AsyncEventException();
          }
       }
+   }
+
+   public boolean dataAvailable() {
+      return upstreamBoundary.dataAvailable();
    }
 
    /**

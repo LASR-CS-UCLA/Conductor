@@ -11,7 +11,7 @@ import FMG.Conductor.dataflow.messages.DataFragment;
  * to each.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  *
  * @see FMG.Conductor.dataflow.DownstreamBoundary
  */
@@ -149,6 +149,10 @@ public class UpstreamBoundary extends Boundary {
             return null;
          }
       }
+   }
+
+   public boolean dataAvailable() {
+      return (spaceRemaining.val != queuingLimit);
    }
 
 }
