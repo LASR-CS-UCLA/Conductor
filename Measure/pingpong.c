@@ -52,12 +52,12 @@ void doServerProt(int s) {
    printf("Server protocol starting\n");
    while (1) {
       if (read(s, &c, 1) < 0) {
-         printf("Server protocol ending\n");
+         printf("Server protocol ending(1)\n");
          close(s);
          exit(0);
       } else {
          if (write(s, &c, 1) < 0) {
-            printf("Server protocol ending\n");
+            printf("Server protocol ending(2)\n");
             close(s);
             exit(0);
          }
