@@ -19,7 +19,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.17 $      
+ * @version $Revision: 1.18 $      
  */
 public class MimeAttachmentSaver extends Pop3MimeFilter {
 
@@ -117,7 +117,7 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
       try {
          if (Debug.on) {
             Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                          this + ": Saving ttachment of size " + length + 
+                          this + ": Saving attachment of size " + length + 
                           " and encoding " + contentEncoding + 
                           " to file " + saveAccess.filename);
          }
