@@ -16,8 +16,13 @@ import FMG.ConductorExt.adaptors.tools.*;
  * Standard tools from Sun are used to decode and then reencode the
  * images (with a lower quality level).
  * <p>
+ * The quality level can be dynamically specified by the planner and passed
+ * to the adaptor as a parameter.  The parameter should be a single float
+ * value greater than 0 and less than or equal to 1.  If no parameter is 
+ * specified, a default quality level will be used.
+ * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $      
+ * @version $Revision: 1.9 $      
  */
 public class ReduceJpeg extends HttpResponseAdaptor {
 
