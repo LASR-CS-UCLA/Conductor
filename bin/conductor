@@ -55,6 +55,12 @@ case "$1" in
 
          echo -n "Starting Conductor: "
 
+         # what command-line options should i use?
+         if [ -f $HOME_INSTALL_DIR/config/command_line_options ]; then
+            OPTIONS=`cat $HOME_INSTALL_DIR/config/command_line_options`
+         fi
+
+
          # which ports should I capture?
          if [ -f $HOME_INSTALL_DIR/config/capture_ports ]; then
             CAPTURE_PORTS=`cat $HOME_INSTALL_DIR/config/capture_ports`
@@ -70,7 +76,7 @@ case "$1" in
          echo "`date`: Starting Conductor" >> $LOG_FILE
          $CONDUCTOR -pid -DInterfaceClass=FMG.Conductor.iface.RCInterface \
                     -DRCInterface.PidFile=/var/run/conductor.pid \
-                    -vv -E $CAPTURE_PORTS >> $LOG_FILE 2>&1 &
+                    $OPTIONS $CAPTURE_PORTS >> $LOG_FILE 2>&1 &
 
          SCRIPT_PID=$!
 
