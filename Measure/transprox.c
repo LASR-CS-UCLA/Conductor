@@ -292,7 +292,16 @@ main(int argc, char* argv[]) {
 
    if (fwIntercept) {
 /*      setupFirewallIntercept(serverSocket, port);  */
-      printf("This is no longer supported");
+/*      printf("This is no longer supported"); */
+      struct sockaddr_in name;
+      int len;
+
+      if (getsockname(serverSocket, (struct sockaddr *) &name, &len) < 0) {
+         perror("getsockname()");
+         exit(1);
+      }
+
+      printf("Local port is %d\n", ntohs(name.sin_port));
    }
 
    printf("Waiting for connections\n");
