@@ -135,7 +135,7 @@ case "$1" in
       ;;
    restart)
       $0 stop
-      usleep 500000    # give some time for the sockets to settle
+      sleep 1    # give some time for the sockets to settle
       $0 start
       ;;
    *)
