@@ -19,7 +19,7 @@ import FMG.Conductor.util.*;
  * The adaptor need not participate in segmentation at this level.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.17 $
+ * @version $Revision: 1.18 $
  *
  * @see FMG.Conductor.dataflow.AdaptorWindow#insertPointer
  */
@@ -389,9 +389,34 @@ public class DataAccessPointer extends Pointer {
       return Direction.neutral;
    }
 
+   public int advance(int dist) {
+      StreamElem origDownstream = next(Direction.down);
+
+      int ret = super.advance(dist);
+
+      if (origDownstream != null) {
+         origDownstream.handleNewAdjacent(Direction.up, 
+                                          origDownstream.next(Direction.up));
+      }
+
+      return ret;
+   }
+
+   public int advance() {
+      StreamElem origDownstream = next(Direction.down);
+
+      int ret = super.advance();
+
+      if (origDownstream != null) {
+         origDownstream.handleNewAdjacent(Direction.up, 
+                                          origDownstream.next(Direction.up));
+      }
+
+      return ret;
+   }
+
    public void removeSelf() {
-      // save the identities of my neighbors
-      StreamElem origUpstream = next(Direction.up);
+      // save the identities of my neighbor
       StreamElem origDownstream = next(Direction.down);
 
       // remove myself
