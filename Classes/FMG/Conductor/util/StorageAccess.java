@@ -37,7 +37,7 @@ import FMG.Conductor.Conductor;
  * to an input or output stream and the absolute name of the file.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 
 public final class StorageAccess {
@@ -345,7 +345,13 @@ public final class StorageAccess {
     */
    public WriteAccess writeFile(String filename) throws FileNotFoundException {
       if (isAuthenticated() && userCanWrite(authenticatedUser, filename)) {
-         return new WriteAccess(new FileOutputStream(filename), filename);
+         WriteAccess access = new WriteAccess(new FileOutputStream(filename), 
+                                              filename);
+
+         changeOwnership(filename, authenticatedUID, authenticatedGID);
+
+         return access;
+
       } else {
          return null;
       }
