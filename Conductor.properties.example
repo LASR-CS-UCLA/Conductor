@@ -42,3 +42,7 @@
 #BasicMonitor.ProbeFreq=40000
 #BasicMonitor.SampleFreq=5000
 
+#
+# Properties for TemplatePlanner
+#
+#TemplatePlanner.TemplateDir = ./templates
