@@ -22,7 +22,7 @@ import FMG.Conductor.util.*;
  * <code>handleFlow()</code> and ends when that method returns.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.15 $
+ * @version $Revision: 1.16 $
  */
 
 public abstract class Adaptor extends Job {
@@ -110,6 +110,24 @@ public abstract class Adaptor extends Job {
    protected IAC getNodeIAC() {
       return IAC.getNodeIAC();
    }
+
+   public static String getNameFromSpec(String adaptorSpec) {
+      int endOfName = adaptorSpec.indexOf(' ');
+      if (endOfName == -1) {
+         return adaptorSpec;
+      } else {
+         return adaptorSpec.substring(0, endOfName);
+      }
+   }
+
+   public static String getParamsFromSpec(String adaptorSpec) {
+      int endOfName = adaptorSpec.indexOf(' ');
+      if (endOfName == -1) {
+         return null;
+      } else {
+         return adaptorSpec.substring(endOfName + 1, adaptorSpec.length());
+      }
+   }
    
    /**
     * Instantiate and start a given adaptor with the specified window.  The 
@@ -122,17 +140,8 @@ public abstract class Adaptor extends Job {
    public static void createNewAdaptor(String adaptorSpec, 
                                        AdaptorWindow window) {
       try {
-         String name;
-         String parameter;
-         int endOfName = adaptorSpec.indexOf(' ');
-         if (endOfName == -1) {
-            name = adaptorSpec;
-            parameter = null;
-         } else {
-            name = adaptorSpec.substring(0, endOfName);
-            parameter = adaptorSpec.substring(endOfName + 1, 
-                                              adaptorSpec.length());
-         }
+         String name = getNameFromSpec(adaptorSpec);
+         String parameter = getParamsFromSpec(adaptorSpec);
 
          /* get the appropriate constructor */
          Class adaptorClass = Class.forName(name);
