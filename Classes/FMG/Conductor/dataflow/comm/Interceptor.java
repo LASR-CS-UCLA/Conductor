@@ -20,7 +20,7 @@ import FMG.Conductor.util.Debug;
  * In particular, there will be one per port number being intercepted.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.16 $
+ * @version $Revision: 1.17 $
  *
  * @see FMG.IPcept.ServerSocketControl
  * @see FMG.Conductor.dataflow.IOManager
@@ -53,7 +53,12 @@ public class Interceptor extends Thread {
          ServerSocketControl.addProxyPort(server, port);
       } catch (IOException e) {
          System.err.println("Couldn't create interceptor socket: " + e);
-         System.err.println("   Probable solution: start the IPcept module!");
+         if (System.getProperty("user.name").equals("root")) {
+            System.err.println("   Probable solution: start the IPcept " + 
+                                  "module!");
+         } else {
+            System.err.println("   Probable solution: run as root!");
+         }
          System.exit(1);
       }
    }
