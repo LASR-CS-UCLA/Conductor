@@ -5,7 +5,7 @@ package FMG.Conductor.net;
  * may be "inclusive" (matches are included in the set) or "exclusive"
  * (matches are not included in the set).
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class AddressEntry {
 
@@ -84,12 +84,12 @@ public class AddressEntry {
       int len = target.length;
 
       if (len != address.length) {
-         return inclusiveEntry;
+         return ! inclusiveEntry;
       }
 
       for (int i=0; i<len; i++) {
          if ((target[i]&mask[i]) != (address[i]&mask[i])) {
-            return inclusiveEntry;
+            return ! inclusiveEntry;
          }
       }
 
