@@ -29,7 +29,7 @@ import FMG.Conductor.dataflow.SessionTable;
  * node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.16 $
+ * @version $Revision: 1.17 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PlanningMessage
@@ -38,7 +38,10 @@ import FMG.Conductor.dataflow.SessionTable;
 public class PlanComm extends Job {
 
    /** The ID of the node on the remote end of this connection. */
-   protected NodeID node;
+   protected NodeID node = new NodeID();
+
+   /** The address of the node we're connected to (may be != node) */
+   protected NodeID address = new NodeID();
 
    /** The socket used to communicate with the remote endpoint. */
    protected Socket s;
@@ -65,9 +68,11 @@ public class PlanComm extends Job {
     */
    public PlanComm(NodeID node, NodeID address, PlanCommMgr commMgr, 
                    SessionTable sessionTable) throws IOException {
-      this.node = node;
+      this.node.copy(node);
       this.commMgr = commMgr;
       this.sessionTable = sessionTable;
+      this.address.copy(address);
+
       s = new Socket(address.getAddress(), 
                      PlanCommServer.PLAN_COMM_SERVER_PORT);
 
@@ -96,6 +101,9 @@ public class PlanComm extends Job {
       this.node = node;
       this.commMgr = commMgr;
       this.sessionTable = sessionTable;
+
+      // get the interface address from the socket
+      this.address.setBytes(s.getInetAddress().getAddress());
 
       output = new PlanningOutputStream(s.getOutputStream());
 
@@ -155,7 +163,7 @@ public class PlanComm extends Job {
                           " failed");
          }
          // remove self from eligible list
-         commMgr.removeCommObj(node);
+         commMgr.removeCommObj(node, this);
          try {
             s.close();
          } catch (IOException ignore) {}
@@ -192,5 +200,17 @@ public class PlanComm extends Job {
          currentThread.setName("PlanComm(" + node + ")");
       }
       handleInput();
+   }
+
+   public boolean verifyInterfaceAddress(NodeID otherAddress) {
+      return address.equals(otherAddress);
+   }
+
+   public void closeConnection() {
+      if (s != null) {
+         try {
+            s.close();
+         } catch (IOException ignore) {}
+      }
    }
 }

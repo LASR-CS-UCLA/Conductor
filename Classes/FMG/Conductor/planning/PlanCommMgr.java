@@ -33,7 +33,7 @@ import FMG.Conductor.util.Debug;
  * TODO: See the race condition outlined in the description of getCommObj().
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.21 $
+ * @version $Revision: 1.22 $
  */
 
 public class PlanCommMgr {
@@ -76,8 +76,16 @@ public class PlanCommMgr {
                           "Accepted new path to " + node);
          }
 
-         /* TODO: what do we do if this address is already in the list? */
-         commObjs.put(node, co);
+         synchronized(commObjs) {
+            // if it's already in the list, replace it
+            PlanComm existing = (PlanComm) commObjs.get(node);
+            if (existing != null) {
+               existing.closeConnection();
+               commObjs.remove(node);
+            }
+
+            commObjs.put(node, co);
+         }
       } catch (IOException e) {
          // failed to create new PlanComm();
          if (Debug.on) {
@@ -94,8 +102,12 @@ public class PlanCommMgr {
     * @param node The id of the node the we no longer are connected with.
     * @return No return value.
     */
-   public synchronized void removeCommObj(NodeID node) {
-      commObjs.remove(node);
+   public void removeCommObj(NodeID node, PlanComm co) {
+      synchronized (commObjs) {
+         if (commObjs.get(node) == co) {
+            commObjs.remove(node);
+         }
+      }
    }
 
    /**
@@ -115,34 +127,35 @@ public class PlanCommMgr {
     * @param node The id of the node with which we want to communicate.
     * @return A PlanComm object connected to the requested node.
     */
-   synchronized PlanComm getCommObj(NodeID node, NodeID address) {
-      PlanComm co = (PlanComm) commObjs.get(node);
+   PlanComm getCommObj(NodeID node, NodeID address) {
+      synchronized (commObjs) {
+         PlanComm co = (PlanComm) commObjs.get(node);
 
-// TODO: Notice when the interface address for a particular node id has
-//       changed.  When this occurs, get the PlanComm to reconnect.  If
-//       we simply replace it, make sure that when it removes itself that
-//       it removes itself, not its replacement.  We may also need to do
-//       something for datapaths!?!?!?
+         if (co == null) {
+            try {
+               if (Debug.on) {
+                  Debug.println(Debug.PLANNING, Debug.INFO, 
+                                "Creating new path to " + node);
+               }
 
-      if (co == null) {
-         try {
-            if (Debug.on) {
-               Debug.println(Debug.PLANNING, Debug.INFO, 
-                             "Creating new path to " + node);
+               co = new PlanComm(node, address, this, sessionTable);
+               commObjs.put(node, co);
+            } catch (IOException e) {
+               if (Debug.on) {
+                  Debug.println(Debug.PLANNING, Debug.INFO, "Failed (" + e +
+                                ") to create planning connection to " + node);
+               }
+               return null;
             }
-
-            co = new PlanComm(node, address, this, sessionTable);
-            commObjs.put(node, co);
-         } catch (IOException e) {
-            if (Debug.on) {
-               Debug.println(Debug.PLANNING, Debug.INFO, "Failed (" + e +
-                             ") to create planning connection to " + node);
-            }
-            return null;
+         } else if (! co.verifyInterfaceAddress(address)) {
+            // the interface address changed ... start over
+            co.closeConnection();
+            commObjs.remove(node);
+            return getCommObj(node, address);
          }
-      }
 
-      return co;
+         return co;
+      }
    }
 
    /**
