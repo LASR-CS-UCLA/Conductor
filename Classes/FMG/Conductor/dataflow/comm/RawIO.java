@@ -178,6 +178,20 @@ public class RawIO extends IO {
       return true;
    }
 
+   public boolean handleEventEntry(EOF eof) {
+      if (eof.flowDir().isUp()) {
+         if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
+            Debug.println("** RawIO: shutdown(input) for reverse close");
+         }
+         is.shutdown();
+         eof.removeSelf();
+         eof.recycle();
+         return false;
+      } else {
+         return true;
+      }
+   }
+
    public void prepareToBlock() {
       // sync any outstanding messages
       if (flushNeeded) {
