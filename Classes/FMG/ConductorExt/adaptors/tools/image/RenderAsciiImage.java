@@ -5,5 +5,5 @@ public class RenderAsciiImage {
 	System.loadLibrary("condaa");
 	}
 
-public static native char[] RenderAscii(int []input);
+public static synchronized native char[] RenderAscii(int []input);
 }
