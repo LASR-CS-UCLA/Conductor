@@ -1,0 +1,64 @@
+From lijun@fmg.cs.ucla.edu Mon Dec 18 16:47:17 2000
+Date: Mon, 17 Apr 2000 15:16:30 -0700 (PDT)
+From: Jun Li <lijun@fmg.cs.ucla.edu>
+To: Mark Yarvis <yarvis@fmg.cs.ucla.edu>
+Cc: Jun Li <lijun@fmg.cs.ucla.edu>
+Subject: Chain Security Configuration Files
+
+Hi, Mark,
+
+I attached a tar file in which configuration files for four nodes
+are tar'ed together. Here I assume the four conductor nodes are 
+erasmus, hinge, lever and ashby and the topology is (the CA sits 
+on port 4000):
+
+   erasmus:4000   hinge:4000    lever:4000    ashby:4000
+        |              |             |             |
+     erasmus -----   hinge  ---    lever   ---   ashby
+
+Each CA here only knows the public keys of its neighboring CA's 
+and its associated conductor node.
+
+You also need to: 
+(1) add a line
+	ChainSecurityBox.ConfigDir=./chainsec.cfg_${HOSTNAME}
+to Conductor.Properties file.  
+
+(2) add first line
+	FMG.Conductor.extensions.security.chain.ChainSecurityBox
+to security.cfg file.
+
+(3) With different host names, you have to replace all the occurances 
+    of the original host names.
+
+(4) Start the associated certificate server before the conductor starts:
+    $ chdir to CA's configuration directory and 
+    $ java FMG.Conductor.extensions.security.cert.CertServer
+
+FYI, the following is needed for chain security to work:
+
+1. A configuration directory is needed for each conductor node.
+   By default, it is ./chainsec.cfg. Or, you can set up in file
+   Conductor.properties. For example, 
+	ChainSecurityBox.ConfigDir=./chainsec.cfg_${HOSTNAME}
+
+2. Under the directory, four files are needed:
+   . chain.properties: The properties for the chain scheme.
+   . trusted_hosts:    The hosts trusted by this node.
+   . The public  key file of the associated CA.
+   . The private key file of the node itself.
+
+3. The associated CA needs to be configured, too.
+   If the conductor uses chain scheme, the CA should be started first.
+   The default configuration file is ./certserver.properties. The private
+   key of the CA and the public key database file should exist too,
+   whose names are pointed by the configuration file.
+
+Let me know if any problems.
+
+-Hilbert
+
+    [ Part 2, ""  Application/OCTET-STREAM (Name: "chainconfig.tar")  ]
+    [ 56KB. ]
+    [ Unable to print this part. ]
+
