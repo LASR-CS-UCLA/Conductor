@@ -25,7 +25,7 @@ import FMG.Conductor.util.*;
  * a stream element that contains user data.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.13 $
+ * @version $Revision: 1.14 $
  */
 
 public abstract class StreamElem extends LLElem {
@@ -163,16 +163,22 @@ public abstract class StreamElem extends LLElem {
          return 0;
       }
 
-      /* assume up */
-      for (StreamElem se = next(Direction.up); 
-           se != null; se = next(Direction.up)) {
+      /* assume down */
+      StreamElem se = next(Direction.down);
+      while (true) {
+         // found it, we were right
          if (se == other) {
+            return distanceTo(other, Direction.down);
+         }
+
+         // not found, we were wrong, it must be down
+         if ((se == null) || se.isBoundary()) {
             return distanceTo(other, Direction.up);
          }
-      }
 
-      /* nope, it must be down */
-      return distanceTo(other, Direction.down);
+         // keep looking
+         se = se.next(Direction.down);
+      }
    }
 
    /**
