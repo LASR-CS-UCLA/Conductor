@@ -14,7 +14,9 @@ public abstract class Adaptor extends Job {
    }
 
    public void run() {
-      currentThread.setName(adaptorName);
+      if (Debug.level > Debug.DEBUG_AID) {
+         currentThread.setName(adaptorName);
+      }
       handleFlow();
       currentThread.yield();
       window.removeSelf();

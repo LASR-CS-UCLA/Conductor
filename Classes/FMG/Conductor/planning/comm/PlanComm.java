@@ -81,6 +81,9 @@ public class PlanComm extends Job {
    }
 
    public void run() {
+      if (Debug.level > Debug.DEBUG_AID) {
+         currentThread.setName("PlanComm(" + addr.getHostAddress() + ")");
+      }
       handleInput();
    }
 }

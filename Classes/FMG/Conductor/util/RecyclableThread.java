@@ -19,6 +19,11 @@ class RecyclableThread extends Thread {
    protected Runnable job;
 
    /**
+    * Should we stop waiting for jobs?
+    */
+   protected boolean stopThread = false;
+
+   /**
     * Synchronizer for notifying the thread when new work is ready.
     */
    private Object sync = new Object();
@@ -51,6 +56,18 @@ class RecyclableThread extends Thread {
    }
 
    /**
+    * Stop this thread from waiting for jobs.  If a job is currently running,
+    * stop after it's done.
+    * @return No return value.
+    */
+   void stopThread() {
+      synchronized (sync) {
+         stopThread = true;
+         sync.notify();
+      }
+   }
+
+   /**
     * Do the actual work cycle here.  Wait for a job.  Run the job.  Wait for
     * the next job.
     * @return No return value.
@@ -60,6 +77,10 @@ class RecyclableThread extends Thread {
          synchronized (sync) {
             // wait for a new job
             while (job == null) {
+               if (stopThread) {
+                  return;
+               }
+
                try {
                   sync.wait();
                } catch (InterruptedException e) {}
@@ -69,8 +90,14 @@ class RecyclableThread extends Thread {
          // run new job
          job.run();
 
+         if (stopThread) {
+            return;
+         }
+
          // We're done, clear job and recycle self
-         setName("RecyclableThread(unassigned)");
+         if (Debug.level > Debug.DEBUG_AID) {
+            setName("RecyclableThread(unassigned)");
+         }
          if (job instanceof Job) {
             ((Job) job).setThread(null);
          }

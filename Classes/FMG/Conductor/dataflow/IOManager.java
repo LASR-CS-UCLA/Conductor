@@ -203,7 +203,7 @@ System.out.println("Connection failed, triggering planning");
          System.out.print("downstream flow: ");
          manager.upstreamBoundary.printList();
          System.out.print("upstream flow:   ");
-         manager.upstreamBoundary.printReverseList();
+         manager.downstreamBoundary.printReverseList();
          System.out.println("");
       }
            

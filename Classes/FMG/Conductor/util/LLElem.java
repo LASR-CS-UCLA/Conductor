@@ -142,6 +142,9 @@ public class LLElem extends Recyclable {
       next = target;
    }
 
+   /**
+    * Do a sanity check just before we allow recycling.
+    */
    public void recycling() {
       if (Debug.level > Debug.SANITY_CHECK ) {
          if ((next != null) || (prev != null)) {

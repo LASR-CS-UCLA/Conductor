@@ -21,6 +21,8 @@ public final class Debug {
    public static final int RECYCLING = 1;
       /** The level above which sanity checks (ie, assert) are preformed */
    public static final int SANITY_CHECK = 0;
+      /** The level above which debugging aids are turned on */
+   public static final int DEBUG_AID = 0;
       /** The level above which planning path opens and closes are reported */
    public static final int PATH_OPEN_CLOSE = 0;
       /** The level above which planning path dataflow is logged */

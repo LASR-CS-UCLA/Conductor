@@ -6,6 +6,7 @@ import java.io.*;
 import FMG.Conductor.planning.messages.PathRequest;
 import FMG.Conductor.planning.Path;
 import FMG.Conductor.Conductor;
+import FMG.Conductor.util.Debug;
 
 public class PathAcceptor extends Thread {
    DatagramSocket in;
@@ -18,7 +19,9 @@ public class PathAcceptor extends Thread {
    DatagramPacket pack = new DatagramPacket(buf,buf.length);
 
    protected PathAcceptor() {
-      setName("PathAcceptor");
+      if (Debug.level > Debug.DEBUG_AID) {
+         setName("PathAcceptor");
+      }
 
       try {
          in = new DatagramSocket(ACCEPTOR_PORT);

@@ -6,6 +6,7 @@ import java.io.IOException;
 
 import FMG.Conductor.Conductor;
 import FMG.Conductor.planning.*;
+import FMG.Conductor.util.Debug;
 
 public class PlanCommServer extends Thread {
 
@@ -16,7 +17,9 @@ public class PlanCommServer extends Thread {
    PlanCommMgr commMgr;
 
    protected PlanCommServer(PlanCommMgr pcm) {
-      setName("PlanCommServer");
+      if (Debug.level > Debug.DEBUG_AID) {
+         setName("PlanCommServer");
+      }
 
       commMgr = pcm;
       try {

@@ -3,6 +3,7 @@ package FMG.Conductor.extensions.iface;
 import java.io.*;
 
 import FMG.Conductor.util.Debug;
+import FMG.Conductor.util.ThreadRecycler;
 import FMG.Conductor.Interface;
 import FMG.Conductor.dataflow.IOManager;
 
@@ -12,7 +13,9 @@ public class CommandLineInterface extends Interface {
 
    private void setupThread(Thread myThread) {
       myThread.setPriority(Thread.MIN_PRIORITY);
-      myThread.setName("CommandLineInterface");
+      if (Debug.level > Debug.DEBUG_AID) {
+         myThread.setName("CommandLineInterface");
+      }
    }
 
    protected void runInterface() {
@@ -43,8 +46,7 @@ public class CommandLineInterface extends Interface {
                int numThreads = Thread.enumerate(tarray);
 
                for (int i=0; i<numThreads; i++) {
-                  System.out.println(">>>>> " + tarray[i].toString() + 
-                                     (tarray[i].isAlive() ? " up" : " down"));
+                  System.out.println(">>>>> " + tarray[i].toString());
                }
 
             } else if (s.equals("datapaths")) {
@@ -54,10 +56,15 @@ public class CommandLineInterface extends Interface {
                System.gc();
                System.out.println("Garbage collection done.");
 
+            } else if (s.equals("threadkill")) {
+               ThreadRecycler.killUnusedThreads();
+               System.out.println("Done.");
+
             } else if (s.startsWith("?") || s.startsWith("h")) {
                System.out.println("Available commands:");
                System.out.println("   v <level>    - set verbosity to <level>");
                System.out.println("   threads      - print threads");
+               System.out.println("   threadkill   - kill all cached threads");
                System.out.println("   datapaths    - dump datapaths");
                System.out.println("   gc           - run garbage collection");
                System.out.println("   q (or quit)  - shutdown Conductor");

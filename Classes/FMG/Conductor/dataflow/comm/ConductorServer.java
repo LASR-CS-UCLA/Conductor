@@ -18,7 +18,9 @@ public class ConductorServer extends Thread {
 
    protected ConductorServer() {
       super();
-      setName("ConductorServer");
+      if (Debug.level > Debug.DEBUG_AID) {
+         setName("ConductorServer");
+      }
       setPriority(MIN_PRIORITY + 1);
    }
 

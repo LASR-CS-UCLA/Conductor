@@ -14,7 +14,10 @@ public class Interceptor extends Thread {
    NodeID localhost = NodeID.getNewLocalID();
 
    protected Interceptor(int port) {
-      setName("Interceptor(" + port + ")");
+      if (Debug.level > Debug.DEBUG_AID) {
+         setName("Interceptor(" + port + ")");
+      }
+
       try {
          server = new ServerSocket(0);
          ServerSocketControl.addProxyPort(server, port);

@@ -11,7 +11,9 @@ class InputJob extends Job {
    }
 
    public void run() {
-      currentThread.setName("InputJob(" + target + ")");
+      if (Debug.level > Debug.DEBUG_AID) {
+         currentThread.setName("InputJob(" + target + ")");
+      }
       target.handleInputStream();
    }
 }

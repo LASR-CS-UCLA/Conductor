@@ -9,7 +9,9 @@ public class Timer extends Thread {
 
    Timer() {
       super();
-      setName("Timer");
+      if (Debug.level > Debug.DEBUG_AID) {
+         setName("Timer");
+      }
    }
 
    public static Timer createTimer() {

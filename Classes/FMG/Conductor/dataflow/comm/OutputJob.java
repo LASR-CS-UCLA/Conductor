@@ -11,7 +11,9 @@ class OutputJob extends Job {
    }
 
    public void run() {
-      currentThread.setName("OutputJob(" + target + ")");
+      if (Debug.level > Debug.DEBUG_AID) {
+         currentThread.setName("OutputJob(" + target + ")");
+      }
       target.handleOutputStream();
    }
 }

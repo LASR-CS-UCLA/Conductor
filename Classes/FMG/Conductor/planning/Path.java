@@ -183,6 +183,10 @@ public class Path extends Job implements Timeable {
    }
 
    public void run() {
+      if (Debug.level > Debug.DEBUG_AID) {
+         currentThread.setName("Path");
+      }
+
       try {
          while (true) {
             if (processMessage((PlanningMessage) incoming.getMessage())) {

@@ -1,5 +1,7 @@
 package FMG.Conductor.util;
 
+import FMG.Conductor.Conductor;
+
 import java.util.Vector;
 
 /**
@@ -27,6 +29,9 @@ public final class ThreadRecycler {
     * @see FMG.Conductor.util.RecyclableThread
     */
    protected static Vector ready = new Vector();
+
+   protected static int cacheLimit = 
+               Conductor.getIntProperty("ThreadCacheLimit", Integer.MAX_VALUE);
 
    /**
     * The number of threads created.  For debugging use only.
@@ -93,15 +98,33 @@ public final class ThreadRecycler {
    }
 
    /**
-    * This method places the thread on the list of threads available to
-    * run jobs.  It should only be called by the RecyclableThread when the 
-    * job's run method returns and it is ready to run a new job.
+    * This method removes threads from the list of available threads and 
+    * stops them from running.  This is probably only useful for debugging.
+    */
+   public static void killUnusedThreads() {
+      synchronized (lock) {
+         while (! ready.isEmpty()) {
+            ((RecyclableThread) ready.firstElement()).stopThread();
+            ready.removeElementAt(0);
+         }
+      }
+   }
+
+   /**
+    * This method either places the thread on the list of threads 
+    * available to run jobs or destroys the thread (if the cache limit
+    * is reached).  It should only be called by the RecyclableThread when 
+    * the job's run method returns and it is ready to run a new job.
     * @param rthread The thread that is now ready for a new job.
     * @return No return value.
     */
    static void recycle(RecyclableThread rthread) {
       synchronized (lock) {
-         ready.addElement(rthread);
+         if (ready.size() < cacheLimit) {
+            ready.addElement(rthread);
+         } else {
+            rthread.stopThread();
+         }
       }
    }
 }

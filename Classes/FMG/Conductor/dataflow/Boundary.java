@@ -7,7 +7,7 @@ import FMG.Conductor.util.IntP;
 public class Boundary extends Pointer {
 
    private static int queuingLimit = 
-                Conductor.getIntProperty("QueuingLimit", Integer.MAX_VALUE);
+             Conductor.getIntProperty("DataQueuingLimit", Integer.MAX_VALUE);
 
    protected Boundary pair;
    protected StreamAccessor accessor;
