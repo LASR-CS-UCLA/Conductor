@@ -23,6 +23,7 @@ public class Prioritizer extends Pop3ResponseAdaptor {
          if (request.getCommand().equalsIgnoreCase("PASS")) {
             int numArgs = response.getNumArgs();
 
+System.out.println("password response: " + response);
             if (response.getArg(numArgs - 2).equals("priority")) {
                int priority = DEFAULT_PRIORITY;
                try {
@@ -31,6 +32,8 @@ public class Prioritizer extends Pop3ResponseAdaptor {
 
                response.replaceArg(numArgs - 1, "");
                response.replaceArg(numArgs - 2, "");
+
+System.out.println("Setting the priority to " + priority);
 
                // set up the priority and handle the rest of the stream 
                preResponsePointer.removeSelf();
