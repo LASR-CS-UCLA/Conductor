@@ -1,8 +1,12 @@
-SUBDIRS = tools basic http fake test
+SUBDIRS = tools basic http pop3 fake test
 
 TARGETS = NullAdaptor.class \
           StreamSaver.class \
+          ProtocolAdaptor.class \
 
 PROJECT_DIR = ../../../..
 
 include $(PROJECT_DIR)/Classes/Makefile.in
+
+clean::
+	rm -f *.class

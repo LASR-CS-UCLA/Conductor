@@ -3,99 +3,13 @@ package FMG.ConductorExt.adaptors.http;
 import java.util.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.*;
+import FMG.ConductorExt.adaptors.ProtocolAdaptor;
 
-public abstract class HttpAdaptor extends Adaptor {
-
-   protected DataAccessPointer currentPos = new DataAccessPointer(); 
+public abstract class HttpAdaptor extends ProtocolAdaptor {
 
    protected Vector headers = new Vector();
 
    protected Line firstLine;
-
-   protected class Line {
-      protected DataAccessPointer preP;
-      protected DataAccessPointer postP = new DataAccessPointer();
-      protected int len;
-      protected byte[] bytes;
-
-      Line(DataAccessPointer startPointer) throws AsyncEventException {
-         super();
-         try {
-            // insert boundary markers
-            preP = startPointer;
-            preP.insertPointer(postP);
-
-            // move postP to end of line
-            len = findEndOfLine(postP);
-         } catch (AsyncEventException e) {
-            postP.removeSelf();
-            throw e;
-         }
-      }
-
-      // This is a kludge!  Due to a bug, subclasses, can't refer to "window".
-      protected AdaptorWindow getWindow() {
-         return window;
-      }
-      
-      // returns distance moved
-      protected int findEndOfLine(DataAccessPointer p)
-                                              throws AsyncEventException {
-         int len = p.movePastByte((byte) '\n');
-         if (len == -1) {
-            // oops, no more end of lines in the window
-            window.expand('\n');   // expand window to at least eol
-
-            // this time, success is guaranteed
-            len = p.movePastByte((byte) '\n');
-            if (len == -1) {
-               throw new RuntimeException("This shouldn't happen!");
-            }
-         }
-
-         return len;
-      }
-      
-      DataAccessPointer getPrePointer() {
-         return preP;
-      }
-
-      DataAccessPointer getPostPointer() {
-         return postP;
-      }
-
-      // for use when len is not yet valid
-      boolean isEmptyLine(int prelimLen) {
-         // empty header line is only \r\n or \n
-         return (((prelimLen==1) && (preP.getByte(0) == '\n')) ||
-                 ((prelimLen==2) && (preP.getByte(0) == '\r') &&
-                                    (preP.getByte(1) == '\n')));
-      }
-      
-      boolean isEmptyLine() {
-         // empty header line is only \r\n or \n
-         return (((len==1) && (preP.getByte(0) == '\n')) ||
-                 ((len==2) && (preP.getByte(0) == '\r') &&
-                              (preP.getByte(1) == '\n')));
-      }
-      
-      protected byte[] getBytes() {
-         if (bytes == null) {
-            bytes = new byte[len];
-            preP.getBytes(bytes, 0, 0, len);
-         }
-         return bytes;
-      }
-
-      void cacheSelf() {
-         getBytes();
-      }
-
-      protected void invalidateCache() {
-         bytes = null;
-         len = preP.distanceTo(postP, Direction.up);
-      }
-   }  
 
    private class HeaderLine extends Line {
       private String name;
@@ -185,7 +99,7 @@ public abstract class HttpAdaptor extends Adaptor {
          return value;
       }
 
-      void cacheSelf() {
+      public void cacheSelf() {
          getName();
          getValue();
       }
@@ -415,14 +329,6 @@ public abstract class HttpAdaptor extends Adaptor {
          createSemanticSegment(headersRemoved);
       }
       return (headersRemoved.size() != 0);
-   }
-
-   protected abstract void handleHttpFlow();
-
-   public void handleFlow() {
-      window.insertPointer(currentPos);
-      handleHttpFlow();
-      currentPos.removeSelf();
    }
 
 }

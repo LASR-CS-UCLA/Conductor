@@ -112,7 +112,7 @@ public class HttpRequestAdaptor extends HttpAdaptor {
          invalidateCache();
       }
 
-      void cacheSelf() {
+      public void cacheSelf() {
          getCommand();
          getTarget();
          getVersion();
@@ -140,7 +140,7 @@ public class HttpRequestAdaptor extends HttpAdaptor {
       return requestLine.getPostPointer();
    }
 
-   protected void handleHttpFlow() {
+   protected void handleProtocol() {
       while (true) {
          try {
             if (Debug.on) {

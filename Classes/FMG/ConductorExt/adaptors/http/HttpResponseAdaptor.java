@@ -121,7 +121,7 @@ public class HttpResponseAdaptor extends HttpAdaptor {
                            firstByte, buf.length - firstByte);
       }
 
-      void cacheSelf() {
+      public void cacheSelf() {
          getVersion();
          getCode();
          getReason();
@@ -156,7 +156,7 @@ public class HttpResponseAdaptor extends HttpAdaptor {
       return statusLine.getPostPointer();
    }
 
-   protected void handleHttpFlow() {
+   protected void handleProtocol() {
       while (true) {
          try {
             if (Debug.on) {

@@ -1,0 +1,78 @@
+package FMG.ConductorExt.adaptors.pop3;
+
+import FMG.Conductor.dataflow.*;
+import FMG.Conductor.util.*;
+
+public class Pop3RequestAdaptor extends Pop3Adaptor {
+
+   protected class Command extends LineWithArgs {
+      public Command(DataAccessPointer startPointer)
+                                             throws AsyncEventException {
+         super(startPointer);
+      }
+
+      String getCommand() {
+         return getElement(0);
+      }
+
+      void replaceCommand(String newCommand) {
+         replaceCommand(newCommand.getBytes());
+      }
+
+      void replaceCommand(byte[] newCommand) {
+         replaceElement(0, newCommand);
+      }
+
+      void replaceAll(String newCommandLine) {
+         replaceAll(newCommandLine.getBytes());
+      }
+
+      void replaceAll(byte[] newCommandLine) {
+         replaceBytes(newCommandLine);
+      }
+
+   }
+
+   public Pop3RequestAdaptor(AdaptorWindow window) {
+      super(window);
+   }
+
+   public void handleCommand(Command command) {
+      setRequestCommand(command.getCommand());
+   }
+
+   public void handleProtocol() {
+      while (true) {
+         try {
+            Command command = new Command(currentPos);
+
+            handleCommand(command);
+
+            DataAccessPointer postP = command.getPostPointer();
+            currentPos.removeSelf();
+            postP.insertPointer(currentPos);
+            postP.removeSelf();
+            window.contract(currentPos);
+         } catch (OutputClosedException e) {
+            Debug.println(Debug.ADAPTOR, Debug.INFO,
+                          this + ": output closed unexpectedly");
+            return;
+         } catch (InputClosedException e) {
+            if (Debug.on) {
+               Debug.print(Debug.ADAPTOR, Debug.INFO, ")");
+            }
+            window.contract();
+            window.closeOutput();
+            Debug.println(Debug.ADAPTOR, Debug.INFO, this + ": closed");
+            return;
+         } catch (PlanChangedException e) {
+            throw new RuntimeException("Case not handled.");
+         } catch (AsyncEventException e) {
+             Debug.println(Debug.ADAPTOR, Debug.WARNING,
+                           this + ": Got an unexpected exception");
+             return;
+         }
+      }
+   }
+
+}
