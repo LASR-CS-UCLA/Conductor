@@ -26,4 +26,5 @@ install:: installlocal
 	done
 
 $(PROJECT_DIR)/.java_version:
-	@java -version 2>&1 | head -1 | awk -F\" '{print $$2}' > $@
+	@(export PATH=$${PATH}:$(JAVA_HOME)/bin; \
+	   java -version 2>&1 | head -1 | awk -F\" '{print $$2}' > $@)
