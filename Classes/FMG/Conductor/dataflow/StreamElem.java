@@ -8,6 +8,10 @@ public abstract class StreamElem extends LLElem {
 
    public abstract boolean isEvent();
 
+   public boolean isUserLevel() {
+      return false;
+   }
+
    public abstract Direction flowDir();
 
    public StreamElem next(Direction dir) {

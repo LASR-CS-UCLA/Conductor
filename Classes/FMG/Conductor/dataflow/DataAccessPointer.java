@@ -225,6 +225,10 @@ public class DataAccessPointer extends Pointer {
       return false;
    }
 
+   public boolean isUserLevel() {
+      return true;
+   }
+
    public Direction flowDir() {
       return Direction.neutral;
    }

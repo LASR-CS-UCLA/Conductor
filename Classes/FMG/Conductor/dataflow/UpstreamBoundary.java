@@ -22,9 +22,9 @@ public class UpstreamBoundary extends Boundary {
    }
 
    /* don't use this without making it safe */
-   public void advance(int distance) {
-      throw new RuntimeException("Operation not permitted");
-   }
+//   public void advance(int distance) {
+//      throw new RuntimeException("Operation not permitted");
+//   }
 
    /* used by expand */
    public int movePastBytes() {

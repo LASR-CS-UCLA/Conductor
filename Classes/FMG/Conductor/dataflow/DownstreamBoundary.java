@@ -2,6 +2,7 @@ package FMG.Conductor.dataflow;
 
 import FMG.Conductor.util.Direction;
 import FMG.Conductor.util.IntP;
+import FMG.Conductor.dataflow.messages.DataFragment;
 
 public class DownstreamBoundary extends Boundary {
 
@@ -22,21 +23,52 @@ public class DownstreamBoundary extends Boundary {
 
    /* used by contract(n) */
    /* NOTE: assumes we can move this distance! */
+   /* prevents movement of user-level objects out of the window */
    public void advance(int distance) {
       Object origLock = lock;
       synchronized(lock) {
          waitForQueueSpace();
 
+         /* make sure the lock wasn't swapped on us while we waited */
          if (origLock != lock) {
             advance(distance);
             return;
          }
 
-         adjustQueueSize(advancePointer(distance));
+         int downCount = 0;
+         StreamElem prevPos = this;
+
+         while (distance > 0) {
+            StreamElem se = prevPos.next(Direction.up);
+
+            if (se.isUserLevel()) {
+               prevPos = se;     // skip this one to keep it in the window
+            } else if (distance >= se.length()) {
+
+               distance -= se.length();
+               se.removeSelf();
+               safeInsert(se, Direction.down);
+               downCount += se.proceed() + (se.isEvent() ? 0 : 1);
+            } else {
+               // This must be a data fragment!!!
+               DataFragment df = (DataFragment) se;
+               if (! df.migrateBytesTo(next(Direction.down), distance)) {
+                  df.split(distance);
+                  df.removeSelf();
+                  safeInsert(df, Direction.down);
+                  downCount += df.proceed() + 1;
+                  distance = 0;
+               }
+            }
+         }
+
+
+         adjustQueueSize(downCount);
       }
    } 
 
    /* used by contract(p) */
+   // prevents user-level objects from leaving window
    public void moveToPointer(Pointer p) {
       Object origLock = lock;
       synchronized (lock) {
@@ -49,10 +81,16 @@ public class DownstreamBoundary extends Boundary {
             return;
          }
 
-         for (StreamElem target=next(Direction.up); target != p;
-              target=next(Direction.up)) {
-            safeSwap(Direction.up);
-            adjustQueueSize(target.proceed());
+         StreamElem prevPos = this;
+         for (StreamElem target=prevPos.next(Direction.up); target != p;
+              target=prevPos.next(Direction.up)) {
+            if (target.isUserLevel()) {
+               prevPos = target;
+            } else {
+               target.removeSelf();
+               safeInsert(target, Direction.down);
+               adjustQueueSize(target.proceed());
+            }
          }
       }
    }  
