@@ -10,6 +10,7 @@ public class DataFragment extends StreamElem implements Message {
 
    private static Recycler recycler = new Recycler(DataFragment.class);
 
+   /* For debugging only */
    private static int tensSent = 0;
    private static int numSent = 0;
    private static int tensReceived = 0;
@@ -140,12 +141,13 @@ public class DataFragment extends StreamElem implements Message {
       /* get the data */
       int len = is.readInt();
 
-// DEBUG
-      numReceived++;
-      if (numReceived == 10) {
-         numReceived=0;
-         tensReceived++;
-         System.out.println("Received " + tensReceived + "0 messages");
+      if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
+         numReceived++;
+         if (numReceived == 10) {
+            numReceived=0;
+            tensReceived++;
+            System.out.println("Received " + tensReceived + "0 messages");
+         }
       }
 
       if (len < 0) {
@@ -161,12 +163,13 @@ public class DataFragment extends StreamElem implements Message {
       byte flags = (byte) ((endOfSegment ? IS_EOS : 0) | 
                            (segmented ? IS_SEGMENTED : 0));
 
-// DEBUG
-      numSent++;
-      if (numSent == 10) {
-         numSent=0;
-         tensSent++;
-         System.out.println("Sent " + tensSent + "0 messages");
+      if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
+         numSent++;
+         if (numSent == 10) {
+            numSent=0;
+            tensSent++;
+            System.out.println("Sent " + tensSent + "0 messages");
+         }
       }
 
       os.writeByte(flags);
