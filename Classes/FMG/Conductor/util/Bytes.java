@@ -5,7 +5,7 @@ package FMG.Conductor.util;
  * arrays.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 public abstract class Bytes {
@@ -28,15 +28,19 @@ public abstract class Bytes {
     *         starting position, or -1 if no whitespace is found.
     */
    public static int findWhitespace(byte[] buf, int startPos) {
-     int pos = startPos;
-     while (pos < buf.length) {
-        if ((buf[pos]==' ') || (buf[pos]=='\t')) {
-           return pos;
-        }
-        pos++;
-     }
-     return -1;
-  }
+      if (startPos == -1) {
+         return -1;
+      }
+
+      int pos = startPos;
+      while (pos < buf.length) {
+         if ((buf[pos]==' ') || (buf[pos]=='\t')) {
+            return pos;
+         }
+         pos++;
+      }
+      return -1;
+   }
 
    /**
     * Perform a forward search of a byte array for non-whitespace (anything
@@ -47,6 +51,10 @@ public abstract class Bytes {
     *         starting position, or -1 if no non-whitespace is found.
     */
    public static int findNonWhitespace(byte[] buf, int startPos) {
+      if (startPos == -1) {
+         return -1;
+      }
+
       int pos = startPos;
       while (pos < buf.length) {
          if ((buf[pos]!=' ') && (buf[pos]!= '\t')) {
@@ -66,6 +74,10 @@ public abstract class Bytes {
     *         starting position, or -1 if no whitespace is found.
     */
    public static int revfindWhitespace(byte[] buf, int startPos) {
+      if (startPos == -1) {
+         return -1;
+      }
+
       int pos = startPos;
       while (pos > 0) {
          if ((buf[pos]==' ') || (buf[pos]=='\t')) {
@@ -85,12 +97,87 @@ public abstract class Bytes {
     *         starting position, or -1 if no non-whitespace is found.
     */
    public static int revfindNonWhitespace(byte[] buf, int startPos) {
+      if (startPos == -1) {
+         return -1;
+      }
+
       int pos = startPos;
       while (pos > 0) {
          if ((buf[pos]!=' ') && (buf[pos]!='\t')) {
             return pos;
          }
          pos--;
+      }
+      return -1;
+   }
+
+   /**
+    * Find the position of the first instance of a given byte in an array 
+    * of bytes.
+    * @param bytes The array to search.
+    * @param b The byte to locate in the array.
+    * @return The position of the first instance of the given byte, or -1 if 
+    *         it does not appear in the byte array.
+    */
+   public static int findByte(byte[] bytes, int b) {
+      return findByte(bytes, b, 0);
+   }
+
+   /**
+    * Find the position at or after the given starting position of the 
+    * first instance of a given byte in an array of bytes.
+    * @param bytes The array to search.
+    * @param b The byte to locate in the array.
+    * @param startPos The index of the first array element to test.
+    * @return The position of the first instance of the given byte at or
+    *         after the given starting position, or -1 if no such byte
+    *         is present.
+    */
+   public static int findByte(byte[] bytes, int b, int startPos) {
+      if (startPos == -1) {
+         return -1;
+      }
+
+      byte target = (byte) b;
+      for (int i=startPos; i<bytes.length; i++) {
+         if (bytes[i] == target) {
+            return i;
+         }
+      }
+      return -1;
+   }
+
+   /**
+    * Find the position of the last instance of a given byte in an array 
+    * of bytes.
+    * @param bytes The array to search.
+    * @param b The byte to locate in the array.
+    * @return The position of the last instance of the given byte, or -1 if 
+    *         it does not appear in the byte array.
+    */
+   public static int revfindByte(byte[] bytes, int b) {
+      return revfindByte(bytes, b, bytes.length-1);
+   }
+
+   /**
+    * Find the position of the last instance of a given byte that is also
+    * at or prior to the given index.
+    * @param bytes The array to search.
+    * @param b The byte to locate in the array.
+    * @param startPos The upper bound where the search should start.
+    * @return The index of the desired byte, or -1 if the byte is not
+    *                 present.
+    */
+   public static int revfindByte(byte[] bytes, int b, int startPos) {
+      if (startPos == -1) {
+         return -1;
+      }
+
+      byte target = (byte) b;
+      for (int i=startPos; i>=0; i--) {
+         if (bytes[i] == target) {
+            return i;
+         }
       }
       return -1;
    }
@@ -109,5 +196,89 @@ public abstract class Bytes {
          return b; 
       }
    }  
+
+   /**
+    * Determine if the specified portions of two byte arrays are identical.
+    * @param buf1 The first array to compare.
+    * @param start1 The starting index in the first array for comparsion.
+    * @param buf2 The second array to compare.
+    * @param start2 The starting index in the second array for comparsion.
+    * @param len The number of bytes to compare.
+    * @return True iff the specified portion of each array are identical.
+    *         False is also returned if an array insufficienly long to perform
+    *         the comparison.
+    */
+   public static boolean match(byte[] buf1, int start1, 
+                               byte[] buf2, int start2,
+                               int len) {
+      if ((start1 + len > buf1.length) ||
+          (start2 + len > buf2.length)) {
+         return false;
+      }
+
+      for (int i=0; i<len; i++) {
+         if (buf1[i+start1] != buf2[i+start2]) {
+            return false;
+         }
+      }
+
+      return true;
+   }
+
+   /**
+    * Determine if the specified portions of two byte arrays are identical
+    * except for differences in case.
+    * @param buf1 The first array to compare.
+    * @param start1 The starting index in the first array for comparsion.
+    * @param buf2 The second array to compare.
+    * @param start2 The starting index in the second array for comparsion.
+    * @param len The number of bytes to compare.
+    * @return True iff the specified portion of each array are identical
+    *         except for differences in case.
+    *         False is also returned if an array insufficienly long to perform
+    *         the comparison.
+    */
+   public static boolean matchIgnoreCase(byte[] buf1, int start1, 
+                                         byte[] buf2, int start2,
+                                         int len) {
+      if ((start1 + len > buf1.length) ||
+          (start2 + len > buf2.length)) {
+         return false;
+      }
+
+      for (int i=0; i<len; i++) {
+         if (toLowerCase(buf1[i+start1]) != toLowerCase(buf2[i+start2])) {
+            return false;
+         }
+      }
+
+      return true;
+   }
+
+   /**
+    * Create a new string that contains the bytes from a byte array.
+    * @param buf The byte array to turn into a string.
+    * @return A new String object with the contents of the input byte array.
+    */
+   public static String toString(byte[] buf) {
+      return toString(buf, 0, buf.length);
+   }
+
+   /**
+    * Create a new string that contains a portion of the bytes from a 
+    * byte array.
+    * @param buf The byte array to turn into a string.
+    * @param start The index of the first desired byte.
+    * @param len The number of desired bytes.
+    * @return A new String object with a portion of the contents of the 
+    *         input byte array.
+    */
+   public static String toString(byte[] buf, int start, int len) {
+      StringBuffer sb = new StringBuffer(len);
+      for (int i=start; i < start + len; i++) {
+         sb.append((char) buf[i]);
+      }
+      return sb.toString();
+   }
 
 }
