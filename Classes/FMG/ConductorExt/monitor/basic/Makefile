@@ -5,3 +5,6 @@ TARGETS = CommStats.class \
           ProbeHandler.class \
 
 include ../../../Makefile.in
+
+clean::
+	rm *.class

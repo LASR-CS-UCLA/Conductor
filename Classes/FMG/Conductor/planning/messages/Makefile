@@ -7,3 +7,6 @@ TARGETS = PlanningMessage.class \
           PlanDistro.class \
 
 include ../../Makefile.in
+
+clean::
+	rm -f *.class
