@@ -15,13 +15,18 @@ Testing
 Cleanup
 	External documentation!!!
 	Internal documentation for modules.
-	Remove unnecessary (and possibly insecure) "public static"s
 
 Think about:
 	Plan versioning
 		- a single number is not enough when partitioning could occur
 
 New functionality:
+	adaptor combinability
+
+	topology detection
+		determine the topology of Conductor-enabled nodes and how they
+		relate to the overall network topology
+
 	adaptor hierarchies
 		- notion of paired adaptors in plans
 		- track the hierarchy in the data path
