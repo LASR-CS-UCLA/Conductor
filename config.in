@@ -5,7 +5,7 @@ HOME_INSTALL_DIR = /usr/local/Conductor
 BIN_INSTALL_DIR = /usr/local/sbin
 
 # Where is Java on your system?
-JAVA_HOME = /usr/local/IBMJava2-13
+JAVA_HOME = /usr/local/java
 
 # Optional: What is the classpath for Cryptix?
 CRYPTIX_PATH = /usr/local/FMG/Java/Classes/cryptix-3.2.0.jar
