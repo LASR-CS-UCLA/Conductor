@@ -3,13 +3,17 @@ package FMG.Conductor.util;
 /**
  * The Debug class is intended (surprise, surprise) to support debugging of
  * the system.  The system will, at any moment, be at a given debugging 
- * "level".  A number of constant values are specified which determin what
- * level of verbosity is needed before triggering debug output on particular
- * types of events.  Methods are then provided to help create the debugging
- * output.
+ * "level".  In addition, each "module" can also have its own debuggin 
+ * "level."  A module is simply defined as a unique text string passed to
+ * the debug methods.  Several constants are provided for large pieces of the
+ * Conductor code.  Arbitrary modules can also be specified for any 
+ * granularity of debugging.  A number of constant values are specified 
+ * which determin what level of verbosity is needed before triggering debug 
+ * output on particular types of events.  Methods are then provided to help 
+ * create the debugging output.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.20 $
+ * @version $Revision: 1.21 $
  */
 
 import java.util.Hashtable;
