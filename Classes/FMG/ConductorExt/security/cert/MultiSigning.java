@@ -16,7 +16,7 @@ import FMG.Conductor.extensions.security.util.Signer;
  * algorithm and signing algorithm to use. 
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  * @see CertificateData, SignToken;
  */
 public class MultiSigning {
@@ -32,15 +32,16 @@ public class MultiSigning {
     /**
      * Creates a new MultiSigning object.
      *
-     * @param node       the id of the machine whose public key is being handled
-     * @param authority  the id of the certificate server
-     * @param pubkey     the public key of the node in byte array
-     * @param signTokens a list of signtoken, each signtoken tells how to
-     *                   sign the certificate data
+     * @param node                   the machine whose public key is being handled
+     * @param authority              the certificate server
+     * @param authorityForAuthority  the certificate server of the certificate server
+     * @param pubkey                 the public key of the node in byte array
+     * @param signTokens             a list of signtoken, each signtoken tells how to
+     *                               sign the certificate data
      */
-    public MultiSigning(NodeID      node, 
-                        NodeID      authority,
-                        NodeID      authorityForAuthority,
+    public MultiSigning(String      node, 
+                        String      authority,
+                        String      authorityForAuthority,
                         byte[]      pubkey, 
                         Vector      signTokens) {
 
