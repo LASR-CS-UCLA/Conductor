@@ -23,6 +23,7 @@
 #ConductorNetFile=./config/ConductorNet
 #GlobalWorkingDir=/tmp/conductor
 #HomeWorkingDir=conductor
+#PlanCommInactivityTimeout=3600
 
 #
 # Debugging properties

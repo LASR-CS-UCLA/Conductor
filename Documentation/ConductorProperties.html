@@ -1,7 +1,7 @@
 <html>
 <title>Conductor Properties</title>
 <body>
-<h1>Conductor Properties  <font size=1>(Last updated: $Date: 2000/12/16 18:44:50 $)</font> </h1>
+<h1>Conductor Properties  <font size=1>(Last updated: $Date: 2001/02/05 20:39:42 $)</font> </h1>
 
 Conductor is configured using the properties file.  By default the name of
 the properties file is Conductor.properties, which should be located in the
@@ -182,6 +182,13 @@ The following properties are used to configure Conductor's behavior:
       <td>The name of the subdirectory in user's home directory in which
           working files are stored by adaptors operating on bahalf of that 
           user.</td>
+   </tr>
+   <tr>
+      <td>PlanCommInactivityTimeout</td>
+      <td>int</td>
+      <td>0 (never)</td>
+      <td>The length of inactivity (in seconds) after which planning 
+          connections are automatically closed.</td>
    </tr>
 </table>
 

@@ -3,6 +3,7 @@ package FMG.Conductor.planning.comm;
 import java.io.*;
 import java.net.*;
 
+import FMG.Conductor.Conductor;
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.messages.*;
@@ -30,13 +31,29 @@ import FMG.Conductor.dataflow.Session;
  * node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.20 $
+ * @version $Revision: 1.21 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PlanningMessage
  */
 
 public class PlanComm extends Job {
+
+   /** 
+    * The amount of time (in seconds) after which the connection will be 
+    * dropped if it hasn't been active.  This value is controlled by the 
+    * Conductor property <code>PlanCommInactivityTimeout</code>.  The default 
+    * is 0 (never).
+    */
+   protected static final int INACTIVITY_TIMEOUT = 
+               Conductor.getIntProperty("PlanCommInactivityTimeout", 0);
+
+   /**
+    * The amount of time after which the connection will be dropped if
+    * it hasn't been active (in msec).
+    */
+   private static final int MSEC_INACTIVITY_TIMEOUT = 
+                                         INACTIVITY_TIMEOUT * 1000;
 
    /** The ID of the node on the remote end of this connection. */
    protected NodeID node = new NodeID();
@@ -82,6 +99,10 @@ public class PlanComm extends Job {
 
       s = new Socket(address.getAddress(), 
                      PlanCommServer.PLAN_COMM_SERVER_PORT);
+
+      if (MSEC_INACTIVITY_TIMEOUT > 0) {
+         s.setSoTimeout(MSEC_INACTIVITY_TIMEOUT);
+      }
 
       s.setKeepAlive(true);
 
@@ -183,9 +204,15 @@ public class PlanComm extends Job {
          }
       } catch (IOException e) {
          if (Debug.on) {
-            Debug.println(Debug.PLANNING, Debug.INFO, 
-                          "PlanComm: input stream from " + node + 
-                          " failed on input");
+            if (e instanceof InterruptedIOException) {
+               Debug.println(Debug.PLANNING, Debug.INFO, 
+                             "PlanComm: connection to " + node + 
+                             " shut down due to inactivity.");
+            } else {
+               Debug.println(Debug.PLANNING, Debug.INFO, 
+                             "PlanComm: input stream from " + node + 
+                             " failed on input.");
+            }
          }
          // remove self from eligible list
          commMgr.removeCommObj(node, this);
