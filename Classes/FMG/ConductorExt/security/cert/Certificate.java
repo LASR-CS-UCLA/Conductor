@@ -18,9 +18,20 @@ import FMG.Conductor.extensions.security.util.Signer;
  * The Certificate class is a subclass of Recyclable class.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 public class Certificate extends Recyclable {
+    /** A status meaning the authenticity of a certificate is not known */
+    private static int      UNKNOWN   = 0;
+
+    /** A status meaning a certificate is known as authentic */
+    private static int      AUTHENTIC = 1;
+
+    /** A status meaning a certificate is known as not authentic */
+    private static int      UNAUTHENTIC = 2;
+
+    /** The authenticity status of a certificate */
+    private int             status;
 
     /** The data part of the certificate */
     private CertificateData certData;
@@ -45,29 +56,6 @@ public class Certificate extends Recyclable {
         return cert;
     }
 
-    /**
-     * Makes a certificate with given raw information
-     *
-     * @param node       whose public key to be certified
-     * @param authority  the certificate server
-     * @param pk         the public key of the node
-     * @param sigAlgName the name of the signing algorithm
-     * @param key        the private key to sign
-     * @return the certificate derived from the given parameters
-     */
-
-    /*
-    public static Certificate make(NodeID node, 
-                                   NodeID authority,
-                                   byte[] pk,
-                                   String sigAlgName, 
-                                   PrivateKey key) {
-        Certificate cert = (Certificate)recycler.getOne();
-        cert.init(node, authority, pk, sigAlgName, key);
-        return cert;
-    }
-    */
-
     /** 
      * Makes a certificate by reading from an input stream
      *
@@ -85,14 +73,34 @@ public class Certificate extends Recyclable {
     /**
      * Verifies the signature in this certificate
      *
+     * @param sigName     the name of the signing algorithm to use
+     * @param pk          the public key used to verify
+     * @param checkStatus whether to firstly check the status of this cert or not
+     * @return <code>true</code> if verified; <code>false</code> otherwise
+     */
+    public boolean verify(String sigName, PublicKey pk, boolean checkStatus) {
+	boolean res;
+
+	if ( status == UNKNOWN || ! checkStatus) {
+	    res = Signer.verify(certData, sig, sigName, pk);
+	    status = res ? AUTHENTIC : UNAUTHENTIC;
+	} else {
+	    res = ( status == AUTHENTIC );
+	}
+
+	return res;
+    }
+
+    /**
+     * Verifies the signature in this certificate
+     *
      * @param sigName the name of the signing algorithm to use
      * @param pk      the public key used to verify
      * @return <code>true</code> if verified; <code>false</code> otherwise
      */
     public boolean verify(String sigName, PublicKey pk) {
-        return Signer.verify(certData, sig, sigName, pk);
+	return verify(sigName, pk, false);
     }
-
 
    /**
     * This method is used to read the data elements of this object from
@@ -202,29 +210,8 @@ public class Certificate extends Recyclable {
     private void init(CertificateData certData, byte[] sig){
         this.certData = certData;
         this.sig      = sig;
+	status = UNKNOWN;
     }
-
-    /**
-     * Initializes this certificate with raw information.
-     *
-     * @param node       whose public key to be certified
-     * @param authority  the certificate server
-     * @param pk         the public key of the node
-     * @param sigAlgName the name of the signing algorithm
-     * @param key        the private key to sign
-     * @return no return value
-     */
-
-    /*
-    private void init(NodeID node, 
-                      NodeID authority,
-                      byte[] pk,
-                      String sigAlgName, 
-                      PrivateKey key) {
-        certData = CertificateData.make(node, authority, pk);
-        sig      = Signer.calcSig(certData, sigAlgName, key);
-    }
-    */
     
     /**
      * Initializes this certificate by reading from an input stream
@@ -236,6 +223,7 @@ public class Certificate extends Recyclable {
      */
     private void init(DataInputStream dis) throws IOException {
         this.readSelf(dis);
+	status = UNKNOWN;
     }
 
 
