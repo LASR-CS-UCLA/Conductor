@@ -9,16 +9,19 @@ public class PathRequest extends PlanningMessage {
 
    private static Recycler recycler = new Recycler(PathRequest.class);
 
-   public NodeID source = new NodeID();
+   public NodeID sourceAddr = new NodeID();
+   public int sourcePort;
    public NodeID targetAddr = new NodeID();
    public int targetPort;
    public NodeID prevNode = new NodeID();
 
-   public static PathRequest getNewMessage(ConnID connID, NodeID source, 
+   public static PathRequest getNewMessage(ConnID connID, 
+                                           NodeID sourceAddr, int sourcePort, 
                                            NodeID targetAddr, int targetPort,
                                            NodeID prevNode) {
       PathRequest m = (PathRequest) recycler.getOne();
-      m.initMessage(connID, source, targetAddr, targetPort, prevNode);
+      m.initMessage(connID, sourceAddr, sourcePort, 
+                            targetAddr, targetPort, prevNode);
       return m;
    }
 
@@ -29,13 +32,14 @@ public class PathRequest extends PlanningMessage {
       return m;
    }
 
-   protected void initMessage(ConnID connID, NodeID source, 
-                           NodeID targetAddr, int targetPort,
-                           NodeID prevNode) {
+   protected void initMessage(ConnID connID, NodeID sourceAddr, int sourcePort, 
+                                             NodeID targetAddr, int targetPort,
+                                             NodeID prevNode) {
       initMessage(connID);
       this.targetAddr.copy(targetAddr);
       this.targetPort = targetPort;
-      this.source.copy(source);
+      this.sourceAddr.copy(sourceAddr);
+      this.sourcePort = sourcePort;
       this.prevNode.copy(prevNode);
    }
 
@@ -43,7 +47,8 @@ public class PathRequest extends PlanningMessage {
       super.receiveSelf(is);
       targetAddr.readSelf(is);
       targetPort = is.readInt();
-      source.readSelf(is);
+      sourceAddr.readSelf(is);
+      sourcePort = is.readInt();
       prevNode.readSelf(is);
    }
 
@@ -51,7 +56,8 @@ public class PathRequest extends PlanningMessage {
       super.sendSelf(os);
       targetAddr.writeSelf(os);
       os.writeInt(targetPort);
-      source.writeSelf(os);
+      sourceAddr.writeSelf(os);
+      os.writeInt(sourcePort);
       prevNode.writeSelf(os);
    }
 }

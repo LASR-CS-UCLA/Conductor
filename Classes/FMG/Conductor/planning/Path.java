@@ -23,7 +23,8 @@ public class Path implements Timeable {
    static NodeID localhost = NodeID.getNewLocalID();
 
    ConnID connID = new ConnID();
-   NodeID source = new NodeID();
+   NodeID sourceAddr = new NodeID();
+   int sourcePort;
    NodeID targetAddr = new NodeID();
    int targetPort;
    MessageSync outCQ;       /* outbound queue -> client */
@@ -42,10 +43,11 @@ public class Path implements Timeable {
 
    IOManager serverManager;
 
-   public Path(ConnID connID, NodeID source, NodeID targetAddr, 
-                                 int targetPort) {
+   public Path(ConnID connID, NodeID sourceAddr, int sourcePort, 
+                              NodeID targetAddr, int targetPort) {
       this.connID.copy(connID);
-      this.source.copy(source);
+      this.sourceAddr.copy(sourceAddr);
+      this.sourcePort = sourcePort;
       this.targetAddr.copy(targetAddr);
       this.targetPort = targetPort;
 
@@ -57,11 +59,13 @@ public class Path implements Timeable {
          planner = new Planner(connID);
 
          // connect to server
-         IOManager.createRawServer(targetAddr.getAddress(), targetPort, 
+         IOManager.createRawServer(sourceAddr.getAddress(), sourcePort, 
+                                   targetAddr.getAddress(), targetPort, 
                                    this.connID);
          serverManager = IOManager.findIOManager(this.connID, Direction.up);
       } else {
-         commMgr.seekPath(connID, source, targetAddr, targetPort);
+         commMgr.seekPath(connID, sourceAddr, sourcePort, 
+                                  targetAddr, targetPort);
          timer.signalAfter(UDP_TIMEOUT, this);
       }
    }
@@ -100,7 +104,8 @@ public class Path implements Timeable {
          outSQ.putMessage(m);
       } catch (MessageFlowClosed e) {
          outSQ = null;
-         commMgr.seekPath(connID, source, targetAddr, targetPort);
+         commMgr.seekPath(connID, sourceAddr, sourcePort, 
+                                  targetAddr, targetPort);
          timer.signalAfter(UDP_TIMEOUT, this);
          throw e;
       }
@@ -111,7 +116,8 @@ public class Path implements Timeable {
           return;
        }
 
-       commMgr.seekPath(connID, source, targetAddr, targetPort);
+       commMgr.seekPath(connID, sourceAddr, sourcePort, 
+                                targetAddr, targetPort);
        timer.signalAfter(UDP_TIMEOUT, this);
    }
 

@@ -40,10 +40,12 @@ public class PathFinder {
                                 PathAcceptor.ACCEPTOR_PORT);
    }
 
-   public synchronized void sendPathRequest(ConnID connID, NodeID source, 
+   public synchronized void sendPathRequest(ConnID connID, 
+                                     NodeID sourceAddr, int sourcePort,
                                      NodeID targetAddr, int targetPort) 
                                                throws IOException {
-      PathRequest pr = (PathRequest) PathRequest.getNewMessage(connID, source, 
+      PathRequest pr = (PathRequest) PathRequest.getNewMessage(connID, 
+                                       sourceAddr, sourcePort, 
                                        targetAddr, targetPort, localAddress);
       out.send(makePacket(pr));
       pr.recycle();

@@ -57,8 +57,8 @@ public class PathAcceptor extends Thread {
 
             path = Path.findPath(pr.connID);
             if (path == null) {
-               path = new Path(pr.connID, pr.source, pr.targetAddr, 
-                               pr.targetPort);
+               path = new Path(pr.connID, pr.sourceAddr, pr.sourcePort, 
+                                          pr.targetAddr, pr.targetPort);
             }
 
             path.handleMessage(pr);

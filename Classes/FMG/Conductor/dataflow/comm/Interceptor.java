@@ -47,10 +47,16 @@ public class Interceptor extends Thread {
             /* setup endpoint */
             IOManager.createRawClient(s, id);
 
+            NodeID sourceAddr = new NodeID(SocketControl.getPeerAddress(s));
+            if (sourceAddr.isLoopback()) {
+               sourceAddr = localhost;
+            }
+            int sourcePort = SocketControl.getPeerPort(s);
+            NodeID destAddr = new NodeID(SocketControl.getLocalAddress(s));
+            int destPort = SocketControl.getLocalPort(s);
+
             /* setup path and start planning */
-            Path p = new Path(id, localhost,
-                              new NodeID(SocketControl.getLocalAddress(s)), 
-                              SocketControl.getLocalPort(s));
+            Path p = new Path(id, sourceAddr, sourcePort, destAddr, destPort);
             p.handleMessage(RootStartup.getNewMessage(id));
          } catch (IOException e) {
             System.err.println("interceptor accept failed: " + e);

@@ -153,13 +153,14 @@ JNIEXPORT jobject JNICALL Java_FMG_Conductor_net_SocketControl_getPeerAddress
       return NULL;
    }
 
-   jbyteArray addrbytes = env->NewByteArray(4);
-   env->SetByteArrayRegion(addrbytes, 0, 4, (jbyte *) &(sa.sin_addr));
-
    jclass iaclass = env->FindClass("java/net/InetAddress");
-   jmethodID iainit = env->GetMethodID(iaclass, "<init>", 
-                                       "(Ljava/lang/String;[B)V");
-   return env->NewObject(iaclass, iainit, NULL, addrbytes);
+   jmethodID iainit = env->GetMethodID(iaclass, "<init>", "()V");
+   jobject ia = env->NewObject(iaclass, iainit);
+
+   jfieldID addrID = env->GetFieldID(iaclass, "address", "I");
+   env->SetIntField(ia, addrID, ntohl(sa.sin_addr.s_addr));
+
+   return ia;
 }
 
 JNIEXPORT jint JNICALL Java_FMG_Conductor_net_SocketControl_getPeerPort

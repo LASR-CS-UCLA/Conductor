@@ -1,6 +1,7 @@
 package FMG.Conductor.dataflow.comm;
 
 import FMG.Conductor.util.*;
+import FMG.Conductor.net.SocketControl;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.messages.*;
@@ -10,8 +11,10 @@ import java.io.*;
 
 public class RawIO extends IO {
 
-   private InetAddress addr;
-   private int port;
+   private InetAddress sourceAddr;
+   private int sourcePort;
+   private InetAddress destAddr;
+   private int destPort;
 
    /* create RawIO for client end */
    public RawIO(Socket s, ConnID id, 
@@ -22,11 +25,14 @@ public class RawIO extends IO {
    }
 
    /* create RawIO for server end */
-   public RawIO(InetAddress addr, int port, ConnID id,
+   public RawIO(InetAddress sourceAddr, int sourcePort, 
+                InetAddress destAddr, int destPort, ConnID id,
                 Endpoint outputEndpoint, Lock outputLock, IOManager manager) {
       super(outputEndpoint, outputLock, Direction.up, manager);
-      this.addr = addr;
-      this.port = port;
+      this.sourceAddr = sourceAddr;
+      this.sourcePort = sourcePort;
+      this.destAddr = destAddr;
+      this.destPort = destPort;
       startThreads();
    }
 
@@ -64,7 +70,20 @@ public class RawIO extends IO {
    public void handleOutputStream() {
       try {
          if (s == null) {   /* am I the server end? */
-            setSocket(new Socket(addr, port));
+            try {
+               // Try to masquerade as the source
+               if (Debug.level > Debug.COMM_OPEN_CLOSE) {
+                  Debug.println("Attempting to masquerade as " + sourceAddr);
+               }
+               setSocket(SocketControl.createUnproxiedSocket(
+                                 destAddr, destPort, sourceAddr, sourcePort));
+            } catch (IOException e) {
+               // Fall back on normal method
+               if (Debug.level > Debug.WARNING) {
+                  Debug.println("Warning: Failed to masquerade as source");
+               }
+               setSocket(new Socket(destAddr, destPort));
+            }
          }
 
          if (Debug.level > Debug.COMM_OPEN_CLOSE) {

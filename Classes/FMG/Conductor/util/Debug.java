@@ -14,6 +14,7 @@ public class Debug {
    public static final int COMM_MESSAGE_HANDLING = 2;
    public static final int DATAFLOW_OPEN_CLOSE = 2;
    public static final int DATAFLOW_MESSAGE_HANDLING = 2;
+   public static final int WARNING = 0;
 
    public static void setLevel(int newLevel) {
       level = newLevel;

@@ -42,10 +42,11 @@ public class PlanCommMgr {
       return mq;
    }
 
-   public void seekPath(ConnID connID, NodeID source, 
+   public void seekPath(ConnID connID, NodeID sourceAddr, int sourcePort,
                         NodeID targetAddr, int targetPort) {
       try {
-         pathFinder.sendPathRequest(connID, source, targetAddr, targetPort);
+         pathFinder.sendPathRequest(connID, sourceAddr, sourcePort, 
+                                            targetAddr, targetPort);
       } catch (IOException e) {
          throw new RuntimeException("Exception sending path request: " + e);
       }

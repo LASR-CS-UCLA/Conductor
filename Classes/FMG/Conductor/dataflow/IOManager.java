@@ -61,8 +61,10 @@ public class IOManager {
       target.replaceInputSocket(s);
    }
 
-   public static void createRawServer(InetAddress addr, int port, ConnID id) {
-      new IOManager(addr, port, id);
+   public static void createRawServer(InetAddress sourceAddr, int sourcePort, 
+                                      InetAddress targetAddr, int targetPort,
+                                      ConnID id) {
+      new IOManager(sourceAddr, sourcePort, targetAddr, targetPort, id);
    }
 
    public static void createRawClient(Socket s, ConnID id) {
@@ -88,7 +90,8 @@ public class IOManager {
    }
 
    /* create IOManager for the server endpoint */
-   private IOManager(InetAddress addr, int port, ConnID id) {
+   private IOManager(InetAddress sourceAddr, int sourcePort, 
+                     InetAddress destAddr, int destPort, ConnID id) {
       setupNewDatapath();
 
       /* creates IOManager in other direction */
@@ -102,7 +105,8 @@ public class IOManager {
       this.dir = Direction.up;
       addToList(this, id, Direction.up);
 
-      outputIO = new RawIO(addr, port, id, outputEndpoint, outputLock, this);
+      outputIO = new RawIO(sourceAddr, sourcePort, destAddr, destPort, 
+                           id, outputEndpoint, outputLock, this);
    }
 
    /* create first internal (mid connection) IOManager */

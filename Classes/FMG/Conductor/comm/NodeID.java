@@ -29,6 +29,10 @@ public class NodeID {
       }
    }
 
+   public boolean isLoopback() {
+      return (address[0] == 127);
+   }
+
    public void copy(NodeID other) {
       address[0] = other.address[0];
       address[1] = other.address[1];
