@@ -51,7 +51,7 @@ import FMG.Conductor.comm.*;
  *       This should be fixed.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  */
 
 public final class SecurityCoordinator {
@@ -204,8 +204,8 @@ public final class SecurityCoordinator {
       this.targetPort = targetPort;
 
       path = session.getPath();
-      isRoot = sourceAddr.isLocalNode();
-      isPlanner = targetAddr.isLocalNode();
+      isRoot = path.isRootNode();
+      isPlanner = path.isPlannerNode();
 
       if (isRoot && securityEnabled) {
          box = createSecurityBox(defaultBoxDescription);
