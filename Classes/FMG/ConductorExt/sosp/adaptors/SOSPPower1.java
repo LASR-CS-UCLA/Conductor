@@ -143,11 +143,13 @@ public class SOSPPower1 extends SOSPAdaptor {
                   Debug.print(Debug.ADAPTOR, Debug.INFO, ")");
                }
                window.closeOutput();
+               iac.store("Wakeup", new Object());
                return;
 
             } catch (OutputClosedException e) {
                pointer.removeSelf();
                window.closeInput();
+               iac.store("Wakeup", new Object());
                return;
             } catch (AsyncEventException e) {
                throw new RuntimeException("Not implemented");
