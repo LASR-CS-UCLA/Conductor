@@ -24,7 +24,7 @@ import FMG.Conductor.extensions.security.util.*;
  * multiSigningMatrix).
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 // TODO: when only null can be returned
@@ -48,16 +48,16 @@ public class CertServer extends Thread {
 
     /**
      *  The hashtable of certificate server private keys, with the public
-     *	key algorithm name as the key
+     *  key algorithm name as the key
      */
     private static Hashtable  csPrivateKeys      = new Hashtable();
 
     /**
      *  The storage of the certifying information of all the nodes, with
-     *	the public key algorithm name as the key; furthermore, each
-     *	element is also a hashtable of certifying information, with the id of the node(@see
-     *	FMG.Conductor.comm.NodeID) as the key. The certifying information
-     *	is of class MultiSigning(@see MultiSigning).
+     *  the public key algorithm name as the key; furthermore, each
+     *  element is also a hashtable of certifying information, with the id of the node(@see
+     *  FMG.Conductor.comm.NodeID) as the key. The certifying information
+     *  is of class MultiSigning(@see MultiSigning).
      */
     private static Hashtable  multiSigningMatrix = new Hashtable();
 
@@ -81,7 +81,7 @@ public class CertServer extends Thread {
      * @return no return value.
      */
     CertServer(Socket s) {
-	client = s;
+        client = s;
     }
     
     /**
@@ -91,16 +91,16 @@ public class CertServer extends Thread {
      * @return no return value. The function may never return.
      */
     public static void main(String[] args) {
-	if (args.length > 0) {
-	    readPropertiesFile(args[0]);
-	} else {
-	    readPropertiesFile(DEFAULT_PROPERTIES_FILE);
-	}
+        if (args.length > 0) {
+            readPropertiesFile(args[0]);
+        } else {
+            readPropertiesFile(DEFAULT_PROPERTIES_FILE);
+        }
 
-	getCSPrivateKeys();
-	buildCertificates();
-	
-	(new CertServer()).runServer();
+        getCSPrivateKeys();
+        buildCertificates();
+        
+        (new CertServer()).runServer();
     }
 
     /**
@@ -113,27 +113,27 @@ public class CertServer extends Thread {
      * @return no return value.
      */
     public void runServer() {
-	try {
-	    Debug.println("Listening on port "+ACCEPTOR_PORT);
+        try {
+            Debug.println("Listening on port "+ACCEPTOR_PORT);
 
-	    ServerSocket s = new ServerSocket(ACCEPTOR_PORT);
-	    System.out.println("Waiting for connections");
-	    CertServer t;
-	    Socket newSocket;
-	    int i=0;
-	    while (true) {
-		newSocket = s.accept();
-		System.out.println("Got new connection: "+newSocket);
-		t = new CertServer( newSocket );
-		t.setName(String.valueOf(++i));
-		t.start();
-		this.yield();
-		Debug.println("Waiting for another connection");
-	    }
-	} catch (IOException e) {
-	    System.err.println("Error accepting connections: " + e);
-	    System.exit(1);
-	}
+            ServerSocket s = new ServerSocket(ACCEPTOR_PORT);
+            System.out.println("Waiting for connections");
+            CertServer t;
+            Socket newSocket;
+            int i=0;
+            while (true) {
+                newSocket = s.accept();
+                System.out.println("Got new connection: "+newSocket);
+                t = new CertServer( newSocket );
+                t.setName(String.valueOf(++i));
+                t.start();
+                this.yield();
+                Debug.println("Waiting for another connection");
+            }
+        } catch (IOException e) {
+            System.err.println("Error accepting connections: " + e);
+            System.exit(1);
+        }
     }
 
     /**
@@ -143,38 +143,39 @@ public class CertServer extends Thread {
      * @return no return value.
      */
     public void run() {
-	DataInputStream  dis      = null;
-	DataOutputStream dos      = null;
-	CertRequest      request  = null;
+        DataInputStream  dis      = null;
+        DataOutputStream dos      = null;
+        CertRequest      request  = null;
 
-	try {
-	    dis = new DataInputStream(client.getInputStream());
-	    dos = new DataOutputStream(client.getOutputStream());
+        try {
+            dis = new DataInputStream(client.getInputStream());
+            dos = new DataOutputStream(client.getOutputStream());
 
-	    while (true) {
-		request = CertRequest.make(dis);
-		System.out.println("       "+ getName()+" Got request for "+ request.node);
+            while (true) {
+                request = CertRequest.make(dis);
+                System.out.println("       "+ getName()+" Got request for "+ request.node);
 
-		Hashtable mslist=(Hashtable)multiSigningMatrix.get(request.keyType);
-		MultiSigning ms  = (MultiSigning)mslist.get(request.node);
-		if ( ms == null ) {
-		    // TODO: if the publick key can not be certified ....
-		    System.out.println("       "+ getName()+" Can not certify "+ request.node );
-		}
-		ms.genCert(request.signType+request.keyType).writeSelf(dos);
-		System.out.println("       "+ getName()+" Response sent");
-	    }
-	} catch (EOFException e) {
-	    System.out.println("       "+ getName()+" Connection closing.");
-	} catch (Exception e) {
-	    System.out.println("       "+ getName()+" Problem handling request("+request+"):" + e);
-	}
-	
-	try {
-	    if (dis != null) {
-		client.close();
-	    }
-	} catch (IOException e) {}
+                Hashtable mslist=(Hashtable)multiSigningMatrix.get(request.keyType);
+                MultiSigning ms  = (MultiSigning)mslist.get(request.node);
+                if ( ms == null ) {
+                    // TODO: if the publick key can not be certified ....
+                    System.out.println("       "+ getName()+" Can not certify "+ request.node );
+                }
+                ms.genCert(request.signType+request.keyType).writeSelf(dos);
+                System.out.println("       "+ getName()+" Response sent");
+		request.recycle();    // recycle the certificate request
+            }
+        } catch (EOFException e) {
+            System.out.println("       "+ getName()+" Connection closing.");
+        } catch (Exception e) {
+            System.out.println("       "+ getName()+" Problem handling request("+request+"):" + e);
+        }
+        
+        try {
+            if (dis != null) {
+                client.close();
+            }
+        } catch (IOException e) {}
     }
 
     /*
@@ -188,21 +189,21 @@ public class CertServer extends Thread {
      * @return no return value.
      */
     private static void readPropertiesFile(String filename) {
-	/* if the user specified a null filename, don't read any properties */
-	if (filename.length() == 0) {
-	    return;
-	}
-	
-	/* read the properties file */
-	try {
-	    File propFile = new File(filename);
-	    FileInputStream fis = new FileInputStream(propFile);
-	    props.load(fis);
-	} catch (IOException e) { 
-	    // Verbosity is not set yet, so just go ahead and warn the user
-	    System.err.println("Warning: error reading properties file (" + 
-			       e + ")");
-	}
+        /* if the user specified a null filename, don't read any properties */
+        if (filename.length() == 0) {
+            return;
+        }
+        
+        /* read the properties file */
+        try {
+            File propFile = new File(filename);
+            FileInputStream fis = new FileInputStream(propFile);
+            props.load(fis);
+        } catch (IOException e) { 
+            // Verbosity is not set yet, so just go ahead and warn the user
+            System.err.println("Warning: error reading properties file (" + 
+                               e + ")");
+        }
     }
 
     /**
@@ -218,45 +219,48 @@ public class CertServer extends Thread {
      * multiSigningMatrix).
      */
     private static void buildCertificates() {
-	Enumeration keyTypes   = getKeyTypes();
-	Vector      signTokens = getSignTokens();
-	NodeID      aNode;
+        Enumeration keyTypes   = getKeyTypes();
+        Vector      signTokens = getSignTokens();
+        NodeID      aNode;
+        NodeID      myself = NodeID.getNewLocalID();
+        NodeID      authorityForMyself = getAuthorityForMyself();
 
-	while (keyTypes.hasMoreElements()) {
-	    String    ktype            = (String)keyTypes.nextElement();
-	    String    keyFileName      = props.getProperty("PublicKeyFile_"+ktype);
+        while (keyTypes.hasMoreElements()) {
+            String    ktype            = (String)keyTypes.nextElement();
+            String    keyFileName      = props.getProperty("PublicKeyFile_"+ktype);
 
-	    Hashtable multiSigningList = new Hashtable();
+            Hashtable multiSigningList = new Hashtable();
 
-	    try{
-		FileInputStream fis    = new FileInputStream(new File(keyFileName));
-		DataInputStream dfis   = new DataInputStream(fis);
-		boolean done = false;
-		
-		while ( !done) {
-		    
-		    try {
-			aNode = new NodeID(readAddress(fis));
-		    } catch (EOFException e) {
-			fis.close();
-			done = true;
-			break;     // jump out of while (!done)  loop
-		    }
-		    
-		    byte[] pubKeyBytes  = dfis.readLine().getBytes();
-		    MultiSigning ms = new MultiSigning(aNode,
-						       NodeID.getNewLocalID(),
-						       pubKeyBytes,
-						       signTokens);
-		    multiSigningList.put(aNode, ms);
-		}
-		multiSigningMatrix.put(ktype, multiSigningList);
-	    }  catch (IOException e) {
-		System.err.println("[CertServer] Error reading key file: " + 
-				   keyFileName + ": " + e);
-		System.exit(1);
-	    } 
-	}
+            try{
+                FileInputStream fis    = new FileInputStream(new File(keyFileName));
+                DataInputStream dfis   = new DataInputStream(fis);
+                boolean done = false;
+                
+                while ( !done) {
+                    
+                    try {
+                        aNode = new NodeID(readAddress(fis));
+                    } catch (EOFException e) {
+                        fis.close();
+                        done = true;
+                        break;     // jump out of while (!done)  loop
+                    }
+                    
+                    byte[] pubKeyBytes  = dfis.readLine().getBytes();
+                    MultiSigning ms = new MultiSigning(aNode,
+                                                       myself,
+                                                       authorityForMyself,
+                                                       pubKeyBytes,
+                                                       signTokens);
+                    multiSigningList.put(aNode, ms);
+                }
+                multiSigningMatrix.put(ktype, multiSigningList);
+            }  catch (IOException e) {
+                System.err.println("[CertServer] Error reading key file: " + 
+                                   keyFileName + ": " + e);
+                System.exit(1);
+            } 
+        }
     }
 
     /**
@@ -269,20 +273,20 @@ public class CertServer extends Thread {
      *         certificate server can certify.
      */
     private static Enumeration getKeyTypes() {
-	Vector keyTypes = new Vector();
+        Vector keyTypes = new Vector();
 
-	String types = props.getProperty("PublicKeyType", DEFAULT_PUBLIC_KEY_TYPE);
-	int    from  = 0;
-	int    index = types.indexOf(' ');
+        String types = props.getProperty("PublicKeyType", DEFAULT_PUBLIC_KEY_TYPE);
+        int    from  = 0;
+        int    index = types.indexOf(' ');
 
-	while ( index != -1 ) {
-	  keyTypes.addElement(types.substring(from, index));
-	  from  = index +1;
-	  index = types.indexOf(' ', from);
-	}
-	keyTypes.addElement(types.substring(from));
+        while ( index != -1 ) {
+          keyTypes.addElement(types.substring(from, index));
+          from  = index +1;
+          index = types.indexOf(' ', from);
+        }
+        keyTypes.addElement(types.substring(from));
 
-	return keyTypes.elements();
+        return keyTypes.elements();
     }
 
     /**
@@ -294,21 +298,21 @@ public class CertServer extends Thread {
      */
     private static void getCSPrivateKeys() {
 
-	Enumeration keyTypes = getKeyTypes();
-	while (keyTypes.hasMoreElements()) {
-	    String ktype    = (String)keyTypes.nextElement();
-	    String filename = props.getProperty("PrivateKeyFile_"+ktype);
-	    try {
-		FileInputStream fis = new FileInputStream(new File(filename));
-		PrivateKey  privKey = KeySerializer.readPrivKey(fis, ktype);
-		csPrivateKeys.put(ktype, privKey);
-		fis.close();
-	    } catch (IOException e) {
-		System.err.println("[CertServer] Error reading" +
-				   " private key file: " +  filename + ": " + e);
-		System.exit(1);
-	    }
-	}
+        Enumeration keyTypes = getKeyTypes();
+        while (keyTypes.hasMoreElements()) {
+            String ktype    = (String)keyTypes.nextElement();
+            String filename = props.getProperty("PrivateKeyFile_"+ktype);
+            try {
+                FileInputStream fis = new FileInputStream(new File(filename));
+                PrivateKey  privKey = KeySerializer.readPrivKey(fis, ktype);
+                csPrivateKeys.put(ktype, privKey);
+                fis.close();
+            } catch (IOException e) {
+                System.err.println("[CertServer] Error reading" +
+                                   " private key file: " +  filename + ": " + e);
+                System.exit(1);
+            }
+        }
     }
 
     //SignMethod=SHA-1/RSA/PKCS#1:RSA SHA-1/XXX/padding:XXX
@@ -322,20 +326,37 @@ public class CertServer extends Thread {
      * @see SignToken
      */
     private static Vector getSignTokens() {
-	Vector tokens = new Vector();
-	String signMethods = props.getProperty("SignMethods", DEFAULT_SIGN_METHODS);
+        Vector tokens = new Vector();
+        String signMethods = props.getProperty("SignMethods", DEFAULT_SIGN_METHODS);
 
-	int from =0;
-	int index = signMethods.indexOf(' ');
-	while ( index != -1 ) {
-	    tokens.addElement(new SignToken(signMethods.substring(from, index), csPrivateKeys));
-	    from = index + 1;
-	    index = signMethods.indexOf(' ', from);
-	}
+        int from =0;
+        int index = signMethods.indexOf(' ');
+        while ( index != -1 ) {
+            tokens.addElement(new SignToken(signMethods.substring(from, index), csPrivateKeys));
+            from = index + 1;
+            index = signMethods.indexOf(' ', from);
+        }
         tokens.addElement( new SignToken(signMethods.substring(from), csPrivateKeys) );
 
-	return tokens;
+        return tokens;
 
+    }
+
+    private static NodeID getAuthorityForMyself() {
+        InetAddress authAddr = null;
+        String authName = props.getProperty("MyAuthority");
+        if ( authName == null )
+            return null;
+
+        try {
+            authAddr = InetAddress.getByName(authName);
+        } catch ( UnknownHostException e ) {
+            System.err.println("Unknown certificate server name");
+            System.exit(1);
+            return null;
+        }
+
+        return new NodeID(authAddr);
     }
 
     /**
@@ -349,18 +370,18 @@ public class CertServer extends Thread {
      *                                 readig from the stream 
      */
     private static InetAddress readAddress(InputStream is) 
-	throws EOFException, IOException {
-	byte[] buf = new byte[100];
-	int b;
-	int i = 0;
-	
-	for (b = is.read(); (b>0) && (b!=' '); b = is.read()) {
-	    buf[i++] = (byte) b;
-	}
-	if (b<0) {
-	    throw new EOFException("Done with input file");
-	}
-	return InetAddress.getByName(new String(buf,0,i));
+        throws EOFException, IOException {
+        byte[] buf = new byte[100];
+        int b;
+        int i = 0;
+        
+        for (b = is.read(); (b>0) && (b!=' '); b = is.read()) {
+            buf[i++] = (byte) b;
+        }
+        if (b<0) {
+            throw new EOFException("Done with input file");
+        }
+        return InetAddress.getByName(new String(buf,0,i));
     }
     
     
