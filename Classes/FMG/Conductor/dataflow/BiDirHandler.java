@@ -13,7 +13,6 @@ public abstract class BiDirHandler {
    Object sync = new Object();
 
    public void setNextGap(Gap gap) {
-System.out.println(this + " setting next gap to " + gap);
       synchronized (sync) {
          reverseReady = (gap != null);
          nextGap = gap;
@@ -22,7 +21,6 @@ System.out.println(this + " setting next gap to " + gap);
    }
 
    public void setPrevGap(Gap gap) {
-System.out.println(this + " setting prev gap to " + gap);
       synchronized (sync) {
          forwardReady = (gap != null);
          prevGap = gap;

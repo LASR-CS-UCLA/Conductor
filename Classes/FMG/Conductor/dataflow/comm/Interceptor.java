@@ -3,12 +3,12 @@ package FMG.Conductor.dataflow.comm;
 import java.net.*;
 import java.io.*;
 
-import FMG.Conductor.Conductor;
 import FMG.Conductor.net.*;
 import FMG.Conductor.planning.*;
 import FMG.Conductor.planning.messages.RootStartup;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.comm.*;
+import FMG.Conductor.util.Debug;
 
 public class Interceptor extends Thread {
    ServerSocket server;
@@ -38,9 +38,9 @@ public class Interceptor extends Thread {
             Socket s = server.accept();
             id.makeNewUnique();
 
-            Conductor.debug(2,"Intercepted a connection for " +
-                              SocketControl.getLocalAddress(s) + " " +
-                              SocketControl.getLocalPort(s));
+            Debug.println(2,"Intercepted a connection for " +
+                            SocketControl.getLocalAddress(s) + " " +
+                            SocketControl.getLocalPort(s));
 
             /* setup endpoint */
             RawIO rawIO = new RawIO(s, id);
@@ -51,7 +51,7 @@ public class Interceptor extends Thread {
                               SocketControl.getLocalPort(s));
             p.handleMessage(RootStartup.getNewMessage(id));
          } catch (IOException e) {
-            System.out.println("interceptor accept failed: " + e);
+            System.err.println("interceptor accept failed: " + e);
          }
       }
    }

@@ -4,7 +4,7 @@ import java.io.*;
 import java.net.*;
 import java.util.*;
 
-import FMG.Conductor.Conductor;
+import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.messages.*;
@@ -40,7 +40,7 @@ public class ConductorIO extends IO {
 
    public boolean verifyNextInPlan(SwitchPlan m) {
       PlanDistro plan = Path.findPath(m.connID).getPlan(m.version);
-      int direction = (m.secondLeg ? Conductor.UP : Conductor.DOWN);
+      Direction direction = (m.secondLeg ? Direction.up : Direction.down);
 
       return (plan.getNextNode(direction).equals(nextNode));
    }
@@ -79,12 +79,10 @@ public class ConductorIO extends IO {
                                                                        + m);
       }
 
-System.out.println("ConductorIO: input got SwitchPlan message");
-
       // hook up to the appropriate flow
       Flow.createIfNeeded(((SwitchPlan)m).connID);
-      int direction = (((SwitchPlan)m).secondLeg ? Conductor.UP : 
-                                                   Conductor.DOWN);
+      Direction direction = (((SwitchPlan)m).secondLeg ? Direction.up : 
+                                                         Direction.down);
       hookToFlow(direction, ((SwitchPlan)m).connID);
 
       try {
@@ -97,9 +95,6 @@ System.out.println("ConductorIO: input got SwitchPlan message");
    // This is the procedure run in the input thread
    public void handleInputStream() {
       DataFlowMessage m;
-
-System.out.println("ConductorIO: Input Stream started (active = " + 
-                   activeStartup + ")");
 
       // passive startup is done prior to input handling on both sides
       if (! activeStartup) {
@@ -119,7 +114,7 @@ System.out.println("ConductorIO: Input Stream started (active = " +
             }
          }
       } catch (IOException e) {
-         System.out.println("ConductorIO: closed (input)");
+         Debug.println(1,"ConductorIO: closed (input)");
       } catch (MessageFlowClosed e) {
          throw new RuntimeException("TODO: case not handled");
       }
@@ -132,7 +127,7 @@ System.out.println("ConductorIO: Input Stream started (active = " +
          PlanDistro plan = Path.findPath(activeStartupMessage.connID).
                                 getPlan(activeStartupMessage.version);
          nextNode = plan.getNextNode(activeStartupMessage.secondLeg ?
-                                     Conductor.UP : Conductor.DOWN);
+                                     Direction.up : Direction.down);
          s = new Socket(nextNode.getAddress(), ConductorServer.CONDUCTOR_PORT);
          plan.recycle();
 
@@ -153,8 +148,6 @@ System.out.println("ConductorIO: Input Stream started (active = " +
 
       DataFlowMessage m;
 
-System.out.println("ConductorIO: Output Stream started (active = " + 
-                   activeStartup + ")");
       if (activeStartup) {
          doActiveStartup();
       }
@@ -177,9 +170,9 @@ System.out.println("ConductorIO: Output Stream started (active = " +
             m = null;
          }
       } catch (IOException e) {
-         System.out.println("ConductorIO: closed (output)");
+         Debug.println(1,"ConductorIO: closed (output)");
       } catch (MessageFlowClosed e) {
-         System.out.println("ConductorIO: closing (from output end)");
+         Debug.println(1,"ConductorIO: closing (from output end)");
          try {
             s.close();
          } catch (IOException ignore) {}

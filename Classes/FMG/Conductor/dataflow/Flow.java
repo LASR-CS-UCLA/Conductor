@@ -3,7 +3,6 @@ package FMG.Conductor.dataflow;
 import java.util.Hashtable;
 import java.io.*;
 
-import FMG.Conductor.Conductor;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
 import FMG.Conductor.dataflow.messages.*;
@@ -23,9 +22,9 @@ public class Flow {
    IO input;
    IO output;
 
-   protected int direction;
+   protected Direction direction;
 
-   protected Flow(ConnID connID, int direction) {
+   protected Flow(ConnID connID, Direction direction) {
       this.connID.copy(connID);
       this.direction = direction;
    }
@@ -39,10 +38,10 @@ public class Flow {
       }
 
       if (!upExists) {
-         Flow up = new Flow(connID, Conductor.UP);
+         Flow up = new Flow(connID, Direction.up);
          upFlowList.put(connID, up);
 
-         Flow down = new Flow(connID, Conductor.DOWN);
+         Flow down = new Flow(connID, Direction.down);
          downFlowList.put(connID, down);
 
          up.opposite = down;
@@ -63,16 +62,16 @@ public class Flow {
    }
 
    public void setInput(IO input) {
-      Conductor.debug(2, "Setting input for " + 
-                      (direction == Conductor.UP ? "UP" : "DOWN") +
-                      " flow to " + input );
+      Debug.println(2, "Setting input for " + 
+                    (direction.isUp() ? "UP" : "DOWN") +
+                    " flow to " + input );
       this.input = input;
    }
 
    public void setOutput(IO output) {
-      Conductor.debug(2, "Setting output for " + 
-                      (direction == Conductor.UP ? "UP" : "DOWN") +
-                      " flow to " + output );
+      Debug.println(2, "Setting output for " + 
+                    (direction.isUp() ? "UP" : "DOWN") +
+                    " flow to " + output );
       this.output = output;
    }
 

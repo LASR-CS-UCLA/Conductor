@@ -5,6 +5,8 @@ TARGETS = Timeable.class \
           Job.class \
           RecyclableThread.class \
           ThreadRecycler.class \
+          Debug.class \
+          Direction.class \
 
 .SUFFIXES: .java .class
 

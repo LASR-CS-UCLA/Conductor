@@ -4,7 +4,6 @@ import java.util.*;
 import java.net.*;
 import java.io.IOException;
 
-import FMG.Conductor.Conductor;
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.comm.*;
@@ -122,7 +121,7 @@ public class Path implements Timeable {
  * can just determine the right path and call a message method.
  */
 
-      Conductor.debug(2, "Path: handling " + m);
+      Debug.println(2, "Path: handling " + m);
 
       if (m instanceof RootStartup) {
          m.recycle();
@@ -131,7 +130,7 @@ public class Path implements Timeable {
             sendS(PlanningInfo.getNewMessage(connID, localhost));
             sendS(PlanningDone.getNewMessage(connID));
          } catch (MessageFlowClosed e) {
-            Conductor.debug(1, "Plan path to server is closed!!!");
+            Debug.println(1, "Plan path to server is closed!!!");
             pendingFromC.enqueue(m);
          }
       } else if (m instanceof PathRequest) {
@@ -177,8 +176,8 @@ public class Path implements Timeable {
             }
 
             // add info toward plan
-            plan.addNode(((PlanningInfo) m).node, null, Conductor.UP);
-            plan.insertNode(((PlanningInfo) m).node, null, Conductor.DOWN);
+            plan.addNode(((PlanningInfo) m).node, null, Direction.up);
+            plan.insertNode(((PlanningInfo) m).node, null, Direction.down);
             m.recycle();
          } else {
             // forward info to planner
@@ -186,7 +185,7 @@ public class Path implements Timeable {
                handleMessage(plan);
                sendS(m);
             } catch (MessageFlowClosed e) {
-               Conductor.debug(1, "Plan path to server is closed!!!");
+               Debug.println(1, "Plan path to server is closed!!!");
                pendingFromC.enqueue(m);
             }
          }
@@ -194,8 +193,8 @@ public class Path implements Timeable {
          if (isPlannerNode) {
             m.recycle();
             // complete and distribute plan
-            plan.addNode(localhost, null, Conductor.UP);
-            plan.insertNode(localhost, null, Conductor.DOWN);
+            plan.addNode(localhost, null, Direction.up);
+            plan.insertNode(localhost, null, Direction.down);
             handleMessage(plan);
             plan = null;
          } else {
@@ -205,7 +204,7 @@ public class Path implements Timeable {
                sendS(m);
             } catch (MessageFlowClosed e) {
 // TODO: what if the first works, but the second fails?
-               Conductor.debug(1, "Plan path to server is closed!!!");
+               Debug.println(1, "Plan path to server is closed!!!");
                pendingFromC.enqueue(m);
             }
          }
@@ -229,7 +228,7 @@ public class Path implements Timeable {
             try {
                sendC(m);
             } catch (MessageFlowClosed e) {
-               Conductor.debug(1, "Plan path to client is closed!!");
+               Debug.println(1, "Plan path to client is closed!!");
                pendingFromS.enqueue(m);
             }
          }

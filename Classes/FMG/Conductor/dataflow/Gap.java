@@ -83,7 +83,7 @@ public class Gap {
          outputClosed = true;
 
          if (nextHandler == null) {
-            throw new RuntimeException("TODO: Case not handled");
+            throw new RuntimeException("ERROR: Should not happen.");
          }
 
          nextHandler.setPrevGap(null);

@@ -2,7 +2,6 @@ package FMG.Conductor.planning.comm;
 
 import java.io.*;
 
-import FMG.Conductor.Conductor;
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.*;
@@ -27,7 +26,7 @@ public class PlanCommIn extends Job {
          }
       } catch (IOException e) {
          // TODO
-         Conductor.debug(2, "PlanCommIn stream going away");
+         Debug.println(2, "PlanCommIn stream going away");
       }
    }
 }

@@ -5,8 +5,7 @@ import java.util.Vector;
 import java.util.Enumeration;
 
 import FMG.Conductor.comm.*;
-import FMG.Conductor.Conductor;
-import FMG.Conductor.util.Recycler;
+import FMG.Conductor.util.*;
 
 public class PlanDistro extends PlanningMessage {
 
@@ -112,27 +111,28 @@ public class PlanDistro extends PlanningMessage {
       os.writeInt(version);
    }
 
-   public void addNode(NodeID node, String[] adaptors, int direction) {
-      if (direction == Conductor.UP) {
+   public void addNode(NodeID node, String[] adaptors, Direction direction) {
+      if (direction.isUp()) {
          upNodes.addElement(new NodePlan(node, adaptors));
       } else {
          downNodes.addElement(new NodePlan(node, adaptors));
       }
    }
 
-   public void insertNode(NodeID node, String[] adaptors, int direction) {
-      if (direction == Conductor.UP) {
+   public void insertNode(NodeID node, String[] adaptors, 
+                          Direction direction) {
+      if (direction.isUp()) {
          upNodes.insertElementAt(new NodePlan(node, adaptors), 0);
       } else {
          downNodes.insertElementAt(new NodePlan(node, adaptors), 0);
       }
    }
 
-   public NodeID getNextNode(int direction) {
+   public NodeID getNextNode(Direction direction) {
       NodeID localhost = NodeID.getNewLocalID();
       Vector nodes;
 
-      if (direction == Conductor.UP) {
+      if (direction.isUp()) {
          nodes = upNodes;
       } else {
          nodes = downNodes;

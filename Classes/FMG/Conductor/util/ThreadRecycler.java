@@ -2,8 +2,6 @@ package FMG.Conductor.util;
 
 import java.util.Vector;
 
-import FMG.Conductor.Conductor;
-
 public class ThreadRecycler {
    protected static Vector ready = new Vector();
 
@@ -24,7 +22,7 @@ public class ThreadRecycler {
          if (++count > 9) {
             count = 0;
             tens++;
-            Conductor.debug(2, "ThreadRecycler created " + tens + "0 threads");
+            Debug.println(2, "ThreadRecycler created " + tens + "0 threads");
          }
          rthread = new RecyclableThread();
          rthread.start();

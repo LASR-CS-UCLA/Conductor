@@ -3,12 +3,12 @@ package FMG.Conductor.dataflow.comm;
 import java.net.*;
 import java.io.*;
 
-import FMG.Conductor.Conductor;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.messages.*;
 import FMG.Conductor.planning.messages.PlanDistro;
 import FMG.Conductor.planning.*;
+import FMG.Conductor.util.*;
 
 public class RawIO extends IO {
 
@@ -30,7 +30,7 @@ public class RawIO extends IO {
 
       // hook up to input end of flow
       Flow.createIfNeeded(connID);
-      hookToFlow(Conductor.UP, connID);
+      hookToFlow(Direction.up, connID);
 
       // wait for SwitchPlan
       startOutputThread();
@@ -46,7 +46,7 @@ public class RawIO extends IO {
 
    public boolean verifyNextInPlan(SwitchPlan m) {
       PlanDistro plan = Path.findPath(m.connID).getPlan(m.version);
-      int direction = (m.secondLeg ? Conductor.UP : Conductor.DOWN);
+      Direction direction = (m.secondLeg ? Direction.up : Direction.down);
       return (plan.getNextNode(direction) == null);
    }
 
@@ -54,7 +54,7 @@ public class RawIO extends IO {
 
       if (nextGap == null) {
          Flow.createIfNeeded(m.connID);
-         hookToFlow(Conductor.DOWN, m.connID);
+         hookToFlow(Direction.down, m.connID);
       }
 
       try {
@@ -86,7 +86,7 @@ public class RawIO extends IO {
             }
 
             if (m instanceof DataFlowClose) {
-               System.out.println("RawIO: input ended");
+               Debug.println(1,"RawIO: input ended");
                return;
             }
          }
@@ -94,7 +94,7 @@ public class RawIO extends IO {
          throw new RuntimeException("TODO: Case not handled");
       } catch (MessageFlowClosed e) {
          is.shutdown();
-         System.out.println("RawIO: input closed (MessageFlowClosed)");
+         Debug.println(1,"RawIO: input closed (MessageFlowClosed)");
       }
 
    }
@@ -141,13 +141,13 @@ public class RawIO extends IO {
                } else if (((DataFlowMessage) m).reverse) {
                   if (m instanceof DataFlowClose) {
                      is.shutdown();
-                     System.out.println("RawIO: input closed (reverse)");
+                     Debug.println(1,"RawIO: input closed (reverse)");
                   }
                } else {
                   os.writeMessage(m);
 
                   if (m instanceof DataFlowClose) {
-                     System.out.println("RawIO: output closed");
+                     Debug.println(1,"RawIO: output closed");
                      return;
                   }
                }
@@ -157,7 +157,7 @@ public class RawIO extends IO {
          } // end of while loop
       } catch (IOException e) {
          prevGap.handleReverseMessage(DataFlowClose.getNewMessage(true));
-         System.out.println("RawIO: IOException in output: " + e);
+         Debug.println(1,"RawIO: IOException in output: " + e);
       } catch (MessageFlowClosed e) {
          throw new RuntimeException("TODO: case not handled");
       }

@@ -3,7 +3,6 @@ package FMG.Conductor.planning.comm;
 import java.io.*;
 import java.net.*;
 
-import FMG.Conductor.Conductor;
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.messages.*;
@@ -57,9 +56,9 @@ public class PlanCommOut extends Job {
 
       } catch (IOException e) {
          mq.close();
-Conductor.debug(2,"PlanCommOut going away");
+         Debug.println(2,"PlanCommOut going away");
       } catch (MessageFlowClosed e) {
-Conductor.debug(2,"PlanCommOut going away");
+         Debug.println(2,"PlanCommOut going away");
       }
    }
 }

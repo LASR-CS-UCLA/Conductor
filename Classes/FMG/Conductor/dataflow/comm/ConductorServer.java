@@ -3,7 +3,7 @@ package FMG.Conductor.dataflow.comm;
 import java.io.*;
 import java.net.*;
 
-import FMG.Conductor.Conductor;
+import FMG.Conductor.util.Debug;
 
 public class ConductorServer extends Thread {
    public static final int CONDUCTOR_PORT = 4446;
@@ -28,7 +28,7 @@ public class ConductorServer extends Thread {
 
          try {
             Socket s = ss.accept();
-            Conductor.debug(2,"Got data connection from " + s.getInetAddress());
+            Debug.println(2,"Got data connection from " + s.getInetAddress());
 
             new ConductorIO(s);
          } catch (IOException e) {
