@@ -1,0 +1,50 @@
+1. Introduction
+
+Adaptors operate on one direction of data flow.  Each adaptors should be
+a subclass of Adaptor and should implement handleFlow().  Each adaptor
+has its own thread.  The handleFlow() method is called at the start
+of the life of the thread.  When handleFlow() returns, the adaptor
+will be removed from the data stream.
+
+2. The Adaptor Window
+
+The part of the data stream that an adaptor has access to is called
+a "window."  Adaptors adjust their view on the data stream using
+window.expand() and window.contract().  You can think of this as the
+adaptor window moving along the data stream (or the data stream moving
+past the window ... it's all relative).
+
+3. Events
+
+One or both of these methods can throw AsyncEventException.  When this
+occurs, one of the following happened:  the downstream endpoint closed,
+the upstream endpoint closed, or SwitchPlan occurred.  See NullAdaptor (or
+other sample adaptors) for hints on how to handle these cases.
+
+4. Data Access
+
+Access to the window is possible using one or more DataAccessPointer
+objects.  The DataAccessPointer can be moved within the window and
+allows the adaptor to read and modify data relative to the position of
+the pointer.  There is also a flavor of window.contract() that allows the
+window to contract up to the position of a pointer.  The main methods
+used to modify the data stream are replaceByte() and replaceBytes().
+These operations automatically maintain proper segmentation.  If you
+replace a chunk of bytes, segments are combined as needed to put those
+bytes in the same segment.  It is up to the adaptor to operate on the
+data in semantically meaningful ways.  For instance, a stream cipher
+should replace each byte individually, leaving one-byte segments.
+An adaptor that adds lowsrc tags to img tags in html should relace
+everything between < and > with one (or more) replace operation(s).
+The BlockMod pointer allow segmentation to occur beyond the size of
+the window.
+
+5. Inter-adaptor Communication
+
+Adaptors can communicate with one another using the inter-adaptor
+communication facility.  Inter-adaptor communiation is localized to
+each node.  No inter-node communication facility is currently present,
+besides the data stream itself.  The IAC is actually two caches.
+One cache is for stream-specific data, the other is for node-global data.
+The window methods getStreamIAC() and getNodeIAC() are provided to obtain
+access to IAC objects.
