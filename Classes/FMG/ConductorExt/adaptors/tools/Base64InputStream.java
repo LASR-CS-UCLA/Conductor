@@ -7,7 +7,7 @@ import java.io.*;
  * encoded stream as defined in the MIME spec.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $      
+ * @version $Revision: 1.4 $      
  */
 
 public class Base64InputStream extends FilterInputStream {
@@ -37,25 +37,22 @@ public class Base64InputStream extends FilterInputStream {
 
    // returns true if at eof
    boolean refillInputBuffer() throws IOException {
-      // get at least 4 bytes in the buffer
-      while (inLen - inPos < 4) {
-         if (inPos != 0) {
-            // push remaining bytes to the end
-            for (int i=0; i < inLen - inPos; i++) {
-               inBuf[i] = inBuf[i+inPos];
-            }
-            inLen = inLen - inPos;
-            inPos = 0;
+      if (inPos != 0) {
+         // push remaining bytes to the start
+         for (int i=0; i < inLen - inPos; i++) {
+            inBuf[i] = inBuf[i+inPos];
          }
-
-         int numRead = in.read(inBuf, inLen, inBuf.length - inLen);
-
-         if (numRead == -1) {
-            return false;
-         }
-
-         inLen += numRead;
+         inLen = inLen - inPos;
+         inPos = 0;
       }
+
+      int numRead = in.read(inBuf, inLen, inBuf.length - inLen);
+
+      if (numRead == -1) {
+         return false;
+      }
+
+      inLen += numRead;
       return true;
    }
 
@@ -141,8 +138,9 @@ public class Base64InputStream extends FilterInputStream {
 
    public int read() throws IOException {
       int b = getNextByte();
-      if (b == -1) {
+      while (b == -1) {
          if (!refillInputBuffer()) {
+            // no data left
             return -1;
          } else {
             b = getNextByte();
@@ -157,14 +155,16 @@ public class Base64InputStream extends FilterInputStream {
          return 0;
       }
 
+      // try to get at least one byte
       int b = getNextByte();
 
       // need to refill our buffer
-      if (b == -1) {
-         refillInputBuffer();
-         b = getNextByte();
-         if (b == -1) {
+      while (b == -1) {
+         if (! refillInputBuffer()) {
+            // no data left
             return -1;
+         } else {
+            b = getNextByte();
          }
       }
 
