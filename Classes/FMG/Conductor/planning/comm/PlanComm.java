@@ -6,6 +6,7 @@ import java.net.*;
 import FMG.Conductor.Conductor;
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
+import FMG.Conductor.net.SocketOps;
 import FMG.Conductor.planning.messages.*;
 import FMG.Conductor.planning.*;
 import FMG.Conductor.dataflow.SessionTable;
@@ -31,7 +32,7 @@ import FMG.Conductor.dataflow.Session;
  * node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.25 $
+ * @version $Revision: 1.26 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PlanningMessage
@@ -54,6 +55,9 @@ public class PlanComm extends Job {
     */
    private static final int MSEC_INACTIVITY_TIMEOUT = 
                                          INACTIVITY_TIMEOUT * 1000;
+
+   private static final int PLAN_COMM_PRIORITY = 
+               Conductor.getIntProperty("PlanCommPriority", -1);
 
    /** The ID of the node on the remote end of this connection. */
    protected NodeID node = new NodeID();
@@ -111,6 +115,10 @@ public class PlanComm extends Job {
 
       s.setKeepAlive(true);
 
+      if (PLAN_COMM_PRIORITY >= 0) {
+         SocketOps.setPriority(s, PLAN_COMM_PRIORITY);
+      }
+
       /* on active startup side, write local host id as first data */
       OutputStream rawOut = s.getOutputStream();
       localhost.writeSelf(rawOut);
@@ -144,7 +152,15 @@ public class PlanComm extends Job {
       // get the interface address from the socket
       address.setBytes(s.getInetAddress().getAddress());
 
+      if (MSEC_INACTIVITY_TIMEOUT > 0) {
+         s.setSoTimeout(MSEC_INACTIVITY_TIMEOUT);
+      }
+
       s.setKeepAlive(true);
+
+      if (PLAN_COMM_PRIORITY >= 0) {
+         SocketOps.setPriority(s, PLAN_COMM_PRIORITY);
+      }
 
       /* on passive startup side, read local host id as first data */
       InputStream rawInput = s.getInputStream();

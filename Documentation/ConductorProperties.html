@@ -1,7 +1,7 @@
 <html>
 <title>Conductor Properties</title>
 <body>
-<h1>Conductor Properties  <font size=1>(Last updated: $Date: 2001/03/06 01:01:01 $)</font> </h1>
+<h1>Conductor Properties  <font size=1>(Last updated: $Date: 2001/03/11 18:23:24 $)</font> </h1>
 
 Conductor is configured using the properties file.  By default the name of
 the properties file is Conductor.properties, which should be located in the
@@ -197,6 +197,13 @@ The following properties are used to configure Conductor's behavior:
       <td>0 (never)</td>
       <td>The length of inactivity (in seconds) after which planning 
           connections are automatically closed.</td>
+   </tr>
+   <tr>
+      <td>PlanCommPriority</td>
+      <td>int</td>
+      <td>-1 (don't set)</td>
+      <td>The priority to give to planning communication sockets using the
+          <code>SO_PRIORITY</code> socket option.</td>
    </tr>
 </table>
 

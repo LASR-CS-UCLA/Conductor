@@ -122,6 +122,19 @@ public class SocketOps {
       setOutputBuffer(fd, size);
    }
 
+   // valid priorities are 0 to 6
+   public static void setPriority(Socket s, int pri) throws IOException {
+      int fd = getFD(s);
+
+      if (Debug.on) {
+         Debug.println(Debug.SOCKET, Debug.EXTRAINFO,
+                       "SocketOps: setting priority on file desciptor " + 
+                       fd + " to " + pri);
+      }
+
+      setPriority(fd, pri);
+   }
+
    /**
     * Call <code>shutdown()</code> on a file descriptor.
     * @param fd The file descriptor to operate on.
@@ -148,6 +161,9 @@ public class SocketOps {
     * @return No return value.
     */
    protected static native void setOutputBuffer(int fd, int size) 
+                                                         throws IOException;
+
+   protected static native void setPriority(int fd, int pri)
                                                          throws IOException;
 
    /**

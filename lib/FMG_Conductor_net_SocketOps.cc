@@ -50,6 +50,23 @@ JNIEXPORT void JNICALL Java_FMG_Conductor_net_SocketOps_setOutputBuffer
 
 /*
  * Class:     FMG_Conductor_net_SocketOps
+ * Method:    setPriority
+ * Signature: (II)V
+ */
+JNIEXPORT void JNICALL Java_FMG_Conductor_net_SocketOps_setPriority
+  (JNIEnv *env, jclass thisClass, jint fd, jint pri) {
+   int priority = pri;  /* Make sure we get the operand type right */
+
+   if (setsockopt((int) fd, SOL_SOCKET, SO_PRIORITY, 
+                                       &priority, sizeof(int))<0) {
+      jclass excl = env->FindClass("java/io/IOException");
+      env->ThrowNew(excl, "setsockopt(...SO_PRIORITY...) failed");
+      return;
+   }
+}
+
+/*
+ * Class:     FMG_Conductor_net_SocketOps
  * Method:    getFD
  * Signature: (Ljava/io/FileDescriptor;)I
  */
