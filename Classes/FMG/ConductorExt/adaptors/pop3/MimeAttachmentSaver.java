@@ -19,7 +19,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.14 $      
+ * @version $Revision: 1.15 $      
  */
 public class MimeAttachmentSaver extends Pop3MimeFilter {
 
@@ -97,6 +97,13 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
 
       // save the attachment
       try {
+         if (Debug.on) {
+            Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                          this + ": Saving ttachment of size " + length + 
+                          " and encoding " + contentEncoding + 
+                          " to file " + saveAccess.filename);
+         }
+
          saveAttachment(is, saveAccess);
       } catch (IOException e) {
 // TODO: we should put the data back if we fail writing the file
@@ -169,12 +176,6 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
    protected void saveAttachment(InputStream is, 
                                  StorageAccess.WriteAccess saveAccess) 
                                                      throws IOException {
-      if (Debug.on) {
-         Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                       this + ": Saving attachment in " + 
-                       saveAccess.filename);
-      }
-
       OutputStream os = saveAccess.os;
       byte[] buf = new byte[10240];
 

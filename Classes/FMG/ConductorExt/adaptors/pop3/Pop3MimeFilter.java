@@ -18,7 +18,7 @@ import FMG.Conductor.util.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $      
+ * @version $Revision: 1.10 $      
  */
 public class Pop3MimeFilter extends Pop3ResponseAdaptor {
 
@@ -88,9 +88,17 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
             // delineate entire message
             MultiLine data = new MultiLine(currentPos);
 
+            // mark content end (not including ending .)
+            DataAccessPointer contentEnd = new DataAccessPointer();
+            data.getPrePointer().insertPointer(contentEnd);
+            contentEnd.advance(data.length() - 3);
+
             // recursively handle message
             Header header = new Header(data.getPrePointer());
-            handleMessagePart(header, data.getPostPointer());
+            handleMessagePart(header, contentEnd);
+
+            // clean up
+            contentEnd.removeSelf();
             header.removeSelf();
 
             if (command.equalsIgnoreCase("RETR") && 
