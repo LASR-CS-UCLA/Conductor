@@ -32,7 +32,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.34 $
+ * @version $Revision: 1.35 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ServerSocket
@@ -176,22 +176,24 @@ public class ConductorIO extends IO {
       int messagesSent = 0;
 
       while (true) {    // Look to handle socket failures
-         if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
-            Debug.println("** Conductor output starting up");
+         if (Debug.on) {
+            Debug.println(Debug.DATAFLOW_OPEN_CLOSE, 
+                          "** Conductor output starting up");
          }
 
          try {
             while ((! upstreamClosed) || (! downstreamClosed)) {
                Message m = getAMessage();
-               if (Debug.level > Debug.DATAFLOW_MESSAGE_INFO) {
+               if (Debug.on && (Debug.level > Debug.DATAFLOW_MESSAGE_INFO)) {
                   messagesSent++;
                   if ((messagesSent % 10) == 0) {
                      Debug.println("ConductorIO: sent " + 
                                    messagesSent + " messages");
                   }
                }
-               if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
-                  Debug.println("ConductorIO: sending " + m);
+               if (Debug.on) {
+                  Debug.println(Debug.DATAFLOW_MESSAGE_HANDLING,
+                                "ConductorIO: sending " + m);
                }
 
                if (m != null) {
@@ -206,8 +208,9 @@ public class ConductorIO extends IO {
             os.flush();
             closeSocket();
 
-            if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
-               Debug.println("** ConductorIO: output handler closed socket");
+            if (Debug.on) {
+               Debug.println(Debug.DATAFLOW_OPEN_CLOSE,
+                             "** ConductorIO: output handler closed socket");
             }
             manager.connectionEnded(false);
             return;
@@ -255,8 +258,9 @@ public class ConductorIO extends IO {
       while (true) {   // loop to handle socket failures
          waitForSocket();
 
-         if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
-            Debug.println("** Conductor input starting up");
+         if (Debug.on) {
+            Debug.println(Debug.DATAFLOW_OPEN_CLOSE,
+                          "** Conductor input starting up");
          }
          try {
             while ((! upstreamClosed) || (! downstreamClosed)) {
@@ -272,20 +276,23 @@ public class ConductorIO extends IO {
 //               }
 
                /* establish a segment ID on non-block segments */
-               if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
-                  Debug.println("ConductorIO: receiving " + m);
-               }
-               if (Debug.level > Debug.DATAFLOW_MESSAGE_INFO) {
-                  messagesReceived++;
-                  if ((messagesReceived % 10) == 0) {
-                     Debug.println("ConductorIO: received " + 
-                                   messagesReceived + " messages");
+               if (Debug.on) {
+                  Debug.println(Debug.DATAFLOW_MESSAGE_HANDLING,
+                                "ConductorIO: receiving " + m);
+
+                  if (Debug.level > Debug.DATAFLOW_MESSAGE_INFO) {
+                     messagesReceived++;
+                     if ((messagesReceived % 10) == 0) {
+                        Debug.println("ConductorIO: received " + 
+                                      messagesReceived + " messages");
+                     }
                   }
                }
                putAMessage(m);
             }
-            if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
-               Debug.println("** ConductorIO: input handler ended");
+            if (Debug.on) {
+               Debug.println(Debug.DATAFLOW_OPEN_CLOSE, 
+                             "** ConductorIO: input handler ended");
             }
             return;
          } catch (IOException e) {
@@ -301,8 +308,9 @@ public class ConductorIO extends IO {
 //       partial ... if so, send "kill partial" and wait for retrans request.
 //       if not, send retrans request here.
             } else {
-               if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
-                  Debug.println("** ConductorIO(input): ending on " + 
+               if (Debug.on) {
+                  Debug.println(Debug.DATAFLOW_OPEN_CLOSE, 
+                                "** ConductorIO(input): ending on " + 
                                   "close or error");
                }
 

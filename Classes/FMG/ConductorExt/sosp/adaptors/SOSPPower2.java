@@ -22,11 +22,13 @@ public class SOSPPower2 extends SOSPAdaptor {
 
    public SOSPPower2(AdaptorWindow window) {
       super(window);
-      if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-         Debug.println("New SOSPPower2 instantiated");
-      }
-      if (Debug.level > Debug.ADAPTOR_DATA) {
-         e = echochars[(instances++) % echochars.length];
+      if (Debug.on) {
+         Debug.println(Debug.ADAPTOR_OPEN_CLOSE,
+                       "New SOSPPower2 instantiated");
+
+         if (Debug.level > Debug.ADAPTOR_DATA) {
+            e = echochars[(instances++) % echochars.length];
+         }
       }
 
       iac = getStreamIAC();
@@ -50,8 +52,8 @@ public class SOSPPower2 extends SOSPAdaptor {
 
    public void handleFlow() {
 
-      if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-         Debug.print("(");
+      if (Debug.on) {
+         Debug.print(Debug.ADAPTOR_OPEN_CLOSE, "(");
       }
 
       BlockModPointer pointer = new BlockModPointer();
@@ -95,8 +97,8 @@ public class SOSPPower2 extends SOSPAdaptor {
                if (window.inputClosed()) {
                   pointer.removeSelf();
                   window.contract();
-                  if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-                     Debug.print(")");
+                  if (Debug.on) {
+                     Debug.print(Debug.ADAPTOR_OPEN_CLOSE, ")");
                   }
                   window.closeOutput();
                   return;

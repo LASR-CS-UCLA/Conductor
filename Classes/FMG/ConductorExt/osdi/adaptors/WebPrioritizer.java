@@ -31,8 +31,9 @@ public class WebPrioritizer extends Adaptor implements PriorityWriter {
          prioritySync = (PriorityWriteSync) iac.lookup(SYNC_KEY);
       }
 
-      if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-         Debug.println("New WebPrioritizer instantiated");
+      if (Debug.on) {
+         Debug.println(Debug.ADAPTOR_OPEN_CLOSE, 
+                       "New WebPrioritizer instantiated");
       }
    }
 

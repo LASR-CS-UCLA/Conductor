@@ -20,8 +20,9 @@ class Requirements {
          netRequirements = new AttrCompList(infoTable, 
                                          "UserPrefs.LinkRequirement.");
       } catch (FieldFormatException e) { 
-         if (Debug.level > Debug.WARNING) {
-            Debug.println("Bad network requriement in user prefs: " + e);
+         if (Debug.on) {
+            Debug.println(Debug.WARNING, 
+                          "Bad network requriement in user prefs: " + e);
          }
       }
    }

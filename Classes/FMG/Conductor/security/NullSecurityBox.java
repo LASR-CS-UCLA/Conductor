@@ -12,7 +12,7 @@ import FMG.Conductor.util.Debug;
  * affect on teh NullSecurityBox.
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 
 public class NullSecurityBox extends SecurityBox {
@@ -34,8 +34,9 @@ public class NullSecurityBox extends SecurityBox {
     * @return No return value.
     */
    public void handleIncoming(PlanningMessage m) {
-      if (Debug.level > Debug.SECURITY) {
-         Debug.println("NullSecurityBox.handleIncoming(" + m + ")");
+      if (Debug.on) {
+         Debug.println(Debug.SECURITY, 
+                       "NullSecurityBox.handleIncoming(" + m + ")");
       }
       coordinator.deliverToPath(m);
    }
@@ -49,8 +50,9 @@ public class NullSecurityBox extends SecurityBox {
     *         that transmission was successful (not guaranteed).
     */
    public boolean handleOutgoingToServer(PlanningMessage m) {
-      if (Debug.level > Debug.SECURITY) {
-         Debug.println("NullSecurityBox.handleOutgoingToServer(" + m + ")");
+      if (Debug.on) {
+         Debug.println(Debug.SECURITY,
+                       "NullSecurityBox.handleOutgoingToServer(" + m + ")");
       }
       return coordinator.sendSToNet(m);
    }
@@ -64,8 +66,9 @@ public class NullSecurityBox extends SecurityBox {
     *         that transmission was successful (not guaranteed).
     */
    public boolean handleOutgoingToClient(PlanningMessage m) {
-      if (Debug.level > Debug.SECURITY) {
-         Debug.println("NullSecurityBox.handleOutgoingToClient(" + m + ")");
+      if (Debug.on) {
+         Debug.println(Debug.SECURITY,
+                       "NullSecurityBox.handleOutgoingToClient(" + m + ")");
       }
       return coordinator.sendCToNet(m);
    }

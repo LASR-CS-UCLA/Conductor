@@ -37,7 +37,7 @@ import FMG.Conductor.extensions.security.chain.messages.ChainAuthenticator;
  * maintained for later usage.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class ChainMasterAuthenticator {
     /** The boolean whether to check the status of a certificate for verification*/
@@ -111,8 +111,9 @@ public class ChainMasterAuthenticator {
         for (int i=0; i<authList.size(); i++) {
             ChainAuthenticator auth = (ChainAuthenticator)authList.elementAt(i);
 
-            if ( Debug.level > Debug.SECURITY) 
-                Debug.println("[secbox] "+auth + " is being processed");            
+            if ( Debug.on)
+                Debug.println(Debug.SECURITY, 
+                              "[secbox] "+auth + " is being processed");
 
             Certificate cert = getAuthenticCertificate(auth);
 
@@ -127,8 +128,9 @@ public class ChainMasterAuthenticator {
                 PublicKey pk   = KeySerializer.getPubKey(cert.getPubKey(), 
 							 sbox.getPubKeyAlgo());
 		verifiedPubkeyPool.put(node, pk);
-                if ( Debug.level > Debug.SECURITY) 
-                    Debug.println("[secbox] pub key for "+node+" is authenticated and added");
+                if ( Debug.on)
+                    Debug.println(Debug.SECURITY, 
+                                  "[secbox] pub key for "+node+" is authenticated and added");
             }
             auth.recycle();
         }
@@ -204,8 +206,9 @@ public class ChainMasterAuthenticator {
     private Certificate getAuthenticCertificate(ChainAuthenticator auth) {
         /* don't bother if we don't trust this host */
         if (!ChainSecurityBox.trusted(auth.getNode())) {
-            if ( Debug.level > Debug.SECURITY) 
-                Debug.println("[secbox] "+auth.getNode()+"not trusted");
+            if ( Debug.on)
+                Debug.println(Debug.SECURITY, 
+                              "[secbox] "+auth.getNode()+"not trusted");
             return null;
         }
         
@@ -213,8 +216,9 @@ public class ChainMasterAuthenticator {
         while (certs.hasMoreElements()) {
             Certificate c = (Certificate) certs.nextElement();
 
-	    if ( Debug.level > Debug.SECURITY) 
-		Debug.println("[secbox] Verifying node cert "+c);
+	    if ( Debug.on)
+		Debug.println(Debug.SECURITY, 
+                              "[secbox] Verifying node cert "+c);
 	    
 	    if (verifyCertificate(c)) {
                 return c;
@@ -240,12 +244,13 @@ public class ChainMasterAuthenticator {
      */
     private boolean verifyCertificate(Certificate cert) {
 
-        if ( Debug.level > Debug.SECURITY) 
-            Debug.println("[secbox] Verifying "+cert);
+        if ( Debug.on)
+            Debug.println(Debug.SECURITY, "[secbox] Verifying "+cert);
 
         if (! ChainSecurityBox.trusted(cert.getNode())) {
-            if ( Debug.level > Debug.SECURITY) 
-                Debug.println("[secbox] "+cert.getNode()+" not trusted");
+            if ( Debug.on)
+                Debug.println(Debug.SECURITY, 
+                              "[secbox] "+cert.getNode()+" not trusted");
             return false;
         }
         
@@ -256,13 +261,15 @@ public class ChainMasterAuthenticator {
             PublicKey localCSKey= sbox.getCertServerPublicKey();
             
             if (cert.getAuthority().equals(localCS)) {
-                if ( Debug.level > Debug.SECURITY )
-                    Debug.println("[secbox] Local certificate server");
+                if ( Debug.on)
+                    Debug.println(Debug.SECURITY, 
+                                  "[secbox] Local certificate server");
 
                 boolean res = cert.verify(sbox.getSignAlgo(), localCSKey, checkCertStatus);
 
-                if ( Debug.level > Debug.SECURITY )
-                    Debug.println("[secbox] Verification: " + res);
+                if ( Debug.on)
+                    Debug.println(Debug.SECURITY, 
+                                  "[secbox] Verification: " + res);
 
                 return res;
             } else {

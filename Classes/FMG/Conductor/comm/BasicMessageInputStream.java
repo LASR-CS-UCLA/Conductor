@@ -3,7 +3,6 @@ package FMG.Conductor.comm;
 import java.io.*;
 
 import FMG.Conductor.net.SocketOps;
-import FMG.Conductor.util.Debug;
 
 /**
  * The BasicMessageInputStream is an implementation of MessageInputStream
@@ -23,7 +22,7 @@ import FMG.Conductor.util.Debug;
  * TODO: should this still be abstract?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
  * @see FMG.Conductor.comm.MessageInputStream
  * @see FMG.Conductor.comm.BasicMessageOutputStream
  */

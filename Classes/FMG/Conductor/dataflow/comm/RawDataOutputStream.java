@@ -18,7 +18,7 @@ import FMG.Conductor.net.SocketOps;
  * flushes are recommended.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
  *
  * @see FMG.Conductor.comm.Message
  */
@@ -85,8 +85,9 @@ public class RawDataOutputStream extends MessageOutputStream {
          flush();
          SocketOps.shutdown(os);
       } catch (IOException e) {
-         if (Debug.level > Debug.WARNING) {
-            System.out.println("WARNING: shutdown failed: " + e);
+         if (Debug.on) {
+            Debug.println(Debug.WARNING, 
+                               "WARNING: shutdown failed: " + e);
          }
       }
    }

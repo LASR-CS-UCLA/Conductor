@@ -32,7 +32,7 @@ import FMG.Conductor.Conductor;
  * the public key algorithm and the signing algorithm;
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 
 public class HierSecurityBox extends SecurityBox {
@@ -246,8 +246,9 @@ public class HierSecurityBox extends SecurityBox {
      * @return No return value.
      */
     public void handleIncoming(PlanningMessage m) {
-        if (Debug.level > Debug.SECURITY) {
-            Debug.println("[secbox] handleIncoming(" + m + ") ");
+        if (Debug.on)
+            Debug.println(Debug.SECURITY, 
+                          "[secbox] handleIncoming(" + m + ") ");
         }
 
         // non-planner node,  m is towards the server
@@ -263,8 +264,8 @@ public class HierSecurityBox extends SecurityBox {
              * network AFTER its corresponding SignInfo message.
              */
 
-            if (Debug.level > Debug.SECURITY) {
-                Debug.println("[secbox] done");
+            if (Debug.on) {
+                Debug.println(Debug.SECURITY, "[secbox] done");
             }
             
             return;
@@ -290,8 +291,8 @@ public class HierSecurityBox extends SecurityBox {
                 coordinator.deliverToPath(m);   
             }
 
-            if (Debug.level > Debug.SECURITY) {
-                Debug.println("[secbox] done");
+            if (Debug.on) {
+                Debug.println(Debug.SECURITY, "[secbox] done");
             }
 
             return;
@@ -307,8 +308,8 @@ public class HierSecurityBox extends SecurityBox {
             coordinator.deliverToPath(m);
         }
 
-        if (Debug.level > Debug.SECURITY) {
-            Debug.println("[secbox] done");
+        if (Debug.on) {
+            Debug.println(Debug.SECURITY, "[secbox] done");
         }
 
         return;
@@ -333,8 +334,9 @@ public class HierSecurityBox extends SecurityBox {
      */
     public boolean handleOutgoingToServer(PlanningMessage m) {
         
-        if (Debug.level > Debug.SECURITY) {
-            Debug.println("[secbox] handleOutgoingToServer(" + m + ")");
+        if (Debug.on) {
+            Debug.println(Debug.SECURITY, 
+                          "[secbox] handleOutgoingToServer(" + m + ")");
         }
 
         if ( m instanceof PlanningInfo && ((PlanningInfo)m).node.isLocalNode()) {
@@ -350,28 +352,29 @@ public class HierSecurityBox extends SecurityBox {
             if ( ! coordinator.sendSToNet(auth)  ||
                  ! coordinator.sendSToNet(m)   ||
                  ! coordinator.sendSToNet(sig)       )    {
-                if ( Debug.level > Debug.SECURITY )
-                    Debug.println("[secbox] failed");
+                if ( Debug.on)
+                    Debug.println(Debug.SECURITY, "[secbox] failed");
                 //TODO: the case when successful in sending var[auth, m] but not var[sig]
                 return false;
             } else {
-                if ( Debug.level > Debug.SECURITY ) {
+                if ( Debug.on && (Debug.level > Debug.SECURITY )) {
                     Debug.println("[secbox]  successfully sent out to the wire towards server:" );
                     Debug.println(m+"\n"+sig+"\n"+auth);
                 }
             }
         } else {
             if ( ! coordinator.sendSToNet(m) ) {
-                if ( Debug.level > Debug.SECURITY )
-                    Debug.println("[secbox] failed");
+                if ( Debug.on) {
+                    Debug.println(Debug.SECURITY, "[secbox] failed");
                 return false;
             }
-            if ( Debug.level > Debug.SECURITY )
-                Debug.println("[secbox]  successfully sent out to the wire towards server:\n"+m );
+            if ( Debug.on)
+                Debug.println(Debug.SECURITY, 
+                              "[secbox]  successfully sent out to the wire towards server:\n"+m );
         }
 
-        if ( Debug.level > Debug.SECURITY )
-            Debug.println("[secbox] finished");
+        if ( Debug.on)
+            Debug.println(Debug.SECURITY, "[secbox] finished");
         
         return true;
     }
@@ -400,8 +403,9 @@ public class HierSecurityBox extends SecurityBox {
      *         that transmission was successful (not guaranteed).
      */
     public boolean handleOutgoingToClient(PlanningMessage m) {
-        if (Debug.level > Debug.SECURITY) {
-            Debug.println("[secbox] handleOutgoingToClient(" + m + ")");
+        if (Debug.on) {
+            Debug.println(Debug.SECURITY, 
+                          "[secbox] handleOutgoingToClient(" + m + ")");
         }
 
         if (  m instanceof PlanDistro && coordinator.isPlannerNode() ) {
@@ -417,21 +421,21 @@ public class HierSecurityBox extends SecurityBox {
                                                     cc,
                                                     0);// no random needed for reverse direction
             if ( !coordinator.sendCToNet(auth) ) {
-                if ( Debug.level > Debug.SECURITY )
-                    Debug.println("[secbox] failed");
+                if ( Debug.on)
+                    Debug.println(Debug.SECURITY, "[secbox] failed");
                 return false;
             }
 
             if ( !coordinator.sendCToNet(boxCharacteristics) ) {
-                if ( Debug.level > Debug.SECURITY )
-                    Debug.println("[secbox] failed");
+                if ( Debug.on )
+                    Debug.println(Debug.SECURITY, "[secbox] failed");
                 return false;
             }
             
             sig = getNewSignInfo(boxCharacteristics, Direction.down);
             if ( !coordinator.sendCToNet(sig)) {
-                if ( Debug.level > Debug.SECURITY )
-                    Debug.println("[secbox] failed");
+                if ( Debug.on)
+                    Debug.println(Debug.SECURITY, "[secbox] failed");
                 return false;
             }
 
@@ -441,8 +445,9 @@ public class HierSecurityBox extends SecurityBox {
                 Enumeration nodes = sk.getNodes();
                 while ( nodes.hasMoreElements() ) {
                     NodeID node = (NodeID)nodes.nextElement();
-                    if ( Debug.level > Debug.SECURITY )
-                        Debug.println("[secbox] prepare key for "+node);
+                    if ( Debug.on)
+                        Debug.println(Debug.SECURITY, 
+                                      "[secbox] prepare key for "+node);
                     if ( node.isLocalNode() ) {
                         // This is the planner node itself
                         Debug.println("[secbox] this is the local node itself");
@@ -455,15 +460,17 @@ public class HierSecurityBox extends SecurityBox {
                                                        coordinator.connectionID());
                     if ( kd != null ) {
                         if ( !coordinator.sendCToNet(kd)) {
-                            if ( Debug.level > Debug.SECURITY )
-                                Debug.println("[secbox] failed");
+                            if ( Debug.on) 
+                                Debug.println(Debug.SECURITY, 
+                                              "[secbox] failed");
                             return false;
                         }
 
                         sig = getNewSignInfo(kd, Direction.down);
                         if ( !coordinator.sendCToNet(sig) ) {
-                            if ( Debug.level > Debug.SECURITY )
-                                Debug.println("[secbox] failed");
+                            if ( Debug.on) 
+                                Debug.println(Debug.SECURITY, 
+                                                    "[secbox] failed");
                             return false;
                         }
                     } else {
@@ -473,29 +480,29 @@ public class HierSecurityBox extends SecurityBox {
             }
             
             if ( !coordinator.sendCToNet(m) ) {
-                if ( Debug.level > Debug.SECURITY )
-                    Debug.println("[secbox] failed");
+                if ( Debug.on)
+                    Debug.println(Debug.SECURITY, "[secbox] failed");
                 return false;
             }
 
             sig = getNewSignInfo(m, Direction.down);
             if ( !coordinator.sendCToNet(sig) ) {
-                if ( Debug.level > Debug.SECURITY )
-                    Debug.println("[secbox] failed");
+                if ( Debug.on)
+                    Debug.println(Debug.SECURITY, "[secbox] failed");
                 return false;
             }
             
-            if ( Debug.level > Debug.SECURITY )
-                Debug.println("[secbox] finished");
+            if ( Debug.on)
+                Debug.println(Debug.SECURITY, "[secbox] finished");
             return true;
         } else {
             // just send to network towards the client if not a plan
             boolean success = coordinator.sendCToNet(m);  
-            if ( Debug.level > Debug.SECURITY ) 
+            if ( Debug.on)
                 if ( success)
-                    Debug.println("[secbox] finished");
+                    Debug.println(Debug.SECURITY, "[secbox] finished");
                 else
-                    Debug.println("[secbox] failed");
+                    Debug.println(Debug.SECURITY, "[secbox] failed");
 
             return success;
         } 
@@ -884,8 +891,9 @@ public class HierSecurityBox extends SecurityBox {
                     bc.recycle();
                     si.recycle();
                 }
-                if ( Debug.level > Debug.SECURITY) {
-                    Debug.println("[secbox] Consistent security box is deployed at planner node");
+                if ( Debug.on)
+                    Debug.println(Debug.SECURITY, 
+                                  "[secbox] Consistent security box is deployed at planner node");
                 }
             } else {
                 throw new RuntimeException("[secbox] The planner is perhaps using an inconsistent security box");

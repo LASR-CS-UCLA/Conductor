@@ -105,7 +105,7 @@ import FMG.Conductor.security.SecurityCoordinator;
  * TODO: when a path dies, cancel outstanding timer events.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.43 $
+ * @version $Revision: 1.44 $
  */
 
 public class Path extends Job implements Timeable {
@@ -230,8 +230,8 @@ public class Path extends Job implements Timeable {
     */
    public Path(Session session, NodeID sourceAddr, int sourcePort, 
                                 NodeID targetAddr, int targetPort) {
-      if (Debug.level > Debug.PATH_OPEN_CLOSE) {
-         System.out.println("Creating path from " + 
+      if (Debug.on) {
+         Debug.println(Debug.PATH_OPEN_CLOSE, "Creating path from " + 
                             sourceAddr + "/" + sourcePort + 
                             " to " + targetAddr + "/" + targetPort);
       }
@@ -404,8 +404,9 @@ public class Path extends Job implements Timeable {
          outS = null;
       }
 
-      if (Debug.level > Debug.PATH_OPEN_CLOSE) {
-         Debug.println("Plan path to server is closed!!!");
+      if (Debug.on) {
+         Debug.println(Debug.PATH_OPEN_CLOSE, 
+                       "Plan path to server is closed!!!");
       }
 
       requestPath(false);
@@ -449,8 +450,9 @@ public class Path extends Job implements Timeable {
          return;
       }
 
-      if (Debug.level > Debug.PATH_OPEN_CLOSE) {
-         Debug.println("Timer expired, retransmitting PathRequest");
+      if (Debug.on) {
+         Debug.println(Debug.PATH_OPEN_CLOSE, 
+                       "Timer expired, retransmitting PathRequest");
       }
 
       requestPath(true);
@@ -502,7 +504,7 @@ public class Path extends Job implements Timeable {
     * @return No return value.  Only retruns once the path is closed.
     */
    public void run() {
-      if (Debug.level > Debug.DEBUG_AID) {
+      if (Debug.on && (Debug.level > Debug.DEBUG_AID)) {
          currentThread.setName("Path");
       }
 
@@ -533,8 +535,8 @@ public class Path extends Job implements Timeable {
     */
    public boolean processMessage(PlanningMessage m) {
 
-      if (Debug.level > Debug.PATH_DATA) {
-         Debug.println("Path: handling " + m);
+      if (Debug.on) {
+         Debug.println(Debug.PATH_DATA, "Path: handling " + m);
       }
       
       if (m instanceof TriggerPlanning) {

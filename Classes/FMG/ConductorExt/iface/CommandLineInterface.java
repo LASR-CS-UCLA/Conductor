@@ -12,7 +12,7 @@ public class CommandLineInterface extends Interface {
 
    private void setupThread(Thread myThread) {
       myThread.setPriority(Thread.MIN_PRIORITY);
-      if (Debug.level > Debug.DEBUG_AID) {
+      if (Debug.on && (Debug.level > Debug.DEBUG_AID)) {
          myThread.setName("CommandLineInterface");
       }
    }
@@ -32,8 +32,13 @@ public class CommandLineInterface extends Interface {
                                                   s.substring(1));
                try {
                   int newVerbosity = Integer.parseInt(arg);
-                  Debug.setLevel(newVerbosity);
-                  System.out.println("Verbosity level is now " + newVerbosity);
+                  if (Debug.on) {
+                     Debug.setLevel(newVerbosity);
+                     Debug.println("Verbosity level is now " + newVerbosity);
+                  } else {
+                     Debug.println("Debugging not enabled, verbosity " + 
+                                   "not set!"); 
+                  }
                } catch (NumberFormatException e) {
                   System.out.println("Couldn't parse arg.  " + 
                                      "How much verbosity?");

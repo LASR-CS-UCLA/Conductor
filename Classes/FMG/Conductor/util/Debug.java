@@ -9,10 +9,15 @@ package FMG.Conductor.util;
  * output.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.17 $
+ * @version $Revision: 1.18 $
  */
 
 public final class Debug {
+   /**
+    * Is debugging enabled (is it compiled in)?
+    */
+   public static final boolean on = true;
+
    /**
     * The current debug level of the system.
     */
@@ -59,6 +64,18 @@ public final class Debug {
    }
 
    /**
+    * Print the message if the current level is above the threshold.
+    * @param threshold The verbosity threshold above which to print messages.
+    * @param msg The string to print.
+    * @return No return value
+    */
+   public static void print(int threshold, String msg) {
+      if (level > threshold) {
+         print(msg);
+      }
+   }
+
+   /**
     * Prints the given string without adding a newline.
     * @param msg The string to print.
     * @return No return value
@@ -69,12 +86,38 @@ public final class Debug {
    }
 
    /**
+    * Print the message and a newline if the current level is above the 
+    * threshold.
+    * @param threshold The verbosity threshold above which to print messages.
+    * @param msg The string to print.
+    * @return No return value
+    */
+   public static void println(int threshold, String msg) {
+      if (level > threshold) {
+         println(msg);
+      }
+   }
+
+   /**
     * Prints the given string with a newline at the end.
     * @param msg The string to print.
     * @return No return value
     */
    public static void println(String msg) {
       System.out.println(msg);
+   }
+
+   /**
+    * Print the message with a timestamp and a newline if the current level 
+    * is above the threshold.
+    * @param threshold The verbosity threshold above which to print messages.
+    * @param msg The string to print.
+    * @return No return value
+    */
+   public static void timedPrintln(int threshold, String msg) {
+      if (level > threshold) {
+         timedPrintln(msg);
+      }
    }
 
    /**
@@ -88,6 +131,19 @@ public final class Debug {
       System.out.print(System.currentTimeMillis());
       System.out.print(": ");
       System.out.println(msg);
+   }
+
+   /**
+    * Print the message with a timestamp if the current level 
+    * is above the threshold.
+    * @param threshold The verbosity threshold above which to print messages.
+    * @param msg The string to print.
+    * @return No return value
+    */
+   public static void timedPrint(int threshold, String msg) {
+      if (level > threshold) {
+         timedPrint(msg);
+      }
    }
 
    /**

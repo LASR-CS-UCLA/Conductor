@@ -15,7 +15,7 @@ import FMG.Conductor.util.Debug;
  * the certificate quest.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 public class CertClient {
 
@@ -54,14 +54,16 @@ public class CertClient {
         }
 
         try {
-	    if ( Debug.level > Debug.SECURITY )
-		Debug.println("[certclnt] Contacting certificate server "+
+	    if ( Debug.on )
+		Debug.println(Debug.SECURITY, 
+                              "[certclnt] Contacting certificate server "+
 			      serverAddr+"("+port +")");
 
             s = new Socket(serverAddr, port);
 
-	    if ( Debug.level > Debug.SECURITY)
-		Debug.println("[certclnt] Conection establised: "+s);
+	    if ( Debug.on)
+		Debug.println(Debug.SECURITY, 
+                              "[certclnt] Conection establised: "+s);
 
             dos = new DataOutputStream(s.getOutputStream());
             dis = new DataInputStream(s.getInputStream());
@@ -88,8 +90,9 @@ public class CertClient {
 	    return null;
 
         Certificate cert = Certificate.make(dis);
-	if ( Debug.level > Debug.SECURITY)
-	    Debug.println("[certclnt] Get a certificate as "+cert);
+	if ( Debug.on)
+	    Debug.println(Debug.SECURITY, 
+                          "[certclnt] Get a certificate as "+cert);
         return cert;
     }
     

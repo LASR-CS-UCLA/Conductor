@@ -24,11 +24,13 @@ public class SOSPCompress extends SOSPAdaptor {
 
    public SOSPCompress(AdaptorWindow window) {
       super(window);
-      if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-         Debug.println("New SOSPCompress instantiated");
-      }
-      if (Debug.level > Debug.ADAPTOR_DATA) {
-         e = echochars[(instances++) % echochars.length];
+      if (Debug.on) {
+         if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
+            Debug.println("New SOSPCompress instantiated");
+         }
+         if (Debug.level > Debug.ADAPTOR_DATA) {
+            e = echochars[(instances++) % echochars.length];
+         }
       }
    }
 
@@ -78,16 +80,18 @@ public class SOSPCompress extends SOSPAdaptor {
          window.contract(pointer);
       }
 
-      Debug.println("Compressed " + deflater.getTotalIn() + 
-                    " bytes to " + deflater.getTotalOut() + " bytes");
+      if (Debug.on) {
+         Debug.println("Compressed " + deflater.getTotalIn() + 
+                       " bytes to " + deflater.getTotalOut() + " bytes");
+      }
 
       deflater.reset();
    }
 
    public void handleFlow() {
 
-      if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-         Debug.print("(");
+      if (Debug.on) {
+         Debug.print(Debug.ADAPTOR_OPEN_CLOSE, "(");
       }
 
       BlockModPointer pointer = new BlockModPointer();
@@ -130,8 +134,8 @@ public class SOSPCompress extends SOSPAdaptor {
                if (window.inputClosed()) {
                   pointer.removeSelf();
                   window.contract();
-                  if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-                     Debug.print(")");
+                  if (Debug.on) {
+                     Debug.print(Debug.ADAPTOR_OPEN_CLOSE, ")");
                   }
                   window.closeOutput();
                   return;

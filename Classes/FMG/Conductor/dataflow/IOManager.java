@@ -40,7 +40,7 @@ import java.io.*;
  *       SwitchPlan message).
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.24 $
+ * @version $Revision: 1.25 $
  *
  * @see FMG.Conductor.dataflow.comm.Interceptor
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -300,8 +300,9 @@ public class IOManager {
     * @return No return value.
     */
    public void forwardSwitchPlan(SwitchPlan m) {
-      if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
-         Debug.println("In IOManager:forwardSwitchPlan");
+      if (Debug.on) {
+         Debug.println(Debug.DATAFLOW_OPEN_CLOSE, 
+                       "In IOManager:forwardSwitchPlan");
       }
 
       m.handleExit(outputIO);
@@ -333,8 +334,9 @@ public class IOManager {
       if (shutdownPlanningPath) {
          session.path.shutdownPath();
       }
-      if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
-         Debug.println("IOManager(" + dir + "): going away");
+      if (Debug.on) {
+         Debug.println(Debug.DATAFLOW_OPEN_CLOSE, 
+                       "IOManager(" + dir + "): going away");
       }
       session.removeIOManager(dir);
    }

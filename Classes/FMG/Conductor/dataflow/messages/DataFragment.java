@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.comm.IO;
  * This object is fully recyclable to prevent frequent re-allocation.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.19 $
+ * @version $Revision: 1.20 $
  * @see FMG.Conductor.dataflow.messages.DataBlock
  */
 
@@ -359,7 +359,8 @@ public class DataFragment extends StreamElem implements Message {
       sb.append("]");
       if (length() != 0) {
          sb.append("(");
-         if ((Debug.level > Debug.DATA_DETAIL) || (first == last)) {
+         if (Debug.on && ((Debug.level > Debug.DATA_DETAIL) || 
+                          (first == last))) {
             sb.append(Debug.printableString(data.data, first, last));
          } else {
             sb.append(Debug.printableChar(data.data[first]));

@@ -27,7 +27,7 @@ import FMG.Conductor.dataflow.comm.*;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.32 $
+ * @version $Revision: 1.33 $
  */
 
 public class Conductor {
@@ -316,12 +316,16 @@ public class Conductor {
       reliabilityEnabled = getBooleanProperty("ReliabilityEnabled", true);
 
       if (debugLevel > 0) {
-         Debug.println("Verbosity level: " + debugLevel);
+         if (Debug.on) {
+            Debug.setLevel(debugLevel);
+            Debug.println("Verbosity level: " + debugLevel);
+         } else {
+            Debug.println("Debugging not enabled, verbosity not set!");
+         }
       }
-      Debug.setLevel(debugLevel);
 
       if (measure) {
-         if (debugLevel > 0) {
+         if (Debug.on) {
             Debug.println("Measurement mode is ON");
          }
          Measure.turnOn();

@@ -46,18 +46,21 @@ try {
                Template newTemplate = new Template(f);
                templates.addElement(newTemplate);
 
-               if (Debug.level > Debug.PLANNING_INFO) {
-                  Debug.println("TemplatePlanner: Loaded " + newTemplate);
+               if (Debug.on) {
+                  Debug.println(Debug.PLANNING_INFO, 
+                                "TemplatePlanner: Loaded " + newTemplate);
                }
             }
          } catch (IOException e) {
-            if (Debug.level > Debug.WARNING) {
-               Debug.println("Failed to load template '" + files[i] + 
+            if (Debug.on) {
+               Debug.println(Debug.WARNING, 
+                             "Failed to load template '" + files[i] + 
                                   "': " + e);
             }
          } catch (BadTemplateException e) {
-            if (Debug.level > Debug.WARNING) {
-               Debug.println("Failed to load template '" + files[i] + 
+            if (Debug.on) {
+               Debug.println(Debug.WARNING, 
+                             "Failed to load template '" + files[i] + 
                                   "': " + e);
             }
          }
@@ -98,9 +101,11 @@ e.printStackTrace();
 
       NetworkModel network = new NetworkModel(infoList);
 
-      if (Debug.level > Debug.PLANNING_INFO) {
-         Debug.println("TemplatePlanner: Planning for network " + network);
-         Debug.println("TemplatePlanner: Requirements are " + requirements);
+      if (Debug.on) {
+         Debug.println(Debug.PLANNING_INFO, 
+                       "TemplatePlanner: Planning for network " + network);
+         Debug.println(Debug.PLANNING_INFO, 
+                       "TemplatePlanner: Requirements are " + requirements);
       }
 
       for (int i=0; i<infoList.size(); i++) {
@@ -121,15 +126,17 @@ e.printStackTrace();
       for (int i=0; i<availableTemplates.length; i++) {
          Template t = availableTemplates[i];
 
-         if (Debug.level > Debug.PLANNING_INFO) {
-            Debug.println("TemplatePlanner: Evaluating template: " + 
+         if (Debug.on) {
+            Debug.println(Debug.PLANNING_INFO,
+                          "TemplatePlanner: Evaluating template: " + 
                           t.getName());
          }
 
          // Does the current protocol match?
          if (! t.handlesProtocol(protocol)) {
-            if (Debug.level > Debug.PLANNING_INFO) {
-               Debug.println("TemplatePlanner: template doesn't support " + 
+            if (Debug.on) {
+               Debug.println(Debug.PLANNING_INFO, 
+                             "TemplatePlanner: template doesn't support " + 
                              "protocol " + protocol);
             }
             continue;
@@ -137,8 +144,9 @@ e.printStackTrace();
 
          // Are there any unacceptable data mods in this template?
          if (! requirements.hasAcceptableDataMods(t)) {
-            if (Debug.level > Debug.PLANNING_INFO) {
-               Debug.println("TemplatePlanner: template uses unacceptable " + 
+            if (Debug.on) {
+               Debug.println(Debug.PLANNING_INFO,
+                             "TemplatePlanner: template uses unacceptable " + 
                              "data mods protocol " + protocol);
             }
             continue;
@@ -154,8 +162,9 @@ e.printStackTrace();
 
             int score = effNet.evaluate(requirements);
 
-            if (Debug.level > Debug.PLANNING_INFO) {
-                Debug.println("TemplatePlanner: score for " + effNet + 
+            if (Debug.on) {
+                Debug.println(Debug.PLANNING_INFO,
+                              "TemplatePlanner: score for " + effNet + 
                               " was " + score);
             }
 
@@ -178,7 +187,7 @@ e.printStackTrace();
       // if first node in downstream direction isn't the client, add it
       addEndpointIfNotPresent(plan, serverNode, Direction.up);
 
-      if (Debug.level > Debug.PLANNING_INFO) {
+      if (Debug.on && (Debug.level > Debug.PLANNING_INFO)) {
          if (bestEffNet == null) {
             Debug.println("TemplatePlanner: Found no matching plans!!!");
          } else {

@@ -40,7 +40,7 @@ import FMG.Conductor.extensions.security.tree.messages.TreeAuthenticator;
  * The verified public keys for each conductor node is maintained for later usage.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class TreeMasterAuthenticator {
 
@@ -67,8 +67,9 @@ public class TreeMasterAuthenticator {
      */
     public void update(TreeAuthenticator auth) {
 
-        if ( Debug.level > Debug.SECURITY) 
-            Debug.println("[secbox] "+auth + " is being processed");            
+        if ( Debug.on)
+            Debug.println(Debug.SECURITY,
+                          "[secbox] "+auth + " is being processed");            
         
         Certificate cert = getAuthenticCertificate(auth);
         
@@ -83,11 +84,13 @@ public class TreeMasterAuthenticator {
             PublicKey pk   = KeySerializer.getPubKey(cert.getPubKey(), 
 						     sbox.getPubKeyAlgo());
             addVerifiedPubkey(node, pk);
-            if ( Debug.level > Debug.SECURITY) 
-                Debug.println("[secbox] pub key for "+node+" is authenticated and added");
+            if ( Debug.on) 
+                Debug.println(Debug.SECURITY,
+                              "[secbox] pub key for "+node+" is authenticated and added");
         } else {
-            if ( Debug.level > Debug.SECURITY )
-                Debug.println("Authentication not passed: "+auth);
+            if ( Debug.on)
+                Debug.println(Debug.SECURITY,
+                              "Authentication not passed: "+auth);
         }
     }
 
@@ -124,8 +127,9 @@ public class TreeMasterAuthenticator {
 
         /* don't bother if we don't trust this host */
         if (!TreeSecurityBox.trusted(auth.getNode())) {
-            if ( Debug.level > Debug.SECURITY) 
-                Debug.println("[secbox] "+auth.getNode()+"not trusted");
+            if ( Debug.on)
+                Debug.println(Debug.SECURITY,
+                              "[secbox] "+auth.getNode()+"not trusted");
             return null;
         }
         
@@ -150,8 +154,8 @@ public class TreeMasterAuthenticator {
      */
     private boolean verifyCertificate(Certificate cert, CertificateList list) {
 
-        if ( Debug.level > Debug.SECURITY) 
-            Debug.println("[secbox] Verifying "+cert);
+        if ( Debug.on)
+            Debug.println(Debug.SECURITY, "[secbox] Verifying "+cert);
 
         PublicKey   csPubKey;
         Certificate authCert;

@@ -28,7 +28,7 @@ import FMG.Conductor.dataflow.SessionTable;
  * <i>AcceptorPort</i> property in the Conductor properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.14 $
+ * @version $Revision: 1.15 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PathRequest
@@ -63,7 +63,7 @@ public class PathAcceptor extends Thread {
     */
    protected PathAcceptor(SessionTable sessionTable) {
       this.sessionTable = sessionTable;
-      if (Debug.level > Debug.DEBUG_AID) {
+      if (Debug.on && (Debug.level > Debug.DEBUG_AID)) {
          setName("PathAcceptor");
       }
 

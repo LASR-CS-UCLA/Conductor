@@ -27,11 +27,13 @@ public class EncryptAdaptor extends Adaptor {
 
    public EncryptAdaptor(AdaptorWindow window) {
       super(window);
-      if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-         Debug.println("[Encryptor] New EncryptAdaptor instantiated");
-      }
-      if (Debug.level > Debug.ADAPTOR_DATA) {
-         e = echochars[(instances++) % echochars.length];
+      if (Debug.on) {
+         Debug.println(Debug.ADAPTOR_OPEN_CLOSE, 
+                       "[Encryptor] New EncryptAdaptor instantiated");
+
+         if (Debug.level > Debug.ADAPTOR_DATA) {
+            e = echochars[(instances++) % echochars.length];
+         }
       }
 
       key = getKey();
@@ -68,13 +70,13 @@ public class EncryptAdaptor extends Adaptor {
    }
 
    public void handleFlow() {
-      if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-         Debug.print("[Encryptor] (");
+      if (Debug.on) {
+         Debug.print(Debug.ADAPTOR_OPEN_CLOSE, "[Encryptor] (");
       }
 
       window.insertPointer(pointer);
 
-      if ( Debug.level > Debug.ADAPTOR_INFO ) {
+      if ( Debug.on && (Debug.level > Debug.ADAPTOR_INFO )) {
 	 Debug.println("[Encryptor] Cipher Properties of this Encryptor:");
 	 Debug.println("[Encryptor]       Algorithm:" + cipher.getAlgorithm());
 	 Debug.println("[Encryptor]       Mode     :" + cipher.getMode());
@@ -87,17 +89,16 @@ public class EncryptAdaptor extends Adaptor {
          try {
             int len = window.expand();
 System.out.println("Window size is " + window.size());
-            if (Debug.level > Debug.ADAPTOR_DATA) {
-               Debug.println("[Encryptor] moving " + len + " bytes");
-               //System.out.write(e);
-               //System.out.flush();
+            if (Debug.on) {
+               Debug.println(Debug.ADAPTOR_DATA, 
+                             "[Encryptor] moving " + len + " bytes");
             }
             processWindow(len);
             window.contract(pointer);
          } catch (AsyncEventException e) {
             if (window.inputClosed() || window.outputClosed()) {
-               if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-                  Debug.print(")");
+               if (Debug.on) {
+                  Debug.print(Debug.ADAPTOR_OPEN_CLOSE, ")");
                }
                pointer.removeSelf();
                window.contract();
@@ -127,7 +128,7 @@ System.out.println("Window size is " + window.size());
 	  throw new RuntimeException("Interrupted");
       } 
 
-      if ( Debug.level > Debug.ADAPTOR_INFO ) {
+      if ( Debug.on && (Debug.level > Debug.ADAPTOR_INFO )) {
 	  Debug.print("[Encryptor] Encryption key: ["+keyBytes.length +"|");
 	  Debug.println(Debug.printableString(keyBytes, 0, keyBytes.length-1)+"]");
       }
@@ -141,7 +142,7 @@ System.out.println("Window size is " + window.size());
 
       pointer.getBytes(in, 0, 0, len);
       
-      if (Debug.level > Debug.ADAPTOR_DATA) {
+      if (Debug.on && (Debug.level > Debug.ADAPTOR_DATA)) {
 	  Debug.print("[Encryptor] before encryption: ["+len+"|");
 	  Debug.println(Debug.printableString(in , 0, len-1)+"]");
       }
@@ -151,7 +152,7 @@ System.out.println("Window size is " + window.size());
       if ( out.length != len )
 	  throw new RuntimeException("Length change after encryption");
 
-      if (Debug.level > Debug.ADAPTOR_DATA) {
+      if (Debug.on && (Debug.level > Debug.ADAPTOR_DATA)) {
 	  Debug.print("[Encryptor] after  encryption: ["+out.length+"|");
 	  Debug.println(Debug.printableString(out, 0, out.length-1)+"]");
       }

@@ -20,7 +20,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.23 $
+ * @version $Revision: 1.24 $
  */
 public class RawIO extends IO {
 
@@ -175,19 +175,22 @@ public class RawIO extends IO {
          Measure.println("RawIO data flow begins ");
       }
 
-      if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
-         Debug.println("** RawIO: input starting up");
+      if (Debug.on) {
+         Debug.println(Debug.DATAFLOW_OPEN_CLOSE, 
+                       "** RawIO: input starting up");
       }
       try {
          while (is!=null) {
             Message m = is.readMessage();
-            if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
-               Debug.println("RawIO: got " + m);
+            if (Debug.on) {
+               Debug.println(Debug.DATAFLOW_MESSAGE_HANDLING, 
+                             "RawIO: got " + m);
             }
             putAMessage(m);
          }
-         if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
-            Debug.println("** RawIO: input handler ended");
+         if (Debug.on) {
+            Debug.println(Debug.DATAFLOW_OPEN_CLOSE,
+                          "** RawIO: input handler ended");
          }
       } catch (IOException e) {
          throw new RuntimeException("Case not handled");
@@ -208,28 +211,32 @@ public class RawIO extends IO {
          if (s == null) {   /* am I the server end? */
             try {
                // Try to masquerade as the source
-               if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
-                  Debug.println("Attempting to masquerade as " + sourceAddr);
+               if (Debug.on) {
+                  Debug.println(Debug.DATAFLOW_OPEN_CLOSE,
+                                "Attempting to masquerade as " + sourceAddr);
                }
                setSocket(SocketControl.createUnproxiedSocket(
                                  destAddr, destPort, sourceAddr, sourcePort));
             } catch (IOException e) {
                // Fall back on normal method
-               if (Debug.level > Debug.WARNING) {
-                  Debug.println("Warning: Failed to masquerade as source");
+               if (Debug.on) {
+                  Debug.println(Debug.WARNING,
+                                "Warning: Failed to masquerade as source");
                }
                setSocket(new Socket(destAddr, destPort));
             }
          }
 
-         if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
-            Debug.println("** RawIO: output starting up");
+         if (Debug.on) {
+            Debug.println(Debug.DATAFLOW_OPEN_CLOSE,
+                          "** RawIO: output starting up");
          }
          while (!upstreamClosed) {
             Message m = getAMessage();
             if (m != null) {
-               if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
-                  Debug.println("RawIO: delivering " + m);
+               if (Debug.on) {
+                  Debug.println(Debug.DATAFLOW_MESSAGE_HANDLING,
+                                "RawIO: delivering " + m);
                }
                os.writeMessage(m);
 
@@ -244,8 +251,9 @@ public class RawIO extends IO {
       } catch (IOException e) {
          putAMessage(EOF.getNewMessage(Direction.up));
       } finally {
-         if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
-            Debug.println("** RawIO: output handler ended");
+         if (Debug.on) {
+            Debug.println(Debug.DATAFLOW_OPEN_CLOSE,
+                          "** RawIO: output handler ended");
          }
       }
       manager.connectionEnded(dir.isDown());
@@ -263,8 +271,9 @@ public class RawIO extends IO {
    public boolean handleEventEntry(SwitchPlan sp) {
       super.handleEventEntry(sp);
 
-      if (Debug.level > Debug.DATAFLOW_MESSAGE_INFO) {
-         Debug.println("RawIO: turning around SwitchPlan");
+      if (Debug.on) {
+         Debug.println(Debug.DATAFLOW_MESSAGE_INFO,
+                       "RawIO: turning around SwitchPlan");
       } 
 
       sp.removeSelf();
@@ -284,8 +293,9 @@ public class RawIO extends IO {
     *         and should not be delivered.
     */
    public boolean handleEventEntry(SegmentAck incomingAck) {
-      if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
-         Debug.println("RawIO: got ack: " + incomingAck);
+      if (Debug.on) {
+         Debug.println(Debug.DATAFLOW_MESSAGE_HANDLING,
+                       "RawIO: got ack: " + incomingAck);
       }
       incomingAck.removeSelf();
       incomingAck.recycle();
@@ -328,8 +338,9 @@ public class RawIO extends IO {
       super.handleEventEntry(eof);
 
       if (eof.flowDir().isUp()) {
-         if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
-            Debug.println("** RawIO: shutdown(input) for reverse close");
+         if (Debug.on) {
+            Debug.println(Debug.DATAFLOW_OPEN_CLOSE,
+                          "** RawIO: shutdown(input) for reverse close");
          }
          is.shutdown();
          putAMessage(Shutdown.getNewMessage(Direction.neutral));

@@ -19,7 +19,7 @@ import FMG.Conductor.planning.messages.PlanningInfo;
  * period.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  *
  * @see FMG.Conductor.monitor.DefaultMonitor
  */
@@ -40,8 +40,8 @@ public abstract class EnvMonitor {
       String monitorName = Conductor.getProperty("MonitorClass");
 
       if (monitorName == null) {
-         if (Debug.level > Debug.WARNING) {
-            Debug.println("Using default environment monitor");
+         if (Debug.on) {
+            Debug.println(Debug.WARNING, "Using default environment monitor");
          }
          return new DefaultMonitor();
       } else {

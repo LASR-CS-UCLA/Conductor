@@ -7,7 +7,7 @@ package FMG.Conductor.util;
  * the job's <code>run()</code> method is executed until it returns.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  *
  * @see FMG.Conductor.util.ThreadRecycler
  * @see FMG.Conductor.util.Job
@@ -96,7 +96,7 @@ class RecyclableThread extends Thread {
          }
 
          // We're done, clear job and recycle self
-         if (Debug.level > Debug.DEBUG_AID) {
+         if (Debug.on && (Debug.level > Debug.DEBUG_AID)) {
             setName("RecyclableThread(unassigned)");
          }
          if (job instanceof Job) {

@@ -65,8 +65,9 @@ class ProbeHandler extends Thread {
                                 new FirstPacketInfo(probeId, 
                                                     sentTime, receiveTime));
       } catch (IOException e) {
-         if (Debug.level > Debug.WARNING) {
-            Debug.println("Warning: failed reading probe packet");
+         if (Debug.on) {
+            Debug.println(Debug.WARNING, 
+                          "Warning: failed reading probe packet");
          }
       }
    }
@@ -103,8 +104,9 @@ class ProbeHandler extends Thread {
             }
          }
       } catch (IOException e) {
-         if (Debug.level > Debug.WARNING) {
-            Debug.println("Warning: failed reading probe packet");
+         if (Debug.on) {
+            Debug.println(Debug.WARNING, 
+                          "Warning: failed reading probe packet");
          }
       }
    }
@@ -127,8 +129,9 @@ class ProbeHandler extends Thread {
                                     remoteReceiveTime - origSentTime,
                                     interPacketTime);
       } catch (IOException e) {
-         if (Debug.level > Debug.WARNING) {
-            Debug.println("Warning: failed reading probe packet");
+         if (Debug.on) {
+            Debug.println(Debug.WARNING, 
+                          "Warning: failed reading probe packet");
          }
       }
    }
@@ -154,8 +157,8 @@ class ProbeHandler extends Thread {
          s.send(createProbe(targetAddress, probeId, 1));
          s.send(createProbe(targetAddress, probeId, 2));
       } catch (IOException e) {
-         if (Debug.level > Debug.WARNING) {
-            Debug.println("Monitor: probe send failed.");
+         if (Debug.on) {
+            Debug.println(Debug.WARNING, "Monitor: probe send failed.");
          }
       }
    }
@@ -188,8 +191,9 @@ class ProbeHandler extends Thread {
                   break;
             }
          } catch (IOException e) {
-            if (Debug.level > Debug.WARNING) {
-               Debug.println("Warning: failure receiving probe packet");
+            if (Debug.on) {
+               Debug.println(Debug.WARNING, 
+                             "Warning: failure receiving probe packet");
             }
          }
       }

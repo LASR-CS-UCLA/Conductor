@@ -23,11 +23,12 @@ public class SOSPPower1 extends SOSPAdaptor {
 
    public SOSPPower1(AdaptorWindow window) {
       super(window);
-      if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-         Debug.println("New SOSPPower1 instantiated");
-      }
-      if (Debug.level > Debug.ADAPTOR_DATA) {
-         e = echochars[(instances++) % echochars.length];
+      if (Debug.on) {
+         Debug.println(Debug.ADAPTOR_OPEN_CLOSE,
+                       "New SOSPPower1 instantiated");
+         if (Debug.level > Debug.ADAPTOR_DATA) {
+            e = echochars[(instances++) % echochars.length];
+         }
       }
 
       iac = getStreamIAC();
@@ -50,23 +51,25 @@ public class SOSPPower1 extends SOSPAdaptor {
       Integer adjustment = (Integer) iac.lookup("Adjustment");
       iac.remove("Adjustment");
       if (adjustment != null) {
-         if (Debug.level > Debug.ADAPTOR_INFO) {
-            Debug.println("Got adjustment value of " + adjustment);
+         if (Debug.on) {
+            Debug.println(Debug.ADAPTOR_INFO, 
+                          "Got adjustment value of " + adjustment);
          }
          responseTimeEstimate += (adjustment.intValue() * 0.5);
       }
 
-      if (Debug.level > Debug.ADAPTOR_INFO) {
-         Debug.println("Using new response time estimate of " + 
-                            responseTimeEstimate);
+      if (Debug.on) {
+         Debug.println(Debug.ADAPTOR_INFO, 
+                       "Using new response time estimate of " + 
+                       responseTimeEstimate);
       }
       return new Integer(responseTimeEstimate);
    }
 
    public void handleFlow() {
 
-      if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-         Debug.print("(");
+      if (Debug.on) {
+         Debug.print(Debug.ADAPTOR_OPEN_CLOSE, "(");
       }
 
       BlockModPointer pointer = new BlockModPointer();
@@ -137,8 +140,8 @@ public class SOSPPower1 extends SOSPAdaptor {
                if (window.inputClosed()) {
                   pointer.removeSelf();
                   window.contract();
-                  if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-                     Debug.print(")");
+                  if (Debug.on) {
+                     Debug.print(Debug.ADAPTOR_OPEN_CLOSE, ")");
                   }
                   window.closeOutput();
                   return;

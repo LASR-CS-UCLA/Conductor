@@ -14,11 +14,13 @@ public class Dec extends Adaptor {
 
    public Dec(AdaptorWindow window) {
       super(window);
-      if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-         Debug.println("New Dec adaptor instantiated");
-      }
-      if (Debug.level > Debug.ADAPTOR_DATA) {
-         e = echochars[(instances++) % echochars.length];
+      if (Debug.on) {
+         Debug.println(Debug.ADAPTOR_OPEN_CLOSE, 
+                       "New Dec adaptor instantiated");
+
+         if (Debug.level > Debug.ADAPTOR_DATA) {
+            e = echochars[(instances++) % echochars.length];
+         }
       }
    }
 
@@ -30,8 +32,8 @@ public class Dec extends Adaptor {
    }
 
    public void handleFlow() {
-      if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-         Debug.print("(");
+      if (Debug.on) {
+         Debug.print(Debug.ADAPTOR_OPEN_CLOSE, "(");
       }
 
       window.insertPointer(pointer);
@@ -39,17 +41,16 @@ public class Dec extends Adaptor {
       while (true) {
          try {
             int len = window.expand();
-            if (Debug.level > Debug.ADAPTOR_DATA) {
-               Debug.println("Dec: moving " + len + " bytes");
-               //System.out.write(e);
-               //System.out.flush();
+            if (Debug.on) {
+               Debug.println(Debug.ADAPTOR_DATA, 
+                             "Dec: moving " + len + " bytes");
             }
             processWindow(len);
             window.contract(pointer);
          } catch (AsyncEventException e) {
             if (window.inputClosed() || window.outputClosed()) {
-               if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-                  Debug.print(")");
+               if (Debug.on) {
+                  Debug.print(Debug.ADAPTOR_OPEN_CLOSE, ")");
                }
                pointer.removeSelf();
                window.contract();

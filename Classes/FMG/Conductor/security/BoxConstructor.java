@@ -10,7 +10,7 @@ import FMG.Conductor.util.Debug;
  * box that implements that model.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 class BoxConstructor {
@@ -75,8 +75,9 @@ class BoxConstructor {
          return (SecurityBox) constructor.newInstance(args);
       } catch (Exception e) {
          // The constructor failed!
-         if (Debug.level > Debug.WARNING) {
-            Debug.println("Warning: could not instantiate security box: " +
+         if (Debug.on) {
+            Debug.println(Debug.WARNING, 
+                          "Warning: could not instantiate security box: " +
                           className + " (" + e + ")");
          }
          return null;

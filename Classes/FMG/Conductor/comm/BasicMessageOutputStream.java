@@ -4,7 +4,6 @@ import java.io.*;
 
 import FMG.Conductor.net.OutputCounter;
 import FMG.Conductor.net.SocketOps;
-import FMG.Conductor.util.Debug;
 import FMG.Conductor.Conductor;
 
 /**
@@ -24,7 +23,7 @@ import FMG.Conductor.Conductor;
  * TODO: should this still be abstract?
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.13 $
+ * @version $Revision: 1.14 $
  * @see FMG.Conductor.comm.BasicMessageInputStream
  * @see FMG.Conductor.comm.MessageOutputStream
  */

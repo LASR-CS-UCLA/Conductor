@@ -25,7 +25,7 @@ import FMG.Conductor.planning.Path;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.17 $
+ * @version $Revision: 1.18 $
  * @see FMG.Conductor.dataflow.StreamAccessor
  * @see FMG.Conductor.planning.messages.PlanDistro
  */
@@ -292,8 +292,9 @@ public class SwitchPlan extends StreamElem implements Message {
            ! sameAdaptors(adaptor, upTo);
            adaptor = getNextAdaptor(session)) {
 
-         if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
-            Debug.println("In installAdaptors, next adaptor is " + adaptor);
+         if (Debug.on) {
+            Debug.println(Debug.DATAFLOW_OPEN_CLOSE,
+                          "In installAdaptors, next adaptor is " + adaptor);
          }
 
          UpstreamBoundary oldUB = (UpstreamBoundary) next(Direction.up);
@@ -374,8 +375,8 @@ public class SwitchPlan extends StreamElem implements Message {
     * @return True iff this object still needs to be dealt with upon return.
     */
    public boolean handleEntry(StreamAccessor sa) {
-      if (Debug.level > Debug.DATAFLOW_MESSAGE_INFO) {
-         Debug.println(sa + ": got SwitchPlan");
+      if (Debug.on) {
+         Debug.println(Debug.DATAFLOW_MESSAGE_INFO, sa + ": got SwitchPlan");
       }
 
       return sa.handleEventEntry(this);
@@ -388,8 +389,9 @@ public class SwitchPlan extends StreamElem implements Message {
     * @return True iff the caller should care that the exit path is closed.
     */
    public boolean handleExit(StreamAccessor sa) {
-      if (Debug.level > Debug.DATAFLOW_MESSAGE_INFO) {
-         Debug.println(sa + ": SwitchPlan exiting");
+      if (Debug.on) {
+         Debug.println(Debug.DATAFLOW_MESSAGE_INFO, 
+                       sa + ": SwitchPlan exiting");
       }
 
       if (sa instanceof RawIO) {

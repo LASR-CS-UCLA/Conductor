@@ -13,32 +13,33 @@ public class NullAdaptor extends Adaptor {
 
    public NullAdaptor(AdaptorWindow window) {
       super(window);
-      if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-         Debug.println("New NullAdaptor instantiated");
-      }
-      if (Debug.level > Debug.ADAPTOR_DATA) {
-         e = echochars[(instances++) % echochars.length];
+      if (Debug.on) {
+         Debug.println(Debug.ADAPTOR_OPEN_CLOSE, 
+                       "New NullAdaptor instantiated");
+
+         if (Debug.level > Debug.ADAPTOR_DATA) {
+            e = echochars[(instances++) % echochars.length];
+         }
       }
    }
 
    public void handleFlow() {
-      if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-         Debug.print("(");
+      if (Debug.on) {
+         Debug.print(Debug.ADAPTOR_OPEN_CLOSE, "(");
       }
 
       while (true) {
          try {
             int len = window.expand();
-            if (Debug.level > Debug.ADAPTOR_DATA) {
-               Debug.println("NullAdaptor: moving " + len + " bytes");
-               //System.out.write(e);
-               //System.out.flush();
+            if (Debug.on) {
+               Debug.println(Debug.ADAPTOR_DATA,
+                             "NullAdaptor: moving " + len + " bytes");
             }
             window.contract(len);
          } catch (AsyncEventException e) {
             if (window.inputClosed() || window.outputClosed()) {
-               if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-                  Debug.print(")");
+               if (Debug.on) {
+                  Debug.print(Debug.ADAPTOR_OPEN_CLOSE, ")");
                }
                window.closeOutput();
                return;

@@ -46,7 +46,7 @@ import FMG.Conductor.extensions.security.hier.messages.HierAuthenticator;
  * The verified public keys for each conductor node is maintained for later usage.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class MasterAuthenticator {
     /** The maximum number of certificates that can be cached */
@@ -96,8 +96,8 @@ public class MasterAuthenticator {
      */
     public void update(HierAuthenticator auth) {
 
-        if ( Debug.level > Debug.SECURITY) 
-            Debug.println("[secbox] "+auth + " is being processed");            
+        if ( Debug.on)
+            Debug.println(Debug.SECURITY, "[secbox] "+auth + " is being processed");            
         
         Certificate cert = getAuthenticCertificate(auth);
         
@@ -108,11 +108,13 @@ public class MasterAuthenticator {
             int       rand = auth.getRandom();
             
             addVerifiedPubkey(node, pk, rand);
-            if ( Debug.level > Debug.SECURITY) 
-                Debug.println("[secbox] pub key for "+node+" is authenticated and added");
+            if ( Debug.on)
+                Debug.println(Debug.SECURITY, 
+                              "[secbox] pub key for "+node+" is authenticated and added");
         } else {
-            if ( Debug.level > Debug.SECURITY )
-                Debug.println("Authentication not passed: "+auth);
+            if ( Debug.on)
+                Debug.println(Debug.SECURITY, 
+                              "Authentication not passed: "+auth);
         }
     }
 
@@ -144,7 +146,7 @@ public class MasterAuthenticator {
      *         null is returned.
      */
     public KeyDistro getKeyDistro(NodeID node, String label, byte[] skey, ConnID connID) {
-        if ( Debug.level > Debug.SECURITY ) {
+        if ( Debug.on && (Debug.level > Debug.SECURITY )) {
             Debug.print("[secbox] getKeyDistro("+node+","+label+",");
             Debug.print("["+skey.length+"|"+Debug.printableString(skey, 0, skey.length-1));
             Debug.println("],"+connID+")");
@@ -168,8 +170,9 @@ public class MasterAuthenticator {
              * No KeyDistro can be formed if the node has no verified public key. 
              * TODO: one node can get KeyDistro generated but his peer can not.
              */
-            if ( Debug.level > Debug.SECURITY ) {
-                Debug.println("[secbox] No public key verified for node "+node);
+            if ( Debug.on) {
+                Debug.println(Debug.SECURITY, 
+                              "[secbox] No public key verified for node "+node);
             }
             return null;   
         }
@@ -205,8 +208,9 @@ public class MasterAuthenticator {
 
         /* don't bother if we don't trust this host */
         if (!HierSecurityBox.trusted(auth.getNode())) {
-            if ( Debug.level > Debug.SECURITY) 
-                Debug.println("[secbox] "+auth.getNode()+"not trusted");
+            if ( Debug.on) 
+                Debug.println(Debug.SECURITY, 
+                              "[secbox] "+auth.getNode()+"not trusted");
             return null;
         }
         
@@ -243,8 +247,8 @@ public class MasterAuthenticator {
         boolean   verified;
         PublicKey csPubKey;
 
-        if ( Debug.level > Debug.SECURITY) 
-            Debug.println("[secbox] Verifying "+cert);
+        if ( Debug.on)
+            Debug.println(Debug.SECURITY, "[secbox] Verifying "+cert);
 
         csPubKey = getCSPublicKey(cert.getAuthority());
 
@@ -252,8 +256,9 @@ public class MasterAuthenticator {
             if ( csPubKey != null ) {
                 verified = cert.verify(sbox.getSignAlgo(), csPubKey);
                 
-                if ( Debug.level > Debug.SECURITY )
-                    Debug.println("[secbox] Verification: " + verified);
+                if ( Debug.on)
+                    Debug.println(Debug.SECURITY, 
+                                  "[secbox] Verification: " + verified);
             } else {
                 CertClient   cc =  new CertClient(cert.getAuthorityForAuthority());
                 CertRequest req =  CertRequest.make(cert.getAuthority(),

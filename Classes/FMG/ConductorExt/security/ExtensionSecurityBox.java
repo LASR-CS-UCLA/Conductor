@@ -148,8 +148,9 @@ public abstract class ExtensionSecurityBox extends SecurityBox {
      * @return No return value.
      */
     public void handleIncoming(PlanningMessage m) {
-        if (Debug.level > Debug.SECURITY) {
-            Debug.println("[secbox] handleIncoming(" + m + ") ");
+        if (Debug.on) {
+            Debug.println(Debug.SECURITY, 
+                          "[secbox] handleIncoming(" + m + ") ");
         }
 
 	if ( !m.connID.equals(coordinator.connectionID()) ) {
@@ -296,8 +297,9 @@ public abstract class ExtensionSecurityBox extends SecurityBox {
     }
 
     public boolean handleOutgoingToServer(PlanningMessage m) {
-        if (Debug.level > Debug.SECURITY) {
-            Debug.println("[secbox] handleOutgoingToServer(" + m + ")");
+        if (Debug.on) {
+            Debug.println(Debug.SECURITY,
+                          "[secbox] handleOutgoingToServer(" + m + ")");
         }
 	if ( m instanceof PlanningInfo ) {
 	    PlanningInfo         pi   = (PlanningInfo)m;
@@ -340,8 +342,9 @@ public abstract class ExtensionSecurityBox extends SecurityBox {
     }
 
     public boolean handleOutgoingToClient(PlanningMessage m) {
-        if (Debug.level > Debug.SECURITY) {
-            Debug.println("[secbox] handleOutgoingToClient(" + m + ")");
+        if (Debug.on) {
+            Debug.println(Debug.SECURITY, 
+                          "[secbox] handleOutgoingToClient(" + m + ")");
         }
 
 	if (  m instanceof PlanDistro ) {
@@ -680,8 +683,9 @@ public abstract class ExtensionSecurityBox extends SecurityBox {
         PublicKey pk       = getVerifiedPublicKey(node);
 
         if ( pk == null ) {
-            if ( Debug.level > Debug.SECURITY ) {
-                Debug.println("[secbox] No public key verified for node "+node);
+            if (Debug.on) {
+                Debug.println(Debug.SECURITY, 
+                              "[secbox] No public key verified for node "+node);
             }
             return null;   
         }

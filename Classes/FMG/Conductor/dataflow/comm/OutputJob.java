@@ -7,7 +7,7 @@ import FMG.Conductor.util.*;
  * funtion is to call <code>handleOutputStream()</code> on an IO object.
  *    
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  * 
  * @see FMG.Conductor.dataflow.comm.IO
  * @see FMG.Conductor.util.Job
@@ -34,7 +34,7 @@ class OutputJob extends Job {
     * @return No return value.
     */
    public void run() {
-      if (Debug.level > Debug.DEBUG_AID) {
+      if (Debug.on && (Debug.level > Debug.DEBUG_AID)) {
          currentThread.setName("OutputJob(" + target + ")");
       }
       target.handleOutputStream();

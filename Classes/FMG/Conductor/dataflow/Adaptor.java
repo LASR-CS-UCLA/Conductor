@@ -22,7 +22,7 @@ import FMG.Conductor.util.*;
  * <code>handleFlow()</code> and ends when that method returns.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  */
 
 public abstract class Adaptor extends Job {
@@ -52,7 +52,7 @@ public abstract class Adaptor extends Job {
     * @return No return value.
     */
    public void run() {
-      if (Debug.level > Debug.DEBUG_AID) {
+      if (Debug.on && (Debug.level > Debug.DEBUG_AID)) {
          currentThread.setName(adaptorName);
       }
       handleFlow();

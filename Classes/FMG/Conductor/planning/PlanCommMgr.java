@@ -33,7 +33,7 @@ import FMG.Conductor.util.Debug;
  * TODO: See the race condition outlined in the description of getCommObj().
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.16 $
+ * @version $Revision: 1.17 $
  */
 
 public class PlanCommMgr {
@@ -71,16 +71,18 @@ public class PlanCommMgr {
          PlanComm co = new PlanComm(s, this, sessionTable);
          NodeID node = new NodeID(s.getInetAddress());
 
-         if (Debug.level > Debug.PATH_OPEN_CLOSE) {
-            Debug.println("Accepted new path to " + node);
+         if (Debug.on) {
+            Debug.println(Debug.PATH_OPEN_CLOSE, 
+                          "Accepted new path to " + node);
          }
 
          /* TODO: what do we do if this address is already in the list? */
          commObjs.put(node, co);
       } catch (IOException e) {
          // failed to create new PlanComm();
-         if (Debug.level > Debug.WARNING) {
-            Debug.println("WARNING: failure accepting planning connection");
+         if (Debug.on) {
+            Debug.println(Debug.WARNING,
+                          "WARNING: failure accepting planning connection");
          }
       }
    }
@@ -118,15 +120,16 @@ public class PlanCommMgr {
 
       if (co == null) {
          try {
-            if (Debug.level > Debug.PATH_OPEN_CLOSE) {
-               Debug.println("Creating new path to " + node);
+            if (Debug.on) {
+               Debug.println(Debug.PATH_OPEN_CLOSE, 
+                             "Creating new path to " + node);
             }
 
             co = new PlanComm(node.getAddress(), this, sessionTable);
             commObjs.put(node, co);
          } catch (IOException e) {
-            if (Debug.level > Debug.PATH_OPEN_CLOSE) {
-               Debug.println("Failed (" + e +
+            if (Debug.on) {
+               Debug.println(Debug.PATH_OPEN_CLOSE, "Failed (" + e +
                              ") to create planning connection to " + node);
             }
             return null;
@@ -175,8 +178,9 @@ public class PlanCommMgr {
             // success, we're done
             break;
          } catch (IOException e) {
-            if (Debug.level > Debug.WARNING) {
-               Debug.println("Exception sending path request: " + e);
+            if (Debug.on) {
+               Debug.println(Debug.WARNING, 
+                             "Exception sending path request: " + e);
             }
          }
       }

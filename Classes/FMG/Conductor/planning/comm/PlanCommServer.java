@@ -21,7 +21,7 @@ import FMG.Conductor.util.Debug;
  * <i>PlanningPort</i> property in Conductor's properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  * 
  * @see FMG.Conductor.planning.PlanCommServer
  * @see FMG.Conductor.planning.comm.PlanComm
@@ -48,7 +48,7 @@ public class PlanCommServer extends Thread {
     * @see #createAndStart
     */
    protected PlanCommServer(PlanCommMgr pcm) {
-      if (Debug.level > Debug.DEBUG_AID) {
+      if (Debug.on && (Debug.level > Debug.DEBUG_AID)) {
          setName("PlanCommServer");
       }
 

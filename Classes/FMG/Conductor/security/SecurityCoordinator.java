@@ -51,7 +51,7 @@ import FMG.Conductor.comm.*;
  *       This should be fixed.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  */
 
 public final class SecurityCoordinator {
@@ -140,7 +140,7 @@ public final class SecurityCoordinator {
                                 line + "'");
 
                   // Help writers of security boxes find errors!
-                  if (Debug.level > Debug.SECURITY) {
+                  if (Debug.on && (Debug.level > Debug.SECURITY)) {
                      Debug.println("The above error was caused by:");
 
                      if (e instanceof ExceptionInInitializerError) {
@@ -164,8 +164,9 @@ public final class SecurityCoordinator {
             }
 
          } catch (IOException e) {
-            if (Debug.level > Debug.WARNING) {
-               Debug.println("Warning: Error reading security config file (" + 
+            if (Debug.on) {
+               Debug.println(Debug.WARNING,
+                             "Warning: Error reading security config file (" + 
                              CONFIG_FILE + ")");
             }
             /* security will be disabled below */
@@ -176,8 +177,9 @@ public final class SecurityCoordinator {
           * security.
           */
          if (defaultBoxDescription == null) {
-            if (Debug.level > Debug.WARNING) {
-               Debug.println("Warning: No security boxes found.  " + 
+            if (Debug.on) {
+               Debug.println(Debug.WARNING,
+                             "Warning: No security boxes found.  " + 
                              "Security disabled!");
             }
             securityEnabled = false;
@@ -370,15 +372,17 @@ public final class SecurityCoordinator {
 
                // Is the requested box allowed?
                if (allowedBox(requestedBoxDescription)) {
-                  if (Debug.level > Debug.SECURITY) {
-                     Debug.println("Instantiating security box: " + 
+                  if (Debug.on) {
+                     Debug.println(Debug.SECURITY,
+                                   "Instantiating security box: " + 
                                    requestedBoxDescription);
                   }
                   // instantiate the new box
                   box = createSecurityBox(requestedBoxDescription);
                } else {
-                  if (Debug.level > Debug.WARNING) {
-                     Debug.println("Warning: The requested security box (" + 
+                  if (Debug.on) {
+                     Debug.println(Debug.WARNING, 
+                                   "Warning: The requested security box (" + 
                                    requestedBoxDescription + ") was denied");
                   }
                }
