@@ -95,7 +95,9 @@ public class SOSPPower4 extends SOSPAdaptor {
 
                iac.store("Adjustment", new Integer(readInt(pointer)));
                /* delete the line */
+               pointer.blockModStart();
                pointer.deleteBytes(pointer.distanceTo((byte)'\n') + 1);
+               pointer.blockModEnd();
                /* push out last image */
                window.contract(pointer);
 
@@ -111,6 +113,7 @@ public class SOSPPower4 extends SOSPAdaptor {
                }
 
                if (window.outputClosed()) {
+                  pointer.removeSelf();
                   window.closeInput();
                   return;
                }
