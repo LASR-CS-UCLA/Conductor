@@ -19,6 +19,7 @@ public abstract class PlanningMessage extends Message {
    }
 
    public void writeToStream(DataOutputStream os) throws IOException {
+      super.writeToStream(os);
       connID.writeToStream(os);
    }
 

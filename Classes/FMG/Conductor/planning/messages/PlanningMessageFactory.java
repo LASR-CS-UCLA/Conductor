@@ -4,8 +4,7 @@ import FMG.Conductor.comm.MessageFactory;
 
 public class PlanningMessageFactory extends MessageFactory {
 
-   private static PlanningMessageFactory factory = 
-                                    new PlanningMessageFactory();
+   private static PlanningMessageFactory factory;
 
    protected static Class[] recognizedMessages = {
       PlanPathInitMessage.class,
@@ -14,10 +13,13 @@ public class PlanningMessageFactory extends MessageFactory {
       PlanDistro.class };
 
    protected PlanningMessageFactory() {
-      super();
+      super(recognizedMessages);
    }
 
    public static PlanningMessageFactory getFactory() {
+      if (factory == null) {
+         factory = new PlanningMessageFactory();
+      }
       return factory;
    }
 }
