@@ -139,25 +139,20 @@ public class SOSPDecompress extends SOSPAdaptor {
 //System.out.println("Finished handling a query/result record");
 
 
+            } catch (InputClosedException e) {
+               pointer.removeSelf();
+               window.contract();
+               if (Debug.on) {
+                  Debug.print(Debug.ADAPTOR, Debug.INFO, ")");
+               }
+               window.closeOutput();
+               return;
+            } catch (OutputClosedException e) {
+               pointer.removeSelf();
+               window.closeInput();
+               return;
             } catch (AsyncEventException e) {
-               if (window.inputClosed()) {
-                  pointer.removeSelf();
-                  window.contract();
-                  if (Debug.on) {
-                     Debug.print(Debug.ADAPTOR, Debug.INFO, ")");
-                  }
-                  window.closeOutput();
-                  return;
-               }
-
-               if (window.outputClosed()) {
-                  pointer.removeSelf();
-                  window.closeInput();
-                  return;
-               }
-               if (window.switchPlanInWindow()) {
-                  throw new RuntimeException("Not implemented");
-               }
+               throw new RuntimeException("Not implemented");
             }
          }
       } catch (InterruptedException ignore) {

@@ -95,25 +95,20 @@ public class SOSPPower2 extends SOSPAdaptor {
                /* allow last bit of request to get to server */
                window.contract(pointer);
 
+            } catch (InputClosedException e) {
+               pointer.removeSelf();
+               window.contract();
+               if (Debug.on) {
+                  Debug.print(Debug.ADAPTOR, Debug.INFO, ")");
+               }
+               window.closeOutput();
+               return;
+            } catch (OutputClosedException e) {
+               pointer.removeSelf();
+               window.closeInput();
+               return;
             } catch (AsyncEventException e) {
-               if (window.inputClosed()) {
-                  pointer.removeSelf();
-                  window.contract();
-                  if (Debug.on) {
-                     Debug.print(Debug.ADAPTOR, Debug.INFO, ")");
-                  }
-                  window.closeOutput();
-                  return;
-               }
-
-               if (window.outputClosed()) {
-                  pointer.removeSelf();
-                  window.closeInput();
-                  return;
-               }
-               if (window.switchPlanInWindow()) {
-                  throw new RuntimeException("Not implemented");
-               }
+               throw new RuntimeException("Not implemented");
             }
          }
       } catch (InterruptedException ignore) {
