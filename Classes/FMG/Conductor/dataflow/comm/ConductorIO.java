@@ -4,11 +4,15 @@ import FMG.Conductor.util.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.messages.*;
 import FMG.Conductor.comm.*;
+import FMG.Conductor.monitor.EnvMonitor;
 
 import java.net.*;
 import java.io.*;
 
 public class ConductorIO extends IO {
+
+   protected BasicMessageInputStream is;
+   protected BasicMessageOutputStream os;
 
    public ConductorIO(Endpoint outputEndpoint, Lock outputLock, Direction dir, 
                       IOManager manager) {
@@ -18,8 +22,15 @@ public class ConductorIO extends IO {
 
    protected void createStreams() {
       try {
+System.out.println("******** Creating streams");
          is = new DataFlowInputStream(s.getInputStream());
+
+         if (os != null) {
+            EnvMonitor.getMonitor().unregisterOutputStream(os);
+         }
          os = new DataFlowOutputStream(s.getOutputStream());
+         EnvMonitor.getMonitor().registerOutputStream(
+                                      new NodeID(s.getInetAddress()), os);
       } catch (IOException e) {
          throw new RuntimeException(e.toString());
       }
@@ -114,11 +125,18 @@ public class ConductorIO extends IO {
                } catch (InterruptedException e) {}
             }
             s.close();
+
+            /* unregister os with monitor */
+            EnvMonitor.getMonitor().unregisterOutputStream(os);
+
             if (Debug.level > Debug.COMM_OPEN_CLOSE) {
                Debug.println("** ConductorIO: output handler closed socket");
             }
             return;
          } catch (IOException e) {
+            /* unregister os with monitor */
+            EnvMonitor.getMonitor().unregisterOutputStream(os);
+
             if ((inputEndpoint == null) && (outputEndpoint == null)) {
                // connection is done, forget the failure
                return;
@@ -199,4 +217,5 @@ public class ConductorIO extends IO {
          }
       }
    }
+
 }

@@ -1,51 +1,9 @@
-Segmentation protocol
-
-X	Segment ID keeps track of last byte incorporated into segment
-		- two modes: block and byte
-		- only reported in last fragment of block segment
-		- reported in all segments of byte segments?
-			- or none?
-
-X	Segment combination (byte replacement)
-		- only last segment retains segment id
-		- all blocks are marked for block mode
-
-X	Block splitting
-		- for byte segments, fix numbering
-		- for block segments, figure out which, if either is end
-
-X	Block mod
-		- keep track of the last id that passes by 
-			- this may mean counting if we don't send ids for 
-			  byte segments
-			- how do we count when we are first inserted?
-				- this means byte segments must cary info 
-				  even it if isn't transmitted
-		- send last id when turning off block mode
-			- allow fragments of length 0
-			- make sure combination works in this case
-
-X	improvement
-		- can get rid of segment id from noncombined segments so
-		  long as deletion requires that a zero sized block be
-		  left behind
-		- have to add prevSegmentID as a parameter when creating
-		  messages in ConductorIO
-			- also should fix parameter used in RawIO to match
-
-X	adaptors
-		update to use block mode
-
-X	Acks
-		Create ack object
-		Send acks back from RawIO whenever endOfSegment is reached
-		Deal with acks that arrive at a window
-		Allow combination of acks
-
-	cleanup
-		more efficient calls to proceed?
-			- at least make sure there's one near most swap calls
-X		check on efficeint pointer movement and seg combination
-X		remove printfs
-X		remove or uncomment or label commented code
-X		increas size of seg id?
+Reliable recovery protocol
+Installation of replacement plans
+	- particularly adaptor removal
+GUI
+	- at least a quit function
+	- it would be nice to have a readout of planning paths, data
+	  connections, and deployed adaptors
+performance
+	what's with the 30ms delay?

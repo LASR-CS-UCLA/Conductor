@@ -1,8 +1,9 @@
 SUBDIRS = comm \
-          dataflow \
           net \
-          planning \
           util \
+          monitor \
+          planning \
+          dataflow \
 
 TARGETS = Conductor.class \
 

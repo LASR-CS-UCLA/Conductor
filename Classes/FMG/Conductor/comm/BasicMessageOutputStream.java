@@ -10,10 +10,12 @@ public abstract class BasicMessageOutputStream extends MessageOutputStream {
    protected Hashtable idTable = new Hashtable();
    protected DataOutputStream os;
    protected OutputStream origOS;
+   protected OutputCounter counter;
 
    protected BasicMessageOutputStream(OutputStream os, Hashtable idTable) {
       origOS = os;
-      this.os = new DataOutputStream(new BufferedOutputStream(os, 10240));
+      counter = new OutputCounter(os);
+      this.os = new DataOutputStream(new BufferedOutputStream(counter, 10240));
       this.idTable = idTable;
    }
 
@@ -53,5 +55,9 @@ public abstract class BasicMessageOutputStream extends MessageOutputStream {
          System.err.println("Caught exception shutting down " + 
                             "MessageOutputStream: " + e);
       }
+   }
+
+   public long bytesSent() {
+      return counter.bytesWritten();
    }
 }

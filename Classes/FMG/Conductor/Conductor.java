@@ -5,6 +5,7 @@ import java.util.*;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.*;
+import FMG.Conductor.monitor.EnvMonitor;
 import FMG.Conductor.dataflow.comm.*;
 import FMG.Conductor.util.Debug;
 import FMG.Conductor.util.Measure;
@@ -69,7 +70,7 @@ public class Conductor {
       String monitorName = props.getProperty("MonitorClass");
 
       if (monitorName == null) {
-         Path.setEnvMonitor(new EnvMonitor());
+         EnvMonitor.setMonitor(new EnvMonitor());
          if (Debug.level > Debug.WARNING) {
             Debug.println("Using default environment monitor");
          }
@@ -77,7 +78,7 @@ public class Conductor {
          try {
             Class monitorClass = Class.forName(monitorName);
             EnvMonitor monitor = (EnvMonitor) monitorClass.newInstance();
-            Path.setEnvMonitor(monitor);
+            EnvMonitor.setMonitor(monitor);
          } catch (Exception e) {
             System.out.println("Failure loading environment monitor");
             e.printStackTrace();

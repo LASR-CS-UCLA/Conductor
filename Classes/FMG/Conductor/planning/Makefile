@@ -1,7 +1,6 @@
 SUBDIRS = comm messages
 
 TARGETS = Planner.class \
-          EnvMonitor.class \
           StaticPlanner.class \
           PlanCommMgr.class \
           Path.class \

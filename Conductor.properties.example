@@ -1,5 +1,10 @@
+# Properties for the main Conductor code
 PlannerClass=FMG.Conductor.sosp.PLAN
 MonitorClass=FMG.Conductor.sosp.EnvMonitorExt
-XxcceptorPort=2000
-XxlanningPort=2001
-XxataPort=2002
+AcceptorPort=2000
+PlanningPort=2001
+DataPort=2002
+
+# Properties for BasicMonitor
+BasicMonitor.MonitorPort=2003
+BasicMonitor.ProbeFreq=40000

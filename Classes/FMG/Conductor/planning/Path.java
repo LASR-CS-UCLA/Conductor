@@ -10,6 +10,7 @@ import FMG.Conductor.planning.comm.*;
 import FMG.Conductor.planning.messages.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.messages.SwitchPlan;
+import FMG.Conductor.monitor.EnvMonitor;
 
 // TODO: when a path dies, cancel outstanding timer events
 
@@ -22,7 +23,7 @@ public class Path extends Job implements Timeable {
    static Timer timer = Timer.createTimer();
    static PlanCommMgr commMgr;
    static NodeID localhost = NodeID.getNewLocalID();
-   static EnvMonitor envMonitor = new EnvMonitor();
+   EnvMonitor envMonitor = EnvMonitor.getMonitor();
 
    /* info about this connection */
    ConnID connID = new ConnID();
@@ -80,10 +81,6 @@ public class Path extends Job implements Timeable {
 
       // Start thread to process messages
       ThreadRecycler.startNewJob(this, Thread.MIN_PRIORITY + 1);
-   }
-
-   public static void setEnvMonitor(EnvMonitor newMonitor) {
-      envMonitor = newMonitor;
    }
 
    public static void setPlanCommMgr(PlanCommMgr pcm) {

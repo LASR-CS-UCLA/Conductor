@@ -6,3 +6,6 @@ start:
 
 stop:
 	sudo /sbin/rmmod IPcept
+
+clean:
+	rm -f IPcept.o

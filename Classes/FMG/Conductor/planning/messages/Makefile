@@ -11,7 +11,7 @@ TARGETS = PlanningMessage.class \
 all: $(TARGETS)
 
 clean:
-	rm -f $(TARGETS)
+	rm -f $(TARGETS) *.class
 
 allclean: clean
 

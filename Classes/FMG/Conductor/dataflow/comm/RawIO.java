@@ -16,6 +16,9 @@ public class RawIO extends IO {
    private InetAddress destAddr;
    private int destPort;
 
+   protected MessageOutputStream os;
+   protected MessageInputStream is;
+
    /* create RawIO for client end */
    public RawIO(Socket s, ConnID id, 
                 Endpoint outputEndpoint, Lock outputLock, IOManager manager) {

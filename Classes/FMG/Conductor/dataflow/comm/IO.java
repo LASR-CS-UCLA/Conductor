@@ -14,8 +14,6 @@ public abstract class IO {
 
    protected boolean socketSet = false;
    protected Socket s;
-   protected MessageInputStream is;
-   protected MessageOutputStream os;
 
    protected Endpoint inputEndpoint;
    protected Lock inputLock;

@@ -1,12 +1,13 @@
 #!/bin/sh
 
-PROP_FILE=./Conductor.properties
+# Fix this someday
+CONDUCTOR_HOME=.
 
-## no longer needed, I hope
-#export CLASSPATH=/h/users/yarvis/Classes:.
-#export PATH=${PATH}:/usr/local/java/bin
+PROP_FILE=${CONDUCTOR_HOME}/Conductor.properties
 
-export LD_LIBRARY_PATH=./lib
+export CLASSPATH=/usr/local/java/lib/classes.zip:${CONDUCTOR_HOME}/JavaClasses:${CLASSPATH}
+export PATH=${PATH}:/usr/local/java/bin
+export LD_LIBRARY_PATH=${CONDUCTOR_HOME}/lib:${LD_LIBRARY_PATH}
 
 function getProp() {
    param=$1
@@ -29,6 +30,9 @@ elif [ "$1" = "jdb" ]; then
 elif [ "$1" = "towerj" ]; then
    shift
    PROG=conductor
+elif [ "$1" = "prof" ]; then
+   shift
+   PROG="java -prof FMG.Conductor.Conductor"
 else
    PROG="java FMG.Conductor.Conductor"
 fi

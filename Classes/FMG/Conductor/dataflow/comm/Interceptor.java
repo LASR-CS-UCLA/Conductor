@@ -18,7 +18,9 @@ public class Interceptor extends Thread {
          server = new ServerSocket(0);
          ServerSocketControl.addProxyPort(server, port);
       } catch (IOException e) {
-         throw new RuntimeException("Couldn't create interceptor socket: " + e);
+         System.err.println("Couldn't create interceptor socket: " + e);
+         System.err.println("   Probable solution: start the IPcept module!");
+         System.exit(1);
       }
    }
 
