@@ -32,7 +32,7 @@ import FMG.Conductor.Conductor;
  * the public key algorithm and the signing algorithm;
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 
 public class TreeSecurityBox extends SecurityBox {
@@ -229,7 +229,7 @@ public class TreeSecurityBox extends SecurityBox {
             if ( m.handledByPath() )
                 coordinator.deliverToPath(m);  // deliver to Path objet
             else
-                coordinator.sendSToNet(m);     // send to network directly              
+                while (!coordinator.sendSToNet(m)) ;     // send to network directly              
             /*
              * The above might cause the message delivery order
              * crossed. For instance, the further processing by Path
