@@ -22,7 +22,15 @@ public class PlanningOutputStream extends BasicMessageOutputStream {
 
    private static Hashtable table = makeIDTable(recognizedMessages);
 
+   /* should only be called before Input and Output objects are created */
    public static void addMessageClass(Class messageClass) {
+      /* KLUDGE!  fix this later */
+      Class[] oldMessages = recognizedMessages;
+      recognizedMessages = new Class[oldMessages.length+1];
+      System.arraycopy(oldMessages, 0,                              // from
+                       recognizedMessages, 0, oldMessages.length);  // to
+      recognizedMessages[recognizedMessages.length-1] = messageClass;
+      
       addToIDTable(messageClass, table);
    }
 
