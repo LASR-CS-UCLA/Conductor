@@ -3,7 +3,13 @@ RSN:
 		- instructions on how to build adaptors
 		- instructions on how to build extensions
 
+Performance
+
+	Get rid of LLelem?
+
 Testing
+
+	test the ibm jdk
 
 Cleanup
 	Internal and external documentation!!!
@@ -14,6 +20,10 @@ Think about:
 		- a single number is not enough when partitioning could occur
 
 New functionality:
+	adaptor hierarchies
+		- notion of paired adaptors in plans
+		- track the hierarchy in the data path
+
 	recovery protocols
 		- comm re-sync
 		- replanning
@@ -27,6 +37,8 @@ New functionality:
 			- reset adaptors
 		on connection set-up, check pool for an existing connection
 			- no planning required
+
+	Connections that outlive one endpoint
 
 	GUI
 		- it would be nice to have a readout of planning paths, data
