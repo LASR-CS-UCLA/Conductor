@@ -5,14 +5,48 @@ import java.lang.reflect.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.*;
 
+/**
+ * The Adaptor abstract class is the base class for all adaptor objects.
+ * This class provides a method for instantiating an adaptor of any class.  
+ * In addition, this class gives a subclass adaptor the facilities it
+ * needs to operate, primarily access to the AdaptorWindow and IAC objects.
+ * <p>
+ * Any adaptor should subclass this class and override the abstract 
+ * <code>handleFlow()</code> method.  The <code>run()</code> method
+ * must <b>not</b> be overridden, or Conductor will not function correctly.
+ * Each adaptor should also provide a constructor which takes a Window
+ * as an argument and at least calls the super constructor provided.
+ * <p>
+ * Each adaptor has it's own thread of control.  For the adaptor writer's
+ * purposes, this thread of control starts with a call to 
+ * <code>handleFlow()</code> and ends when that method returns.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.7 $
+ */
+
 public abstract class Adaptor extends Job {
+
+   /** This adpator's window onto the data stream. */
    protected AdaptorWindow window;
+
+   /** This adaptor's name (currently the class name). */
    private String adaptorName;
 
+   /**
+    * Create a new adaptor.
+    * @param window The adaptor's window onto the data flow.
+    */
    public Adaptor(AdaptorWindow window) {
       this.window = window;
    }
 
+   /**
+    * This method is the main body that Conductor uses for creating and
+    * shutting down adaptors.  Subclasses should not override this method.
+    * override <code>handleFlow()</code> instead.
+    * @return No return value.
+    */
    public void run() {
       if (Debug.level > Debug.DEBUG_AID) {
          currentThread.setName(adaptorName);
@@ -22,8 +56,41 @@ public abstract class Adaptor extends Job {
       window.removeSelf();
    }
 
+   /**
+    * This method provides the main code for user-level adaptors.
+    * Override this method and operate on the window to perform
+    * adaptations.
+    */
    protected abstract void handleFlow();
 
+   /**
+    * An accessor method to the inter-adaptor communication object for this
+    * data stream.  Adaptors cooperating on a given stream can use this object
+    * to communicate.
+    * @return A handle for the IAC object for this stream.
+    */
+   protected IAC getStreamIAC() {
+      return IAC.getStreamIAC(window.getConnID());
+   }
+   
+   /**
+    * An accessor method to the global inter-adaptor communication object
+    * for all streams on this node.  Adaptors can achieve  global 
+    * communication across streams using this object.
+    * @return A handle for the IAC object for this node.
+    */
+   protected IAC getNodeIAC() {
+      return IAC.getNodeIAC();
+   }
+   
+   /**
+    * Instantiate and start a given adaptor with the specified window.  The 
+    * adaptor must implement a constructor that takes a Window object as an 
+    * argument.  Once created, the adaptor's thread is started.
+    * @param name The class name of the desired adaptor.
+    * @param window The window object to pass to the constructor.
+    * @return No return value.
+    */
    public static void createNewAdaptor(String name, AdaptorWindow window) {
       try {
          /* get the appropriate constructor */

@@ -10,27 +10,80 @@ import FMG.Conductor.dataflow.messages.*;
 import java.net.*;
 import java.io.*;
 
-/* Remember: output is upstream */
-
+/**
+ * The RawIO object is used to handle both input and output from a socket
+ * connected to a user application (either the client or server endpoint).
+ * Since this is an endpoint, this object will always handle both input and 
+ * output.  Like any IO object, two threads are used to perform actual 
+ * intput and output functions.
+ * <p>
+ * Remember, a failure here means real failure.  Start shutting things down.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.21 $
+ */
 public class RawIO extends IO {
 
+   /*
+    * Client/server identification (only used on the server endpoint).
+    */
+
+   /** The address of the client node.  Only valid on the server endpoint. */
    private InetAddress sourceAddr;
+
+   /** The client port number.  Only valid on the server endpoint. */
    private int sourcePort;
+
+   /** The address of the server node.  Only valid on the server endpoint. */
    private InetAddress destAddr;
+
+   /** The server port number.  Only valid on the server endpoint. */
    private int destPort;
 
+
+   /*
+    * Startup synchronization.
+    */
+
+   /** Synchronization object for controlling input startup */
    private Object startLock = new Object();
+
+   /** Tells the input thread when to start going */
    private boolean startInput = false;
 
+
+   /*
+    * Streams
+    */
+
+   /** Output stream to write messages to the raw socket */
    protected RawDataOutputStream os;
+
+   /** Input stream to read messages from the raw socket */
    protected RawDataInputStream is;
 
-   // an ack waiting to be returned
+   /*
+    * other stuff
+    */
+
+   /** An ack waiting to be sent on its way */
    private SegmentAck ack = null;
 
+   /** is reliability enabled in this instance of Conductor? */
    private static boolean reliabilityEnabled = Conductor.reliabilityEnabled();
 
-   /* create RawIO for client end */
+
+   /**
+    * Create a RawIO object to handle the client endpoint.  Since the client
+    * endpoint is created when a connection is received, the main input here
+    * is a socket that is already open.  The input and output threads are
+    * created in this constructor.
+    * @param s The socket connected to the client application.
+    * @param id The id for this connection.
+    * @param upstreamBoundary The boundary from which data will be received
+    *                         for output.
+    * @param manager Our io manager.
+    */
    public RawIO(Socket s, ConnID id, UpstreamBoundary upstreamBoundary, 
                                                         IOManager manager) {
       super(upstreamBoundary, Direction.down, manager);
@@ -38,7 +91,20 @@ public class RawIO extends IO {
       startThreads();
    }
 
-   /* create RawIO for server end */
+   /**
+    * Create a RawIO object to handle the server endpoint.  This endpoint
+    * is expected to create a connection to the server, so appropriate 
+    * addresses for the connection are given.  The socket is actually
+    * created by the output thread, allowing the object to be created
+    * quickly.  The input and output threads are created by this constructor.
+    * @param sourceAddr The address of the client.
+    * @param sourceAddr The client port number.
+    * @param destAddr The address of the intended server.
+    * @param destPort The port number of the intended server.
+    * @param id The id of this connection.
+    * @param upstreamBoundary The boundary we are downstream of.
+    * @param manager Our manager object.
+    */
    public RawIO(InetAddress sourceAddr, int sourcePort, 
                 InetAddress destAddr, int destPort, ConnID id,
                 UpstreamBoundary upstreamBoundary, IOManager manager) {
@@ -50,6 +116,13 @@ public class RawIO extends IO {
       startThreads();
    }
 
+   /**
+    * Create the input and output streams needed for reading and writing
+    * messages to and from this raw socket.  This method is called after 
+    * the socket is set but before other threads are notified of this fact.
+    * Any resulting exception will cause a RuntimeExecption to be thrown.
+    * @return no return value.
+    */
    protected void createStreams() {
       try {
          os = new RawDataOutputStream(s.getOutputStream());
@@ -59,6 +132,11 @@ public class RawIO extends IO {
       }
    }
 
+   /**
+    * Notify the input thread that it is ok to start reading from the
+    * socket.
+    * @return No return value.
+    */
    public void startInput() {
       synchronized (startLock) {
          startInput = true;
@@ -66,7 +144,13 @@ public class RawIO extends IO {
       }
    }
 
-   public void waitForStartInput() {
+   /**
+    * Wait until notification that it is ok to start reading from the
+    * input stream.  This method is used by the input thread to ensure
+    * that it doesn't start reading until the data path has been created.
+    * @return No return value.
+    */
+   protected void waitForStartInput() {
       synchronized (startLock) {
          while (! startInput) {
             try {
@@ -76,6 +160,14 @@ public class RawIO extends IO {
       }
    }
 
+   /**
+    * This method is the main function for the input thread.
+    * Once the socket has been set, and we are notified that we can start
+    * reading, messages are read and forwarded to the appropriate endpoint
+    * until the input is shut down.
+    * @return No return value.
+    * @see FMG.Conductor.dataflow.comm.InputJob
+    */
    public void handleInputStream() {
       Thread currentThread = Thread.currentThread();
 
@@ -105,6 +197,15 @@ public class RawIO extends IO {
       }
    }
 
+   /**
+    * This method is the main code for the output thread.  If we're the
+    * server endpoint, a socket connection to the server is created
+    * (masqueraded if possible).  After startup, messages are pulled
+    * one-by-one from the boundaries, handled locally, and pushed out the
+    * socket until the upstream boundary is closed.
+    * @return No return value.
+    * @see FMG.Conductor.dataflow.comm.OutputJob
+    */
    public void handleOutputStream() {
       try {
          if (s == null) {   /* am I the server end? */
@@ -153,6 +254,15 @@ public class RawIO extends IO {
       manager.connectionEnded(dir.isDown());
    }
 
+   /**
+    * Handle the case in which a SwitchPlan message has been received
+    * locally.  First, the super function is called to install local
+    * adaptors.  Then, the message is either turned around or discarded.
+    * Notice, it is never delivered to the application!
+    * @param sp The SwitchPlan message we are handling.
+    * @return Always false, indicating that this message has been handled
+    *         and should not be delivered.
+    */
    public boolean handleEventEntry(SwitchPlan sp) {
       super.handleEventEntry(sp);
 
@@ -169,6 +279,13 @@ public class RawIO extends IO {
       return false;
    }
 
+   /**
+    * Handle the case in which a SegmentAck message has been received
+    * locally.  All SegmentAcks can be discarded.
+    * @param incomingAck The SegmentAck message we are handling.
+    * @return Always false, indicating that this message has been handled
+    *         and should not be delivered.
+    */
    public boolean handleEventEntry(SegmentAck incomingAck) {
       if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
          Debug.println("RawIO: got ack: " + incomingAck);
@@ -179,6 +296,14 @@ public class RawIO extends IO {
       return false;
    }
 
+   /**
+    * Handle the case in which a DataFragment message has been received
+    * locally.  An ack is created for later delivery.  Note that the ack
+    * is not actually sent until the data is deliverd by the ouptut thread.
+    * @param df The DataFragment message we are handling.
+    * @return Always true, indicating that this message should be delivered
+    *         to the user.
+    */
    public boolean handleEventEntry(DataFragment df) {
       if (df.isEndOfSegment()) {
          if (ack != null) {
@@ -191,6 +316,17 @@ public class RawIO extends IO {
       return true;
    }
 
+   /**
+    * Handle the case in which an EOF message has been received
+    * locally.  If this is an upward flowing EOF, the input part of
+    * the socket is closed, otherwise, the output part is closed.
+    * Note that this message is allowed to pass to the raw output
+    * stream, though it will just be destroyed there.
+    * @param eof The EOF message we are handling.
+    * @return Always true, indicating that this message should be delivered
+    *         to the user.  Kind of stupid, since the output stream will
+    *         just throw it away.
+    */
    public boolean handleEventEntry(EOF eof) {
       super.handleEventEntry(eof);
 
@@ -208,6 +344,14 @@ public class RawIO extends IO {
       }
    }
 
+   /**
+    * Handle the case in which an Shutdown message has been received
+    * locally.  This message indicates that no more messages should be
+    * expected on a particular endpoint.  So, that endpoint is closed.
+    * @param sd The Shutdown message to be handled.
+    * @return Always returns false, indicating that this message has
+    *         been handled.
+    */
    public boolean handleEventEntry(Shutdown sd) {
       if (sd.flowDir().isUp()) {
          close(Direction.down);
@@ -220,6 +364,14 @@ public class RawIO extends IO {
       return false;
    }
 
+   /**
+    * Handle the case in which an EOF object is leaving this object and 
+    * entering the local data stream.  If this is a neutral EOF, record
+    * that fact the input stream has closed.
+    * @param eof The EOF message we are handling.
+    * @return Always returns true, indicating that the boundary should be
+    *         checked for closure first.
+    */
    public boolean handleEventExit(EOF eof) {
       if (eof.flowDir().isNeutral()) {
          is = null;
@@ -227,6 +379,14 @@ public class RawIO extends IO {
       return true;
    }
 
+   /**
+    * Handle the case in which an Shutdown object is leaving this object and 
+    * entering the local data stream.  Close the appropriate boundary 
+    * (depending on the flow direction of the message).
+    * @param sd The Shutdown message to be handled.
+    * @return Always returns false, indicating that the boundary should not be
+    *         checked for closure first.
+    */
    public boolean handleEventExit(Shutdown sd) {
       if (sd.flowDir().isUp()) {
          close(Direction.up);
@@ -237,6 +397,11 @@ public class RawIO extends IO {
       return false;
    }
 
+   /**
+    * If we're about to block, do nothing.  The output stream uses auto
+    * flushing, so we don't have to flush it.
+    * @return No return value.
+    */
    public void prepareToBlock() {
    }
 

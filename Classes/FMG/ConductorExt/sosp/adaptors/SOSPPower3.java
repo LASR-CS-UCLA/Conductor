@@ -29,7 +29,7 @@ public class SOSPPower3 extends SOSPAdaptor {
          e = echochars[(instances++) % echochars.length];
       }
 
-      iac = window.getStreamIAC();
+      iac = getStreamIAC();
    }
 
    public void skipBlock(BlockModPointer pointer, int len, long sendTime)

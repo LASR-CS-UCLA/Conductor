@@ -26,12 +26,8 @@ public class AdaptorWindow extends StreamAccessor {
       Adaptor.createNewAdaptor(adaptor, this);
    }
 
-   public IAC getStreamIAC() {
-      return IAC.getStreamIAC(connID);
-   }
-
-   public IAC getNodeIAC() {
-      return IAC.getNodeIAC();
+   ConnID getConnID() {
+      return connID;
    }
 
    protected void checkForUpwardEvent() throws AsyncEventException {

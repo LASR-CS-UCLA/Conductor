@@ -20,7 +20,7 @@ import FMG.Conductor.util.Debug;
  * In particular, there will be one per port number being intercepted.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.15 $
+ * @version $Revision: 1.16 $
  *
  * @see FMG.IPcept.ServerSocketControl
  * @see FMG.Conductor.dataflow.IOManager
@@ -72,8 +72,8 @@ public class Interceptor extends Thread {
    /**
     * This method is the main loop for the interceptor thread.  For each 
     * loop iteration, wait for a connection, give it a new unique id, 
-    * figure out where it came from, notify the IOManager, create a Path 
-    * object, and trigger planning.
+    * figure out where it came from and where it wants to go to, notify the 
+    * IOManager, create a Path object, and trigger planning.
     * @return No return value.  In fact, it should never return.
     */
    public void run() {

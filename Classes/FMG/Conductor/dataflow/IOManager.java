@@ -10,6 +10,8 @@ import java.util.*;
 import java.net.*;
 import java.io.*;
 
+/* always created in pairs? */
+
 public class IOManager {
 
    private static Hashtable upList = new Hashtable();

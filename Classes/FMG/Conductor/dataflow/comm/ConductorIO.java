@@ -9,18 +9,60 @@ import FMG.Conductor.monitor.*;
 import java.net.*;
 import java.io.*;
 
-/* Remember: output is upstream */
-
+/**
+ * The ConductorIO class provides a mechanism for moving data from the data
+ * path on one node, across the net, to the data path on another node.  It
+ * manages a single socket which allows two way communication with a 
+ * neighboring node.  Each ConductorIO is capable of handling one datapaths 
+ * or two datapaths, one in each direction.  Recall that an IOManager 
+ * controls the input and output for one end of two data flows (one in each 
+ * direction).  When the node's neighbor is another Conductor node, a
+ * ConductorIO handles the data.  If a different neighbor exists for each
+ * data path, two ConductorIO objects are needed.
+ * <p>
+ * A ConductorIO object is initially unconnected.  It will become connected
+ * if either 
+ * <ul>
+ *   <li> the output thread receives a SwitchPlan message, which indicates
+ *        who the neighbor is, or
+ *   <li> the IOManager calls <code>setSocket()</code> after ConductorServer
+ *        receives a new connection.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.24 $
+ *
+ * @see FMG.Conductor.dataflow.IOManager
+ * @see FMG.Conductor.dataflow.comm.ServerSocket
+ */
 public class ConductorIO extends IO {
 
+   /** The input stream used to read messages from the socket */
    protected BasicMessageInputStream is;
+
+   /** The output stream used to write messages to the socket */
    protected BasicMessageOutputStream os;
 
+   /** The connection id for this connection. */
    protected ConnID connID;
+
+   /** The id of the node we're connected to. */
    protected NodeID nextNode = new NodeID();
 
+   /**
+    * Does the output stream need to be flushed?  In other words, did we
+    * write anything since the last flush?
+    */
    protected boolean flushNeeded = false;
 
+   /**
+    * Create a new ConductorIO object.  Initially, it will not be connected
+    * to anything.
+    * @param connID The connection id of this connection.
+    * @param upstreamBoundary the boundary that we are downstream of.
+    * @param dir The direction we are facing (up is toward the server, down
+    *            is toward the client).
+    * @param manager A handle for our manager.
+    */
    public ConductorIO(ConnID connID, UpstreamBoundary upstreamBoundary,
                       Direction dir, IOManager manager) {
       super(upstreamBoundary, dir, manager);
@@ -28,6 +70,13 @@ public class ConductorIO extends IO {
       startThreads();
    }
 
+   /**
+    * Tell each message type handled by this class to register itself
+    * with the BasicMessageInputStream.  This method must be called before
+    * this class can be used and should normally be called in a deterministic
+    * order with other registration operations.
+    * @return No return value.
+    */
    public static void registerMessages() {
       SwitchPlan.registerSelf();
       DataFragment.registerSelf();
@@ -37,6 +86,12 @@ public class ConductorIO extends IO {
       Shutdown.registerSelf();
    }
 
+   /**
+    * Create the input and output streams required to communicate through
+    * the socket.  This method is called by the IO superclass shortly after
+    * setting a new socket.
+    * @return No return value.
+    */
    protected void createStreams() {
       try {
          nextNode = new NodeID(s.getInetAddress());
@@ -53,6 +108,16 @@ public class ConductorIO extends IO {
       }
    }
 
+   /**
+    * Perform the active startup protocol on a newly created socket.
+    * Essentially, this just means sending a ConnectionInit message to
+    * the other end, which helps it identify which ConductorIO to connect
+    * this new socket with.
+    * @param connID The connection id for this data path.
+    * @param dir The direction we're currently facing.  We expect to connect
+    *            to a ConductorIO that faces the opposite direction.
+    * @return No return value.
+    */
    protected void doActiveStartup(ConnID connID, Direction dir) 
                                                         throws IOException {
       ConnectionInit m = ConnectionInit.getNewMessage(connID,dir);
@@ -61,6 +126,16 @@ public class ConductorIO extends IO {
       m.recycle();
    }
    
+   /**
+    * This method forms the main code for the output thread.  While it
+    * is the cast that either the upstream or downstream direction of
+    * data flow is not closed, pull messages that want to flow toward
+    * the next node and send them.  Note that the acceptance of a SwitchPlan
+    * message will cause this object to be connected or re-connected.  If a 
+    * failure occurs, the manager will be notified and this method will
+    * be called recursively for further handling.
+    * @return No return value.
+    */
    public void handleOutputStream() {
       if (upstreamClosed) {
          return;
@@ -135,6 +210,14 @@ public class ConductorIO extends IO {
       }
    }
 
+   /**
+    * This method contains the main body of code for the input thread.
+    * Once a socket has been set, read messages from that socket and
+    * deliver them down the appropriate data path.  If a failure occurs
+    * while the data path is alive, loop around and wait for a new socket
+    * to be set.
+    * @return No return value.
+    */
    public void handleInputStream() {
       // TODO: this has to get re-established by the recovery protocol every 
       //       time the connection is restarted
@@ -196,6 +279,20 @@ public class ConductorIO extends IO {
       }
    }
 
+   /**
+    * Handle the case in which a SwitchPlan message is pulled from
+    * the data path for transmission.  First, any local adaptors
+    * that need installing are installed by calling the super method.
+    * Next, the socket is either connected or re-connected (in case
+    * of re-planning, which can change the node order).
+    * <p>
+    * TODO: for re-connection, can we really just close the socket, or
+    * do we have to create a new ConductorIO object?
+    *
+    * @param sp The SwitchPlan message being handled.
+    * @return Always true, indicating that this message needs to be sent 
+    *         along to the next node.
+    */
    public boolean handleEventEntry(SwitchPlan sp) {
       super.handleEventEntry(sp);
 
@@ -247,6 +344,14 @@ public class ConductorIO extends IO {
       return true;
    }
 
+   /**
+    * Handle the case in which an Shutdown message has been received
+    * locally.  This message indicates that no more messages should be
+    * expected on a particular endpoint.  So, that endpoint is closed.
+    * @param sd The Shutdown message to be handled.
+    * @return Always returns true, indicating that this message should
+    *         be forwarded across the socket.
+    */
    public boolean handleEventEntry(Shutdown sd) {
       if (sd.flowDir().isUp()) {
          close(Direction.down);
@@ -256,6 +361,14 @@ public class ConductorIO extends IO {
       return true;
    }
 
+   /**
+    * Handle the case in which an Shutdown object is leaving this object and
+    * entering the local data stream.  Close the appropriate boundary
+    * (depending on the flow direction of the message).
+    * @param sd The Shutdown message to be handled.
+    * @return Always returns false, indicating that the boundary should not be
+    *         checked for closure first.
+    */
    public boolean handleEventExit(Shutdown sd) {
       if (sd.flowDir().isUp()) {
          close(Direction.up);
@@ -265,6 +378,14 @@ public class ConductorIO extends IO {
       return false;
    }
 
+   /**
+    * Close one of the boundaries, and hence a direction of data flow.
+    * Besides calling the super method to do the expected work, we also
+    * have to notify any environment monitor that this data path is shutting
+    * down.
+    * @param dir The direction of flow that is to be closed.
+    * @return No return value.
+    */
    public void close(Direction dir) {
       super.close(dir);
 
@@ -273,6 +394,12 @@ public class ConductorIO extends IO {
       EnvMonitor.getMonitor().unregisterDatapath(connID, nextNode);
    }
 
+   /**
+    * This method is called whenever getting the next message to write
+    * will cause the output thread to block.  When this occurs, if a
+    * flush is needed, it it performed now.
+    * @return No return value.
+    */
    public void prepareToBlock() {
       if (flushNeeded) {
          // sync any outstanding messages
