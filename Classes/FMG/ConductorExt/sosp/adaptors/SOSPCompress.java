@@ -34,7 +34,7 @@ public class SOSPCompress extends SOSPAdaptor {
          }
       }
 
-      if (parameter.equals("power")) {
+      if ((parameter != null) && parameter.equals("power")) {
          powerSavingProtocol = true;
       }
    }
