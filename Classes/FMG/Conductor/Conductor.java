@@ -28,7 +28,7 @@ import FMG.Conductor.dataflow.comm.*;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.30 $
+ * @version $Revision: 1.31 $
  */
 
 public class Conductor {
@@ -41,7 +41,7 @@ public class Conductor {
 
    /**
     * Is reliability enabled?  This is determined by a property, but since
-    * it's a very commonly used property, the main code reads the property
+    * it's a widely used property, the main code reads the property
     * and sets the variable.  It is assessible through an accessor method.
     */
    private static boolean reliabilityEnabled;
@@ -185,7 +185,7 @@ public class Conductor {
     * @return No return value.
     */
    private void usage() {
-      System.out.println("Usage:  Conductor [-v] [-m] [-?] " + 
+      System.out.println("Usage:  Conductor [-v] [-m] [-E] [-?] " + 
                          "[-L<local-address>] " +
                          "[-P<propsfile>] [-D<propanme>=<value>] [<port>]");
       System.out.println("");
@@ -204,6 +204,8 @@ public class Conductor {
       System.out.println("           - overrides properties file settings");
       System.out.println("     -L: set Conductor's notion of the local " + 
                                   "address");
+      System.out.println("     -E: force this node to be the end (planner) " +
+                                  "node");
    }
 
    /**
@@ -238,6 +240,7 @@ public class Conductor {
       int i = 0;
       int debugLevel = 0;
       boolean measure = false;
+      boolean forceEndNode = false;
 
       readPropertiesFile(getPropsFilename(args));
 
@@ -270,6 +273,9 @@ public class Conductor {
                   case 'm':
                      measure = true;
                      break;
+                  case 'E':
+                     forceEndNode = true;
+                     break;
                   case '?':
                      usage();
                      System.exit(0);
@@ -301,7 +307,7 @@ public class Conductor {
       SessionTable sessionTable = new SessionTable();
 
       /* Initialize main components */
-      Path.initialize();
+      Path.initialize(forceEndNode);
       IOManager.initialize(sessionTable);
       SecurityCoordinator.initialize();
 

@@ -105,7 +105,7 @@ import FMG.Conductor.security.SecurityCoordinator;
  * TODO: when a path dies, cancel outstanding timer events.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.41 $
+ * @version $Revision: 1.42 $
  */
 
 public class Path extends Job implements Timeable {
@@ -128,6 +128,9 @@ public class Path extends Job implements Timeable {
 
    /** The local enivronment monitor */
    protected static EnvMonitor envMonitor = null;
+
+   /** Should I force myself to be an end node even if i'm not the dest? */
+   protected static boolean forceEndNode = false;
 
 
    /*
@@ -245,9 +248,10 @@ public class Path extends Job implements Timeable {
 
       isRootNode = sourceAddr.isLocalNode();
 
-      if (targetAddr.isLocalNode()) {
+      if (forceEndNode || targetAddr.isLocalNode()) {
          // i'm the planner
          isPlannerNode = true;
+System.out.println("I'm the planner");
          planner = Planner.createPlanner(connID);
 
          // connect to server
@@ -272,8 +276,9 @@ public class Path extends Job implements Timeable {
     * @return No return value.
     * @see FMG.Conductor.comm.BasicMessageInputStream
     */
-   public static void initialize() {
+   public static void initialize(boolean shouldForceEndNode) {
       PlanComm.registerMessages();
+      forceEndNode = shouldForceEndNode;
    }
 
    /**
