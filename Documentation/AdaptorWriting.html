@@ -2,7 +2,7 @@
 <title>Writing Adaptors for Conductor</title>
 <body>
 <h1>Writing Adaptors for Conductor 
-            <font size=1>(Last updated: $Date: 2001/06/15 19:01:24 $)</font> </h1>
+            <font size=1>(Last updated: $Date: 2001/08/12 01:47:32 $)</font> </h1>
 <h2>1. Introduction</h2>
 
 Adaptors operate on one direction of data flow.  Each adaptors should be
@@ -298,9 +298,10 @@ in this way becomes a single semantic segment.
 <h2>8. Filesystem Access</h2>
 
 All adaptor filesystem accesses should be made through the 
-<a href="Classes/FMG/Conductor/util/StorageAccess.html"><code>StorageAccess
-</code></a> object.  (Currently nothing prevents an adaptor from simply
-using the <code>java.io</code> classes, but someday this should be fixed.)
+<a href="Classes/FMG/Conductor/util/StorageAccess.html">
+<code>StorageAccess</code></a> object.  (Currently nothing prevents an 
+adaptor from simply using the <code>java.io</code> classes, but someday this 
+should be fixed.)
 <p>
 The <code>StorageAccess</code> object provides both authenticated and
 unauthenticated access to the file system.  Unauthenticated access is
