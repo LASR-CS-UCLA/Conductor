@@ -3,15 +3,16 @@
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <netinet/in.h>
-#include <netinet/ip_fw.h>
+/*#include <netinet/ip_fw.h>*/
 
-#include "../IPcept/IPcept.h"
+#include "IPcept.h"
 
 #define BUFSIZE 10240
 
 int fwDestPort = 0;
 int fwProxyPort = 0;
 
+/*
 void controlFirewall(int op, int destPort, int proxyPort, int isTCP) {
    struct ip_fw firewall;
    int s;
@@ -48,6 +49,7 @@ void controlFirewall(int op, int destPort, int proxyPort, int isTCP) {
       exit(1);
    }
 }
+*/
 
 void childDied(int signo) {
    int status;
@@ -55,6 +57,7 @@ void childDied(int signo) {
    return;
 }
 
+/*
 firewallCleanup() {
    if (fwDestPort != 0) {
       controlFirewall(IP_FW_DELETE_IN, fwDestPort, fwProxyPort, 1);
@@ -71,6 +74,7 @@ void prepareForSignals() {
    signal(SIGINT, handleFailure);
    signal(SIGTERM, handleFailure);
 }
+*/
 
 void handleFlow(int in, int out) {
    char buf[BUFSIZE];
@@ -97,18 +101,18 @@ void handleConnection(int serverSocket, int localIntercept) {
    in = accept(serverSocket, (struct sockaddr *) &name, &len);
    if (in < 0) {
       perror("accept()");
-      firewallCleanup();
+/*      firewallCleanup();*/
       exit(1);
    }
 
    /* create a process to handle this connection */
-   res = vfork();
+   res = fork();
    if (res > 0) {
       close(in);
       return;         /* parent */
    } else if (res < 0) {
       perror("fork()");   /* failure */
-      firewallCleanup();
+/*      firewallCleanup();*/
       exit(1);
    }
 
@@ -153,7 +157,7 @@ void handleConnection(int serverSocket, int localIntercept) {
    }
 
    /* create a process to handle each direction of flow */
-   res = vfork();
+   res = fork();
    if (res > 0) {
       handleFlow(out, in);    /* parent */
       /* does not return */
@@ -235,6 +239,7 @@ void setupLocalIntercept(int s, int port) {
    }
 }
 
+/*
 void setupFirewallIntercept(int s, int port) {
    struct sockaddr_in addr;
    int len = sizeof(addr);
@@ -250,6 +255,7 @@ void setupFirewallIntercept(int s, int port) {
    fwProxyPort = ntohs(addr.sin_port);
    controlFirewall(IP_FW_APPEND_IN, fwDestPort, fwProxyPort, 1);
 }
+*/
 
 void usage() {
    printf("Usage: transprox [-l] [-f] port\n");
@@ -278,14 +284,15 @@ main(int argc, char* argv[]) {
 
    serverSocket = bindServer();
 
-   prepareForSignals();
+/*   prepareForSignals();  */
 
    if (localIntercept) {
       setupLocalIntercept(serverSocket, port);
    }
 
    if (fwIntercept) {
-      setupFirewallIntercept(serverSocket, port);
+/*      setupFirewallIntercept(serverSocket, port);  */
+      printf("This is no longer supported");
    }
 
    printf("Waiting for connections\n");
