@@ -42,9 +42,9 @@ class Requirements {
    int getDataModRanking(String mod) {
       int rank = preferredDataMods.getIndex(mod);
       if (rank < 0) {
-         return preferredDataMods.size();
+         return preferredDataMods.size() + 1;
       } else {
-         return rank;
+         return rank + 1;
       }
    }
 
