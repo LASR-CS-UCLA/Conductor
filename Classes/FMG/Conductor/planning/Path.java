@@ -108,7 +108,7 @@ import FMG.Conductor.dataflow.comm.FastPathIO;
  * TODO: when a path dies, cancel outstanding timer events.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.57 $
+ * @version $Revision: 1.58 $
  */
 
 public class Path extends Job implements Timeable {
@@ -632,6 +632,12 @@ public class Path extends Job implements Timeable {
 
          /* record previous node's interface address */
          prevInterface.copy(pr.sourceInterface);
+
+         if (Debug.on) {
+            Debug.println(Debug.PLANNING, Debug.INFO,
+                          "Path: Got PathRequest from " + prevNode + 
+                          "(" + prevInterface + ")");
+         }
 
          m.recycle();
 
