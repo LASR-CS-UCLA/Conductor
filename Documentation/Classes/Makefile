@@ -14,7 +14,7 @@ all:: .opts
 	fi)
 
 .documentation.target:
-	 javadoc $(EXTRA_OPTS) -author -version -private \
+	 $(JAVA_HOME)/bin/javadoc $(EXTRA_OPTS) -author -version -private \
                 -classpath ../../Classes:/usr/local/JavaClasses/IPcept.jar:/usr/local/java/lib/classes.zip:${CLASSPATH} \
 		FMG.Conductor FMG.Conductor.util\
 		FMG.Conductor.comm FMG.Conductor.net \
