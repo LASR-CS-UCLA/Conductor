@@ -1,4 +1,4 @@
-TARGETS = libcondutil.so libcondnet.so
+TARGETS = libcondutil.so libcondnet.so libcondext.so
 
 include ../Makefile.in
 
@@ -12,20 +12,27 @@ UTIL_OBJS = FMG_Conductor_util_Measure.o \
 
 NET_OBJS = FMG_Conductor_net_SocketOps.o
 
+EXT_OBJS = FMG_ConductorExt_adaptors_tools_RegEx.o \
+
 libcondutil.so: $(UTIL_OBJS)
 	cc -shared -Wl,-soname,libcondutil.so -o libcondutil.so $(UTIL_OBJS)
 
 libcondnet.so: $(NET_OBJS)
 	cc -shared -Wl,-soname,libcondnet.so -o libcondnet.so $(NET_OBJS)
 
+libcondext.so: $(EXT_OBJS)
+	cc -shared -Wl,-soname,libcondext.so -o libcondext.so $(EXT_OBJS)
+
 cleanlocal::
 	rm -f libcondutil.so $(UTIL_OBJS)
 	rm -f libcondnet.so $(NET_OBJS)
+	rm -f libcondext.so $(EXT_OBJS)
 
 installlocal:: $(TARGETS)
 	install -d $(HOME_INSTALL_DIR)/lib
 	install -m 644 libcondutil.so $(HOME_INSTALL_DIR)/lib
 	install -m 644 libcondnet.so $(HOME_INSTALL_DIR)/lib
+	install -m 644 libcondext.so $(HOME_INSTALL_DIR)/lib
 
 .c.o:
 	cc -fPIC -c $(INCLUDES) $(CFLAGS) $<

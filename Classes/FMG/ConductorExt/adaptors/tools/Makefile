@@ -5,6 +5,8 @@ TARGETS = \
           WindowOutputStream.class \
           Base64InputStream.class \
           PriorityWriter.class \
+          RegExException.class \
+          RegEx.class \
 
 PROJECT_DIR=../../../../..
 

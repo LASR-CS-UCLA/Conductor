@@ -8,6 +8,7 @@ TARGETS = \
           MessageDecompressor.class \
           Pop3MimeFilter.class \
           MimeAttachmentSaver.class \
+          PriorityDetector.class \
 
 PROJECT_DIR=../../../../..
 
