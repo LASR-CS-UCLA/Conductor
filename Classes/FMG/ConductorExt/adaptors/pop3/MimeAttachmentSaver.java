@@ -19,7 +19,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $      
+ * @version $Revision: 1.9 $      
  */
 public class MimeAttachmentSaver extends Pop3MimeFilter {
 
@@ -152,7 +152,7 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
          access = storageAccess.writeWorkingFile(filename);
       }
       for (int i = 0; access == null; i++) {
-         String unique = filename + "." + i:
+         String unique = filename + "." + i;
          if (! storageAccess.workingFileExists(unique)) {
             access = storageAccess.writeWorkingFile(unique);
          }
@@ -202,13 +202,13 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
       header.deleteHeader("content-disposition");
 
       // write out new contents
-      PrintStream ps = new PrintStream(wos);
-      ps.println("This attachment has been removed by Conductor and " + 
+      PrintWriter pw = new PrintWriter(wos);
+      pw.println("This attachment has been removed by Conductor and " + 
                  "stored to a server.");
-      ps.println("You can retrieve this file from \n  " + 
+      pw.println("You can retrieve this file from \n  " + 
                  servername + ":" + filename);
-      ps.println();
-      ps.flush();
+      pw.println();
+      pw.flush();
    }
 
    protected boolean handleResponse(ReadOnlyRequest request,
