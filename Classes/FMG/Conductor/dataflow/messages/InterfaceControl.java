@@ -22,7 +22,7 @@ import FMG.Conductor.dataflow.comm.IO;
  *       this object to enter a window.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  */
 
 public class InterfaceControl extends StreamElem implements Message {
@@ -171,8 +171,10 @@ public class InterfaceControl extends StreamElem implements Message {
     *           just entered.
     * @return True iff this object still needs to be dealt with upon return.
     *         Currently, always return false.  This should probably change.
+    * @exception FMG.Conductor.dataflow.AsyncEventException
+    *                     Will actually never be thrown.
     */
-   public boolean handleEntry(StreamAccessor sa) {
+   public boolean handleEntry(StreamAccessor sa) throws AsyncEventException {
       if (sa instanceof IO) {
          if (Measure.on) {
             if (turnOn == true) {

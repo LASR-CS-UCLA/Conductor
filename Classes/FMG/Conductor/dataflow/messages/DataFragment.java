@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.comm.IO;
  * This object is fully recyclable to prevent frequent re-allocation.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.21 $
+ * @version $Revision: 1.22 $
  * @see FMG.Conductor.dataflow.messages.DataBlock
  */
 
@@ -580,8 +580,11 @@ public class DataFragment extends StreamElem implements Message {
     * @param sa The StreamAccessor that controls the part of the stream we 
     *           just entered.
     * @return True iff this object still needs to be dealt with upon return.
+    * @exception FMG.Conductor.dataflow.AsyncEventException
+    *                     Can be thrown to alert the StreamAccessor (who is the
+    *                     usual caller) that somethign unusual happened.
     */
-   public boolean handleEntry(StreamAccessor sa) {
+   public boolean handleEntry(StreamAccessor sa) throws AsyncEventException {
       return sa.handleEventEntry(this);
    }
 

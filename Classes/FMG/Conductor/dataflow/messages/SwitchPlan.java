@@ -25,7 +25,7 @@ import FMG.Conductor.planning.Path;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.19 $
+ * @version $Revision: 1.20 $
  * @see FMG.Conductor.dataflow.StreamAccessor
  * @see FMG.Conductor.planning.messages.PlanDistro
  */
@@ -373,8 +373,11 @@ public class SwitchPlan extends StreamElem implements Message {
     * this object.
     * @param sa The StreamAccessor that this object just entered.
     * @return True iff this object still needs to be dealt with upon return.
+    * @exception FMG.Conductor.dataflow.AsyncEventException
+    *                     Can be thrown to alert the StreamAccessor (who is the
+    *                     usual caller) that somethign unusual happened.
     */
-   public boolean handleEntry(StreamAccessor sa) {
+   public boolean handleEntry(StreamAccessor sa) throws AsyncEventException {
       if (Debug.on) {
          Debug.println(Debug.DATAFLOW, Debug.EXTRAINFO, 
                        sa + ": got SwitchPlan");

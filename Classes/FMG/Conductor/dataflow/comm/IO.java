@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.messages.*;
  * ugly!
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.17 $
+ * @version $Revision: 1.18 $
  *
  * @see FMG.Conductor.dataflow.comm.InputJob
  * @see FMG.Conductor.dataflow.comm.OutputJob
@@ -158,30 +158,34 @@ public abstract class IO extends StreamAccessor {
     *         upstream and downstream flows have been closed.
     */
    public Message getAMessage() {
-      while (true) {
-         StreamElem ret = null;
+      try {
+         while (true) {
+            StreamElem ret = null;
 
-         if (upNeedsService) {
-            ret = upstreamBoundary.getOne();
-         }
+            if (upNeedsService) {
+               ret = upstreamBoundary.getOne();
+            }
 
-         if ((ret == null) && (downNeedsService)) {
-            ret = downstreamBoundary.getAnEvent();
-         }
+            if ((ret == null) && (downNeedsService)) {
+               ret = downstreamBoundary.getAnEvent();
+            }
 
-         if ((ret != null) && (ret.handleEntry(this))) {
-            ret.removeSelf();
-            return (Message) ret;
-         }
+            if ((ret != null) && (ret.handleEntry(this))) {
+               ret.removeSelf();
+               return (Message) ret;
+            }
 
-         if (upstreamClosed && downstreamClosed) {
-            return null;
-         }
+            if (upstreamClosed && downstreamClosed) {
+               return null;
+            }
 
-         if ((!upNeedsService) && (!downNeedsService)) {
-            prepareToBlock();
-            waitForServiceRequest();
+            if ((!upNeedsService) && (!downNeedsService)) {
+               prepareToBlock();
+               waitForServiceRequest();
+            }
          }
+      } catch (AsyncEventException e) {
+         throw new RuntimeException("This should never happen");
       }
    }
 

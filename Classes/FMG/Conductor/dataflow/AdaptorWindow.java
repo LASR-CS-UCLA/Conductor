@@ -33,7 +33,7 @@ import FMG.Conductor.dataflow.messages.*;
  * that it falls on segment boundaries.  How transparent is this?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.26 $
+ * @version $Revision: 1.27 $
  */
 
 public class AdaptorWindow extends StreamAccessor {
@@ -89,10 +89,7 @@ public class AdaptorWindow extends StreamAccessor {
       for (StreamElem se = downstreamBoundary.getAnEvent();
            (se != null);
            se = downstreamBoundary.getAnEvent()) {
-
-         if (se.handleEntry(this)) {
-            throw new AsyncEventException();
-         }
+         se.handleEntry(this);
       }
    }
 
@@ -103,13 +100,16 @@ public class AdaptorWindow extends StreamAccessor {
     * that should be handled here as well.
     * @param sp The SwitchPlan message that just entered the window.
     * @return Always true, indicating that the message must still be handled.
+    * @exception FMG.Conductor.dataflow.AsyncEventException 
+    *                       Will always be thrown to alert the user to a 
+    *                       change of plans.
     */
-   public boolean handleEventEntry(SwitchPlan sp) {
+   public boolean handleEventEntry(SwitchPlan sp) throws AsyncEventException {
       // TODO: handle deletions
       sp.installAdaptors(adaptorName, session);
       setUpstreamBoundary((UpstreamBoundary) sp.next(Direction.up));
       sp.checkOffNextAdaptor();
-      return true;
+      throw new PlanChangedException();
    }
 
    /**
@@ -141,17 +141,23 @@ public class AdaptorWindow extends StreamAccessor {
     * @param eof The EOF message that entered the window.
     * @return Always true indicating that more handling is required.  
     *         In particular, an exception will be thrown to the adaptor.
+    * @exception FMG.Conductor.dataflow.AsyncEventException 
+    *                       Will always be thrown to alert the user to a 
+    *                       stream closure.
     */
-   public boolean handleEventEntry(EOF eof) {
+   public boolean handleEventEntry(EOF eof) throws AsyncEventException {
+      ClosureException e;
       if (eof.flowDir().isUp()) {
          close(Direction.down);
+         e = new OutputClosedException();
       } else {
          close(Direction.up);
+         e = new InputClosedException();
       }
 
       eof.removeSelf();
       eof.recycle();
-      return true;   /* still need to throw an exception */
+      throw e;
    }
 
    /**
@@ -184,10 +190,7 @@ public class AdaptorWindow extends StreamAccessor {
       StreamElem se = upstreamBoundary.getAnEvent();
 
       if (se != null) {
-
-         if (se.handleEntry(this)) {
-            throw new AsyncEventException();
-         }
+         se.handleEntry(this);
       }
    }
 

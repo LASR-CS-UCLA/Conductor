@@ -25,7 +25,7 @@ import FMG.Conductor.util.*;
  * a stream element that contains user data.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
  */
 
 public abstract class StreamElem extends LLElem {
@@ -226,8 +226,11 @@ public abstract class StreamElem extends LLElem {
     * area of the stream controlled by a StreamAccessor.
     * @return True iff this element is still in the stream and needs to
     *         be dealt with.
+    * @exception FMG.Conductor.dataflow.AsyncEventException
+    *                Can be thrown to tell the StreamAccessor (who usually
+    *                makes this call) that something unusual happened.
     */
-   public boolean handleEntry(StreamAccessor sa) {
+   public boolean handleEntry(StreamAccessor sa) throws AsyncEventException {
       return true;
    }
 

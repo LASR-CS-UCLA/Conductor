@@ -4,6 +4,10 @@ TARGETS = \
           Session.class \
           SessionTable.class \
           AsyncEventException.class \
+          ClosureException.class \
+          InputClosedException.class \
+          OutputClosedException.class \
+          PlanChangedException.class \
           StreamElem.class \
           Cache.class \
           Pointer.class \

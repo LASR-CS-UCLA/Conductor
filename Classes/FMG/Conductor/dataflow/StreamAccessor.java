@@ -14,7 +14,7 @@ import FMG.Conductor.dataflow.messages.*;
  * the StreamAccessor is notified.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  *
  * @see FMG.Conductor.dataflow.Boundary
  */
@@ -209,8 +209,11 @@ public class StreamAccessor {
     * @param eof The EOF message in question.
     * @return True iff the event is still present in the stream upon return.
     *         In this base class, true is always returned.
+    * @exception FMG.Conductor.dataflow.AsyncEventException 
+    *                 Can be thrown by a subclass to alert the consumer 
+    *                 of the EOF.  Never thrown in this implementation.
     */
-   public boolean handleEventEntry(EOF eof) {
+   public boolean handleEventEntry(EOF eof) throws AsyncEventException {
       return true;
    }
 
@@ -261,8 +264,12 @@ public class StreamAccessor {
     * @param se The SwitchPlan message in question.
     * @return True iff the event is still present in the stream upon return.
     *         In this base class, true is always returned.
+    * @exception FMG.Conductor.dataflow.AsyncEventException 
+    *                 Can be thrown by a subclass to alert the consumer 
+    *                 of the plan change.  Never thrown in this 
+    *                 implementation.
     */
-   public boolean handleEventEntry(SwitchPlan se) {
+   public boolean handleEventEntry(SwitchPlan se) throws AsyncEventException {
       setUpstreamBoundary((UpstreamBoundary) se.next(Direction.down));
       return true;
    }

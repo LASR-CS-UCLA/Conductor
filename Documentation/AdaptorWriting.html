@@ -71,18 +71,28 @@ up to that pointer (see <a href=#SEC4>Section 4</a>).
 
 <h2>3. Events</h2>
 
-One or both of these methods can throw 
+Some window operations can throw 
 <a href="Classes/FMG.Conductor.dataflow.AsyncEventException.html">
 <code>AsyncEventException</code></a>.  When this occurs, one of the 
 following happened:  the downstream endpoint closed, the upstream endpoint 
-closed, or <code>SwitchPlan</code> occurred.  By calling 
+closed, or <code>SwitchPlan</code> occurred.  Subclasses of 
+<code>AsyncEventExcption</code>, such as 
+<a href="Classes/FMG.Conductor.dataflow.ClosureException.html">
+<code>ClosureException</code></a>, 
+<a href="Classes/FMG.Conductor.dataflow.InputClosedException.html">
+<code>InputClosedException</code></a>, 
+<a href="Classes/FMG.Conductor.dataflow.OutputClosedException.html">
+<code>OutputClosedException</code></a>, and 
+<a href="Classes/FMG.Conductor.dataflow.PlanChangedException.html">
+<code>PlanChangedException</code></a> 
+are actually thrown to allow these events to be differentiated.  The methods
 <a href="Classes/FMG.Conductor.dataflow.AdaptorWindow.html#inputClosed()">
 <code>inputClosed()</code></a>, 
 <a href="Classes/FMG.Conductor.dataflow.AdaptorWindow.html#outputClosed()">
 <code>outputClosed()</code></a>, and 
 <a href="Classes/FMG.Conductor.dataflow.AdaptorWindow.html#switchPlanInWindow()">
-<code>switchPlanInWindow()</code></a>, it is possible to determine what
-event occurred.  When the input closes, no more data will be available
+<code>switchPlanInWindow()</code></a>, can also be used to determine
+the window state.  When the input closes, no more data will be available
 for <code>expand()</code> operations.  Final data manipulation should be
 done, the window should be contracted, and the output should be closed
 using 

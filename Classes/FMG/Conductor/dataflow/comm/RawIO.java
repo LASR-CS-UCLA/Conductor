@@ -20,7 +20,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.26 $
+ * @version $Revision: 1.27 $
  */
 public class RawIO extends IO {
 
@@ -335,8 +335,10 @@ public class RawIO extends IO {
     * @return Always true, indicating that this message should be delivered
     *         to the user.  Kind of stupid, since the output stream will
     *         just throw it away.
+    * @exception FMG.Conductor.dataflow.AsyncEventException
+    *                        Will never actually be thrown.
     */
-   public boolean handleEventEntry(EOF eof) {
+   public boolean handleEventEntry(EOF eof) throws AsyncEventException {
       super.handleEventEntry(eof);
 
       if (eof.flowDir().isUp()) {

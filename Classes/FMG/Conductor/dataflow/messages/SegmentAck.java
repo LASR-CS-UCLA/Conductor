@@ -15,7 +15,7 @@ import FMG.Conductor.dataflow.*;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  * @see FMG.Conductor.dataflow.messages.DataFragment
  */
 
@@ -194,8 +194,11 @@ public class SegmentAck extends StreamElem implements Message {
     * this object.
     * @param sa The StreamAccessor that this object just entered.
     * @return True iff this object still needs to be dealt with upon return.
+    * @exception FMG.Conductor.dataflow.AsyncEventException
+    *                     Can be thrown to alert the StreamAccessor (who is the
+    *                     usual caller) that somethign unusual happened.
     */
-   public boolean handleEntry(StreamAccessor sa) {
+   public boolean handleEntry(StreamAccessor sa) throws AsyncEventException {
 //System.out.println("SegmentAck Entering " + sa + " at " + System.currentTimeMillis());
       return sa.handleEventEntry(this);
    }
