@@ -60,31 +60,44 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
       super(window);
    }
 
-   protected int handleResponse(Response result, ReadOnlyRequest request,
-                                                 boolean isInitialHandshake)
+   protected void handleResponse(ReadOnlyRequest request,
+                                 boolean isInitialHandshake)
                                                  throws AsyncEventException {
-      if (! isInitialHandshake && result.successfulResult()) {
+      if (! isInitialHandshake && response.successfulResult()) {
+
          String command = request.getCommand();
          if (command.equalsIgnoreCase("TOP") ||
              command.equalsIgnoreCase("RETR")) {
-            return handleMessage(result);
+
+            // delineate entire message
+            MultiLine data = new MultiLine(currentPos);
+
+            // recursively handle message
+            Header header = new Header(data.getPrePointer());
+            handleMessagePart(header, data.getPostPointer());
+
+            // write out the response line
+            writeResponse();
+
+            // move the current pointer to after the message
+            currentPos.removeSelf();
+            data.getPostPointer().insertPointer(currentPos);
+
+            // clean up extra pointers
+            data.getPostPointer().removeSelf();
+            header.getPostPointer().removeSelf();
+
+            // write out all data
+            window.contract(currentPos);
+
+System.out.println("Done with message");
+
+            return;
          }
       }
 
       // if we didn't handle it above
-      return super.handleResponse(result, request, isInitialHandshake);
-   }
-
-   protected int handleMessage(Response result) throws AsyncEventException {
-      MultiLine data = new MultiLine(result.getPostPointer());
-
-      Header header = new Header(data.getPrePointer());
-
-      handleMessagePart(header, data.getPostPointer());
-
-System.out.println("Done with message");
-      // return resulting length
-      return data.getPrePointer().distanceTo(data.getPostPointer());
+      super.handleResponse(request, isInitialHandshake);
    }
 
    private String getBoundaryString(String contentType) {
@@ -142,6 +155,7 @@ System.out.println("Handling multi-part attachment with boundary " +
 
          Header subHeader = new Header(prevBound.getPostPointer());
          handleMessagePart(subHeader, nextBound.getPrePointer());
+         subHeader.getPostPointer().removeSelf();
       }
    }
 }

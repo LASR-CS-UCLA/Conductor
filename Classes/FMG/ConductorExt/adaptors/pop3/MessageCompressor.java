@@ -8,24 +8,22 @@ import FMG.ConductorExt.adaptors.tools.*;
 import java.io.*;
 import java.util.zip.*;
 
-public class Pop3EmailCompressor extends Pop3ResponseAdaptor {
+public class MessageCompressor extends Pop3ResponseAdaptor {
 
    static final String COMPRESSED_RESULT = "*COMP";
 
-   public Pop3EmailCompressor(AdaptorWindow window) {
+   public MessageCompressor(AdaptorWindow window) {
       super(window);
    }
 
-   protected int compressMessage(Response result) throws AsyncEventException {
-      MultiLine data = new MultiLine(result.getPostPointer());
-      int origLen = data.length();
+   protected void compressMessage() throws AsyncEventException {
+// TODO: elminate this, since it requires the entire message to be read first
+      int origLen = getRemainingMultiLineLen();
 
-      WindowInputStream wis = new WindowInputStream(window, 
-                                                    data.getPrePointer(), 
-                                                    origLen);
+      WindowInputStream wis = new WindowInputStream(window, currentPos,
+                                                               origLen);
       WindowOutputStream wos = new WindowOutputStream(wis);
-      wos.setSupressFlush(true);
-      wos.setAutoFlush(false);
+      wos.setAutoFlush(true);
       DeflaterOutputStream os = new DeflaterOutputStream(wos);
 
       byte[] buf = new byte[10240];
@@ -43,29 +41,27 @@ public class Pop3EmailCompressor extends Pop3ResponseAdaptor {
       } catch (IOException e) {
          throw new RuntimeException("This shouldn't happen");
       }
-
-      int newLen = wos.bytesWritten();
-
-      data.getPostPointer().removeSelf();
-
-      result.replaceResult(COMPRESSED_RESULT);
-
-      return newLen;
    }
 
-   protected int handleResponse(Response result, ReadOnlyRequest request, 
-                                                 boolean isInitialHandshake)
+   protected void handleResponse(ReadOnlyRequest request, 
+                                boolean isInitialHandshake)
                                                  throws AsyncEventException {
-      if (! isInitialHandshake && result.successfulResult()) {
+
+      if (! isInitialHandshake && response.successfulResult()) {
          String command = request.getCommand();
          if (command.equalsIgnoreCase("TOP") || 
              command.equalsIgnoreCase("RETR")) {
-            return compressMessage(result);
+
+            response.replaceResult(COMPRESSED_RESULT);
+            writeResponse();
+
+            compressMessage();
+            return;
          }
       }
 
       // if we didn't handle it above
-      return super.handleResponse(result, request, isInitialHandshake);
+      super.handleResponse(request, isInitialHandshake);
    }
 
 }

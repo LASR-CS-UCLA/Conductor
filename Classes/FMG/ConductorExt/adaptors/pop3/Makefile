@@ -4,8 +4,8 @@ TARGETS = \
           Pop3Adaptor.class \
           Pop3RequestAdaptor.class \
           Pop3ResponseAdaptor.class \
-          Pop3EmailCompressor.class \
-          Pop3EmailDecompressor.class \
+          MessageCompressor.class \
+          MessageDecompressor.class \
           Pop3MimeFilter.class \
           MimeAttachmentSaver.class \
 

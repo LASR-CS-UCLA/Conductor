@@ -8,22 +8,20 @@ import FMG.ConductorExt.adaptors.tools.*;
 import java.io.*;
 import java.util.zip.*;
 
-public class Pop3EmailDecompressor extends Pop3ResponseAdaptor {
+public class MessageDecompressor extends Pop3ResponseAdaptor {
 
    static final String COMPRESSED_RESULT = 
-                                    Pop3EmailCompressor.COMPRESSED_RESULT;
+                                    MessageCompressor.COMPRESSED_RESULT;
 
-   public Pop3EmailDecompressor(AdaptorWindow window) {
+   public MessageDecompressor(AdaptorWindow window) {
       super(window);
    }
 
-   protected int decompressMessage(Response result) 
-                                             throws AsyncEventException {
+   protected void decompressMessage() throws AsyncEventException {
 
-      WindowInputStream wis = new WindowInputStream(window, 
-                                                    result.getPostPointer());
+      WindowInputStream wis = new WindowInputStream(window, currentPos);
       WindowOutputStream wos = new WindowOutputStream(wis);
-      wos.setAutoFlush(false);
+      wos.setAutoFlush(true);
       InflaterInputStream is = new InflaterInputStream(wis);
 
       byte[] buf = new byte[10240];
@@ -41,21 +39,22 @@ public class Pop3EmailDecompressor extends Pop3ResponseAdaptor {
          throw new RuntimeException("This shouldn't happen");
       }
 
-      result.setSuccessfulResult();
-
-      return wos.bytesWritten();
    }
 
-   protected int handleResponse(Response result, ReadOnlyRequest request, 
-                                                 boolean isInitialHandshake)
+   protected void handleResponse(ReadOnlyRequest request, 
+                                boolean isInitialHandshake)
                                                  throws AsyncEventException {
       if (! isInitialHandshake && 
-          result.getResult().equals(COMPRESSED_RESULT)) {
-         return decompressMessage(result);
+          response.getResult().equals(COMPRESSED_RESULT)) {
+         response.setSuccessfulResult();
+         writeResponse();
+
+         decompressMessage();
+         return;
       }
 
       // if we didn't handle it above
-      return super.handleResponse(result, request, isInitialHandshake);
+      super.handleResponse(request, isInitialHandshake);
    }
 
 }

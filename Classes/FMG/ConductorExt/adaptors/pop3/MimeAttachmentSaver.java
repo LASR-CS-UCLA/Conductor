@@ -151,17 +151,17 @@ System.out.println("Saving attachment in " + file.getAbsolutePath());
 //     write out the new contents
    }
 
-   protected int handleResponse(Response result, ReadOnlyRequest request,
-                                                 boolean isInitialHandshake)
+   protected void handleResponse(ReadOnlyRequest request,
+                                 boolean isInitialHandshake)
                                                  throws AsyncEventException {
       // if a USER request was issued, save the username
-      if (! isInitialHandshake && result.successfulResult()) {
+      if (! isInitialHandshake && response.successfulResult()) {
          if (request.getCommand().equalsIgnoreCase("USER")) {
             setUsername(request.getArg(0));
          }
       }
 
-      return super.handleResponse(result, request, isInitialHandshake);
+      super.handleResponse(request, isInitialHandshake);
    }
 
    protected void setUsername(String username) {

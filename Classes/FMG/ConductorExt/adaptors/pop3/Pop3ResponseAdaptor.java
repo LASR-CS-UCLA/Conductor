@@ -8,6 +8,9 @@ public class Pop3ResponseAdaptor extends Pop3Adaptor {
    private static final byte[] OK_RESULT = "+OK".getBytes();
    private static final byte[] ERR_RESULT = "-ERR".getBytes();
 
+   protected Response response;
+   protected DataAccessPointer preResponsePointer = new DataAccessPointer();
+
    protected class Response extends LineWithArgs {
       Response(DataAccessPointer startPointer) 
                                              throws AsyncEventException {
@@ -15,10 +18,10 @@ public class Pop3ResponseAdaptor extends Pop3Adaptor {
       }
 
       boolean successfulResult() {
-         byte firstByte = preP.getByte(0);
-         if (firstByte == OK_RESULT[0]) {
+         byte[] buf = getBytes();
+         if (buf[0] == OK_RESULT[0]) {
             return true;
-         } else if (firstByte == ERR_RESULT[0]) {
+         } else if (buf[0] == ERR_RESULT[0]) {
             return false;
          } else {
             throw new RuntimeException("This shouldn't happen");
@@ -85,43 +88,104 @@ public class Pop3ResponseAdaptor extends Pop3Adaptor {
              ));
    }
 
+   protected int getRemainingMultiLineLen() throws AsyncEventException {
+      boolean done = false;
+      DataAccessPointer p = new DataAccessPointer();
+      currentPos.insertPointer(p);
 
-   // "content" length
-   protected int handleResponse(Response result, ReadOnlyRequest request, 
-                                                 boolean isInitialHandshake) 
-                                                 throws AsyncEventException {
-      if ((!isInitialHandshake) && 
-          result.successfulResult() && 
-          hasMultiLineResponse(request)) {
-         MultiLine data = new MultiLine(result.getPostPointer());
-         int len = data.length();
-         data.getPostPointer().removeSelf();
-         return len;
-      } else {
-         return 0;
+      while (!done) {
+         // make sure there is a line in the window
+         int lineLen = p.distanceTo((byte) '\n');
+         if (lineLen == -1) {
+            window.expand((byte) '\n');
+            lineLen = p.distanceTo((byte) '\n');
+         }
+
+         // look for eol
+         if ((lineLen == 2) && (p.getByte(0) == '.')) {
+            done = true;
+         }
+
+         p.advance(lineLen + 1);
       }
+
+      int ret = currentPos.distanceTo(p);
+      p.removeSelf();
+      return ret;
+   }
+
+   protected void forwardMultiLineData() throws AsyncEventException {
+      boolean done = false;
+
+      while (!done) {
+         // make sure there is a line in the window
+         int lineLen = currentPos.distanceTo((byte) '\n');
+         if (lineLen == -1) {
+            window.expand((byte) '\n');
+            lineLen = currentPos.distanceTo((byte) '\n');
+         }
+
+         // look for eol
+         if ((lineLen == 2) && (currentPos.getByte(0) == '.')) {
+            done = true;
+         }
+
+         currentPos.advance(lineLen + 1);
+         window.contract(currentPos);
+      }
+   }
+
+   protected void handleResponse(ReadOnlyRequest request, 
+                                 boolean isInitialHandshake) 
+                                             throws AsyncEventException {
+      response.cacheSelf();
+      writeResponse();
+
+      if ((!isInitialHandshake) && 
+          response.successfulResult() && 
+          hasMultiLineResponse(request)) {
+         forwardMultiLineData();
+      }
+   }
+
+   protected void readResponse() throws AsyncEventException {
+      try {
+         // set a pointer for the start of the response
+         currentPos.insertPointer(preResponsePointer);
+
+         // get the response
+         response = new Response(preResponsePointer);
+
+         // success, move the current position
+         currentPos.removeSelf();
+         response.getPostPointer().insertPointer(currentPos);
+      } catch (AsyncEventException e) {
+         // reset things to the way they were
+         preResponsePointer.removeSelf();
+         throw e;
+      }
+   }
+
+   protected void writeResponse() {
+      preResponsePointer.removeSelf();
+      DataAccessPointer postP = response.getPostPointer();
+      window.contract(postP);
+      postP.removeSelf();
    }
 
    protected void handleProtocol() {
       boolean isInitialHandshake = true;
       while (true) {
          try {
-            Response response = new Response(currentPos);
+            readResponse();
 
             if (Debug.on) {
                Debug.println(Debug.ADAPTOR, Debug.MOREINFO, 
                              this + " got response: " + response);
             }
 
-            int contentLen = handleResponse(response, getRequest(), 
-                                            isInitialHandshake);
+            handleResponse(getRequest(), isInitialHandshake);
 
-            currentPos.removeSelf();
-            DataAccessPointer postP = response.getPostPointer();
-            postP.insertPointer(currentPos);
-            postP.removeSelf();
-            currentPos.advance(contentLen);
-            window.contract(currentPos);
             isInitialHandshake = false;
          } catch (OutputClosedException e) {
             Debug.println(Debug.ADAPTOR, Debug.INFO,
