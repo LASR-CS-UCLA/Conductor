@@ -1,4 +1,4 @@
-package FMG.Conductor.dataflow.adaptors;
+package FMG.Conductor.extensions.adaptors.basic;
 
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;

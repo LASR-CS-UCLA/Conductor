@@ -52,4 +52,15 @@ if [ $? -ne 0 ]; then
    exit 1
 fi
 
+# Build extensions
+echo ""
+echo "Building Conductor extensions."
+(cd Classes/extensions; make allclean all)
+
+if [ $? -ne 0 ]; then
+   echo "Failed!"
+   exit 1
+fi
+
+
 echo "Done."

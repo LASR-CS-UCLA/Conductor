@@ -9,6 +9,7 @@ TARGETS = \
           BlockModPointer.class \
           WindowBoundary.class \
           AdaptorWindow.class \
+          Adaptor.class \
           IOManager.class \
           IAC.class \
 

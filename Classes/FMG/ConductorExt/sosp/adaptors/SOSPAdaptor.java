@@ -1,4 +1,4 @@
-package FMG.Conductor.dataflow.adaptors;
+package FMG.Conductor.extensions.sosp.adaptors;
 
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.Measure;

@@ -11,7 +11,6 @@ TARGETS = Interface.class \
 .SUFFIXES: .java .class
 
 all: $(TARGETS)
-	(cd dataflow/adaptors ; make)
 
 clean:
 	rm -f $(TARGETS)

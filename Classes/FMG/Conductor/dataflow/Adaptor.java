@@ -1,4 +1,4 @@
-package FMG.Conductor.dataflow.adaptors;
+package FMG.Conductor.dataflow;
 
 import java.lang.reflect.*;
 
@@ -6,7 +6,7 @@ import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.*;
 
 public abstract class Adaptor extends Job {
-   AdaptorWindow window;
+   protected AdaptorWindow window;
 
    public Adaptor(AdaptorWindow window) {
       this.window = window;
@@ -16,7 +16,7 @@ public abstract class Adaptor extends Job {
       handleFlow();
    }
 
-   abstract void handleFlow();
+   protected abstract void handleFlow();
 
    public static void createNewAdaptor(String name, AdaptorWindow window) {
       try {
