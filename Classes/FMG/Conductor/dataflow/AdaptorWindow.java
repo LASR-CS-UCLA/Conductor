@@ -3,7 +3,6 @@ package FMG.Conductor.dataflow;
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.ConnID;
 import FMG.Conductor.dataflow.messages.*;
-import FMG.Conductor.dataflow.adaptors.*;
 
 public class AdaptorWindow {
 

@@ -1,4 +1,4 @@
-SUBDIRS = comm messages adaptors
+SUBDIRS = comm messages
 
 TARGETS = \
           AsyncEventException.class \
