@@ -9,13 +9,29 @@ your sys-admin.
 
 1.2  Getting IPcept
 
-IPcept has been separated from Conductor.
+As of Linux kernel version 2.2, IPcept has been separated from Conductor.
+The version of IPcept bundled with Conductor should only be used for
+2.0 kernels.
 
 You must obtain and install IPcept.  In particular, the Java classes
 must be in your CLASSPATH and the supporting NJI libraries must be in
 a location known to the dynamic loader.
 
-1.3  Getting the Conductor code
+Conductor does not need the UDP facilities that have been added to
+IPcept.  You may, therefore, wish to build a version with TCP_ONLY
+defined.  See the Makefile for more details.
+
+1.3  Firewall control utilities
+
+Conductor requires either the ipfwadm or ipchains utility (depending on
+your kernel version) to control the kernel firewall.  One of these is
+typically available in your Linux distribution.
+
+The firewall control utility is expected to be installed in either /sbin
+or /usr/local/sbin.  Adjust the "intercept" script if the utility is
+located elsewhere.
+
+1.4  Getting the Conductor code
 
 The Conductor source code lives in CVS.  To get the code, type
 
@@ -25,7 +41,7 @@ The rest of this document will assume that you performed this command
 in your home directory, so you will now have the directory ~/Conductor.
 Make appropriate adjustments if needed.
 
-1.4  Setting up your environment
+1.5  Setting up your environment
 
 You can build Conductor using the BuildAll script and run it without any
 changes in your environment.  However, if you want to be able to build
@@ -45,7 +61,7 @@ run that the first time you build Conductor (see instructions below).
 To ensure that Java can find these classes, put ~/Conductor/JavaClasses
 in your CLASSPATH.
 
-1.5  The file hierarchy
+2.  The file hierarchy
 
 Conductor/Classes
 
@@ -79,7 +95,7 @@ Conductor/JavaClasses
 	by BuildAll.
 
 
-2.  Building Conductor
+3.  Building Conductor
 
 The easiest way to build Conductor is to us the BuildAll script in the
 top level directory.  The "BuildAll" command will clean all parts of
@@ -91,9 +107,9 @@ subsequently use "make" in any subdirectory to build sub-pieces of
 Conductor.
 
 
-3.  Running Conductor
+4.  Running Conductor
 
-3.1  Overview
+4.1  Overview
 
 When you use Conductor, you will normally have at least two
 Conductor-enabled nodes: the client and the server.  You can also have
@@ -105,7 +121,7 @@ the Conductor directory from one machine (perhaps in your home directory).
 This is not required, but it is frequently convenient when debugging.
 You may need to modify the amd configuration to arrange this.
 
-3.2  Starting IPcept
+4.2  Starting IPcept
 
 The client node must have the IPcept loadable kernel module loaded
 when you run conductor.  To load IPcept, do the following:
@@ -124,7 +140,7 @@ If you want to unload IPcept, do the following
 You may be asked for your password.  If the operation fails, make sure
 that Conductor is not running.
 
-3.3  Config files
+4.3  Config files
 
 The file Conductor.properties includes a set of values that can be
 adjusted to affect Conductor's behavior.  A sample version of this file
@@ -141,7 +157,7 @@ checked into CVS.  For starters, use no adaptors by typing
 
 More information about adaptors.cfg is provided in section 4.1.
 
-3.4  Starting Conductor
+4.4  Starting Conductor
 
 Conductor is invoked as follows
 
@@ -165,7 +181,7 @@ Once Conductor is running, simply run the application on the client
 
 	telnet hinge
 
-3.5  Using with more than two machines
+4.5  Using with more than two machines
 
 Conductor will automatically detect Conductor-enabled nodes on the route
 between the client and server.  To ensure that a machine is included in
@@ -186,9 +202,9 @@ Note that sudo is required on all nodes, but the server.  Also note that
 the port number is only required on the client.
 
 
-4.  Advanced Configuration
+5.  Advanced Configuration
 
-4.1  Overriding the properties file
+5.1  Overriding the properties file
 
 A different properites file can be specified using the -P option.  For
 instance, to use the file myproperties, invoke
@@ -205,7 +221,7 @@ instance, to set the SecurityConfig property, invoke
 If a property name is given alone, the default value of "true" is assigned
 to that property.
 
-4.2  More command line args
+5.2  More command line args
 
 The following options control Conductor invocation and are not passed
 to the Conductor java code.
@@ -225,7 +241,7 @@ typcially work with native threads.
 
 Only one if -jdb, -nice, or -strace can be used at a time.
 
-4.2  Configuring StaticPlanner
+5.2  Configuring StaticPlanner
 
 The configuration file adaptors.cfg specifies which adaptors should
 be deployed on each node.  The file consists of two parts, upstream
@@ -248,7 +264,7 @@ section as there are in the upstream section.
 Experimentation will help you determine how the ordering of nodes and
 adaptors in the configuration file is reflected during deployment.
 
-4.3  Configuring Conductor
+5.3  Configuring Conductor
 
 The following properites can be configured in the Conductor.properties file:
 
@@ -324,7 +340,7 @@ Module configuration parameters:
 	The frequency (in milliseconds) with which throughput is updated.
 	Default: 5000
 
-4.4  Configuring secure planning
+5.4  Configuring secure planning
 
 Secure planning is enabled using the property UseSecurePlanning (see
 above).  When enabled, a configuration file determines the default
@@ -340,13 +356,13 @@ originating on this node.  Other nodes along this path will also use
 this class if it is listed in their configuration file.
 
 
-5. Writing extensions
+6. Writing extensions
 
-5.1  Writing Adaptors
+6.1  Writing Adaptors
 
 TBD
 
-5.2  Writing Planner and EnvMonitor modules
+6.2  Writing Planner and EnvMonitor modules
 
 The StaticPlanner can be replaced with a custom planner.  The custom
 planner should be a subclass of Planner.  Your planner will probably also
@@ -366,10 +382,10 @@ when your EnvMonitor subclass is loaded.
 
 TBD: revise and expand
 
-5.3 Extending the interface
+6.3 Extending the interface
 
 TBD
 
-5.4 Writing security modules
+6.4 Writing security modules
 
 TBD

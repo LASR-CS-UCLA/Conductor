@@ -1,9 +1,7 @@
 RSN:
-	add -O to javac in Makefiles
-
 	include developer info in README
-		- instructions on how to build adaptors
-		- instructions on how to build extensions
+		- instructions on how to build adaptors, extensions, and 
+		  security modules
 
 	clean up IOManager/IO code
 		- should probably have exactly 2 threads ... always
@@ -14,13 +12,13 @@ Performance
 
 Testing
 
-	test the ibm jdk
-
 Cleanup
-	Internal and external documentation!!!
+	External documentation!!!
+	Internal documentation for modules.
+	Remove include of sys/types.h in jni code (needed to work around 
+		IBM bug)
 
 Think about:
-	Security integration
 	Plan versioning
 		- a single number is not enough when partitioning could occur
 
