@@ -23,7 +23,7 @@ import  FMG.Conductor.extensions.security.chain.*;
  * certificates in a separate list certifying the local certificate server.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */ 
 
 public class ChainAuthenticator extends PlanningMessage {
@@ -179,6 +179,16 @@ public class ChainAuthenticator extends PlanningMessage {
      * @param signAlgo the signing algorithm used for certificate retrieval
      */
     public void updateSelf(CertClient cc, String pkeyAlgo, String signAlgo) {
+        /*
+         * If the local certificate server is same as the certificate
+         * server associated with one of the certificates in the
+	 * var[nodeCerts], it means this certificate server already
+	 * contributed its certificate, for both the node and the
+	 * certificate server of this ChainAuthenticator, so simply return;
+         */
+        if (nodeCerts.containsCertServer(ChainSecurityBox.getCertServer()))
+            return;
+
         // Add more certificates for the owner and its associated cert server
         try {
             addNodeCert(cc.getCertificate(certReq(node, pkeyAlgo, signAlgo)));
@@ -261,8 +271,8 @@ public class ChainAuthenticator extends PlanningMessage {
      */
     public void recycling() {
         super.recycling();
-	nodeCerts.recycle();
-	serverCerts.recycle();
+        nodeCerts.recycle();
+        serverCerts.recycle();
     }
 
     /**
@@ -306,25 +316,25 @@ public class ChainAuthenticator extends PlanningMessage {
                       NodeID certServer, 
                       CertClient cc,
                       int random) {
-      initMessage(connID);
-
-      this.direction   = dir;
-
-      this.node        = NodeID.getNewLocalID();
-      this.certServer  = certServer.duplicate();
-      this.nodeCerts   = CertificateList.create();
-      this.serverCerts = CertificateList.create();
-      this.random      = random;
-      
-      try {
-          addNodeCert(cc.getCertificate(certReq(node, pkeyAlgo, signAlgo)));
-      } catch (IOException e) {
-          System.err.println("ChainAuthenticator: initialization failed" +
-                             e);
-          System.exit(1);
-      }
+        initMessage(connID);
+        
+        this.direction   = dir;
+        
+        this.node        = NodeID.getNewLocalID();
+        this.certServer  = certServer.duplicate();
+        this.nodeCerts   = CertificateList.create();
+        this.serverCerts = CertificateList.create();
+        this.random      = random;
+        
+        try {
+            addNodeCert(cc.getCertificate(certReq(node, pkeyAlgo, signAlgo)));
+        } catch (IOException e) {
+            System.err.println("ChainAuthenticator: initialization failed" +
+                               e);
+            System.exit(1);
+        }
     }
-
+    
     /** 
      * Makes a certificate request.
      *
