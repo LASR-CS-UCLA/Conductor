@@ -7,47 +7,40 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
 
    protected class BoundaryFinder extends Line {
 
-      byte[] target;
       boolean isEnd;
 
       public BoundaryFinder(DataAccessPointer currentPos, String target) 
                                                  throws AsyncEventException {
-         this.target = target.getBytes();
 
          preP = new DataAccessPointer();
-         postP = new DataAccessPointer();
-         currentPos.insertPointer(postP);
+         currentPos.insertPointer(preP);
 
-         lookForNext();
+         lookForNext(getBytes());
+
+         preP.insertPointer(postP);
+
+         len = findEndOfLine(postP);
       }
 
-      public void lookForNext() throws AsyncEventException {
+      // more preP until it's before the desired boundary
+      // NOTE: this assumes all data is present
+      protected void lookForNext(byte[] target) throws AsyncEventException {
+         byte[] buf = new byte[target.length];
          while (true) {
-            // move preP to after currentLine
-            preP.removeSelf();
-            postP.insertPointer(preP);
-
-            len = findEndOfLine(postP);
-            invalidateCache();
-
-            byte[] buf = getBytes();
-            int dataLen = len - 2;  // forget about /r/n
-
-            if ((dataLen >= (target.length + 2)) &&
-                (buf[0] == '-') && (buf[1] == '-') && 
-                Bytes.areEqual(buf, 2, target, 0, target.length)) {
-               if (dataLen == (target.length + 2)) {
-                  isEnd = false;
-                  return;
-               }
-               if ((dataLen == (target.length + 4)) && 
-                   (buf[target.length + 2] == '-') &&
-                   (buf[target.length + 3] == '-')) {
-                  isEnd = true;
+            preP.movePastByte((byte) '\n');
+            if ((preP.getByte(0) == '-') && (preP.getByte(1) == '-')) {
+               // possible boundary
+               preP.getBytes(buf, 0, 2, target.length);
+               if (Bytes.areEqual(buf, 0, target, 0, target.length)) {
+                  // definate boundary
+                  if ((preP.getByte(target.length + 3) == '-') &&
+                      (preP.getByte(target.length + 4) == '-')) {
+                     // end boundary
+                     isEnd = true;
+                  }
                   return;
                }
             }
-            // not our boundary, keep looking
          }
       }
 
