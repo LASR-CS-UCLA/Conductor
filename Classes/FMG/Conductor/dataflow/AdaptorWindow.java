@@ -49,6 +49,7 @@ public class AdaptorWindow extends StreamAccessor {
    public boolean handleEventEntry(SwitchPlan sp) {
       // TODO: handle deletions
       sp.installAdaptors(adaptorName);
+      setUpstreamBoundary((UpstreamBoundary) sp.next(Direction.up));
       sp.checkOffNextAdaptor();
       return true;
    }

@@ -10,38 +10,106 @@ import FMG.Conductor.util.*;
 import FMG.Conductor.planning.messages.PlanDistro;
 import FMG.Conductor.planning.Path;
 
+/**
+ * The SwitchPlan message causes the installation of a new plan along
+ * the data path.  Data following this message will be adapted according
+ * to a new plan.  Plan changes are executed when the object enters a new
+ * StreamAccessor.  This message flows with the flow of data from the 
+ * planner node, to the root node, and back to the planner node.
+ * <p>
+ * This object indicates the version of the plan to install.  The actual
+ * plan is transmitted via the planning path.  This object includes a method
+ * that aids in getting a handle on the proper plan.  Once obtained, a copy 
+ * of this handle is cached for future use.
+ * <p>
+ * This object is fully recyclable to prevent rapid re-creation of objects.
+ *
+ * @author Mark Yarvis
+ * @version $Revision: 1.14 $
+ * @see FMG.Conductor.dataflow.StreamAccessor
+ * @see FMG.Conductor.planning.messages.PlanDistro
+ */
+
 public class SwitchPlan extends StreamElem implements Message {
 
+   /** The recycler for messages of this class */
    private static Recycler recycler = new Recycler(SwitchPlan.class);
 
+
+   /** The id of this connection.  Usef to fetch the plan. */
    public ConnID connID = new ConnID();
+
+   /** The version number of the plan to switch to. */
    public int version;
+
+   /** Is this the second leg of the round trip journey? */
    public boolean secondLeg;
 
+
+   /** The plan we're switching to */
    protected PlanDistro plan;
+
+   /** 
+    * The list of adaptors, specified in the plan, to be installed on this 
+    * node. 
+    */
    protected String[] adaptors;
+
+   /**
+    * The number of adaptors already installed on this node.
+    */
    protected int installed;
 
+   /** Used in a kludge to remember the last RawIO object we exited. */
    private RawIO lastRawIO = null;
 
+   /** The id assigned to messages of this type */
    private static int messageID = -1;
 
+   /**
+    * Register a prototype of this message class with BasicMessageInputStream
+    * so that it can be read and written.
+    * @return No return value.
+    * @see FMG.Conductor.comm.BasicMessageInputStream
+    */
    public static void registerSelf() {
       messageID = BasicMessageInputStream.
                         registerMessagePrototype((Message) recycler.getOne());
    }
    
+   /**
+    * Get the id that is assigned to messages of this type.
+    * @return The id for this message type.
+    */
    public int getMessageID() {
       return messageID;
    }
 
+   /**
+    * Read a message of this type from the input stream.  Presumably the
+    * message was written using <code>sendSelf()</code>.  This method is
+    * normally called on the prototype that was registered with
+    * BasicMessageInputStream.
+    * @param is The input stream to read from.
+    * @return A new message of type SwitchPlan that contains the data
+    *         read from the stream.
+    * @exception java.io.IOException if an error occurs while reading from the
+    *                                stream.
+    * @see FMG.Conductor.comm.BasicMessageInputStream
+    */
    public Message readNewMessage(DataInputStream is) throws IOException {
       return SwitchPlan.getNewMessage(is);
    }
 
+   /**
+    * Create a new (or recycled) SwitchPlan object.
+    * @param connID The id of this connection.
+    * @param version The version number of the plan to install.
+    * @return A new (or recycled) SwitchPlan object, initialized as specified.
+    */
    public static SwitchPlan getNewMessage(ConnID connID, int version) {  
       SwitchPlan m = (SwitchPlan) recycler.getOne();
-      m.setConnID(connID);
+      m.connID.copy(connID);
       m.version = version;
       m.secondLeg = false;
       m.plan = null;
@@ -49,6 +117,15 @@ public class SwitchPlan extends StreamElem implements Message {
       return m;
    }
    
+   /**
+    * Read a message of this type from the input stream.  Presumably the
+    * message was written using <code>sendSelf()</code>.
+    * @param is The input stream to read from.
+    * @return A new message of type SwitchPlan that contains the data
+    *         read from the stream.
+    * @exception java.io.IOException if an error occurs while reading from the
+    *                                stream.
+    */
    public static SwitchPlan getNewMessage(DataInputStream is) 
                                                        throws IOException {
       SwitchPlan m = (SwitchPlan) recycler.getOne();
@@ -56,10 +133,14 @@ public class SwitchPlan extends StreamElem implements Message {
       return m;
    }
  
-   public void setConnID(ConnID connID) {
-      this.connID.copy(connID);
-   }
-
+   /**
+    * Initialize the data members of this object from the input steram.
+    * Presumably the data was written using <code>sendSelf()</code>.
+    * @param is The input stream to read from.
+    * @return No return value.
+    * @exception java.io.IOException if an error occurs while reading from the
+    *                                stream.
+    */
    public void receiveSelf(DataInputStream is) throws IOException {
       connID.readSelf(is);
       version = is.readInt();
@@ -68,16 +149,38 @@ public class SwitchPlan extends StreamElem implements Message {
       adaptors = null;
    }
 
+   /**
+    * Write the data members of this object to the output stream.
+    * Presumably the data will be read using <code>receiveSelf()</code>.
+    * @param os The output stream to write to.
+    * @return No return value.
+    * @exception java.io.IOException if an error occurs while writing to the
+    *                                stream.
+    */
    public void sendSelf(DataOutputStream os) throws IOException {
       connID.writeSelf(os);
       os.writeInt(version);
       os.writeBoolean(secondLeg);
    }
 
+   /**
+    * This is not a valid call for objects of this type.  A RuntimeException
+    * will result.
+    * @param os The output stream to write to.
+    * @return No return value.
+    * @exception java.io.IOException if an error occurs while writing to the
+    *                                stream.
+    */
    public void writeToRaw(OutputStream os) throws IOException {
       throw new RuntimeException("This souldn't happen!!!");
    }
 
+   /**
+    * Get the plan that is supposed to be installed form the appropriate 
+    * Path object.  Note that this call can block until such time as the 
+    * plan is actually received on the planning path.
+    * @return A hanlde to the PlanDistro object
+    */
    private PlanDistro getPlan() {
       if (plan == null) {
          plan = Path.findPath(connID).getPlan(version);
@@ -86,7 +189,13 @@ public class SwitchPlan extends StreamElem implements Message {
       return plan;
    }
 
-   // temporary solution to adaptor instantiation
+   /**
+    * Get the name of the next adaptor to install on this node.
+    * <p>
+    * TODO: this is really meant as a temporary hack.
+    * @return A string containing the class name of the next adaptor to 
+    *         install.
+    */
    private String getNextAdaptor() {
       if (adaptors == null) {
          adaptors = getPlan().getLocalAdaptors(direction());
@@ -100,16 +209,37 @@ public class SwitchPlan extends StreamElem implements Message {
       return adaptors[installed];
    }
 
+   /**
+    * Which half of the user flow are we currently installing on.  During the
+    * first leg, this will be <code>Direction.down</code>.  During the second
+    * leg, this will be <code>Direction.up</code>.
+    * <p>
+    * <b>Warning:</b> Do not confuse this with the direction, relative to 
+    *                 the data flow.
+    * @return Either Direction.up, or Direction.down depending on which leg
+    *         of the journey we're on.
+    */
    public Direction direction() {
       return (secondLeg ? Direction.up : Direction.down);
    }
 
-   // temporary solution to adaptor instantiation
+   /**
+    * Check off the current adaptor as installed.
+    * <p>
+    * TODO: this is really meant as a temporary hack.
+    * @return A string containing the class name of the next adaptor to 
+    *         install.
+    */
    public void checkOffNextAdaptor() {
       installed++;
    }
 
-   // called on last call to recycle()
+   /**
+    * Called when the recycler is about the recycle this object.  In 
+    * particular, if a plan was taken from the Path object, it has been
+    * slated to be retained.  So, we have to recycle it, to give up our
+    * claim on this object.
+    */
    public void recycling() {
       super.recycling();
       if (plan != null) {
@@ -117,10 +247,25 @@ public class SwitchPlan extends StreamElem implements Message {
       }
    }
 
+   /**
+    * Install all remaining adaptors at the point where this object is 
+    * currently located.  This method is normally called from an IO object
+    * immediately before leaving a node.  Note that this method changes the 
+    * boundaries of the calling AdaptorWindow or IO object.
+    * @return No return value.
+    */
    public void installAdaptors() {
       installAdaptors(null);
    }
 
+   /**
+    * Determine if two adaptors are the same.  This is currently implemented
+    * as a string comparison.
+    * @param a1 The first adaptor name to compare.
+    * @param a2 The first adaptor name to compare.
+    * @return True, iff both strings are non-null and contain the same value.
+    *         False, otherwise.
+    */
    private boolean sameAdaptors(String a1, String a2) {
       if (a1 == null) {
          return (a2 == null);
@@ -129,6 +274,13 @@ public class SwitchPlan extends StreamElem implements Message {
       }
    }
 
+   /**
+    * Install any adaptors, up to the named adaptor, where this object is 
+    * currently located.  This method is normally called from an 
+    * AdaptorWindow.  Note that this method changes the boundaries of the
+    * calling AdaptorWindow or IO object.
+    * @return No return value.
+    */
    public void installAdaptors(String upTo) {
       for (String adaptor = getNextAdaptor(); 
            ! sameAdaptors(adaptor, upTo);
@@ -151,22 +303,43 @@ public class SwitchPlan extends StreamElem implements Message {
       }
    }
 
+   /**
+    * Get the id of the next node after this one, as specified by the plan.
+    * @return The node id of the next node.
+    */
    public NodeID getNextNode() {
       return getPlan().getNextNode(direction());
    }
 
+   /**
+    * Determine the direction of flow for this object.
+    * @return Always <clode>Direction.neutral</code>
+    */
    public Direction flowDir() {
       return Direction.neutral;
    }
 
+   /**
+    * Is this object a boundary?
+    * @return Always returns false.
+    */
    public boolean isBoundary() {
       return false;
    }
 
+   /**
+    * Is this object an event?
+    * @return Always returns true.
+    */
    public boolean isEvent() {
       return true;
    }
 
+   /**
+    * Switch to the next leg of the journey.
+    * @return True if we're now on the second leg, False if we completed the
+    *         second leg (ie, should we continue?).
+    */
    public boolean nextLeg() {
       if (secondLeg) {
          return false;
@@ -177,6 +350,13 @@ public class SwitchPlan extends StreamElem implements Message {
       }
    }
 
+   /**
+    * Proceed along the data strea in a neutral direction.  This includes
+    * causing any RawIO we've just left to start allowing a data flow in
+    * this direction and a call to <code>neutralProceed()</code>.
+    * @return The net change in the number of DataFragment objects in the
+    *         stream.
+    */
    public int proceed() {
       // TODO: fix this kludge!!!
       if (lastRawIO != null) {
@@ -184,32 +364,30 @@ public class SwitchPlan extends StreamElem implements Message {
          lastRawIO = null;
       }
 
-      StreamElem target = next(Direction.down);
-      if (target != null) {
-         return target.handleNewAdjacent(Direction.up, this);
-      }
-      return 0;
+      return neutralProceed();
    }
 
+   /**
+    * Handle the case in which this object enters an area controlled by a
+    * StreamAccessor.  Just call the StreamAccessor's method for handling
+    * this object.
+    * @param sa The StreamAccessor that this object just entered.
+    * @return True iff this object still needs to be dealt with upon return.
+    */
    public boolean handleEntry(StreamAccessor sa) {
       if (Debug.level > Debug.DATAFLOW_MESSAGE_INFO) {
          Debug.println(sa + ": got SwitchPlan");
       }
 
-//      installAdaptors();
-//      sa.setUpstreamBoundary((UpstreamBoundary) next(Direction.up));
-
-      // TODO: I should be able to determine that i'm done without 
-      //       checking the class of sa
-//      if ((sa instanceof RawIO) && (! nextLeg())) {
-//         removeSelf();
-//         recycle();
-//         return false;
-//      }
-
       return sa.handleEventEntry(this);
    }
 
+   /**
+    * Handle the case in which this object is about to exit a StreamAccessor.
+    * Just call the StreamAccessor's method for handling exits of this object.
+    * @param sa The StreamAccessor that this object is about to exit.
+    * @return True iff the caller should care that the exit path is closed.
+    */
    public boolean handleExit(StreamAccessor sa) {
       if (Debug.level > Debug.DATAFLOW_MESSAGE_INFO) {
          Debug.println(sa + ": SwitchPlan exiting");

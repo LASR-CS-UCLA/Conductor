@@ -15,7 +15,7 @@ import FMG.Conductor.dataflow.*;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  * @see FMG.Conductor.dataflow.messages.DataFragment
  */
 
@@ -67,7 +67,7 @@ public class SegmentAck extends StreamElem implements Message {
 
    /**
     * Create a new (or recycled) SegmentAck object.
-    * @param dir The direction of travel for this object.
+    * @param segmentID The ID of the segment we're acking.
     * @return A new (or recycled) SegmentAck object, initialized as specified.
     */
    public static SegmentAck getNewMessage(int segmentID) {
