@@ -1,7 +1,5 @@
 package FMG.Conductor.dataflow.adaptors;
 
-import java.util.Date;
-
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
@@ -34,7 +32,7 @@ public class SOSPPower3 extends SOSPAdaptor {
       iac = window.getStreamIAC();
    }
 
-   public void skipBlock(BlockModPointer pointer, int len, Date sendTime)
+   public void skipBlock(BlockModPointer pointer, int len, long sendTime)
                          throws InterruptedException, AsyncEventException {
       while (len > 0) {
          if (window.countRemaining(pointer) == 0) {
@@ -62,7 +60,7 @@ public class SOSPPower3 extends SOSPAdaptor {
          while (true) {
             try {
                getNextLine(pointer);               /* get query/result id */
-               Date sendTime = (Date) iac.lookup("SendTime");
+               long sendTime = ((Long) iac.lookup("SendTime")).longValue();
                iac.remove("SendTime");
                pointer.movePastByte((byte) '\n');
                if (pastTime(sendTime)) {
@@ -76,6 +74,7 @@ public class SOSPPower3 extends SOSPAdaptor {
                   window.contract(pointer);           /* push it out */
                }
 
+// Useful for debugging on ethernet
 //System.out.println("Pausing ... slow network");
 //Thread.currentThread().sleep(10000);
 //System.out.println("Continuing");
@@ -95,9 +94,8 @@ public class SOSPPower3 extends SOSPAdaptor {
                }
 
                // append the ammount our sleep time was off for this request
-               Date finishTime = new Date();
-               Integer difference = new Integer((int) (finishTime.getTime() - 
-                                                       sendTime.getTime()));
+               long finishTime = Measure.getTime();
+               Integer difference = new Integer((int) (finishTime - sendTime));
                byte[] diffBytes = difference.toString().getBytes();
                pointer.insertBytes(diffBytes, 0, diffBytes.length);
                pointer.advance(diffBytes.length);

@@ -1,7 +1,5 @@
 package FMG.Conductor.dataflow.adaptors;
 
-import java.util.Date;
-
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
@@ -52,12 +50,16 @@ public class SOSPPower1 extends SOSPAdaptor {
       Integer adjustment = (Integer) iac.lookup("Adjustment");
       iac.remove("Adjustment");
       if (adjustment != null) {
-System.out.println("Got adjustment value of " + adjustment);
+         if (Debug.level > Debug.ADAPTOR_INFO) {
+            Debug.println("Got adjustment value of " + adjustment);
+         }
          responseTimeEstimate += (adjustment.intValue() * 0.5);
       }
 
-System.out.println("Using new response time estimate of " + 
-                   responseTimeEstimate);
+      if (Debug.level > Debug.ADAPTOR_INFO) {
+         Debug.println("Using new response time estimate of " + 
+                            responseTimeEstimate);
+      }
       return new Integer(responseTimeEstimate);
    }
 
@@ -83,6 +85,7 @@ System.out.println("Using new response time estimate of " +
                pointer.movePastByte((byte) '\n');
                window.contract(pointer);           /* push it out */
 
+// Useful for debuggin over ethernet
 //System.out.println("Pausing ... slow network");
 //Thread.currentThread().sleep(10000);
 //System.out.println("Continuing");
@@ -101,7 +104,8 @@ System.out.println("Using new response time estimate of " +
 
                /* figure out sleep time and send it */
                Integer sleepTime = getSleepTime();
-               Date wakeTime = futureDate(sleepTime.intValue());
+               long wakeTime = futureTime(sleepTime.intValue());
+
                byte[] timeBuf = sleepTime.toString().getBytes();
                pointer.insertBytes(timeBuf, 0, timeBuf.length);
                pointer.advance(timeBuf.length);

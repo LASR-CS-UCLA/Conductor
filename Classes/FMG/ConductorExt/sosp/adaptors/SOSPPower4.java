@@ -88,7 +88,7 @@ public class SOSPPower4 extends SOSPAdaptor {
 
                getNextLine(pointer);               /* get adjustment */
 
-// Got all the data, so put the interface to sleep
+               // Got all the data, so put the interface to sleep
                iac.store("Sleep", new Object());
 
                iac.store("Adjustment", new Integer(readInt(pointer)));
