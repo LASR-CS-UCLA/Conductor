@@ -219,15 +219,18 @@ public class DataFragment extends StreamElem implements Message {
       sb.append(first);
       sb.append(",");
       sb.append(last);
-      sb.append("](");
-      if ((Debug.level > Debug.DATA_DETAIL) || (first == last)) {
-         sb.append(Debug.printableString(data.data, first, last));
-      } else {
-         sb.append(Debug.printableChar(data.data[first]));
-         sb.append("..");
-         sb.append(Debug.printableChar(data.data[last]));
+      sb.append("]");
+      if (length() != 0) {
+         sb.append("(");
+         if ((Debug.level > Debug.DATA_DETAIL) || (first == last)) {
+            sb.append(Debug.printableString(data.data, first, last));
+         } else {
+            sb.append(Debug.printableChar(data.data[first]));
+            sb.append("..");
+            sb.append(Debug.printableChar(data.data[last]));
+         }
+         sb.append(")");
       }
-      sb.append(")");
 
       return sb.toString();
    }
