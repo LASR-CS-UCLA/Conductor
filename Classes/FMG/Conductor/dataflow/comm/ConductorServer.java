@@ -5,7 +5,6 @@ import java.net.*;
 
 import FMG.Conductor.Conductor;
 import FMG.Conductor.util.Debug;
-import FMG.Conductor.util.Measure;
 import FMG.Conductor.dataflow.*;
 
 /**
@@ -20,7 +19,7 @@ import FMG.Conductor.dataflow.*;
  * <code>DataPort</code> property in the Conductor properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.13 $
+ * @version $Revision: 1.14 $
  *
  * @see FMG.Conductor.dataflow.comm.ConductorIO
  */
