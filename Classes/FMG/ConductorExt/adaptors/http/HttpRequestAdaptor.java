@@ -4,7 +4,7 @@ import java.util.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.*;
 
-public abstract class HttpRequestAdaptor extends HttpAdaptor {
+public class HttpRequestAdaptor extends HttpAdaptor {
 
    protected RequestLine requestLine;
 
