@@ -64,6 +64,8 @@ class Template {
    NodeInfo[] nodeList;
    LinkInfo[] linkList;
 
+   int value;
+
    Template(File templateFile) throws IOException, BadTemplateException {
       name = templateFile.getName();
 
@@ -86,6 +88,17 @@ class Template {
          numNodes = Integer.parseInt(source.getProperty("NumNodes"));
       } catch (NumberFormatException e) {
          throw new BadTemplateException("Could not decipher NumNodes");
+      }
+
+      try {
+         String tmp = source.getProperty("Value");
+         if (tmp == null) {
+            value = 0;
+         } else {
+            value = Integer.parseInt(tmp);
+         }
+      } catch (NumberFormatException e) {
+         throw new BadTemplateException("Could not decipher Value");
       }
 
       try {
@@ -135,6 +148,10 @@ class Template {
 
    AttrCompList getNodeRequirements(int n) {
       return nodeList[n].nodeRequirements;
+   }
+
+   int value() {
+      return value;
    }
 
    public String toString() {

@@ -2,7 +2,7 @@
 <title>Configuring Conductor's Template-based Planner</title>
 <body>
 <h1>Configuring Conductor's Template-based Planner 
-    <font size=1>(Last updated: $Date: 2001/06/18 18:55:29 $)</font> </h1>
+    <font size=1>(Last updated: $Date: 2001/08/29 23:04:27 $)</font> </h1>
 
 <h2>1. Introduction</h2>
 
@@ -153,6 +153,12 @@ of a template:
       <td valign=top>NumNodes=<var>int</var></td>
       <td>The number of nodes in this template. <strong>This property is 
           required!!</strong></td>
+   </tr>
+   <tr>
+      <td valign=top>Value=<var>int</var></td>
+      <td>The intrinsic value of using this template.  This integer is added
+          to the evaluation score of each instantiation of this template.
+          </td>
    </tr>
 </table>
 <p>
@@ -389,6 +395,8 @@ Scoring is currently a little primitive, but it works like this:
        (in order of the user's preference for that modification)
    <li>Subtract 20 points for each Conductor node required (including 
        the endpoints even if adaptation is not occurring there)
+   <li>Add the intrinsic value of this template (specified by the Value 
+       parameter)
 </ol>
 </body>
 </html>

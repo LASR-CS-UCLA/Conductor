@@ -162,7 +162,7 @@ class EffectiveNetwork {
       /*
        * Determine the score of this particular use of the template.
        */
-      int score = Integer.MAX_VALUE;
+      int score = Integer.MAX_VALUE/2;
 
       // lose 100 points for each adaptor
       for (int i=0; i<numNetworkNodes; i++) {
@@ -188,6 +188,9 @@ class EffectiveNetwork {
       if (nodeToTemplateNode[numNetworkNodes-1] == -1) {
          score -= 20;
       }
+
+      // adjust per the template's self reported value
+      score += template.value();
 
       return score;
    }
