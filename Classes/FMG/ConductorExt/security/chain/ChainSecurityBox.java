@@ -32,7 +32,7 @@ import FMG.Conductor.Conductor;
  * the public key algorithm and the signing algorithm;
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public class ChainSecurityBox extends SecurityBox {
@@ -80,9 +80,9 @@ public class ChainSecurityBox extends SecurityBox {
      *  of trusted hosts, and register all security messages.
      */
     static {
-	readPropertiesFile(getPropsFilename());
-	readTrustedHosts();
-	registerMessages();
+        readPropertiesFile(getPropsFilename());
+        readTrustedHosts();
+        registerMessages();
     }
 
     /**
@@ -92,15 +92,15 @@ public class ChainSecurityBox extends SecurityBox {
      *              used to customize this instance of the class.
      */
     public ChainSecurityBox(SecurityCoordinator coordinator, String param) {
-	super(coordinator, param);
-	setParameters(param);
-	master = new MasterAuthenticator(this);
-	random = (new SecureRandom()).nextInt();
-	cc     = new CertClient(getCertServer().getAddress());
-	boxCharacteristics = BoxCharacteristics.getNewMessage(
-				coordinator.connectionID(),
-				"FMG.Conductor.extensions.security.chain.ChainSecurityBox", 
-				param);
+        super(coordinator, param);
+        setParameters(param);
+        master = new MasterAuthenticator(this);
+        random = (new SecureRandom()).nextInt();
+        cc     = new CertClient(getCertServer());
+        boxCharacteristics = BoxCharacteristics.getNewMessage(
+                                coordinator.connectionID(),
+                                "FMG.Conductor.extensions.security.chain.ChainSecurityBox", 
+                                param);
     }
     
     /**
@@ -119,107 +119,98 @@ public class ChainSecurityBox extends SecurityBox {
      * @return No return value.
      */
     public void handleIncoming(PlanningMessage m) {
-	if (Debug.level > Debug.SECURITY) {
-	    Debug.println("[chainsec] handleIncoming(" + m + ") ");
-	}
+        if (Debug.level > Debug.SECURITY) {
+            Debug.println("[secbox] handleIncoming(" + m + ") ");
+        }
 
-	// non-planner node,  m is towards the server
-	if ( ! coordinator.isPlannerNode() && m.flowDir().isUp()) {
+        // non-planner node,  m is towards the server
+        if ( ! coordinator.isPlannerNode() && m.flowDir().isUp()) {
+            if ( m.handledByPath() )
+                coordinator.deliverToPath(m);  // deliver to Path objet
+            else
+                coordinator.sendSToNet(m);     // send to network directly              
+            /*
+             * The above might cause the message delivery order
+             * crossed. For instance, the further processing by Path
+             * object of PlanningInfo may cause it out of this node to
+             * network AFTER its corresponding SignInfo and
+             * Authenticator messages.
+             */
 
-	    if ( m instanceof ChainAuthenticator ) {
-		// update the authenticator
-		((ChainAuthenticator)m).updateSelf(cc, getPubKeyAlgo(), getSignAlgo());
-		coordinator.sendSToNet(m);          // send to network directly
-	    } else {
-		coordinator.deliverToPath(m);       // forward the message as is
-	    }
+            if (Debug.level > Debug.SECURITY) {
+                Debug.println("[secbox] done");
+            }
+            
+            return;
+        }
+        
+        // non-planner node,  m is towards the client
+        if ( ! coordinator.isPlannerNode() && m.flowDir().isDown()) {
 
-	    if (Debug.level > Debug.SECURITY) {
-		Debug.println("[chainsec] done");
-	    }
-	    
-	    return;
-	}
-	
-	// non-planner node,  m is towards the client
-	if ( ! coordinator.isPlannerNode() && m.flowDir().isDown()) {
+            if ( m instanceof ChainAuthenticator ) {   // the authenticator of the planner
+                // updates the authenticator
+                ((ChainAuthenticator)m).updateSelf(cc, getPubKeyAlgo(), getSignAlgo());
+                master.update((ChainAuthenticator)m);  // record the authenticator
+                m.retain();
+                if ( ! coordinator.isRootNode() ) {
+                    coordinator.sendCToNet(m);         
+                } else {
+                    m.recycle();
+                }
+            } else if ( m instanceof PlanDistro ) {
+                hold(m);
+                if ( cache.size() == 2 ) {
+                    SignInfo sig = (SignInfo)cache.elementAt(1);
+                    cache.removeElementAt(1);
+                    releaseBy(sig);
+                }
+            } else if ( m instanceof BoxCharacteristics ) {
+                hold(m);   // hold the message in cache before its signature arrives
+            } else if ( m instanceof KeyDistro  ) {
+                hold(m);
+            } else if ( m instanceof SignInfo ) {
+                if ( cache.size() >= 1 && cache.elementAt(0) != null ) {
+                    releaseBy((SignInfo)m);
+                } else {
+                    // This is the SignInfo for PlanDistro. The SignInfo
+                    // is out of order. Or, it is the SignInfo for a
+                    // KeyDistro of other conductor nodes.
+                    hold(m);
+                }
+            } else {
+                // For other message types, deliver it to Path as is
+                coordinator.deliverToPath(m);   
+            }
 
-	    if ( m instanceof ChainAuthenticator ) {   // the authenticator of the planner
-		master.update((ChainAuthenticator)m);  // record the authenticator
-		if ( ! coordinator.isRootNode() ) {
-		    // updates the authenticator, then sends to network towards the client
-		    ((ChainAuthenticator)m).updateSelf(cc, getPubKeyAlgo(), getSignAlgo());
-		    coordinator.sendCToNet(m);         
-		} else {
-		    m.recycle();
-		}
-	    } else if ( m instanceof PlanDistro ||
-			m instanceof BoxCharacteristics ) {
-		hold(m);   // hold the message in cache before its signature arrives
-	    } else if ( m instanceof KeyDistro  ) {
-		if ( ((KeyDistro)m).getNode().equals(NodeID.getNewLocalID()) ) {
-		    // the message is for this node, hold it in cache and wait for its signature
-		    hold(m);
-		} else {
-		    if ( ! coordinator.isRootNode() ) {
-			coordinator.sendCToNet(m);  // forwards the key distro as is to the client
-		    } else {
-			throw new RuntimeException("[chainsec] The message "+m+ " has no recipient");
-		    }
-		}
-	    } else if ( m instanceof SignInfo ) {
-		/*
-		 * The <code>SignInfo</code> message is always the signature of the
-		 * message immediately preceding this message itself.
-		 */
-		if ( cache.size() == 0 ) {
-		    if ( ! coordinator.isRootNode() ) {
-			coordinator.sendCToNet(m);   // forward the message as is
-		    } else {
-			throw new RuntimeException("[chainsec] The message "+m+ " has no recipient");
-		    }
-		} else {
-		    if (cache.size() != 1) {
-			if ( Debug.level>Debug.SECURITY )
-			    printCache();
-			throw new RuntimeException("[chainsec] Cache size should be 1");
-		    }
-		    releaseBy((SignInfo)m);
-		} 
-	    } else {
-		// For other message types, deliver it to Path as is
-		coordinator.deliverToPath(m);   
-	    }
+            if (Debug.level > Debug.SECURITY) {
+                Debug.println("[secbox] done");
+            }
 
-	    if (Debug.level > Debug.SECURITY) {
-		Debug.println("[chainsec] done");
-	    }
+            return;
+        } 
+        
+        // This is the planner.
+        if ( m instanceof PlanningInfo ) {
+            hold(m);           // put into the cache
+        } else if ( m instanceof SignInfo ) {
+            hold(m);           // put into the cache
+        } else if ( m instanceof ChainAuthenticator ) {
+            ((ChainAuthenticator)m).updateSelf(cc, getPubKeyAlgo(), getSignAlgo());
+            master.update((ChainAuthenticator)m);
+        } else if ( m instanceof PlanningDone ) {
+            // Now release those PlanningInfo from the cache, if verified
+            releasePlanningInfo();
+            coordinator.deliverToPath(m);
+        } else {
+            // For other messages, simply forward to Path as is
+            coordinator.deliverToPath(m);
+        }
 
-	    return;
-	} 
-	
-	// This is the planner.
-	if ( m instanceof PlanningInfo ) {
-	    hold(m);           // put into the cache
-	} else if ( m instanceof SignInfo ) {
-	    hold(m);           // put into the cache
-	} else if ( m instanceof ChainAuthenticator ) {
-	    master.update((ChainAuthenticator)m);
-	    m.recycle();
-	} else if ( m instanceof PlanningDone ) {
-	    // Now release those PlanningInfo from the cache, if verified
-	    releasePlanningInfo();
-	    coordinator.deliverToPath(m);
-	} else {
-	    // For other messages, simply forward to Path as is
-	    coordinator.deliverToPath(m);
-	}
+        if (Debug.level > Debug.SECURITY) {
+            Debug.println("[secbox] done");
+        }
 
-	if (Debug.level > Debug.SECURITY) {
-	    Debug.println("[chainsec] done");
-	}
-
-	return;
+        return;
     }
     
     /**
@@ -240,65 +231,48 @@ public class ChainSecurityBox extends SecurityBox {
      *         that transmission was successful (not guaranteed).
      */
     public boolean handleOutgoingToServer(PlanningMessage m) {
-	
-	boolean            sendingOwnPlanningInfo = false;
-	
-	if (Debug.level > Debug.SECURITY) {
-	    Debug.println("[chainsec] handleOutgoingToServer(" + m + ")");
-	}
-	
-	if ( m instanceof PlanningInfo )
-	    sendingOwnPlanningInfo = ((PlanningInfo)m).node.isLocalNode();
-	
-	if ( ! coordinator.sendSToNet(m) ) {
-	    if ( Debug.level > Debug.SECURITY )
-		Debug.println("[chainsec] failed");
-	    return false;
-	}	
+        
+        if (Debug.level > Debug.SECURITY) {
+            Debug.println("[secbox] handleOutgoingToServer(" + m + ")");
+        }
 
-	if ( Debug.level > Debug.SECURITY ) {
-	    Debug.println("[chainsec] " + m + " is successfully sent out to the wire towards server" );
-	}
+        if ( m instanceof PlanningInfo && ((PlanningInfo)m).node.isLocalNode()) {
+            SignInfo           sig  = getNewSignInfo(m, Direction.up);
+            ChainAuthenticator auth = ChainAuthenticator.getNewMessage(coordinator.connectionID(),
+                                                                       Direction.up,
+                                                                       getPubKeyAlgo(),
+                                                                       getSignAlgo(),
+                                                                       getCertServer(),
+                                                                       cc,
+                                                                       random);
+            
+            // send planningInfo, signature of own PlanningInfo, and authenticator
+            if ( ! coordinator.sendSToNet(m)      ||
+                 ! coordinator.sendSToNet(sig)    || 
+                 ! coordinator.sendSToNet(auth) )    {
+                if ( Debug.level > Debug.SECURITY )
+                    Debug.println("[secbox] failed");
+                return false;
+            } else {
+                if ( Debug.level > Debug.SECURITY ) {
+                    Debug.println("[secbox]  successfully sent out to the wire towards server:" );
+                    Debug.println(m+"\n"+sig+"\n"+auth);
+                }
+            }
+        } else {
+            if ( ! coordinator.sendSToNet(m) ) {
+                if ( Debug.level > Debug.SECURITY )
+                    Debug.println("[secbox] failed");
+                return false;
+            }
+            if ( Debug.level > Debug.SECURITY )
+                Debug.println("[secbox]  successfully sent out to the wire towards server:\n"+m );
+        }
 
-	if ( sendingOwnPlanningInfo ) {
-	    SignInfo           sig;
-	    ChainAuthenticator auth;
-	    
-	    // send the signature of own PlanningInfo
-	    sig = getNewSignInfo(m, Direction.up);
-	    if ( !coordinator.sendSToNet(sig) ) {
-		if ( Debug.level > Debug.SECURITY )
-		    Debug.println("[chainsec] failed");
-		return false;
-	    }
-
-	    if ( Debug.level > Debug.SECURITY ) {
-		Debug.println("[chainsec] " + sig + " is successfully sent out to the wire towards server" );
-	    }
-	    
-	    // send the authenticator
-	    auth = ChainAuthenticator.getNewMessage(coordinator.connectionID(),
-						    Direction.up,
-						    getPubKeyAlgo(),
-						    getSignAlgo(),
-						    getCertServer(),
-						    cc,
-						    random);
-	    if ( !coordinator.sendSToNet(auth) ) {
-		if ( Debug.level > Debug.SECURITY )
-		    Debug.println("[chainsec] failed");
-		return false;
-	    }
-
-	    if ( Debug.level > Debug.SECURITY ) {
-		Debug.println("[chainsec] " + auth + " is successfully sent out to the wire towards server" );
-	    }
-	}
-
-	if ( Debug.level > Debug.SECURITY )
-	    Debug.println("[chainsec] done");
-	
-	return true;
+        if ( Debug.level > Debug.SECURITY )
+            Debug.println("[secbox] finished");
+        
+        return true;
     }
     
     /**
@@ -312,119 +286,130 @@ public class ChainSecurityBox extends SecurityBox {
      * the plan itself as-is:
      * <ul>
      *    <li> the authenticator of the planner
+     *    <li> the security box description message
      *    <li> the key distribution message
      *    <li> the signing information message containing the signature of the
-     *         plan or the key distribution message. Each such message
-     *         immediately follows the message it signs. 
-     *    <li> the signing information message containing the signature
-     *         of the method used by the planner to do verification
+     *         plan or the key distribution message or the security box
+     *         description message. Each such message immediately follows
+     *         the message it signs. 
      * </ul>
      *
      * @param m The message that is to be transmitted.
      * @return False if a failure occurs while sending.  True if it appears
      *         that transmission was successful (not guaranteed).
      */
+
     public boolean handleOutgoingToClient(PlanningMessage m) {
-	if (Debug.level > Debug.SECURITY) {
-	    Debug.println("[chainsec] handleOutgoingToClient(" + m + ")");
-	}
+        if (Debug.level > Debug.SECURITY) {
+            Debug.println("[secbox] handleOutgoingToClient(" + m + ")");
+        }
 
-	if (  m instanceof PlanDistro && coordinator.isPlannerNode() ) {
-	    ChainAuthenticator auth;
-	    SignInfo           sig;
-	    boolean            success;
+        if (  m instanceof PlanDistro && coordinator.isPlannerNode() ) {
+            ChainAuthenticator auth;
+            SignInfo           sig;
+            boolean            success;
 
-	    auth = ChainAuthenticator.getNewMessage(coordinator.connectionID(),
-						    Direction.down,
-						    getPubKeyAlgo(),
-						    getSignAlgo(),
-						    getCertServer(),
-						    cc,
-						    0);// no random needed for reverse direction
-	    if ( !coordinator.sendCToNet(auth) ) {
-		if ( Debug.level > Debug.SECURITY )
-		    Debug.println("[chainsec] failed");
-		return false;
-	    }
+            auth = ChainAuthenticator.getNewMessage(coordinator.connectionID(),
+                                                    Direction.down,
+                                                    getPubKeyAlgo(),
+                                                    getSignAlgo(),
+                                                    getCertServer(),
+                                                    cc,
+                                                    0);// no random needed for reverse direction
+            if ( !coordinator.sendCToNet(auth) ) {
+                if ( Debug.level > Debug.SECURITY )
+                    Debug.println("[secbox] failed");
+                return false;
+            }
 
-	    if ( !coordinator.sendCToNet(boxCharacteristics) ) {
-		if ( Debug.level > Debug.SECURITY )
-		    Debug.println("[chainsec] failed");
-		return false;
-	    }
-	    
-	    sig = getNewSignInfo(boxCharacteristics, Direction.down);
-	    if ( !coordinator.sendCToNet(sig)) {
-		if ( Debug.level > Debug.SECURITY )
-		    Debug.println("[chainsec] failed");
-		return false;
-	    }
+            if ( !coordinator.sendCToNet(boxCharacteristics) ) {
+                if ( Debug.level > Debug.SECURITY )
+                    Debug.println("[secbox] failed");
+                return false;
+            }
+            
+            sig = getNewSignInfo(boxCharacteristics, Direction.down);
+            if ( !coordinator.sendCToNet(sig)) {
+                if ( Debug.level > Debug.SECURITY )
+                    Debug.println("[secbox] failed");
+                return false;
+            }
 
-	    Enumeration sessionKeys = getRequiredSessionKeys((PlanDistro)m);
-	    while ( sessionKeys.hasMoreElements() ) {
-		SessionKey  sk = (SessionKey)sessionKeys.nextElement();
-		Enumeration nodes = sk.getNodes();
-		while ( nodes.hasMoreElements() ) {
-		    NodeID node = (NodeID)nodes.nextElement();
-		    if ( Debug.level > Debug.SECURITY )
-			Debug.println("[chainsec] prepare key for "+node);
-		    if ( node.isLocalNode() ) {
-			// This is the planner node itself
-			Debug.println("[chainsec] this is the local node itself");
-			getStreamIAC().store(sk.getKeyLabel(), sk.getKey());
-			continue;
-		    }
-		    KeyDistro kd = master.getKeyDistro(node,
-						       sk.getKeyLabel(),
-						       sk.getKey(),
-						       coordinator.connectionID());
-		    if ( kd != null ) {
-			if ( !coordinator.sendCToNet(kd)) {
-			    if ( Debug.level > Debug.SECURITY )
-				Debug.println("[chainsec] failed");
-			    return false;
-			}
+            Enumeration sessionKeys = getRequiredSessionKeys((PlanDistro)m);
+            while ( sessionKeys.hasMoreElements() ) {
+                SessionKey  sk = (SessionKey)sessionKeys.nextElement();
+                Enumeration nodes = sk.getNodes();
+                while ( nodes.hasMoreElements() ) {
+                    NodeID node = (NodeID)nodes.nextElement();
+                    if ( Debug.level > Debug.SECURITY )
+                        Debug.println("[secbox] prepare key for "+node);
+                    if ( node.isLocalNode() ) {
+                        // This is the planner node itself
+                        Debug.println("[secbox] this is the local node itself");
+                        getStreamIAC().store(sk.getKeyLabel(), sk.getKey());
+                        continue;
+                    }
+                    KeyDistro kd = master.getKeyDistro(node,
+                                                       sk.getKeyLabel(),
+                                                       sk.getKey(),
+                                                       coordinator.connectionID());
+                    if ( kd != null ) {
+                        if ( !coordinator.sendCToNet(kd)) {
+                            if ( Debug.level > Debug.SECURITY )
+                                Debug.println("[secbox] failed");
+                            return false;
+                        }
 
-			sig = getNewSignInfo(kd, Direction.down);
-			if ( !coordinator.sendCToNet(sig) ) {
-			    if ( Debug.level > Debug.SECURITY )
-				Debug.println("[chainsec] failed");
-			    return false;
-			}
-		    } else {
-			System.out.println("Warning: no key distribution message formed for node "+node);
-		    }
-		}
-	    }
-	    
-	    if ( !coordinator.sendCToNet(m) ) {
-		if ( Debug.level > Debug.SECURITY )
-		    Debug.println("[chainsec] failed");
-		return false;
-	    }
+                        sig = getNewSignInfo(kd, Direction.down);
+                        if ( !coordinator.sendCToNet(sig) ) {
+                            if ( Debug.level > Debug.SECURITY )
+                                Debug.println("[secbox] failed");
+                            return false;
+                        }
+                    } else {
+                        System.out.println("Warning: no key distribution message formed for node "+node);
+                    }
+                }
+            }
+            
+            if ( !coordinator.sendCToNet(m) ) {
+                if ( Debug.level > Debug.SECURITY )
+                    Debug.println("[secbox] failed");
+                return false;
+            }
 
-	    sig = getNewSignInfo(m, Direction.down);
-	    if ( !coordinator.sendCToNet(sig) ) {
-		if ( Debug.level > Debug.SECURITY )
-		    Debug.println("[chainsec] failed");
-		return false;
-	    }
-	    
-	    if ( Debug.level > Debug.SECURITY )
-		Debug.println("[chainsec] done");
-	    return true;
-	} else {
-	    // just send to network towards the client if not a plan
-	    boolean success = coordinator.sendCToNet(m);  
-	    if ( Debug.level > Debug.SECURITY ) 
-		if ( success)
-		    Debug.println("[chainsec] done");
-		else
-		    Debug.println("[chainsec] failed");
+            sig = getNewSignInfo(m, Direction.down);
+            if ( !coordinator.sendCToNet(sig) ) {
+                if ( Debug.level > Debug.SECURITY )
+                    Debug.println("[secbox] failed");
+                return false;
+            }
+            
+            if ( Debug.level > Debug.SECURITY )
+                Debug.println("[secbox] finished");
+            return true;
+        } else if ( m instanceof PlanDistro ) {
+            if ( !coordinator.sendCToNet(m) ) {
+                if ( Debug.level > Debug.SECURITY )
+                    Debug.println("[secbox] failed");
+                return false;
+            } else {
+                if ( Debug.level > Debug.SECURITY )
+                    Debug.println("[secbox] finished");
+                return true;
+            }
+        } else {
+            // just send to network towards the client if not a plan
+            boolean success = coordinator.sendCToNet(m);  
+            if ( Debug.level > Debug.SECURITY ) 
+                if ( success)
+                    Debug.println("[secbox] finished");
+                else
+                    Debug.println("[secbox] failed");
 
-	    return success;
-	} 
-	
+            return success;
+        } 
+        
     }
     
     /**
@@ -435,7 +420,7 @@ public class ChainSecurityBox extends SecurityBox {
      * @return  The public algorithm name used by the security box.
      */
     public String     getPubKeyAlgo() {
-	return getParameter("PublicKeyAlgo", DEFAULT_PKEY_ALGO);
+        return getParameter("PublicKeyAlgo", DEFAULT_PKEY_ALGO);
     }
     
     /**
@@ -446,7 +431,7 @@ public class ChainSecurityBox extends SecurityBox {
      * @return  The signing algorithm name used by the security box.
      */
     public String     getSignAlgo() {
-	return getParameter("SignAlgo", DEFAULT_SIGN_ALGO);
+        return getParameter("SignAlgo", DEFAULT_SIGN_ALGO);
     }
 
     /**
@@ -457,7 +442,7 @@ public class ChainSecurityBox extends SecurityBox {
      * @return  The cipher algorithm name used by the security box.
      */
     public String     getCipherAlgo() {
-	return getParameter("CipherAlgo", DEFAULT_CRYP_ALGO);
+        return getParameter("CipherAlgo", DEFAULT_CRYP_ALGO);
     }
 
     /**
@@ -467,7 +452,7 @@ public class ChainSecurityBox extends SecurityBox {
      * @return  The local private key
      */
     public PrivateKey getOwnPrivateKey() {
-	return (PrivateKey)getKeyProperty("OwnPrivateKey");
+        return (PrivateKey)getKeyProperty("OwnPrivateKey");
     }
 
     /**
@@ -476,16 +461,16 @@ public class ChainSecurityBox extends SecurityBox {
      * @return  The identification of the certificate server
      */
     public NodeID     getCertServer() {
-	InetAddress addr = null;
-	try {
-	    addr = InetAddress.getByName(getProperty("CertServer"));
-	} catch ( UnknownHostException e ) {
-	    System.err.println("Unknown cert server address");
-	    System.exit(1);
-	    return null;
-	}
-	
-	return new NodeID(addr);
+        InetAddress addr = null;
+        try {
+            addr = InetAddress.getByName(getProperty("CertServer"));
+        } catch ( UnknownHostException e ) {
+            System.err.println("Unknown cert server address");
+            System.exit(1);
+            return null;
+        }
+        
+        return new NodeID(addr);
     }
     
     /**
@@ -495,7 +480,7 @@ public class ChainSecurityBox extends SecurityBox {
      * @return the public key of the certificate server
      */
     public PublicKey  getCertServerPublicKey() {
-	return (PublicKey)getKeyProperty("CertServerPublicKey");
+        return (PublicKey)getKeyProperty("CertServerPublicKey");
     }
 
     /** 
@@ -504,13 +489,13 @@ public class ChainSecurityBox extends SecurityBox {
      * @return <code>true</code> if trusted; <code>false</code> if not
      */
     public static boolean trusted(NodeID node) {
-	for (int i=0; i<trustedHosts.size(); i++) {
-	    if (((InetAddress)trustedHosts.elementAt(i)).equals(node.getAddress())) {
-		return true;
-	    }
-	}
+        for (int i=0; i<trustedHosts.size(); i++) {
+            if (((InetAddress)trustedHosts.elementAt(i)).equals(node.getAddress())) {
+                return true;
+            }
+        }
 
-	return false;
+        return false;
     }
 
     /*
@@ -530,10 +515,10 @@ public class ChainSecurityBox extends SecurityBox {
      * @return No return value.
      */
     private static void registerMessages() {
-	SignInfo.registerSelf();
-	KeyDistro.registerSelf();
-	ChainAuthenticator.registerSelf();
-	BoxCharacteristics.registerSelf();
+        SignInfo.registerSelf();
+        KeyDistro.registerSelf();
+        ChainAuthenticator.registerSelf();
+        BoxCharacteristics.registerSelf();
     }
 
     /**
@@ -557,14 +542,12 @@ public class ChainSecurityBox extends SecurityBox {
             // Get the name of the local host
             String hostname = InetAddress.getLocalHost().getHostName();
 
-	    Debug.println("hostname="+hostname);
-
             // replace ${HOSTNAME} with the host name and return
             return basename.substring(0, index) + hostname + 
                    basename.substring(index + 11, basename.length());
 
          } catch (UnknownHostException e) {
-            throw new RuntimeException("[chainsec] Unexpected error: " + e);
+            throw new RuntimeException("[secbox] Unexpected error: " + e);
          }
       }
 
@@ -577,7 +560,7 @@ public class ChainSecurityBox extends SecurityBox {
      * @return the name of the property file
      */
     private static String getPropsFilename() {
-	return CONFIG_DIR + "/chain.properties";
+        return CONFIG_DIR + "/chain.properties";
     }
 
     /**
@@ -586,21 +569,21 @@ public class ChainSecurityBox extends SecurityBox {
      * @return No return value
      */
     private static void readPropertiesFile(String filename) {
-	/* if the user specified a null filename, don't read any properties */
-	if (filename.length() == 0) {
-	    return;
+        /* if the user specified a null filename, don't read any properties */
+        if (filename.length() == 0) {
+            return;
       }
-	
-	/* read the properties file */
-	try {
-	    File propFile = new File(filename);
-	    FileInputStream fis = new FileInputStream(propFile);
-	    props.load(fis);
-	} catch (IOException e) { 
-	    // Verbosity is not set yet, so just go ahead and warn the user
-	    System.err.println("Warning: error reading properties file (" + 
-			       e + ")");
-	}
+        
+        /* read the properties file */
+        try {
+            File propFile = new File(filename);
+            FileInputStream fis = new FileInputStream(propFile);
+            props.load(fis);
+        } catch (IOException e) { 
+            // Verbosity is not set yet, so just go ahead and warn the user
+            System.err.println("Warning: error reading properties file (" + 
+                               e + ")");
+        }
     }
     
     /**
@@ -613,15 +596,15 @@ public class ChainSecurityBox extends SecurityBox {
      */
 
     private void setParameters(String paramString) {
-	int from  = 0;
-	int index = paramString.indexOf(' ');
-	
-	while ( index != -1 ) {
-	    updateParameter(paramString.substring(from, index));
-	    from  = index +1;
-	    index = paramString.indexOf(' ', from);
-	}
-	updateParameter(paramString.substring(from));
+        int from  = 0;
+        int index = paramString.indexOf(' ');
+        
+        while ( index != -1 ) {
+            updateParameter(paramString.substring(from, index));
+            from  = index +1;
+            index = paramString.indexOf(' ', from);
+        }
+        updateParameter(paramString.substring(from));
     }
     
     /**
@@ -635,15 +618,15 @@ public class ChainSecurityBox extends SecurityBox {
      * @return No return value
      */
     private void updateParameter(String propString) {
-	int index = propString.indexOf('=');
-	
-	if (index == -1) {
-	    params.put(propString, "true");
-	} else {
-	    String property = propString.substring(0, index);
-	    String value    = propString.substring(index + 1, propString.length());
-	    params.put(property, value);
-	}
+        int index = propString.indexOf('=');
+        
+        if (index == -1) {
+            params.put(propString, "true");
+        } else {
+            String property = propString.substring(0, index);
+            String value    = propString.substring(index + 1, propString.length());
+            params.put(property, value);
+        }
     }
 
     /**
@@ -652,18 +635,18 @@ public class ChainSecurityBox extends SecurityBox {
      * @return No return value
      */
     private static void readTrustedHosts() {
-	String filename = getProperty("TrustedHostsFile", DEFAULT_TRUSTED_HOSTS_FILE);
-	String hostname;
-	try {
-	    FileInputStream fis = new FileInputStream(new File(filename));
-	
-	    while ((hostname = readHostname(fis))!=null) {
-		trustedHosts.addElement(InetAddress.getByName(hostname));
-	    }
-	} catch ( IOException e ) {
-	    System.err.println("Error when reading trusted hosts file");
-	    System.exit(1);
-	}
+        String filename = getProperty("TrustedHostsFile", DEFAULT_TRUSTED_HOSTS_FILE);
+        String hostname;
+        try {
+            FileInputStream fis = new FileInputStream(new File(filename));
+        
+            while ((hostname = readHostname(fis))!=null) {
+                trustedHosts.addElement(InetAddress.getByName(hostname));
+            }
+        } catch ( IOException e ) {
+            System.err.println("Error when reading trusted hosts file");
+            System.exit(1);
+        }
     }
 
     /* Reads the name of a host from an input stream.
@@ -674,22 +657,22 @@ public class ChainSecurityBox extends SecurityBox {
      * @return a String of the first line from the stream
      */
     private static String readHostname(InputStream is) throws IOException {
-	byte[] buf = new byte[100];
-	int len = 0;
-	int b;
-	
-	b = is.read();
-	
-	if (b == -1) {
-	    return null; 
-	}
-	
-	while ((b!='\n') && (b != -1)) { 
-	    buf[len++]=(byte)b;
-	    b = is.read();
-	}  
-	
-	return new String(buf,0,len);
+        byte[] buf = new byte[100];
+        int len = 0;
+        int b;
+        
+        b = is.read();
+        
+        if (b == -1) {
+            return null; 
+        }
+        
+        while ((b!='\n') && (b != -1)) { 
+            buf[len++]=(byte)b;
+            b = is.read();
+        }  
+        
+        return new String(buf,0,len);
     }  
 
     /**
@@ -700,7 +683,7 @@ public class ChainSecurityBox extends SecurityBox {
      * @return the value of the property
      */
     private static String getProperty(String propName) {
-	return props.getProperty(propName);
+        return props.getProperty(propName);
     }
 
     /**
@@ -713,11 +696,11 @@ public class ChainSecurityBox extends SecurityBox {
      * @return the value of the property
      */
     private static String getProperty(String propName, String defaultValue) {
-	String value = props.getProperty(propName);
-	if ( value == null ) 
-	    value = defaultValue;
+        String value = props.getProperty(propName);
+        if ( value == null ) 
+            value = defaultValue;
 
-	return value;
+        return value;
     }
 
     /**
@@ -734,13 +717,13 @@ public class ChainSecurityBox extends SecurityBox {
      * properties propagated from client. 
      */
     private String getParameter(String paraName, String defaultValue) {
-	String value = params.getProperty(paraName);
-	if ( value == null )
-	    value = props.getProperty(paraName);
-	if ( value == null ) 
-	    value = defaultValue;
+        String value = params.getProperty(paraName);
+        if ( value == null )
+            value = props.getProperty(paraName);
+        if ( value == null ) 
+            value = defaultValue;
 
-	return value;
+        return value;
     }
 
     /**
@@ -756,31 +739,31 @@ public class ChainSecurityBox extends SecurityBox {
      * @return the key as requested.
      */
     private Key getKeyProperty(String whosewhat) {
-	String keyType = getPubKeyAlgo();
-	String propName = new String(keyType + whosewhat);
-	String keyFileName = CONFIG_DIR + "/" + getProperty(propName);
+        String keyType = getPubKeyAlgo();
+        String propName = new String(keyType + whosewhat);
+        String keyFileName = CONFIG_DIR + "/" + getProperty(propName);
 
-	Key    ret = null ;
-	if ( keyFileName == null ) {
-	    return null;
-	} 
+        Key    ret = null ;
+        if ( keyFileName == null ) {
+            return null;
+        } 
 
-	try {
-	    FileInputStream fis = new FileInputStream(new File(keyFileName));
-	    if ( whosewhat.equals("OwnPrivateKey") )
-		ret = KeySerializer.readPrivKey(fis, keyType); 
-	    else if ( whosewhat.equals("CertServerPublicKey") )
-		ret = KeySerializer.readPubKey(fis, keyType);
-	    else 
-		System.err.println("ERROR");
-	    fis.close();
-	} catch (IOException e) {
-	    System.err.println("[ChainSecurityBox] Error reading key file: "+keyFileName+": "+e);
-	    System.exit(1);
-	    return null;
-	}
+        try {
+            FileInputStream fis = new FileInputStream(new File(keyFileName));
+            if ( whosewhat.equals("OwnPrivateKey") )
+                ret = KeySerializer.readPrivKey(fis, keyType); 
+            else if ( whosewhat.equals("CertServerPublicKey") )
+                ret = KeySerializer.readPubKey(fis, keyType);
+            else 
+                System.err.println("ERROR");
+            fis.close();
+        } catch (IOException e) {
+            System.err.println("[ChainSecurityBox] Error reading key file: "+keyFileName+": "+e);
+            System.exit(1);
+            return null;
+        }
 
-	return ret;
+        return ret;
     }
 
 
@@ -793,11 +776,11 @@ public class ChainSecurityBox extends SecurityBox {
      *         specific direction.
      */
     private SignInfo   getNewSignInfo(Object o, Direction dir) {
-	return  SignInfo.getNewMessage(coordinator.connectionID(),
-				       dir,
-				       o,
-				       getParameter("SignAlgo", DEFAULT_SIGN_ALGO), 
-				       getOwnPrivateKey());
+        return  SignInfo.getNewMessage(coordinator.connectionID(),
+                                       dir,
+                                       o,
+                                       getParameter("SignAlgo", DEFAULT_SIGN_ALGO), 
+                                       getOwnPrivateKey());
     }
 
     /** 
@@ -806,7 +789,18 @@ public class ChainSecurityBox extends SecurityBox {
      * @return No return value
      */
     private void hold( PlanningMessage m ) {
-	cache.addElement(m);
+        int i;
+        
+        for ( i= ( m instanceof SignInfo )? 1 : 0; 
+              i< cache.size(); 
+              i+=2) {
+            if ( cache.elementAt(i) == null ) {
+                cache.setElementAt(m, i);
+                return;
+            }
+        }
+        cache.setSize(i+1);
+        cache.setElementAt(m, i);
     }
 
     /**
@@ -824,26 +818,28 @@ public class ChainSecurityBox extends SecurityBox {
      * @return No return value
      */
     private void releasePlanningInfo() {
-	for ( int i=0; i<cache.size(); i++ ) {
-	    PlanningInfo pi = (PlanningInfo)cache.elementAt(i++);
-	    SignInfo     si = (SignInfo)cache.elementAt(i);
-	    PublicKey    pk = master.getVerifiedPublicKey(pi.node);
-	    if ( pk == null ) {
-		if (Debug.level > Debug.SECURITY) {
-		    Debug.println("[chainsec] public key of "+pi.node+" is not verified for some reason");
-		}
-		pi.recycle();        // destroy the pi
-		si.recycle();
-		continue;
-	    }
-	    if ( si.verify(pi, getSignAlgo(), pk) ) {
-		coordinator.deliverToPath(pi);
-		si.recycle();
-		if (Debug.level > Debug.SECURITY) {
-		    Debug.println("[chainsec] Signature of PlanningInfo is verified.");
-		}
-	    }
-	}
+        for ( int i=0; i<cache.size(); i++ ) {
+            PlanningInfo pi = (PlanningInfo)cache.elementAt(i++);
+            SignInfo     si = (SignInfo)cache.elementAt(i);
+            PublicKey    pk = master.getVerifiedPublicKey(pi.node);
+            if ( pk == null ) {
+                if (Debug.level > Debug.SECURITY) {
+                    Debug.println("[secbox] public key of "+pi.node+" is not verified for some reason");
+                }
+                pi.recycle();        // destroy the pi
+                si.recycle();
+                continue;
+            }
+            if ( si.verify(pi, getSignAlgo(), pk) ) {
+                if (Debug.level > Debug.SECURITY) {
+                    Debug.println("[secbox] Signature of PlanningInfo is verified.");
+                coordinator.deliverToPath(pi);
+                si.recycle();
+                }
+            }
+        }
+
+        cache.removeAllElements();
     }
 
     /**
@@ -887,51 +883,66 @@ public class ChainSecurityBox extends SecurityBox {
      * @return No return value
      */
     private void releaseBy(SignInfo si) {
-	Object o = cache.elementAt(0);
-	PublicKey pk = master.getVerifiedPublicKey(coordinator.targetNode());
+        Object o; 
+        PublicKey pk = master.getVerifiedPublicKey(coordinator.targetNode());
 
-	if ( pk == null ) {
-	    System.out.println("Warning: The public key of the planner can not be verified");
-	    return;
-	}
+        o = cache.elementAt(0);
+        cache.setElementAt(null, 0);
 
-	if ( o instanceof BoxCharacteristics ) {
-	    BoxCharacteristics bc = (BoxCharacteristics)o;
-	    if ( this.boxCharacteristics.equals(bc) && si.verify(bc, getSignAlgo(), pk) ) {
-		if ( ! coordinator.isRootNode() ) {
-		    coordinator.sendCToNet(bc);         
-		} else {
-		    bc.recycle();
-		}
-		if ( Debug.level > Debug.SECURITY) {
-		    Debug.println("[chainsec] Consistent security box is deployed at planner node");
-		}
-	    } else {
-		throw new RuntimeException("[chainsec] The planner is perhaps using an inconsistent security box");
-	    }
-	} else if ( o instanceof PlanDistro ) {
-	    PlanDistro pd = (PlanDistro)o;
-	    //verify the signature and return the PlanDistro
-	    if ( si.verify(pd, getSignAlgo(), pk) ) {
-		coordinator.deliverToPath(pd);
-	    } else {
-		pd.recycle();
-	    }
-	} else if ( o instanceof KeyDistro ) {
-	    //get the session key if there
-	    KeyDistro kd = (KeyDistro)o;
-	    if ( kd.getRandom() == this.random )
-		if ( si.verify(kd, getSignAlgo(), pk) ) {
-		    getStreamIAC().store(kd.getKeyLabel(),
-					 kd.getKey(getCipherAlgo(), getOwnPrivateKey()));
-		}
-	    kd.recycle();
-	} else {
-	    throw new RuntimeException("[chainsec] Unrecognizable object in cache");
-	}
-
-	si.recycle();
-	cache.removeElementAt(0);
+        if ( pk == null ) {
+            System.out.println("Warning: The public key of the planner can not be verified");
+            //TODO: still to forward the cached message to next conductor,
+            //      if this conductor can not authenticate the planer public key?
+        } else  if ( o instanceof BoxCharacteristics ) {
+            BoxCharacteristics bc = (BoxCharacteristics)o;
+            if ( this.boxCharacteristics.equals(bc) && si.verify(bc, getSignAlgo(), pk) ) {
+                if ( ! coordinator.isRootNode() ) {
+                    coordinator.sendCToNet(bc);
+                    coordinator.sendCToNet(si);
+                } else {
+                    bc.recycle();
+                    si.recycle();
+                }
+                if ( Debug.level > Debug.SECURITY) {
+                    Debug.println("[secbox] Consistent security box is deployed at planner node");
+                }
+            } else {
+                throw new RuntimeException("[secbox] The planner is perhaps using an inconsistent security box");
+            }
+        } else if ( o instanceof PlanDistro ) {
+            PlanDistro pd = (PlanDistro)o;
+            //verify the signature and return the PlanDistro
+            if ( si.verify(pd, getSignAlgo(), pk) ) {
+                coordinator.deliverToPath(pd);
+                coordinator.sendCToNet(si);  
+            } else {
+                pd.recycle();
+                si.recycle();
+            }
+        } else if ( o instanceof KeyDistro ) {
+            KeyDistro kd = (KeyDistro)o;
+            if ( ! kd.getNode().equals(NodeID.getNewLocalID()) ) {
+                // the message is not for this node
+                if ( ! coordinator.isRootNode() ) {
+                    coordinator.sendCToNet(kd);  // forwards the key distro as is to the client
+                    coordinator.sendCToNet(si);
+                } else {
+                    throw new RuntimeException("[secbox] The message "+kd+ " has no recipient");
+                }
+            } else {
+                //get the session key if there
+                if ( kd.getRandom() == this.random )
+                    if ( si.verify(kd, getSignAlgo(), pk)) {
+                        getStreamIAC().store(kd.getKeyLabel(),
+                                             kd.getKey(getCipherAlgo(), getOwnPrivateKey()));
+                    }
+                kd.recycle();
+                si.recycle();
+            }
+        } else {
+            printCache();
+            throw new RuntimeException("[secbox] Unrecognizable object in cache");
+        }
     }
 
     /**
@@ -940,8 +951,8 @@ public class ChainSecurityBox extends SecurityBox {
      * @return No return value
      */
     private void printCache() {
-	for (int i=0; i<cache.size(); i++)
-	    Debug.println("[chainsec] "+i+":"+cache.elementAt(i));
+        for (int i=0; i<cache.size(); i++)
+            Debug.println("[secbox] "+i+":"+cache.elementAt(i));
     }
 
 }
