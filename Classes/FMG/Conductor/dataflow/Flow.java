@@ -23,13 +23,17 @@ public class Flow extends Thread {
 
    public static synchronized void createIfNeeded(ConnID connID) {
       if (!upFlowList.containsKey(connID)) {
+System.out.println("Starting up flow");
          Flow f = new Flow(connID, "up");
+f.setPriority(NORM_PRIORITY);
          f.start();
          upFlowList.put(connID, f);
       }
 
       if (!downFlowList.containsKey(connID)) {
+System.out.println("Starting down flow");
          Flow f = new Flow(connID, "down");
+f.setPriority(NORM_PRIORITY);
          f.start();
          downFlowList.put(connID, f);
       }
@@ -54,22 +58,28 @@ public class Flow extends Thread {
 
    public void run() {
       int count = 0;
+      Message m = null;
+
+System.out.println("Flow(" + name + "): starting up");
+
       try {
-         while (true) {
+         while (! (m instanceof DataFlowClose)) {
             try {
-               Message m = in.getMessage();
-//System.out.println("Flow(" + name + "): handling message " + m);
+               m = in.getMessage();
+//System.out.print(".");
                out.putMessage(m);
                count++;
-if (m instanceof DataFlowClose) {
-   System.out.println("Flow(" + name + "): got close after " + 
-                      count + " messages");
-}
             } catch (InterruptedException e) { }
          }
       } catch (MessageFlowClosed e) {
          System.out.println("Flow(" + name + ") closed (passed " + 
                             count + " data messages)\n");
       }
+
+      System.out.println("Flow(" + name + "): got close after " + 
+                         count + " messages");
+
+      out.close();
+      in.close();
    }
 }

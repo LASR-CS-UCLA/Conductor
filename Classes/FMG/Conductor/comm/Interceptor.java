@@ -22,7 +22,9 @@ public class Interceptor extends Thread {
    }
 
    public static void createAndStart(int port) {
-      (new Interceptor(port)).start();
+      Interceptor cept = new Interceptor(port);
+      cept.setPriority(MIN_PRIORITY);
+      cept.start();
    }
 
    public void run() {

@@ -24,13 +24,15 @@ public class PlanCommOut extends Thread {
 
    public static void createAndStart(MessageSync mq, InetAddress addr) {
       PlanCommOut pco = new PlanCommOut(mq, addr);
-      pco.setPriority(NORM_PRIORITY + 1);
+//      pco.setPriority(NORM_PRIORITY + 1);
+      pco.setPriority(MIN_PRIORITY + 1);
       pco.start();
    }
 
    public static void createAndStart(MessageSync mq, Socket s) {
       PlanCommOut pco = new PlanCommOut(mq, s);
-      pco.setPriority(NORM_PRIORITY + 1);
+//      pco.setPriority(NORM_PRIORITY + 1);
+      pco.setPriority(MIN_PRIORITY + 1);
       pco.start();
    }
 

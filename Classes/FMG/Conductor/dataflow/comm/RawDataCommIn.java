@@ -38,6 +38,7 @@ public class RawDataCommIn extends Thread {
    }
 
    public void run() {
+System.out.println("RawDataCommIn started");
       try {
          if (is == null) {
             Flow up = Flow.findUpFlow(connID);
@@ -53,6 +54,8 @@ public class RawDataCommIn extends Thread {
             RawData msg = RawData.getNewMessage();
             msg.readRawBytes(is);
             sync.putMessage(msg);
+//System.out.print("(");
+yield();
          }
       } catch (EOFException e) {
          try {

@@ -22,7 +22,9 @@ public class DataCommServer extends Thread {
    }
 
    public static void createAndStart(DataCommMgr dcm) {
-      (new DataCommServer(dcm)).start();
+      DataCommServer dcs = new DataCommServer(dcm);
+      dcs.setPriority(MIN_PRIORITY);
+      dcs.start();
    }
 
    public void run() {

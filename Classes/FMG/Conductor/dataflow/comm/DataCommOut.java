@@ -38,6 +38,9 @@ public class DataCommOut extends Thread {
    }
 
    public void run() {
+      Message m;
+
+System.out.println("DataCommOut started");
       try {
          if (os == null) {
             Socket s = new Socket(dest, DataCommServer.DATA_COMM_SERVER_PORT);
@@ -47,21 +50,26 @@ public class DataCommOut extends Thread {
             DataCommIn.createAndStart(s.getInputStream(),
                                       Flow.findDownFlow(connID).getIn());
 
-            DataFlowInit m = DataFlowInit.getNewMessage(connID);
+            m = DataFlowInit.getNewMessage(connID);
             os.writeMessage(m);
             m.recycle();
          }
 
          while (true) {
             try {
-               os.writeMessage(sync.getMessage());
+               m = sync.getMessage();
+               os.writeMessage(m);
+               m.recycle();
+//System.out.print(">");
+yield();
             } catch (InterruptedException e) {}
          }
       } catch (IOException e) {
          System.err.println("Data connection failed: " + e);
          // TODO: what to do?  replan?  reconnect?
       } catch (MessageFlowClosed e) {
-         System.err.println("Data connection failed: " + e);
+         System.err.println("DataCommOut: closing");
+         os.shutdown();
       }
    }
 

@@ -42,12 +42,14 @@ public class RawDataCommOut extends Thread {
    }
 
    public void run() {
+System.out.println("RawDataCommOut started");
       try {
          if (os == null) {
             Socket s = new Socket(dest, port);
             os = s.getOutputStream();
             sync = Flow.findUpFlow(connID).getOut();
 
+System.out.println("Trying to start RawDataCommIn");
             RawDataCommIn.createAndStart(s.getInputStream(),
                                          Flow.findDownFlow(connID).getIn());
          }
@@ -59,7 +61,10 @@ public class RawDataCommOut extends Thread {
                if (m instanceof RawData) {
                   RawData rdm = (RawData) m;
                   rdm.writeRawBytes(os);
+os.flush();
                   rdm.recycle();
+//System.out.print(")");
+yield();
                } else if (m instanceof DataFlowClose) {
                   m.recycle();
                   throw new EOFException();

@@ -2,6 +2,7 @@ package FMG.Conductor.dataflow.comm;
 
 import java.io.*;
 import java.net.*;
+
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.messages.*;
 import FMG.Conductor.dataflow.*;
@@ -34,6 +35,7 @@ public class DataCommIn extends Thread {
    }
 
    public void run() {
+System.out.println("DataCommIn started");
       try {
          if (is == null) {
             is = new DataFlowInputStream(s.getInputStream());
@@ -61,12 +63,16 @@ public class DataCommIn extends Thread {
 
          while (true) {
             sync.putMessage(is.readMessage());
+//System.out.print("<");
+yield();
          }
       } catch (MessageFlowClosed e) {
-         System.out.println("Flow ended" + e);
-         // TODO: what to do?
+         System.out.println("Flow ended: " + e);
+         is.shutdown();
+      } catch (EOFException e) {
+         System.out.println("DataCommIn: got EOF");
       } catch (IOException e) {
-         System.out.println("Flow failed" + e);
+         System.out.println("Flow failed: " + e);
          // TODO: what to do?
       }
    }

@@ -47,10 +47,26 @@ public class PlanDistro extends PlanningMessage {
    }
 
    public void addNode(NodeID addr) {
-      nodes.addElement(addr);
+      NodeID newNode = new NodeID();
+      newNode.copy(addr);
+      nodes.addElement(newNode);
    }
 
    public Enumeration getNodes() {
       return nodes.elements();
+   }
+
+   public String toString() {
+      int num = nodes.size();
+      StringBuffer s = new StringBuffer("PlanDistro(");
+
+      for (int i=0; i<num; i++) {
+         s.append((NodeID) nodes.elementAt(i));
+         if (i<(num-1)) {
+            s.append(",");
+         }
+      }
+      s.append(")");
+      return s.toString();
    }
 }

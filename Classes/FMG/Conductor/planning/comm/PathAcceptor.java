@@ -30,7 +30,9 @@ public class PathAcceptor extends Thread {
    }
 
    public static void createAndStart() {
-      (new PathAcceptor()).start();
+      PathAcceptor pa = new PathAcceptor();
+      pa.setPriority(MIN_PRIORITY);
+      pa.start();
    }
 
    protected PathRequest getNextRequest() throws IOException {

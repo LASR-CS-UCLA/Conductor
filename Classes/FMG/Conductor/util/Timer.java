@@ -13,6 +13,7 @@ public class Timer extends Thread {
 
    public static Timer createTimer() {
       Timer timer = new Timer();
+      timer.setPriority(MIN_PRIORITY);
       timer.start();
       return timer;
    }

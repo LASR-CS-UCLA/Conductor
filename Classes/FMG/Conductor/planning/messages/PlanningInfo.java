@@ -38,4 +38,8 @@ public class PlanningInfo extends PlanningMessage {
       super.sendSelf(os);
       node.writeSelf(os);
    }
+
+   public String toString() {
+      return "PlanningInfo(" + node + ")";
+   }
 }

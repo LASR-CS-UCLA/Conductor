@@ -97,7 +97,7 @@ System.out.println("Seeking route for " + connID + " from " + source +
       } catch (MessageFlowClosed e) {
          outSQ = null;
          commMgr.seekPath(connID, source, targetAddr, targetPort);
-         timer.signalAfter(UDP_TIMEOUT, this);
+//         timer.signalAfter(UDP_TIMEOUT, this);
          throw e;
       }
    }
@@ -108,7 +108,7 @@ System.out.println("Seeking route for " + connID + " from " + source +
        }
 
        commMgr.seekPath(connID, source, targetAddr, targetPort);
-       timer.signalAfter(UDP_TIMEOUT, this);
+//       timer.signalAfter(UDP_TIMEOUT, this);
    }
 
    public synchronized void handleMessage(Message m) {
@@ -162,7 +162,7 @@ System.out.println("Seeking route for " + connID + " from " + source +
             handleMessage(pendingFromC.dequeue());
          }
       } else if (m instanceof PlanningInfo) {
-         System.out.println("Path: got planning info");
+         System.out.println("Path: got planning info: " + m);
          if (isPlannerNode) {
             // add info toward plan
             if (plan == null) {
@@ -173,6 +173,7 @@ System.out.println("Seeking route for " + connID + " from " + source +
          } else {
             // forward info to planner
             try {
+               System.out.println("forwarding planning info");
                sendS(m);
             } catch (MessageFlowClosed e) {
                pendingFromC.enqueue(m);
@@ -185,7 +186,7 @@ System.out.println("Seeking route for " + connID + " from " + source +
                m.recycle();
                // complete and distribute plan
                plan.addNode(localhost);
-               System.out.println("Planner sending plan");
+               System.out.println("Planner sending plan: " + plan);
                sendC(plan);
                plan = null;
             } else {
@@ -198,15 +199,15 @@ System.out.println("Seeking route for " + connID + " from " + source +
             pendingFromC.enqueue(m);
          }
       } else if (m instanceof PlanDistro) {
-         System.out.println("Path: got plan distro");
-
-         // make sure it's not reclaimed if/when it's transmitted
-         m.retain();
+         System.out.println("Path: got plan distro:" + m);
 
          if (! isRootNode) {
+            // make sure it's not reclaimed if/when it's transmitted
+            m.retain();
             try {
                sendC(m);
             } catch (MessageFlowClosed e) {
+// TODO: fix things up for proper re-handling
                pendingFromS.enqueue(m);
             }
          }

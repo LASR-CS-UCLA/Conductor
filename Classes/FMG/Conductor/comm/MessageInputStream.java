@@ -3,15 +3,19 @@ package FMG.Conductor.comm;
 import java.io.*;
 import java.lang.reflect.*;
 
+import FMG.Conductor.net.*;
+
 public abstract class MessageInputStream {
 
    private static final String creationMethodName = "getNewMessage";
    private Object[] creationArgs = new Object[1];
    protected Method[] creators;
    protected DataInputStream is;
+   protected InputStream origIS;
 
    protected MessageInputStream(InputStream is, Method[] creators) {
-      this.is = new DataInputStream(is);
+      origIS = is;
+      this.is = new DataInputStream(new BufferedInputStream(is, 10240));
       this.creators = creators;
       creationArgs[0] = this.is;
    }
@@ -63,6 +67,15 @@ public abstract class MessageInputStream {
             throw new RuntimeException("Error calling " + creationMethodName + 
                                        " on object: " + e);
          }
+      }
+   }
+
+   public void shutdown() {
+      try {
+         SocketControl.shutdown(origIS);
+      } catch (IOException e) {
+         System.out.println("Caught exception shutting down message " + 
+                            "input stream: " + e);
       }
    }
 }

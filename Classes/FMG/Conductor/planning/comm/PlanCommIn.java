@@ -15,7 +15,8 @@ public class PlanCommIn extends Thread {
 
    public static void createAndStart(InputStream is) {
       PlanCommIn pci = new PlanCommIn(is);
-      pci.setPriority(NORM_PRIORITY - 1);
+//      pci.setPriority(NORM_PRIORITY - 1);
+      pci.setPriority(MIN_PRIORITY + 1);
       pci.start();
    }
 

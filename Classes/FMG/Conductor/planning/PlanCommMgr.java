@@ -18,17 +18,18 @@ public class PlanCommMgr {
       PathAcceptor.createAndStart();
    }
 
-   protected MessageSync connectTo(NodeID addr) {
+   protected MessageSync connectTo(NodeID node) {
       MessageSync mq = new MessageSync();
-      outQueues.put(addr, mq);
-      PlanCommOut.createAndStart(mq, addr.getAddress());
+      outQueues.put(node, mq);
+System.out.println("Creating PlanCommOut for " + node);
+      PlanCommOut.createAndStart(mq, node.getAddress());
       return mq;
    }
 
    public void acceptIncoming(Socket s) {
       MessageSync mq = new MessageSync();
       /* TODO: what do we do if this address is already in the list? */
-      outQueues.put(s.getInetAddress(), mq);
+      outQueues.put(new NodeID(s.getInetAddress()), mq);
       PlanCommOut.createAndStart(mq, s);
 System.out.println("Got a new connection from " + s.getInetAddress());
    }
