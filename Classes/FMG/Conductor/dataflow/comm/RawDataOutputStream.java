@@ -15,9 +15,9 @@ public class RawDataOutputStream extends MessageOutputStream {
    }
 
    public void writeMessage(Message m) throws IOException {
-      if (m instanceof RawData) {
-         ((RawData) m).writeRawBytes(os);
-      } else if (m instanceof DataFlowClose) {
+      if (m instanceof DataSegment) {
+         ((DataSegment) m).writeRawBytes(os);
+      } else if (m instanceof EOF) {
          shutdown();
       } else {
          throw new RuntimeException("RawDataOutputStream cannot handle " + 

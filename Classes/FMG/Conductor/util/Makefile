@@ -7,6 +7,11 @@ TARGETS = Timeable.class \
           ThreadRecycler.class \
           Debug.class \
           Direction.class \
+          LockCore.class \
+          Lock.class \
+          LockCoreReplacedException.class \
+          LockMonitor.class \
+          LLElem.class \
 
 .SUFFIXES: .java .class
 

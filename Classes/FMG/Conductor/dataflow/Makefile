@@ -1,10 +1,12 @@
-SUBDIRS = comm messages
+SUBDIRS = comm messages adaptors
 
-TARGETS = AsyncEventException.class \
-          BiDirHandler.class \
-          Gap.class \
-          Window.class \
-          Flow.class \
+TARGETS = \
+          AsyncEventException.class \
+          StreamElem.class \
+          Endpoint.class \
+          WindowBoundary.class \
+          AdaptorWindow.class \
+          IOManager.class \
 
 .SUFFIXES: .java .class
 

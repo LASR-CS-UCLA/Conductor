@@ -9,8 +9,9 @@ import FMG.Conductor.dataflow.messages.*;
 public class DataFlowOutputStream extends BasicMessageOutputStream {
    static final Class[] recognizedMessages = {
       SwitchPlan.class,
-      RawData.class,
-      DataFlowClose.class
+      DataSegment.class,
+      EOF.class,
+      ConnectionInit.class
    };
 
    private static Hashtable table = makeIDTable(recognizedMessages);

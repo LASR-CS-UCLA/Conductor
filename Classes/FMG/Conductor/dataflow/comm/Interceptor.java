@@ -43,7 +43,7 @@ public class Interceptor extends Thread {
                             SocketControl.getLocalPort(s));
 
             /* setup endpoint */
-            RawIO rawIO = new RawIO(s, id);
+            IOManager.createRawClient(s, id);
 
             /* setup path and start planning */
             Path p = new Path(id, localhost,

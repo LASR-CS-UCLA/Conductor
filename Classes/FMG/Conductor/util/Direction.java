@@ -1,34 +1,61 @@
 package FMG.Conductor.util;
 
+import java.io.*;
+
 public class Direction {
 
-   public static Direction up = new Direction(true);
-   public static Direction down = new Direction(false);
+   private static final int UP = 0;
+   private static final int DOWN = 1;
+   private static final int NEUTRAL = 2;
 
-   private boolean isUp;
+   public static Direction up = new Direction(UP);
+   public static Direction down = new Direction(DOWN);
+   public static Direction neutral = new Direction(NEUTRAL);
 
-   private Direction(boolean isUp) {
-      this.isUp = isUp;
+   private int dir;
+
+   private Direction(int dir) {
+      this.dir = dir;
    }
 
    public boolean isUp() {
-      return isUp;
+      return (dir == UP);
    }
 
    public boolean isDown() {
-      return !isUp;
+      return (dir == DOWN);
    }
 
-   public Direction reverse() {
-      return (isUp ? down : up);
+   public Direction opposite() {
+      return (dir == UP ? down : up);
    }
 
    public boolean equals(Direction other) {
-      return (isUp == other.isUp);
+      return (dir == other.dir);
    }
 
    public String toString() {
-      return (isUp ? "up" : "down");
+      switch (dir) {
+         case UP: return "up";
+         case DOWN: return "down";
+         case NEUTRAL: return "neutral";
+         default: throw new RuntimeException("This shouldn't happen");
+      }
+   }
+
+   public static Direction readDir(DataInputStream is) throws IOException {
+      int dir = is.readInt();
+
+      switch (dir) {
+         case UP: return up;
+         case DOWN: return down;
+         case NEUTRAL: return neutral;
+         default: throw new RuntimeException("This shouldn't happen");
+      }
+   }
+
+   public void writeSelf(DataOutputStream os) throws IOException {
+      os.writeInt(dir);
    }
 
 }

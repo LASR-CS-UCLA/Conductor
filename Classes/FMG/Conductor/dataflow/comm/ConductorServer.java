@@ -4,6 +4,7 @@ import java.io.*;
 import java.net.*;
 
 import FMG.Conductor.util.Debug;
+import FMG.Conductor.dataflow.*;
 
 public class ConductorServer extends Thread {
    public static final int CONDUCTOR_PORT = 4446;
@@ -30,7 +31,7 @@ public class ConductorServer extends Thread {
             Socket s = ss.accept();
             Debug.println(2,"Got data connection from " + s.getInetAddress());
 
-            new ConductorIO(s);
+            IOManager.handleIncoming(s);
          } catch (IOException e) {
              System.err.println("Exception accepting data connection: " + e);
          }

@@ -1,0 +1,50 @@
+package FMG.Conductor.dataflow.messages;
+
+import java.io.*;
+
+import FMG.Conductor.util.*;
+
+public class DataBlock extends Recyclable {
+
+   private static Recycler recycler = new Recycler(DataBlock.class);
+   protected static final int MAX_LEN = 1024;
+
+   byte[] data = new byte[MAX_LEN];
+
+   public static DataBlock getNewMessage() {  
+      return (DataBlock) recycler.getOne();
+   }
+
+   /* read exactly len bytes */
+   int readBytes(InputStream is, int len) throws IOException {
+      if (len > MAX_LEN) {
+         throw new RuntimeException("Message.readBytes(): " +
+                                    "Received more bytes than could be read");
+      }
+
+      int pos = 0;
+      while (pos < len) {
+         pos += is.read(data, pos, len-pos);
+      }
+      return len;
+   }
+   
+   /* read whatever's there */
+   int readBytes(InputStream is) throws IOException {
+      int len = is.read(data, 0, MAX_LEN);
+      if (len < 0) {
+         throw new EOFException();
+      }
+      return len;
+   }
+   
+   void writeBytes(OutputStream os, int first, int last) 
+                                throws IOException {
+      os.write(data, first, last - first + 1);
+   }
+
+   public String toString(int first, int last) {
+      return new String(data, first, last-first+1);
+   }
+
+}

@@ -1,12 +1,13 @@
-TARGETS = DataFlowInputStream.class \
-          DataFlowOutputStream.class \
+TARGETS = \
           RawDataInputStream.class \
           RawDataOutputStream.class \
+          DataFlowInputStream.class \
+          DataFlowOutputStream.class \
+          IO.class \
+          ConductorIO.class \
+          RawIO.class \
           InputJob.class \
           OutputJob.class \
-          IO.class \
-          RawIO.class \
-          ConductorIO.class \
           Interceptor.class \
           ConductorServer.class \
 

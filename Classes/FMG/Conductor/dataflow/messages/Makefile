@@ -1,7 +1,9 @@
-TARGETS = DataFlowMessage.class \
+TARGETS = \
+          ConnectionInit.class \
+          DataBlock.class \
+          DataSegment.class \
+          EOF.class \
           SwitchPlan.class \
-          RawData.class \
-          DataFlowClose.class \
 
 .SUFFIXES: .java .class
 

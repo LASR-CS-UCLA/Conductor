@@ -1,175 +1,89 @@
 package FMG.Conductor.dataflow.comm;
 
-import java.io.*;
-import java.net.*;
-import java.util.*;
-
 import FMG.Conductor.util.*;
-import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.messages.*;
-import FMG.Conductor.planning.messages.PlanDistro;
+import FMG.Conductor.comm.*;
+
+import java.net.*;
+import java.io.*;
 
 public class ConductorIO extends IO {
 
-   protected Socket s;
-
-   protected DataFlowInputStream is;
-   protected DataFlowOutputStream os;
-
-   protected boolean activeStartup;
-   SwitchPlan activeStartupMessage;
-
-   NodeID nextNode;
-
-   // Called when a SwitchPlan message requires a new ConductorIO be created
-   public ConductorIO(SwitchPlan m) {
-      activeStartupMessage = m;
-      activeStartup = true;
-      startOutputThread();
+   public ConductorIO(Endpoint outputEndpoint, Lock outputLock, Direction dir, 
+                      IOManager manager) {
+      super(outputEndpoint, outputLock, dir, manager);
+      startThreads();
    }
 
-   // Called by the ConductorServer when a new connection is received
-   public ConductorIO(Socket s) {
-      activeStartup = false;
-      this.s = s;
-      nextNode = new NodeID(s.getInetAddress());
-      startInputThread();
-   }
-
-   public boolean verifyNextInPlan(SwitchPlan m) {
-      return m.getPlan().getNextNode(m.direction()).equals(nextNode);
-   }
-
-   // Called in the input thread only in the case of a passive startup
-   private void doPassiveStartup() {
-
+   protected void createStreams() {
       try {
          is = new DataFlowInputStream(s.getInputStream());
          os = new DataFlowOutputStream(s.getOutputStream());
-
       } catch (IOException e) {
-         throw new RuntimeException("TODO: case not handled");
-      }
-
-      doPassiveHandshake();
-
-      startOutputThread();
-   }
-
-   void doPassiveHandshake() {
-      DataFlowMessage m;
-
-      try {
-         m = (DataFlowMessage) is.readMessage();
-      } catch (IOException e) {
-         throw new RuntimeException("TODO: case not handled");
-      }
-
-      /*
-       * The first message is expected to be sent from the active startup
-       * process.
-       */
-      if (! (m instanceof SwitchPlan)) {
-         throw new RuntimeException("ConductorIO: got unexpected message: " 
-                                                                       + m);
-      }
-
-      // hook up to the appropriate flow
-      Flow.createIfNeeded(((SwitchPlan)m).connID);
-      Direction direction = (((SwitchPlan)m).secondLeg ? Direction.up : 
-                                                         Direction.down);
-      hookToFlow(direction, ((SwitchPlan)m).connID);
-
-      try {
-         nextGap.handleMessage(m);
-      } catch (MessageFlowClosed e) {
-         throw new RuntimeException("TODO: case not handled");
+         throw new RuntimeException(e.toString());
       }
    }
-
-   // This is the procedure run in the input thread
-   public void handleInputStream() {
-      DataFlowMessage m;
-
-      // passive startup is done prior to input handling on both sides
-      if (! activeStartup) {
-         doPassiveStartup();
-      } else {
-         doPassiveHandshake();
-      }
-
-      try {
-         while (true) {
-            m = (DataFlowMessage) is.readMessage();
-
-            if (m.reverse) {
-               prevGap.handleReverseMessage(m);
-            } else {
-               nextGap.handleMessage(m);
-            }
-         }
-      } catch (IOException e) {
-         Debug.println(1,"ConductorIO: closed (input)");
-      } catch (MessageFlowClosed e) {
-         throw new RuntimeException("TODO: case not handled");
-      }
-
-   }
-
-   // Called in the output thread only in the case of an active startup
-   private void doActiveStartup() {
-      try {
-         nextNode = activeStartupMessage.getPlan().getNextNode(
-                                             activeStartupMessage.direction());
-         s = new Socket(nextNode.getAddress(), ConductorServer.CONDUCTOR_PORT);
-
-         is = new DataFlowInputStream(s.getInputStream());
-         os = new DataFlowOutputStream(s.getOutputStream());
-
-         os.writeMessage(activeStartupMessage);
-         activeStartupMessage.recycle();
-
-         startInputThread();
-      } catch (IOException e) {
-         throw new RuntimeException("TODO: case not handled");
-      }
-   }
-
-   // This is the procedure run in the output thread
+   
    public void handleOutputStream() {
-
-      DataFlowMessage m;
-
-      if (activeStartup) {
-         doActiveStartup();
+      if (outputEndpoint == null) {
+         return;
       }
+System.out.println("** Conductor output starting up");
 
       try {
-         while (true) {
-            m = getNextMessage();
+         while ((inputEndpoint != null) || (outputEndpoint != null)) {
+            try {
+               Message m = getAMessage();
+System.out.println("ConductorIO: sending " + m);
+               if (m instanceof SwitchPlan) {
+                  if (s == null) {
+                     SwitchPlan sp = (SwitchPlan) m;
+                     NodeID nextNode = sp.getNextNode();
 
-            // on close, unhook from sending gap
-            if (m instanceof DataFlowClose) {
-               if (m.reverse) {
-                  setNextGap(null);
-               } else {
-                  setPrevGap(null);
+                     /* create socket and streams */
+                     setSocket(new Socket(nextNode.getAddress(), 
+                                    ConductorServer.CONDUCTOR_PORT));
+
+                     /* do active startup */
+                     os.writeMessage(ConnectionInit.getNewMessage(sp.connID, 
+                                                           sp.direction()));
+                  } else {
+/* 
+ * TODO: see if we're already connected to the right place.  
+ *       If not, create new IO 
+ */
+                  }
                }
-            }
-
-            os.writeMessage(m);
-            m.recycle();
-            m = null;
+               if (m != null) {
+                  os.writeMessage(m);
+               }
+            } catch (InterruptedException e) {}
          }
+         s.close();
       } catch (IOException e) {
-         Debug.println(1,"ConductorIO: closed (output)");
-      } catch (MessageFlowClosed e) {
-         Debug.println(1,"ConductorIO: closing (from output end)");
-         try {
-            s.close();
-         } catch (IOException ignore) {}
+         if ((inputEndpoint != null) || (outputEndpoint != null)) {
+            System.out.println("ConductorIO(output): " + e);
+         }
       }
+System.out.println("** ConductorIO: output handler ended");
    }
 
+   public void handleInputStream() {
+      waitForSocket();
+
+System.out.println("** Conductor input starting up");
+      try {
+         while ((inputEndpoint != null) || (outputEndpoint != null)) {
+            Message m = is.readMessage();
+System.out.println("ConductorIO: receiving " + m);
+            putAMessage(m);
+         }
+      } catch (IOException e) {
+         if ((inputEndpoint != null) || (outputEndpoint != null)) {
+            System.out.println("ConductorIO(input): " + e);
+         }
+      }
+System.out.println("** ConductorIO: input handler ended");
+   }
 }

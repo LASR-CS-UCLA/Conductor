@@ -9,7 +9,6 @@ import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.comm.*;
 import FMG.Conductor.planning.messages.*;
 import FMG.Conductor.dataflow.*;
-import FMG.Conductor.dataflow.comm.*;
 import FMG.Conductor.dataflow.messages.SwitchPlan;
 
 // TODO: when a path dies, cancel outstanding timer events
@@ -37,11 +36,11 @@ public class Path implements Timeable {
    boolean isRootNode = false;
    boolean isPlannerNode = false;
 
-   PlanDistro plan;          /* plan being formulated by planner */
-
-   RawIO serverIO;
+   Planner planner;
 
    PlanDistro currentPlan;
+
+   IOManager serverManager;
 
    public Path(ConnID connID, NodeID source, NodeID targetAddr, 
                                  int targetPort) {
@@ -55,9 +54,12 @@ public class Path implements Timeable {
       if (targetAddr.equals(localhost)) {
          // i'm the planner
          isPlannerNode = true;
+         planner = new Planner(connID);
 
          // connect to server
-         serverIO = new RawIO(targetAddr.getAddress(), targetPort);
+         IOManager.createRawServer(targetAddr.getAddress(), targetPort, 
+                                   this.connID);
+         serverManager = IOManager.findIOManager(this.connID, Direction.up);
       } else {
          commMgr.seekPath(connID, source, targetAddr, targetPort);
          timer.signalAfter(UDP_TIMEOUT, this);
@@ -113,7 +115,7 @@ public class Path implements Timeable {
        timer.signalAfter(UDP_TIMEOUT, this);
    }
 
-   public synchronized void handleMessage(Message m) {
+   public synchronized void handleMessage(PlanningMessage m) {
 /*
  * TODO: should we instead just send a messag to the message object which
  * tells it to call the appropriate method call on this path?
@@ -147,7 +149,7 @@ public class Path implements Timeable {
 
             // handle pending messages
             while (!pendingFromS.isEmpty()) {
-               handleMessage(pendingFromS.dequeue());
+               handleMessage((PlanningMessage) pendingFromS.dequeue());
             }
          } catch (MessageFlowClosed e) {}
 
@@ -162,32 +164,17 @@ public class Path implements Timeable {
 
          // handle pending messages
          while (!pendingFromC.isEmpty()) {
-            handleMessage(pendingFromC.dequeue());
+            handleMessage((PlanningMessage) pendingFromC.dequeue());
          }
       } else if (m instanceof PlanningInfo) {
          if (isPlannerNode) {
 
-            if (plan == null) {         // if there is no plan, create one
-               int nextVersion = 0;
-               if (currentPlan!=null) { 
-                  nextVersion = currentPlan.version+1;
-               }
-               plan = PlanDistro.getNewMessage(connID,nextVersion);
-            }
-
-//            String[] dummyAdaptors = { "NullAdaptor" };
-            String[] dummyAdaptors = { };
-
-            // add info toward plan
-            plan.addNode(((PlanningInfo) m).node, dummyAdaptors, Direction.up);
-            plan.insertNode(((PlanningInfo) m).node, dummyAdaptors, 
-                                                     Direction.down);
+            // TODO: expand planning info beyond node id
+            planner.addInfo(((PlanningInfo) m).node);
             m.recycle();
          } else {
             // forward info to planner
             try {
-// TODO: this is a bug, right?
-//               handleMessage(plan);
                sendS(m);
             } catch (MessageFlowClosed e) {
                Debug.println(1, "Plan path to server is closed!!!");
@@ -197,11 +184,10 @@ public class Path implements Timeable {
       } else if (m instanceof PlanningDone) {
          if (isPlannerNode) {
             m.recycle();
+
             // complete and distribute plan
-            plan.addNode(localhost, null, Direction.up);
-            plan.insertNode(localhost, null, Direction.down);
-            handleMessage(plan);
-            plan = null;
+            planner.addInfo(localhost);
+            handleMessage(planner.formulatePlan());
          } else {
             try {
                // send local info and forward done message
@@ -223,7 +209,8 @@ public class Path implements Timeable {
 
             if (isPlannerNode) {
                // tell data path to switch plans
-               serverIO.handlePlan(SwitchPlan.getNewMessage(connID, 
+               serverManager.forwardSwitchPlan(
+                       SwitchPlan.getNewMessage(connID, 
                                                 ((PlanDistro) m).version));
             }
          }

@@ -3,12 +3,13 @@ package FMG.Conductor.dataflow.messages;
 import java.io.*;
 import java.util.*;
 
+import FMG.Conductor.dataflow.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
 import FMG.Conductor.planning.messages.PlanDistro;
 import FMG.Conductor.planning.Path;
 
-public class SwitchPlan extends DataFlowMessage {
+public class SwitchPlan extends StreamElem implements Message {
 
    private static Recycler recycler = new Recycler(SwitchPlan.class);
 
@@ -17,6 +18,8 @@ public class SwitchPlan extends DataFlowMessage {
    public boolean secondLeg;
 
    protected PlanDistro plan;
+   protected String[] adaptors;
+   protected int installed;
 
    public static SwitchPlan getNewMessage(ConnID connID, int version) {  
       SwitchPlan m = (SwitchPlan) recycler.getOne();
@@ -49,11 +52,25 @@ public class SwitchPlan extends DataFlowMessage {
       os.writeBoolean(secondLeg);
    }
 
-   public PlanDistro getPlan() {
+   private PlanDistro getPlan() {
       if (plan == null) {
          plan = Path.findPath(connID).getPlan(version);
       }
       return plan;
+   }
+
+   // temporary solution to adaptor instantiation
+   private String getNextAdaptor() {
+      if (adaptors == null) {
+         adaptors = getPlan().getLocalAdaptors(direction());
+         installed = 0;
+      }
+
+      /*
+       * HACK: currently this works because the array is guaranteed to be big
+       * enough and has a null element at the end
+       */
+      return adaptors[installed];
    }
 
    public Direction direction() {
@@ -61,15 +78,8 @@ public class SwitchPlan extends DataFlowMessage {
    }
 
    // temporary solution to adaptor instantiation
-   public Enumeration getAdaptors() {
-      String[] adaptors = getPlan().getLocalAdaptors(direction());
-      Vector v = new Vector();
-
-      for (int i=0; adaptors[i]!=null; i++) {
-         v.addElement(adaptors[i]);
-      }
-
-      return v.elements();
+   private void checkOffNextAdaptor() {
+      installed++;
    }
 
    // called on last call to recycle()
@@ -80,4 +90,39 @@ public class SwitchPlan extends DataFlowMessage {
       }
    }
 
+   public void installAdaptors(Lock origLock) {
+      String adaptor = getNextAdaptor();
+
+      if (adaptor != null) {
+         Lock l1 = new Lock(origLock);
+         Lock l2;
+
+         checkOffNextAdaptor();
+
+         while (getNextAdaptor() != null) {
+            l2 = new Lock();
+            new AdaptorWindow(adaptor, l1, l2, this);
+
+            l1 = new Lock(l2);
+            adaptor = getNextAdaptor();
+            checkOffNextAdaptor();
+         }
+
+         origLock.split();
+         l2 = new Lock(origLock);
+         new AdaptorWindow(adaptor, l1, l2, this);
+      }
+   }
+
+   public NodeID getNextNode() {
+      return getPlan().getNextNode(direction());
+   }
+
+   public Direction flowDir() {
+      return Direction.neutral;
+   }
+
+   public boolean isBoundary() {
+      return false;
+   }
 }

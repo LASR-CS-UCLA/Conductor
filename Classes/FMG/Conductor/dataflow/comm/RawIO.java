@@ -1,163 +1,90 @@
 package FMG.Conductor.dataflow.comm;
 
-import java.net.*;
-import java.io.*;
-
+import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.messages.*;
-import FMG.Conductor.planning.messages.PlanDistro;
-import FMG.Conductor.util.*;
+
+import java.net.*;
+import java.io.*;
 
 public class RawIO extends IO {
 
-   protected Socket s;
-   protected InetAddress addr;
-   protected int port;
+   private InetAddress addr;
+   private int port;
 
-   protected RawDataInputStream is;
-   protected RawDataOutputStream os;
+   /* create RawIO for client end */
+   public RawIO(Socket s, ConnID id, 
+                Endpoint outputEndpoint, Lock outputLock, IOManager manager) {
+      super(outputEndpoint, outputLock, Direction.down, manager);
+      setSocket(s);
+      startThreads();
+   }
 
-   public RawIO(Socket s, ConnID connID) {
-      this.s = s;
+   /* create RawIO for server end */
+   public RawIO(InetAddress addr, int port, ConnID id,
+                Endpoint outputEndpoint, Lock outputLock, IOManager manager) {
+      super(outputEndpoint, outputLock, Direction.up, manager);
+      this.addr = addr;
+      this.port = port;
+      startThreads();
+   }
 
+   protected void createStreams() {
       try {
          os = new RawDataOutputStream(s.getOutputStream());
+         is = new RawDataInputStream(s.getInputStream());
       } catch (IOException e) {
-         throw new RuntimeException("TODO: Case not handled");
-      }
-
-      // hook up to input end of flow
-      Flow.createIfNeeded(connID);
-      hookToFlow(Direction.up, connID);
-
-      // wait for SwitchPlan
-      startOutputThread();
-   }
-
-   public RawIO(InetAddress addr, int port) {
-      this.port = port;
-      this.addr = addr;
-
-      // wait for SwitchPlan
-      startOutputThread();
-   }
-
-   public boolean verifyNextInPlan(SwitchPlan m) {
-      return (m.getPlan().getNextNode(m.direction()) == null);
-   }
-
-   public void handlePlan(SwitchPlan m) {
-
-      if (nextGap == null) {
-         Flow.createIfNeeded(m.connID);
-         hookToFlow(Direction.down, m.connID);
-      }
-
-      try {
-         nextGap.handleMessage(m);
-      } catch (MessageFlowClosed e) {
-         throw new RuntimeException("TODO: Case not handled");
-      }
-
-      if (is == null) {
-         try {
-            is = new RawDataInputStream(s.getInputStream());
-         } catch (IOException e) {
-            throw new RuntimeException("TODO: Case not handled");
-         }
-
-         startInputThread();
+         throw new RuntimeException(e.toString());
       }
    }
 
    public void handleInputStream() {
-      DataFlowMessage m;
+      waitForSocket();
+      waitForInputEndpoint();
+System.out.println("** RawIO: input starting up");
       try {
-         while (true) {
-            m = (DataFlowMessage) is.readMessage();
-            if (m.reverse) {
-               prevGap.handleReverseMessage(m);  // TODO: can this happen?
-            } else {
-               nextGap.handleMessage(m);
-            }
-
-            if (m instanceof DataFlowClose) {
-               Debug.println(1,"RawIO: input ended");
-               return;
-            }
+         while (inputEndpoint != null) {
+            Message m = is.readMessage();
+System.out.println("RawIO: got " + m);
+            putAMessage(m);
          }
+System.out.println("** RawIO: input handler ended");
       } catch (IOException e) {
-         throw new RuntimeException("TODO: Case not handled");
-      } catch (MessageFlowClosed e) {
-         is.shutdown();
-         Debug.println(1,"RawIO: input closed (MessageFlowClosed)");
+         throw new RuntimeException("Case not handled");
       }
-
    }
 
    public void handleOutputStream() {
-      if (s == null) {
-         try {
-            s = new Socket(addr, port);
-            os = new RawDataOutputStream(s.getOutputStream());
-         } catch (IOException e) {
-            throw new RuntimeException("TODO: Case not handled");
-         }
-      }
-
-      Message m = null;
-
       try {
-         while (true) {
-            m = getNextMessage();
+         if (s == null) {   /* am I the server end? */
+            setSocket(new Socket(addr, port));
+         }
+
+System.out.println("** RawIO: output starting up");
+         while (outputEndpoint != null) {
             try {
+               Message m = getAMessage();
                if (m instanceof SwitchPlan) {
-                  if ( ! ( ((SwitchPlan) m).secondLeg)) {
-                     // If this is the first leg, turn it around
-                     ((SwitchPlan) m).secondLeg=true;
-                     try {
-                        m.retain();  // keep message from being recycled
-                        nextGap.handleMessage((SwitchPlan) m);
-                     } catch (MessageFlowClosed e) {
-                        is.shutdown();
-                     }
-
-                     // now start up input
-                     if (is == null) {
-                        try {
-                           is = new RawDataInputStream(s.getInputStream());
-                        } catch (IOException e) {
-                           throw new RuntimeException("TODO: Case not handled");
-                        }
-
-                        startInputThread();
-                     }
+System.out.println("RawIO: got SwitchPlan");
+                  SwitchPlan sp = (SwitchPlan) m;
+                  if (! sp.secondLeg) {
+System.out.println("RawIO: turning around SwitchPlan");
+                     sp.secondLeg = true;
+                     manager.forwardSwitchPlan(sp);
                   }
-                  // otherwise, just drop the message
-               } else if (((DataFlowMessage) m).reverse) {
-                  if (m instanceof DataFlowClose) {
-                     is.shutdown();
-                     Debug.println(1,"RawIO: input closed (reverse)");
-                  }
-               } else {
+               } else if ((m instanceof EOF) && ((EOF) m).flowDir().isUp()) {
+                  is.shutdown();
+               } else if (m != null) {
+System.out.println("RawIO: delivering " + m);
                   os.writeMessage(m);
-
-                  if (m instanceof DataFlowClose) {
-                     Debug.println(1,"RawIO: output closed");
-                     return;
-                  }
                }
-            } finally {
-               m.recycle();  // recycle any message we were handling
-            }
-         } // end of while loop
+            } catch (InterruptedException e) {}
+System.out.println("** RawIO: output handler ended");
+         }
       } catch (IOException e) {
-         prevGap.handleReverseMessage(DataFlowClose.getNewMessage(true));
-         Debug.println(1,"RawIO: IOException in output: " + e);
-      } catch (MessageFlowClosed e) {
-         throw new RuntimeException("TODO: case not handled");
+// TODO: need to generate an EOF here
+         throw new RuntimeException("Case not handled");
       }
    }
-
 }

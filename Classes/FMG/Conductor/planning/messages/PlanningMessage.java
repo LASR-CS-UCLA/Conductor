@@ -3,8 +3,9 @@ package FMG.Conductor.planning.messages;
 import java.io.*;
 
 import FMG.Conductor.comm.*;
+import FMG.Conductor.util.Recyclable;
 
-public abstract class PlanningMessage extends Message {
+public abstract class PlanningMessage extends Recyclable implements Message {
 
    public ConnID connID = new ConnID();
 

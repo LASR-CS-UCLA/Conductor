@@ -5,7 +5,7 @@ import java.io.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.messages.*;
 import FMG.Conductor.net.*;
-import FMG.Conductor.util.Debug;
+import FMG.Conductor.util.*;
 
 public class RawDataInputStream extends MessageInputStream {
 
@@ -21,14 +21,15 @@ public class RawDataInputStream extends MessageInputStream {
          throw new IOException("readMessage() called closed input stream");
       }
 
-      RawData m = RawData.getNewMessage();
+      DataSegment m = DataSegment.getNewMessage();
       try {
          m.readRawBytes(is);
          return m;
       } catch (IOException e) {
+         m.recycle();
          closed=true;
          Debug.println(3,"Raw input closing for EOF or error");
-         return DataFlowClose.getNewMessage(false);
+         return EOF.getNewMessage(Direction.neutral);
       }
    }
 

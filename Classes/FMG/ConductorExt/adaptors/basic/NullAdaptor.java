@@ -1,36 +1,38 @@
 package FMG.Conductor.dataflow.adaptors;
 
-import java.io.*;
-
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
-import FMG.Conductor.dataflow.messages.*;
 import FMG.Conductor.dataflow.*;
 
 public class NullAdaptor extends Adaptor {
 
-   public NullAdaptor(Flow flow) {
-      super(flow);
+   static int instances = 0;
+   static byte echochars[] = { '.', ',', ';', ':', '|'};
+
+   byte e;
+
+   public NullAdaptor(AdaptorWindow window) {
+      super(window);
+      e = echochars[(instances++) % echochars.length];
    }
 
    public void handleFlow() {
-      Conductor.debug(1, "(", false);
+      Debug.print(1, "(");
       try {
          while (true) {
-            DataFlowMessage m = flow.receiveMessage();
-            Debug.println(5, "Got message " + m);
-            flow.sendMessage(m);
-
-            if (m instanceof DataFlowClose) {
-               Debug.println(3, "Got close message on read");
-               Debug.println(1, ")", false);
-               return;
-            }
+            try {
+               int len = window.expand();
+System.out.println("NullAdaptor: moving " + len + " bytes");
+//System.out.write(e);
+//System.out.flush();
+               window.contract(len);
+            } catch (InterruptedException e) { }
          }
-// TODO: this is the wrong action when flow.sendMessage causes the exception
-      } catch (EOFException e) {
-         Debug.println(1, "}", false);
-         flow.closeInput();
+      } catch (AsyncEventException e) {
+         Debug.print(1, ")");
+//         try {
+//            window.closeOutput();
+//         } catch (AsyncEventException ignore) {}
       }
    }
 }

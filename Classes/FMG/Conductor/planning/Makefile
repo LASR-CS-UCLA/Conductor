@@ -1,6 +1,7 @@
 SUBDIRS = comm messages
 
-TARGETS = PlanCommMgr.class \
+TARGETS = Planner.class \
+          PlanCommMgr.class \
           Path.class \
 
 .SUFFIXES: .java .class
