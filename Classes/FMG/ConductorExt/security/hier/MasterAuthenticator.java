@@ -21,29 +21,55 @@ import FMG.Conductor.extensions.security.hier.messages.HierAuthenticator;
  * of other conductors; the other is for a conductor to verify the public
  * key of the planner in the reverse direction.
  * <p> 
- * Each node whose public key needs verification has its own authenticator
- * collected within the MasterAuthenticator object. 
+ * Each node whose public key needs verification passes its own authenticator
+ * to the MasterAuthenticator object. If there is already an authentic
+ * certificate cached verifying the public key of this certificate, then we
+ * simply maintain the public key of this node and other information;
+ * otherwise, certificate obtainment and verification has to be done.
  * <p>
  * When a "hier" strategy is to be enforced, certificate servers are
  * arranged hierarchically. A node verifies a certificate as following:
  * <ul>
  *    <li> check whether the node knows the public key of the signing
- *         certificate server. Every node knows the public key of the
- *         certificate hierarchy root.
+ *         certificate server. The public key certificate of the signing
+ *         certificate server may already be cached. In particular, every
+ *         node knows the public key of the certificate hierarchy root.
  *    <li> if yes, run verification algorithm;
- *    <li> otherwise, asking for a certificate for the signing certificate
- *         server, and repeat the above procedure
- * </ul>
+ *    <li> otherwise, try to get the verified public key of the
+ *         certificate server, which is done by recursively verifying the
+ *         certificate for the certificate server public key. THIS
+ *         CERTIFICATE NEEDS TO BE RETURNED BY CONSULTING THE NEXT LEVEL
+ *         CERTIFICATE SERVER, OR AN AUTHENTIC CERTIFICATE MIGHT CACHED
+ *         ALREADY. 
+* </ul>
  * <p>
- * After a MasterAuthenticator collects all the necessary authenticators,
- * the public keys will be verified. The verified public keys will be
- * maintained for later usage.
+ * The verified public keys for each conductor node is maintained for later usage.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class MasterAuthenticator {
-    
+    /** The maximum number of certificates that can be cached */
+    private static final int CACHE_MAX_SIZE = 20;
+
+    /** Boolean indicating whether to cache certificates or not */
+    private static boolean   certCacheEnabled = HierSecurityBox.certificateCacheEnabled();
+
+    /**
+     * The cache where the certificates are kept. It is a Hashtable with
+     * each element a CertificateList
+     */
+    private static Hashtable cachedCerts = new Hashtable(CACHE_MAX_SIZE);
+
+    /** The size of the certificate cache */
+    private static int       cacheSize = 0;
+
+    /** The HierSecurityBox object with which this MasterAuthenticator is associated */
+    private HierSecurityBox  sbox;
+
+    /** Those public keys that are verified, and corresponding random number */
+    private Hashtable        verifiedPubkeyPool = new Hashtable();
+
     public class VerifiedUnit {
         PublicKey pkey;
         int random;
@@ -53,34 +79,41 @@ public class MasterAuthenticator {
         }
     }
 
-    /** The HierSecurityBox object with which this MasterAuthenticator is associated */
-    private HierSecurityBox sbox;
-
-    /** Collected authenticators */
-    private Vector          authList           = new Vector();          
-
-    /** Gathered certs from all authenticators */
-    private CertificateList cachedCSCerts      = new CertificateList();
-
-    /** Those public keys that are verified, and corresponding random number */
-    private Hashtable       verifiedPubkeyPool = new Hashtable();
-
-    /** Indicateing whether the public key verification has been done */
-    private boolean         doneVerification   = false;
-    
     /** Create a new MasterAuthenticator associated with a HierSecurityBox */
     public MasterAuthenticator(HierSecurityBox sbox) {
         this.sbox = sbox;
     }
 
     /**
-     * Update this MasterAuthenticator by adding a new authenticator.
+     * Update this MasterAuthenticator based on the given authenticator.
+     * <p>
+     * The authenticator contains certificates used for verifying the
+     * public key of the node in question. If the public key is verified,
+     * the public key will be added.
      * 
      * @param auth A received HierAuthenticator of other conductor
      * @return No return value
      */
     public void update(HierAuthenticator auth) {
-        addAuthenticator(auth);
+
+        if ( Debug.level > Debug.SECURITY) 
+            Debug.println("[secbox] "+auth + " is being processed");            
+        
+        Certificate cert = getAuthenticCertificate(auth);
+        
+        if (cert != null) {
+            NodeID    node = cert.getNode();
+            PublicKey pk   = KeySerializer.toPubKey(cert.getPubKey(), 
+                                                    sbox.getPubKeyAlgo());
+            int       rand = auth.getRandom();
+            
+            addVerifiedPubkey(node, pk, rand);
+            if ( Debug.level > Debug.SECURITY) 
+                Debug.println("[secbox] pub key for "+node+" is authenticated and added");
+        } else {
+            if ( Debug.level > Debug.SECURITY )
+                Debug.println("Authentication not passed: "+auth);
+        }
     }
 
     /**
@@ -93,9 +126,6 @@ public class MasterAuthenticator {
      * @return the public key of the conductor node
      */
     public PublicKey getVerifiedPublicKey(NodeID node) {
-        if ( ! doneVerification ) 
-            generateVerifiedPubkeys();
-
         VerifiedUnit vu = (VerifiedUnit) verifiedPubkeyPool.get(node);
         if ( vu==null)
             return null;      // No verified public key is found
@@ -155,97 +185,6 @@ public class MasterAuthenticator {
      * private functions
      */
 
-
-    /**
-     * Add an authenticator into this MasterAuthenticator.
-     *
-     * @param auth the HierAuthenticator to be added
-     * @return no return value
-     */
-    private void addAuthenticator(HierAuthenticator auth) {
-        if ( auth != null )
-            authList.addElement(auth);
-        // TODO : duplicate checking
-    }
-    
-    /*
-     *  Methods of adding more certificate to repository
-     */
-    
-    /**
-     * Add a certificate into the repository of gathered certificates
-     *
-     * @param cert the certificate to be added
-     * @return no return value
-     */
-    private void addCertificate(Certificate cert) {
-        cachedCSCerts.addCertificate(cert);
-    }
-
-    /**
-     * Add multiple certificates into the repository of gathered certificates
-     *
-     * @param certs the certificates to be added
-     * @return no return value
-     */
-    private void addCertificates(Enumeration certs) {
-        while (certs.hasMoreElements()) {
-            cachedCSCerts.addCertificate((Certificate) certs.nextElement());
-        }
-    }
-
-    /**
-     * Add a list of certificates into the repository of gathered certificates
-     *
-     * @param certs the list of certificates to be added
-     * @return no return value
-     */
-    private void addCertificates(CertificateList certs) {
-        addCertificates(certs.getAll());
-    }
-
-
-    /**
-     * Generates and store those verified public keys (and corresponding
-     * random numbers.
-     * <p>
-     * Looping through each authenticator received so far, if a hier of
-     * certificates can be formed, the first certificate in the hier is
-     * authentic. Then the public key and random number of the node in
-     * question is stored based on this certificate.
-     * <p>
-     * At a planner node, this function generates a pool of verified public
-     * keys; and at a non-planner node, it generates the verified public
-     * key of the planner which does the key distribution.
-     *
-     * @return no return value.
-     */
-    private  void generateVerifiedPubkeys() {
-        for (int i=0; i<authList.size(); i++) {
-            HierAuthenticator auth = (HierAuthenticator)authList.elementAt(i);
-
-            if ( Debug.level > Debug.SECURITY) 
-                Debug.println("[secbox] "+auth + " is being processed");            
-
-            Certificate cert = getAuthenticCertificate(auth);
-
-            if (cert != null) {
-                NodeID    node = cert.getNode();
-                PublicKey pk   = KeySerializer.toPubKey(cert.getPubKey(), 
-                                                      sbox.getPubKeyAlgo());
-                int       rand = auth.getRandom();
-
-                addVerifiedPubkey(node, pk, rand);
-                if ( Debug.level > Debug.SECURITY) 
-                    Debug.println("[secbox] pub key for "+node+" is authenticated and added");
-            }
-            auth.recycle();
-        }
-
-        /* Now the whole verification procedure is finished */
-        doneVerification = true;
-    }
-
     /**
      * Gets the authentic certificate with respect to a HierAuthenticator.
      * <p>
@@ -258,6 +197,12 @@ public class MasterAuthenticator {
      * @return the authentic certificate if it exists; null otherwise
      */
     private Certificate getAuthenticCertificate(HierAuthenticator auth) {
+        Certificate cert = getCachedCertificate(auth.getNode(), 
+                                                sbox.getPubKeyAlgo(),
+                                                sbox.getSignAlgo());
+        if ( cert != null )
+            return cert;
+
         /* don't bother if we don't trust this host */
         if (!HierSecurityBox.trusted(auth.getNode())) {
             if ( Debug.level > Debug.SECURITY) 
@@ -265,13 +210,16 @@ public class MasterAuthenticator {
             return null;
         }
         
-        Certificate cert = auth.getNodeCert();
+        cert = auth.getNodeCert();
+
         if (verifyCertificate(cert)) {
+            //      addCachedCert(cert, sbox.getPubKeyAlgo(), sbox.getSignAlgo());
             return cert;
         } else {
             return null;
         }
     }
+
     
     /** 
      * Verifies a certificate.
@@ -280,7 +228,7 @@ public class MasterAuthenticator {
      * server. A certificate server is "known" if it is the "root" of the
      * certificate hierarchy, or its own certificate is cached
      * locally. Otherwise, we have to ask the parent of this certificate
-     * server to get a certificate for this certificate server. And of
+     * server for a certificate certifying this certificate server. And of
      * course the public key of the parent has to be verified in the same
      * way recursively, unless the parent is the "root".
      *
@@ -292,27 +240,20 @@ public class MasterAuthenticator {
      */
     private boolean verifyCertificate(Certificate cert) {
 
+        boolean   verified;
         PublicKey csPubKey;
 
         if ( Debug.level > Debug.SECURITY) 
             Debug.println("[secbox] Verifying "+cert);
 
-        if (! HierSecurityBox.trusted(cert.getNode())) {
-            if ( Debug.level > Debug.SECURITY) 
-                Debug.println("[secbox] "+cert.getNode()+" not trusted");
-            return false;
-        }
-
         csPubKey = getCSPublicKey(cert.getAuthority());
 
         try {
             if ( csPubKey != null ) {
-                boolean res = cert.verify(sbox.getSignAlgo(), csPubKey);
+                verified = cert.verify(sbox.getSignAlgo(), csPubKey);
                 
                 if ( Debug.level > Debug.SECURITY )
-                    Debug.println("[secbox] Verification: " + res);
-                
-                return res;
+                    Debug.println("[secbox] Verification: " + verified);
             } else {
                 CertClient   cc =  new CertClient(cert.getAuthorityForAuthority());
                 CertRequest req =  CertRequest.make(cert.getAuthority(),
@@ -323,11 +264,9 @@ public class MasterAuthenticator {
                     // Get the public key contained in var[authCert]
                     PublicKey pk = KeySerializer.toPubKey(newCert.getPubKey(), 
                                                           sbox.getPubKeyAlgo());
-                    addCertificate(newCert);
-
-                    return cert.verify(sbox.getSignAlgo(), pk);
+                    verified = cert.verify(sbox.getSignAlgo(), pk);
                 } else {
-                    return false;
+                    verified = false;
                 }
             }
         } catch ( Exception e ) {
@@ -336,6 +275,11 @@ public class MasterAuthenticator {
             System.exit(1);
             return false;
         }
+
+        if ( verified )
+            addCachedCert(cert, sbox.getPubKeyAlgo(), sbox.getSignAlgo());
+
+        return verified;
     }
 
     /**
@@ -350,12 +294,13 @@ public class MasterAuthenticator {
      */
 
     PublicKey getCSPublicKey(NodeID cs) {
-        NodeID rootCS = sbox.getRootCertServer();
+        NodeID rootCS = HierSecurityBox.getRootCertServer();
         if ( cs.equals(rootCS) )
             return sbox.getRootCertServerPublicKey();
 
-        Certificate csCert = cachedCSCerts.findCertForNode(cs);
-
+        Certificate csCert = getCachedCertificate(cs,
+                                                  sbox.getPubKeyAlgo(),
+                                                  sbox.getSignAlgo());
         if ( csCert == null )
             return null;
         else
@@ -389,9 +334,73 @@ public class MasterAuthenticator {
             return -1;  // A random number is >=0. -1 means non-existence.
         return vu.random;
     }
-    
-    
+
+    synchronized private static Certificate getCachedCertificate(NodeID principal,
+                                                                 String pkeyAlgo,
+                                                                 String signAlgo) {
+        
+        String          format = new String(pkeyAlgo+signAlgo);
+        CertificateList list   = (CertificateList)cachedCerts.get(format);
+        Certificate     cert   = null;
+
+        if ( list != null )
+            cert = list.findCertForNode(principal);
+
+        return cert;
+    }
+
+  
+    synchronized private static void addCachedCert(Certificate cert,
+                                                   String pkeyAlgo,
+                                                   String signAlgo) {
+        String          format;
+        CertificateList list;
+        
+	/*
+	 * By not adding any certificates at all, cache is useless. This
+	 * way the cache is diabled. All other code unchanged.
+	 */
+	if ( !certCacheEnabled )
+	    return;  
+
+ 	/*
+ 	 *  Assuming a conductor node can not be its own certificate server;
+ 	 *  Otherwise, the cache may contain two certificates with same principal,
+ 	 *  A(conductor) by A(CS), and A(CS) by B(next level CS).
+ 	 */
+        if (getCachedCertificate(cert.getNode(), pkeyAlgo, signAlgo) != null)
+	    throw new RuntimeException("Warning: certificate cache already contains the certificate to add");
+
+        if ( cacheSize == CACHE_MAX_SIZE )
+            shrinkCache();
+
+        format = new String(pkeyAlgo+signAlgo);
+        list   = (CertificateList)cachedCerts.get(format);
+
+        if ( list == null ) {
+            list = CertificateList.create();
+            cachedCerts.put(format, list);
+        }
+        list.addCertificate(cert);
+        cacheSize ++;
+    }
+
+    synchronized private static void shrinkCache() {
+        Enumeration formats   = cachedCerts.keys();
+        String      aFormat   = (String)formats.nextElement();
+        CertificateList aList = (CertificateList)cachedCerts.get(aFormat);
+
+        if ( aList.size() == 0 )
+            throw new RuntimeException("Cached CertificateList size is zero");
+
+        aList.removeOldestCertificate();
+
+        if ( aList.size() == 0 ) {
+            aList.recycle();
+            cachedCerts.remove(aFormat);
+        }
+
+        cacheSize --;
+    }
     
 }
-
-
