@@ -6,7 +6,7 @@ import FMG.Conductor.planning.Path;
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 
-import java.util.Hashtable;
+import java.util.*;
 import java.net.*;
 import java.io.*;
 
@@ -192,5 +192,20 @@ System.out.println("Connection failed, triggering planning");
          Debug.println("IOManager(" + dir + "): going away");
       }
       removeFromList(connID, dir);
+   }
+
+   /* for debugging use only */
+   public static void dumpAllDatapaths() {
+      Enumeration e = downList.keys();
+      while (e.hasMoreElements()) {
+         IOManager manager = (IOManager) upList.get((ConnID) e.nextElement());
+         System.out.println(">>>> " + manager.connID);
+         System.out.print("upstream:   ");
+         manager.upstreamBoundary.printList();
+         System.out.print("downstream: ");
+         manager.upstreamBoundary.printReverseList();
+         System.out.println("");
+      }
+           
    }
 }

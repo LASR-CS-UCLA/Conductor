@@ -4,6 +4,7 @@ import java.io.*;
 
 import FMG.Conductor.util.Debug;
 import FMG.Conductor.Interface;
+import FMG.Conductor.dataflow.IOManager;
 
 public class CommandLineInterface extends Interface {
    protected BufferedReader in = new BufferedReader(
@@ -46,10 +47,14 @@ public class CommandLineInterface extends Interface {
                                      (tarray[i].isAlive() ? " up" : " down"));
                }
 
+            } else if (s.equals("datapaths")) {
+               IOManager.dumpAllDatapaths();
+
             } else if (s.startsWith("?") || s.startsWith("h")) {
                System.out.println("Available commands:");
                System.out.println("   v <level>    - set verbosity to <level>");
                System.out.println("   threads      - print threads");
+               System.out.println("   datapaths    - dump datapaths");
                System.out.println("   q (or quit)  - shutdown Conductor");
                System.out.println("   ? (or h)     - print this message");
 
