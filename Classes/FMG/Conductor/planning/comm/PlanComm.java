@@ -8,6 +8,7 @@ import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.messages.*;
 import FMG.Conductor.planning.*;
 import FMG.Conductor.dataflow.SessionTable;
+import FMG.Conductor.dataflow.Session;
 
 /**
  * Each PlanComm object handles the reading and writing of messages along
@@ -29,7 +30,7 @@ import FMG.Conductor.dataflow.SessionTable;
  * node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.18 $
+ * @version $Revision: 1.19 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PlanningMessage
@@ -161,12 +162,19 @@ public class PlanComm extends Job {
                Debug.println(Debug.PLANNING, Debug.DATA, "## Got: " + m);
             }
 
-            Path path = sessionTable.getSession(m.connID).getPath();
+            Session session = sessionTable.getSession(m.connID);
+            Path path = null;
+            if (session != null) {
+               path = session.getPath();
+            }
 
             if (path != null) {
                path.handleIncomingFromNet(m);
             } else {
-               Debug.println("ERROR: No path to handle message " + m);
+               if (Debug.on) {
+                  Debug.println(Debug.PLANNING, Debug.WARNING, 
+                                "Warning: No path to handle message " + m);
+               }
             }
          }
       } catch (IOException e) {
