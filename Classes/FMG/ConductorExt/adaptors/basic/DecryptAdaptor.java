@@ -1,0 +1,152 @@
+package FMG.Conductor.extensions.adaptors.basic;
+
+import java.security.*;
+import java.io.*;
+
+import cryptix.provider.key.RawKey;
+
+import FMG.Conductor.util.*;
+import FMG.Conductor.comm.*;
+import FMG.Conductor.dataflow.*;
+
+public class DecryptAdaptor extends Adaptor {
+
+   private static final String DEFAULT_KEYLABEL="DES";
+   private static final String DEFAULT_MODE    ="CFB";
+
+   static int instances = 0;
+   static char echochars[] = { '.', ',', ';', ':', '|'};
+
+   DataAccessPointer pointer = new DataAccessPointer();
+
+   Cipher cipher; 
+
+   Key    key;
+
+   char e;
+
+   public DecryptAdaptor(AdaptorWindow window) {
+      super(window);
+      if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
+         Debug.println("[Decryptor] New DecryptAdaptor instantiated");
+      }
+      if (Debug.level > Debug.ADAPTOR_DATA) {
+         e = echochars[(instances++) % echochars.length];
+      }
+
+      key = getKey();
+
+      try {
+	  cipher = Cipher.getInstance(getKeyLabel() + "/" + DEFAULT_MODE);
+	  cipher.initDecrypt(key);
+      } catch ( NoSuchAlgorithmException e ) {
+	  throw new RuntimeException("No such algorithm as "+
+				     getKeyLabel() + "/" + DEFAULT_MODE);
+      } catch ( KeyException e ) {
+	  throw new RuntimeException("KeyException in cipher initialization");
+      }
+
+   }
+
+   public static String getKeyLabel() {
+      return EncryptAdaptor.getKeyLabel();
+   }
+
+   public static byte[] generateKey() {
+      return EncryptAdaptor.generateKey();
+   }
+
+   public void handleFlow() {
+      if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
+         Debug.print("[Decryptor] (");
+      }
+
+      window.insertPointer(pointer);
+
+      if ( Debug.level > Debug.ADAPTOR_INFO ) {
+	 Debug.println("[Decryptor] Cipher Properties of this Decryptor:");
+	 Debug.println("[Decryptor]       Algorithm:" + cipher.getAlgorithm());
+	 Debug.println("[Decryptor]       Mode     :" + cipher.getMode());
+	 Debug.println("[Decryptor]       Padding  :" + cipher.getPadding());
+	 Debug.println("[Decryptor]       Provider :" + cipher.getProvider());
+	 Debug.println("[Decryptor]       Blocksize:" + cipher.blockSize());
+      }
+
+      while (true) {
+         try {
+            int len = window.expand();
+            if (Debug.level > Debug.ADAPTOR_DATA) {
+               Debug.println("[Decryptor] moving " + len + " bytes");
+               //System.out.write(e);
+               //System.out.flush();
+            }
+            processWindow(len);
+            window.contract(pointer);
+         } catch (AsyncEventException e) {
+            if (window.inputClosed() || window.outputClosed()) {
+               if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
+                  Debug.print(")");
+               }
+               pointer.removeSelf();
+               window.contract();
+               window.closeOutput();
+               return;
+            }
+            if (window.switchPlanInWindow()) {
+               processWindow(window.size());
+               pointer.removeSelf();
+               window.advanceSwitchPlan();
+               window.insertPointer(pointer);
+            }
+         }
+      }
+   }
+
+   private Key getKey() {
+       return getRawKey();
+   }
+
+   private Key getRawKey() {
+      byte[] keyBytes;
+
+      try {
+	  keyBytes =  (byte[])getStreamIAC().waitFor(getKeyLabel());
+      } catch ( InterruptedException e ) {
+	  throw new RuntimeException("Interrupted");
+      } 
+
+      if ( Debug.level > Debug.ADAPTOR_INFO ) {
+	  Debug.print("[Decryptor] Decryption key: ["+keyBytes.length +"|");
+	  Debug.println(Debug.printableString(keyBytes, 0, keyBytes.length-1)+"]");
+      }
+
+      return new RawKey(getKeyLabel(), keyBytes);
+   }
+
+   private void processWindow(int len) {
+      byte[] in = new byte[len];
+      byte[] out;
+
+      pointer.getBytes(in, 0, 0, len);
+      
+      if (Debug.level > Debug.ADAPTOR_DATA) {
+	  Debug.print("[Decryptor] before decryption: ["+len+"|");
+	  Debug.println(Debug.printableString(in , 0, len-1)+"]");
+      }
+
+      out = cipher.crypt(in);
+
+      if ( out.length != len )
+	  throw new RuntimeException("Length change after decryption");
+
+      if (Debug.level > Debug.ADAPTOR_DATA) {
+	  Debug.print("[Decryptor] after  decryption: ["+out.length+"|");
+	  Debug.println(Debug.printableString(out, 0, out.length-1)+"]");
+      }
+
+      pointer.replaceBytes(out, 0, out.length, 0, len);
+      
+      pointer.advance(out.length);
+   }
+
+}
