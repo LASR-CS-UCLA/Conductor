@@ -30,6 +30,11 @@ installlocal:: all $(TARGETS)
 	@echo  -n "Installing Conductor.properties.example in "
 	@echo     "$(HOME_INSTALL_DIR) ..."
 	install -m 644 Conductor.properties.example $(HOME_INSTALL_DIR)
+	if [ ! -e $(HOME_INSTALL_DIR)/Conductor.properties ]; then \
+	   install -m 644 Conductor.properties.example \
+	                  $(HOME_INSTALL_DIR)/Conductor.properties; \
+	fi
+
 
 uninstall:
 	rm -f $(BIN_INSTALL_DIR)/Conductor
