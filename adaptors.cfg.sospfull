@@ -1,0 +1,8 @@
++ FMG.Conductor.dataflow.adaptors.SOSPPower1
++ FMG.Conductor.dataflow.adaptors.SOSPPower2 FMG.Conductor.dataflow.adaptors.SOSPCompress
++ 
++ FMG.Conductor.dataflow.adaptors.SOSPDecompress
+- FMG.Conductor.dataflow.adaptors.SOSPPower4
+- FMG.Conductor.dataflow.adaptors.SOSPDecompress FMG.Conductor.dataflow.adaptors.SOSPPower3
+- 
+- FMG.Conductor.dataflow.adaptors.SOSPCompress
