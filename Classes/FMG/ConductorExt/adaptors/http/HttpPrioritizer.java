@@ -19,4 +19,9 @@ public class HttpPrioritizer extends HttpResponseAdaptor {
       priorityWriter.setPriority(-contentLength);
       priorityWriter.writeData(contentLength);
    }
+
+   public void handleFlow() {
+      window.requestDownstreamBuffering(AdaptorWindow.MIN_BUFFERING);
+      super.handleFlow();
+   }
 }
