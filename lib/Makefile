@@ -7,7 +7,8 @@ INCLUDES = -I/usr/local/java/include/ \
            -I/usr/local/java/include/genunix/
 
 UTIL_OBJS = FMG_Conductor_util_Measure.o \
-            FMG_Conductor_util_ExternalInfo.o
+            FMG_Conductor_util_ExternalInfo.o \
+            FMG_Conductor_util_StorageAccess.o \
 
 NET_OBJS = FMG_Conductor_net_SocketOps.o
 

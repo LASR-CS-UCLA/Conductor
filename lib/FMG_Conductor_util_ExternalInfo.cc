@@ -1,6 +1,8 @@
 #include <netdb.h>
 #include <netinet/in.h>
 #include <pwd.h>
+#define __USE_XOPEN
+#include <unistd.h>
 #include "FMG_Conductor_util_ExternalInfo.h"
 
 /*
@@ -50,4 +52,66 @@ JNIEXPORT jstring JNICALL Java_FMG_Conductor_util_ExternalInfo_getUserHomedir
    }
 
    return env->NewStringUTF(entry->pw_dir);
+}
+
+/*
+ * Class:     FMG_Conductor_util_ExternalInfo
+ * Method:    verifyPassword
+ * Signature: (Ljava/lang/String;Ljava/lang/String;)Z
+ */
+JNIEXPORT jboolean JNICALL Java_FMG_Conductor_util_ExternalInfo_verifyPassword
+  (JNIEnv *env, jclass thisClass, jstring username, jstring password) {
+   // convert username String to char*
+   const char *name = env->GetStringUTFChars(username, 0);
+
+   // lookup the entry
+   struct passwd * entry = getpwnam(name);
+   if (entry == NULL) {
+      return JNI_FALSE;  // no such user!!!
+   }
+
+   // get the encrypted password
+   char * encrypted_passwd = entry->pw_passwd;
+
+   // tell VM I no longer need username
+   env->ReleaseStringUTFChars(username, name);
+
+   // convert password String to char*
+   const char *candidate_passwd = env->GetStringUTFChars(password, 0);
+
+   // encrypt candidate password
+   char salt[3];
+   salt[0] = encrypted_passwd[0];
+   salt[1] = encrypted_passwd[1];
+   salt[2] = '\0';
+   char * candidate_encrypted_passwd = crypt(candidate_passwd, salt);
+
+   // tell VM I no longer need password
+   env->ReleaseStringUTFChars(password, candidate_passwd);
+
+   // do the two encrypted passowrds match?
+   if (strcmp(candidate_encrypted_passwd, encrypted_passwd)==0) {
+      return JNI_TRUE;
+   } else {
+      return JNI_FALSE;
+   }
+}
+
+/* 
+ * Class:     FMG_Conductor_util_ExternalInfo
+ * Method:    getUsersID
+ * Signature: (Ljava/lang/String;)I
+ */
+JNIEXPORT jint JNICALL Java_FMG_Conductor_util_ExternalInfo_getUsersID
+  (JNIEnv *env, jclass thisClass, jstring username) {
+   // convert username String to char*
+   const char *name = env->GetStringUTFChars(username, 0);
+
+   // lookup the entry
+   struct passwd * entry = getpwnam(name);
+
+   // tell VM I no longer need username
+   env->ReleaseStringUTFChars(username, name);
+
+   return (jint) (entry->pw_uid);
 }

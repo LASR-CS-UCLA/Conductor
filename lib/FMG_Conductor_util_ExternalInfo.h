@@ -23,6 +23,22 @@ JNIEXPORT jint JNICALL Java_FMG_Conductor_util_ExternalInfo_doServiceLookup
 JNIEXPORT jstring JNICALL Java_FMG_Conductor_util_ExternalInfo_getUserHomedir
   (JNIEnv *, jclass, jstring);
 
+/*
+ * Class:     FMG_Conductor_util_ExternalInfo
+ * Method:    verifyPassword
+ * Signature: (Ljava/lang/String;Ljava/lang/String;)Z
+ */
+JNIEXPORT jboolean JNICALL Java_FMG_Conductor_util_ExternalInfo_verifyPassword
+  (JNIEnv *, jclass, jstring, jstring);
+
+/*
+ * Class:     FMG_Conductor_util_ExternalInfo
+ * Method:    getUsersID
+ * Signature: (Ljava/lang/String;)I
+ */
+JNIEXPORT jint JNICALL Java_FMG_Conductor_util_ExternalInfo_getUsersID
+  (JNIEnv *, jclass, jstring);
+
 #ifdef __cplusplus
 }
 #endif

@@ -4,7 +4,7 @@ package FMG.Conductor.util;
  * Obtain system information or other information external to Conductor.
  *
  * @author Mark Yarvis (yarvis@fmg.c.sucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 
 public class ExternalInfo {
@@ -14,6 +14,7 @@ public class ExternalInfo {
     */
    static {
       System.loadLibrary("condutil");
+      System.loadLibrary("crypt");
    }
 
    /**
@@ -70,9 +71,27 @@ public class ExternalInfo {
    /**
     * Use the native library function getpwnam() to obtain a user's home 
     * directory
+    * <p>
+    * TODO: this should be able to be private soon.
     * @param username The name of the desired user.
     * @return The home directory of that user or NULL if the user is not known.
     */
    public static native String getUserHomedir(String username);
+
+   /**
+    * Verify that username is a valid user of the system and that his 
+    * password is the given password.
+    * @param username The name of the user to verify.
+    * @param password A guess as to the user's password.
+    * @return true iff the given user is valid and has the given password.
+    */
+   static native boolean verifyPassword(String username, String password);
+
+   /**
+    * Get the uid for the named user.
+    * @param username The name of a user of the system.
+    * @return The uid for the named user, or -1 if no such user exists.
+    */
+   static native int getUsersID(String username);
 
 }
