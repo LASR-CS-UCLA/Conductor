@@ -2,7 +2,7 @@ package FMG.Conductor.dataflow;
 
 import FMG.Conductor.dataflow.messages.DataFragment;
 import FMG.Conductor.dataflow.messages.InterfaceControl;
-import FMG.Conductor.util.Direction;
+import FMG.Conductor.util.*;
 
 public class DataAccessPointer extends Pointer {
 
@@ -57,10 +57,6 @@ public class DataAccessPointer extends Pointer {
       throw new RuntimeException("getByte(): accessed data outside of window");
    }
 
-   private int min(int i, int j) {
-      return (i<j ? i : j);
-   }
-
    public void getBytes(byte[] bytes, int targetPos, int start, int len) {
       StreamElem se = next(Direction.up);
       int bytesCopied = 0;
@@ -79,7 +75,7 @@ public class DataAccessPointer extends Pointer {
 
             if (segLen > start) {  /* found start? */
                /* get available bytes */
-               int count = min(len - bytesCopied, segLen);
+               int count = Math.min(len - bytesCopied, segLen);
                df.getBytes(bytes, targetPos, start, count);
                bytesCopied += count;
                targetPos += count;
