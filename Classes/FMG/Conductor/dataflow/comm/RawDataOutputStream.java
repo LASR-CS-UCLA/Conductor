@@ -17,10 +17,12 @@ public class RawDataOutputStream extends MessageOutputStream {
    public void writeMessage(Message m) throws IOException {
       if (m instanceof RawData) {
          ((RawData) m).writeRawBytes(os);
-         m.recycle();
       } else if (m instanceof DataFlowClose) {
-         shutdown();
-         m.recycle();
+         if (((DataFlowClose) m).reverse) {
+//            is.shutdown();
+         } else {
+            shutdown();
+         }
       } else {
          throw new RuntimeException("RawDataOutputStream cannot handle " + 
                                     "message type " + m.getClass());

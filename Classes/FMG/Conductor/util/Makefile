@@ -1,5 +1,4 @@
-TARGETS = InterruptableByteArrayOutputStream.class \
-          Timeable.class \
+TARGETS = Timeable.class \
           Timer.class \
           Recyclable.class \
           Recycler.class \

@@ -1,5 +1,5 @@
 TARGETS = DataFlowMessage.class \
-          DataFlowInit.class \
+          SwitchPlan.class \
           RawData.class \
           DataFlowClose.class \
 

@@ -1,15 +1,17 @@
 package FMG.Conductor.util;
 
 class RecyclableThread extends Thread {
-   Job job;
+   Runnable job;
 
-   synchronized void startJob(Job newJob) {
+   synchronized void startJob(Runnable newJob) {
       if (job != null) {
          throw new RuntimeException("Tried to start a new job before " + 
                                     "completion of prior job");
       }
       job = newJob;
-      job.setThread(this);
+      if (job instanceof Job) {
+         ((Job) job).setThread(this);
+      }
       notify();
    }
 
@@ -26,7 +28,9 @@ class RecyclableThread extends Thread {
          job.run();
 
          // We're done, clear job and recycle self
-         job.setThread(null);
+         if (job instanceof Job) {
+            ((Job) job).setThread(null);
+         }
          job = null;
          ThreadRecycler.recycle(this);
       }

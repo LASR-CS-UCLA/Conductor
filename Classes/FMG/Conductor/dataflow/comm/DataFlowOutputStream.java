@@ -8,7 +8,7 @@ import FMG.Conductor.dataflow.messages.*;
 
 public class DataFlowOutputStream extends BasicMessageOutputStream {
    static final Class[] recognizedMessages = {
-      DataFlowInit.class,
+      SwitchPlan.class,
       RawData.class,
       DataFlowClose.class
    };

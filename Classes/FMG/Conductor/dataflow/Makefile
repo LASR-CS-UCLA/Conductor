@@ -1,6 +1,9 @@
 SUBDIRS = comm messages
 
-TARGETS = Gap.class \
+TARGETS = AsyncEventException.class \
+          BiDirHandler.class \
+          Gap.class \
+          Window.class \
           Flow.class \
 
 .SUFFIXES: .java .class

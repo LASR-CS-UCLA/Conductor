@@ -7,6 +7,9 @@ import FMG.Conductor.dataflow.comm.*;
 public class Conductor {
    public static int debugLevel = 0;
 
+   public static final int UP = 0;
+   public static final int DOWN = 1;
+
    public static void main(String[] args) {
       (new Conductor()).go(args);
    }
@@ -38,14 +41,18 @@ public class Conductor {
       PlanCommMgr pcm = new PlanCommMgr();
       Path.setPlanCommMgr(pcm);
 
-      DataConnectionAcceptor.createAndStart();
+      ConductorServer.createAndStart();
       if (args.length > i) {
          Interceptor.createAndStart(Integer.parseInt(args[i]));
       }
    }
 
    void go(String[] args) {
-      initialize(args);
+      try {
+         initialize(args);
+      } catch (RuntimeException e) {
+         e.printStackTrace();
+      }
 
       System.out.println("Ready for incoming connections");
    }

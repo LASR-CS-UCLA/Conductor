@@ -21,13 +21,16 @@ public class Flow {
    protected boolean inputClosed = false;
    protected boolean outputClosed = false;
 
-   Gap gap = new Gap();
+   Gap gap = new Gap(this);
 
-   protected Flow(ConnID connID, String name) {
+   IO input;
+   IO output;
+
+   protected int direction;
+
+   protected Flow(ConnID connID, int direction) {
       this.connID.copy(connID);
-      this.name = name;
-
-//      ThreadRecycler.startNewJob(adaptor);
+      this.direction = direction;
    }
 
    public static synchronized void createIfNeeded(ConnID connID) {
@@ -39,10 +42,10 @@ public class Flow {
       }
 
       if (!upExists) {
-         Flow up = new Flow(connID, "up");
+         Flow up = new Flow(connID, Conductor.UP);
          upFlowList.put(connID, up);
 
-         Flow down = new Flow(connID, "down");
+         Flow down = new Flow(connID, Conductor.DOWN);
          downFlowList.put(connID, down);
 
          up.opposite = down;
@@ -58,39 +61,25 @@ public class Flow {
       return (Flow) downFlowList.get(connID);
    }
 
-   public void setInput(MessageInputStream is) {
-      Conductor.debug(2, "Starting input for flow: " + name);
-      DataFlowReader.createAndStart(is, this);
+   public void setInput(IO input) {
+      Conductor.debug(2, "Setting input for " + 
+                      (direction == Conductor.UP ? "UP" : "DOWN") +
+                      " flow to " + input );
+      this.input = input;
+      gap.setPrevHandler(input);
+      input.setNextGap(gap);
    }
 
-   public void setOutput(MessageOutputStream os) {
-      Conductor.debug(2, "Starting output for flow: " + name);
-      DataFlowWriter.createAndStart(os, this);
+   public void setOutput(IO output) {
+      Conductor.debug(2, "Setting output for " + 
+                      (direction == Conductor.UP ? "UP" : "DOWN") +
+                      " flow to " + output );
+      this.output = output;
+      gap.setNextHandler(output);
+      output.setPrevGap(gap);
    }
 
-   public DataFlowMessage getMessage() throws MessageFlowClosed, 
-                                              InterruptedException {
-      return (DataFlowMessage) gap.getMessage();
-   }
-
-   public void handleReverseMessage(DataFlowMessage m) {
-      if (m instanceof DataFlowClose) {
-         outputClosed = true;
-      }
-
-// TODO: finish this code!
-
-   }
-
-   public void handleMessage(DataFlowMessage m) throws MessageFlowClosed {
-//Conductor.debug(4, "Handling message: " + m);
-      if (m.reverse) {
-         opposite.handleReverseMessage(m);
-      } else {
-         if (m instanceof DataFlowClose) {
-            inputClosed = true;
-         }
-         gap.putMessage(m);
-      }
+   public IO getOppositeInput() {
+      return opposite.input;
    }
 }

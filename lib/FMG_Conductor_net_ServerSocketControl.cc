@@ -12,10 +12,12 @@ JNIEXPORT void JNICALL Java_FMG_Conductor_net_ServerSocketControl_addProxyPort
    jobject impl = env->GetObjectField(serverSock, implID);
 
    int fd = getFDfromSocketImpl(env,impl);
+//printf("File descriptor is %d\n", fd);
 
    /* set proxy option */
    int port = ntohs(proxyPort);
    if (setsockopt(fd, SOL_IPCEPT, IPCEPT_INTERCEPT, &port, sizeof(int) ) <0) {
+//perror("setsockopt()");
       jclass excl = env->FindClass("java/io/IOException");
       env->ThrowNew(excl, "setsockopt() failed");
       return;

@@ -44,10 +44,9 @@ public class Interceptor extends Thread {
 
             /* setup flow and attach */
             Flow.createIfNeeded(id);
-            Flow.findUpFlow(id).setInput(new RawDataInputStream(
-                                                      s.getInputStream()));
-            Flow.findDownFlow(id).setOutput(new RawDataOutputStream(
-                                                      s.getOutputStream()));
+            RawIO rawIO = new RawIO(s);
+            Flow.findUpFlow(id).setInput(rawIO);
+            Flow.findDownFlow(id).setOutput(rawIO);
 
             /* setup flow and start planning */
             Path p = new Path(id, localhost,

@@ -4,21 +4,24 @@ import java.io.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.Recycler;
 
-public class DataFlowInit extends DataFlowMessage {
+public class SwitchPlan extends DataFlowMessage {
 
-   private static Recycler recycler = new Recycler(DataFlowInit.class);
+   private static Recycler recycler = new Recycler(SwitchPlan.class);
 
    public ConnID connID = new ConnID();
+   public int version;
+   public boolean secondLeg = false;
    
-   public static DataFlowInit getNewMessage(ConnID connID) {  
-      DataFlowInit m = (DataFlowInit) recycler.getOne();
+   public static SwitchPlan getNewMessage(ConnID connID, int version) {  
+      SwitchPlan m = (SwitchPlan) recycler.getOne();
       m.setConnID(connID);
+      m.version = version;
       return m;
    }
    
-   public static DataFlowInit getNewMessage(DataInputStream is) 
+   public static SwitchPlan getNewMessage(DataInputStream is) 
                                                        throws IOException {
-      DataFlowInit m = (DataFlowInit) recycler.getOne();
+      SwitchPlan m = (SwitchPlan) recycler.getOne();
       m.receiveSelf(is);
       return m;
    }
@@ -29,9 +32,13 @@ public class DataFlowInit extends DataFlowMessage {
 
    public void receiveSelf(DataInputStream is) throws IOException {
       connID.readSelf(is);
+      version = is.readInt();
+      secondLeg = is.readBoolean();
    }
 
    public void sendSelf(DataOutputStream os) throws IOException {
       connID.writeSelf(os);
+      os.writeInt(version);
+      os.writeBoolean(secondLeg);
    }
 }

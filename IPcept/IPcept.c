@@ -471,6 +471,11 @@ static int cept_setsockopt(struct socket *sock, int level, int optname,
                            char *optval, int optlen) {
    struct sock *sk=(struct sock *)sock->data;
 
+#if DEBUG>1
+   printk("<1>IPcept (cept_setsockopt): called for %x with %d, %d\n", 
+          sock, level, optname);
+#endif
+
    if (level == SOL_IPCEPT) {
       int err=0;
       struct cept *csp = lookup_socket(sock);

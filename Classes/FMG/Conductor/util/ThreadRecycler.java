@@ -13,11 +13,11 @@ public class ThreadRecycler {
    private ThreadRecycler() {
    }
 
-   public static void startNewJob(Job job) {
+   public static void startNewJob(Runnable job) {
       startNewJob(job, Thread.NORM_PRIORITY);
    }
 
-   public static synchronized void startNewJob(Job job, int priority) {
+   public static synchronized void startNewJob(Runnable job, int priority) {
       RecyclableThread rthread;
 
       if (ready.isEmpty()) {

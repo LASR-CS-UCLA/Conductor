@@ -11,6 +11,7 @@ import FMG.Conductor.planning.comm.*;
 import FMG.Conductor.planning.messages.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.comm.*;
+import FMG.Conductor.dataflow.messages.SwitchPlan;
 
 // TODO: when a path dies, cancel outstanding timer events
 
@@ -39,6 +40,10 @@ public class Path implements Timeable {
 
    PlanDistro plan;          /* plan being formulated by planner */
 
+   RawIO serverIO;
+
+   PlanDistro currentPlan;
+
    public Path(ConnID connID, NodeID source, NodeID targetAddr, 
                                  int targetPort) {
       this.connID.copy(connID);
@@ -49,12 +54,12 @@ public class Path implements Timeable {
       addPath(this);
 
       if (targetAddr.equals(localhost)) {
-         // establish local connection
-         Flow.createIfNeeded(connID);
-         DataConnectionMaker.connectToRaw(connID, targetAddr.getAddress(), 
-                                                                targetPort);
-
          // i'm the planner
+         Flow.createIfNeeded(connID);
+         serverIO = new RawIO(targetAddr.getAddress(), targetPort);
+         Flow.findDownFlow(connID).setInput(serverIO);
+         Flow.findUpFlow(connID).setOutput(serverIO);
+
          isPlannerNode = true;
       } else {
          commMgr.seekPath(connID, source, targetAddr, targetPort);
@@ -97,7 +102,7 @@ public class Path implements Timeable {
       } catch (MessageFlowClosed e) {
          outSQ = null;
          commMgr.seekPath(connID, source, targetAddr, targetPort);
-//         timer.signalAfter(UDP_TIMEOUT, this);
+         timer.signalAfter(UDP_TIMEOUT, this);
          throw e;
       }
    }
@@ -108,7 +113,7 @@ public class Path implements Timeable {
        }
 
        commMgr.seekPath(connID, source, targetAddr, targetPort);
-//       timer.signalAfter(UDP_TIMEOUT, this);
+       timer.signalAfter(UDP_TIMEOUT, this);
    }
 
    public synchronized void handleMessage(Message m) {
@@ -164,15 +169,23 @@ public class Path implements Timeable {
          }
       } else if (m instanceof PlanningInfo) {
          if (isPlannerNode) {
-            // add info toward plan
-            if (plan == null) {
-               plan = PlanDistro.getNewMessage(connID);
+
+            if (plan == null) {         // if there is no plan, create one
+               int nextVersion = 0;
+               if (currentPlan!=null) { 
+                  nextVersion = currentPlan.version+1;
+               }
+               plan = PlanDistro.getNewMessage(connID,nextVersion);
             }
-            plan.addNode(((PlanningInfo) m).node);
+
+            // add info toward plan
+            plan.addNode(((PlanningInfo) m).node, null, Conductor.UP);
+            plan.insertNode(((PlanningInfo) m).node, null, Conductor.DOWN);
             m.recycle();
          } else {
             // forward info to planner
             try {
+               handleMessage(plan);
                sendS(m);
             } catch (MessageFlowClosed e) {
                Conductor.debug(1, "Plan path to server is closed!!!");
@@ -180,54 +193,77 @@ public class Path implements Timeable {
             }
          }
       } else if (m instanceof PlanningDone) {
-         try {
-            if (isPlannerNode) {
-               m.recycle();
-               // complete and distribute plan
-               plan.addNode(localhost);
-               sendC(plan);
-               plan = null;
-            } else {
+         if (isPlannerNode) {
+            m.recycle();
+            // complete and distribute plan
+            plan.addNode(localhost, null, Conductor.UP);
+            plan.insertNode(localhost, null, Conductor.DOWN);
+            handleMessage(plan);
+            plan = null;
+         } else {
+            try {
                // send local info and forward done message
                sendS(PlanningInfo.getNewMessage(connID, localhost));
                sendS(m);
+            } catch (MessageFlowClosed e) {
+// TODO: what if the first works, but the second fails?
+               Conductor.debug(1, "Plan path to server is closed!!!");
+               pendingFromC.enqueue(m);
             }
-         } catch (MessageFlowClosed e) {
-// TODO: is this the right action in both cases?
-            Conductor.debug(1, "Plan path to server is closed!!!");
-            pendingFromC.enqueue(m);
          }
       } else if (m instanceof PlanDistro) {
 
+         // as long as we're not re-handling, install this plan
+         if ((currentPlan == null) || 
+             (currentPlan.version != ((PlanDistro) m).version)) {  
+            // install plan locally
+            setCurrentPlan((PlanDistro) m);
+
+            if (isPlannerNode) {
+               // tell data path to switch plans
+               serverIO.handlePlan(SwitchPlan.getNewMessage(connID, 
+                                                ((PlanDistro) m).version));
+            }
+         }
+
+         // forward to the next node
          if (! isRootNode) {
-            // make sure it's not reclaimed if/when it's transmitted
-            m.retain();
             try {
                sendC(m);
             } catch (MessageFlowClosed e) {
-// TODO: fix things up for proper re-handling
                Conductor.debug(1, "Plan path to client is closed!!");
                pendingFromS.enqueue(m);
             }
          }
-
-         PlanDistro plan = (PlanDistro) m;
-
-         // create and/or hook up data handler
-         Flow.createIfNeeded(plan.connID);
-         Enumeration nodes = plan.getNodes();
-         while (nodes.hasMoreElements() && 
-                ! ((NodeID) nodes.nextElement()).equals(localhost)) { }
-         if (nodes.hasMoreElements()) {
-            NodeID nextNode = (NodeID) nodes.nextElement();
-            DataConnectionMaker.connectToNext(plan.connID, 
-                                              nextNode.getAddress());
-         } else {
-            System.out.println("Couldn't get next node from plan");
-         }
-
-         // Allow the object to be recycled after it's been transmitted
-         plan.recycle();
       }
+   }
+
+   // install a new plan on the path
+   protected synchronized void setCurrentPlan(PlanDistro plan) {
+      // let go of the old plan
+      if (currentPlan!=null) {
+         currentPlan.recycle();
+      }
+
+      // install this plan as the new one
+      currentPlan = plan;
+      currentPlan.retain();
+
+      // notify any waiting threads
+      notifyAll();
+   }
+
+   // wait for a plan with this version number, and return it
+   public synchronized PlanDistro getPlan(int version) {
+      while ((currentPlan == null) || (currentPlan.version != version)) {
+         try {
+            wait();
+         } catch (InterruptedException e) {}
+      }
+
+      // Prevent this message from being re-used until the caller is done
+      currentPlan.retain();
+
+      return currentPlan;
    }
 }
