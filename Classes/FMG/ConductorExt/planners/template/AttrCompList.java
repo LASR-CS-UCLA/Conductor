@@ -116,7 +116,7 @@ class AttrCompList {
 
          for (int i=0; i<numAttrs; i++) {
             values[i]=attrs[i].getValue(n);
-            valueMods[i]=mods[i].getMod(n);
+            valueMods[i] = (mods[i]==null ? null : mods[i].getMod(n));
          }
 
          if (! ((AttrComp) comps.get(n)).valueComp.test(values, valueMods)) {

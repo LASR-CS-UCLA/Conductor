@@ -96,8 +96,8 @@ class EffectiveNetwork {
 
       AttrModList[] linkMods = new AttrModList[numNetworkNodes-1];
       for (int i=0; i<numNetworkNodes-1; i++) {
-         if (nodeToTemplateNode[i] != -1) {
-            linkMods[i] = template.getLinkMods(nodeToTemplateNode[i]);
+         if (linkToTemplateLink[i] != -1) {
+            linkMods[i] = template.getLinkMods(linkToTemplateLink[i]);
          } else {
             linkMods[i] = null;
          }
@@ -135,14 +135,27 @@ class EffectiveNetwork {
 
       // lose 100 points for each adaptor
       for (int i=0; i<numNetworkNodes; i++) {
-         score -= (template.getUpAdaptorsForNode(i).size() + 
-                   template.getDownAdaptorsForNode(i).size()) * 100;
+         if (nodeToTemplateNode[i]!=-1) {
+            score -= (template.getUpAdaptorsForNode(
+                                       nodeToTemplateNode[i]).size() + 
+                      template.getDownAdaptorsForNode(
+                                       nodeToTemplateNode[i]).size()) * 100;
+         }
       }
 
       // lose (20 * ranking) points per data modification
       ItemList mods = template.getDataMods();
       for (int i=0; i<mods.size(); i++) {
          score -= requirements.getDataModRanking(mods.item(i))*20;
+      }
+
+      // lose 20 points per conductor node (plus end nodes)
+      score -= 20 * numTemplateNodes;
+      if (nodeToTemplateNode[0] == -1) {
+         score -= 20;
+      }
+      if (nodeToTemplateNode[numNetworkNodes-1] == -1) {
+         score -= 20;
       }
 
       return score;
