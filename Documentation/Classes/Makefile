@@ -1,8 +1,21 @@
-all: .documentation.target
+PROJECT_DIR = ../..
+
+include $(PROJECT_DIR)/Makefile.in
+
+all:: .opts
+	@make .documentation.target EXTRA_OPTS=`cat .opts`
+
+.opts: $(PROJECT_DIR)/.java_version
+	@(optsfile=.opts.`cat $(PROJECT_DIR)/.java_version`; \
+	if [ -f $$optsfile ]; then \
+	   cp $$optsfile .opts; \
+	else \
+	   cp .opts.default .opts; \
+	fi)
 
 .documentation.target:
-	javadoc -author -version -private \
-		-sourcepath ../../Classes:/usr/local/JavaClasses/IPcept.jar:/usr/local/java/lib/classes.zip:${CLASSPATH} \
+	 javadoc $(EXTRA_OPTS) -author -version -private \
+                -classpath ../../Classes:/usr/local/JavaClasses/IPcept.jar:/usr/local/java/lib/classes.zip:${CLASSPATH} \
 		FMG.Conductor FMG.Conductor.util\
 		FMG.Conductor.comm FMG.Conductor.net \
 		FMG.Conductor.planning FMG.Conductor.planning.comm \
@@ -13,9 +26,8 @@ all: .documentation.target
 		FMG.Conductor.monitor
 	@touch .documentation.target
 
-clean:
+clean::
 	rm -f *.html package-list stylesheet.css
+	rm -fr FMG
+	rm -f .opts
 	rm -f .documentation.target
-
-# Don't install documentation (for now)
-install:

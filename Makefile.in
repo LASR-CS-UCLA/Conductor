@@ -22,3 +22,6 @@ install:: installlocal
 	@for dir in $(SUBDIRS) $(INSTALL_ONLY_SUBDIRS); do \
 	   (cd $$dir; make install) || exit 1;\
 	done
+
+$(PROJECT_DIR)/.java_version:
+	@java -version 2>&1 | head -1 | awk -F\" '{print $$2}' > $@

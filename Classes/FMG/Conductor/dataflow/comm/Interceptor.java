@@ -20,9 +20,8 @@ import FMG.Conductor.planning.Path;
  * In particular, there will be one per port number being intercepted.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.23 $
+ * @version $Revision: 1.24 $
  *
- * @see FMG.IPcept.ServerSocketControl
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.planning.Path
  */

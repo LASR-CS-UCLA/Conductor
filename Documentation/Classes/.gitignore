@@ -1,2 +1,5 @@
 *.html
 .documentation.target
+FMG
+package-list
+stylesheet.css

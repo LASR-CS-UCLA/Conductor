@@ -5,7 +5,7 @@ SUBDIRS = lib \
 
 INSTALL_ONLY_SUBDIRS = config
 
-TARGETS = 
+TARGETS = ./.java_version
 
 PROJECT_DIR = .
 
