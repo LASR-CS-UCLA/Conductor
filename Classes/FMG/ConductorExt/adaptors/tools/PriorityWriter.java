@@ -20,7 +20,6 @@ public class PriorityWriter {
    protected long lowerPriStartDelay = 0;
 
    protected static class PrioritySync {
-      protected Hashlist inactiveList = new Hashlist();
       protected Vector waitList = new Vector();
       protected PriorityWriter currentJob = null;
       protected Object schedLock = new Object();
@@ -29,16 +28,7 @@ public class PriorityWriter {
       protected int delayPriority;
       protected PriorityWriter lastJob;
 
-      void createWriteJob(PriorityWriter writer) {
-         inactiveList.addElement(writer);
-      }
-
-      void removeWriteJob(PriorityWriter writer) {
-         inactiveList.removeElement(writer);
-      }
-
       void requestWrite(PriorityWriter myJob) throws AsyncEventException {
-         inactiveList.removeElement(myJob);
          waitList.addElement(myJob);
 
          schedule();
@@ -60,7 +50,6 @@ public class PriorityWriter {
                if ((res == false) || (thrown != null)) {
 
                   synchronized (schedLock) {
-                     inactiveList.addElement(myJob);
                      waitList.removeElement(myJob);
                      if (currentJob == myJob) {   // if i'm still current
                         currentJob = null;
@@ -168,14 +157,6 @@ public class PriorityWriter {
       this.lowerPriStartDelay = lowerPriStartDelay;
 
       sync = getSync(iac);
-
-// TODO: need a finalizer to remove a job when it's done
-      sync.createWriteJob(this);
-   }
-
-   // perhaps not an appropriate use of finalize
-   public void finalize() {
-      sync.removeWriteJob(this);
    }
 
    public void setPriority(int priority) {
