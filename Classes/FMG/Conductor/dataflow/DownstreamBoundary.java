@@ -11,7 +11,7 @@ import FMG.Conductor.dataflow.messages.DataFragment;
  * to each.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.15 $
+ * @version $Revision: 1.16 $
  *
  * @see FMG.Conductor.dataflow.UpstreamBoundary
  */
@@ -52,7 +52,7 @@ public class DownstreamBoundary extends AccessorBoundary {
     * Used during contract operations, this method moves the boundary
     * past the given number of bytes of data.  If the window is smaller
     * than the given number of bytes, the pointer will be advanced
-    * as far as possible.  Any user-level stream elements encountered will 
+    * as far as possible.  Any non-data stream elements encountered will 
     * be left in the window in the order they were encountered.
     * @param distance The number of bytes to pass.
     * @return The number of bytes passe (which can be less than 
@@ -82,7 +82,7 @@ public class DownstreamBoundary extends AccessorBoundary {
                break;
             }
 
-            if (se.isUserLevel()) {
+            if (! se.isData()) {
                prevPos = se;     // skip this one to keep it in the window
             } else if (distToGo > seLen) {
 
@@ -118,7 +118,7 @@ public class DownstreamBoundary extends AccessorBoundary {
     * Used during contract operations, this method moves the boundary
     * up to (but not past) the given pointer.  It is assumed that the pointer
     * is present in the stream prior to the next boundary.
-    * Any user-level stream elements encountered will be left in the window
+    * Any non-data stream elements encountered will be left in the window
     * in the order they were encountered.
     * @param p The pointer to move to.
     * @return The number of bytes passed
@@ -140,12 +140,10 @@ public class DownstreamBoundary extends AccessorBoundary {
          StreamElem prevPos = this;
          for (StreamElem target=prevPos.next(Direction.up); target != p;
               target=prevPos.next(Direction.up)) {
-            if (target.isUserLevel()) {
+            if (! target.isData()) {
                prevPos = target;
             } else {
-               if (target.isData()) {
-                  recordSegmentation((DataFragment) target);
-               }
+               recordSegmentation((DataFragment) target);
 
                distance += target.length();
                target.unlink();
