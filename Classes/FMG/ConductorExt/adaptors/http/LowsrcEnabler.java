@@ -30,14 +30,14 @@ public class LowsrcEnabler extends HtmlAdaptor {
                              this + "Modifying HTML content");
             }
 
-            String contentLengthStr = getHeaderValue("Content-Length");
+            String contentLengthStr = header.getHeaderValue("Content-Length");
 
             if (contentLengthStr == null) {
                writeHeaders();
                addLowsrcAttrs(contentLength);
             } else {
                contentLength += addLowsrcAttrs(contentLength);
-               replaceHeaderValue("Content-Length", "" + contentLength);
+               header.replaceHeaderValue("Content-Length", "" + contentLength);
                writeHeaders();
             }
 
@@ -54,7 +54,7 @@ public class LowsrcEnabler extends HtmlAdaptor {
                                                             contentLength, 
                                                             (float) 0.1);
 
-               replaceHeaderValue("Content-Length", "" + contentLength);
+               header.replaceHeaderValue("Content-Length", "" + contentLength);
             } else {
                if (Debug.on) {
                   Debug.println(Debug.ADAPTOR, Debug.INFO, 

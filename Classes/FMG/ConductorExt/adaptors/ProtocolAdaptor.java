@@ -3,13 +3,15 @@ package FMG.ConductorExt.adaptors;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.*;
 
+import java.util.*;
+
 public abstract class ProtocolAdaptor extends Adaptor {
 
    protected DataAccessPointer currentPos = new DataAccessPointer();
 
    protected class Line {
       protected DataAccessPointer preP;
-      protected DataAccessPointer postP = new DataAccessPointer();
+      protected DataAccessPointer postP;
       protected int len;
       protected byte[] bytes;
 
@@ -18,6 +20,7 @@ public abstract class ProtocolAdaptor extends Adaptor {
          try {
             // insert boundary markers
             preP = startPointer;
+            postP = new DataAccessPointer();
             preP.insertPointer(postP);
 
             // move postP to end of line
@@ -33,6 +36,14 @@ public abstract class ProtocolAdaptor extends Adaptor {
          return window;
       }
       
+      public DataAccessPointer getPrePointer() {
+         return preP;
+      }
+      
+      public DataAccessPointer getPostPointer() {
+         return postP;
+      }
+
       // returns distance moved
       protected int findEndOfLine(DataAccessPointer p)
                                               throws AsyncEventException {
@@ -51,14 +62,6 @@ public abstract class ProtocolAdaptor extends Adaptor {
          return len;
       }
 
-      public DataAccessPointer getPrePointer() {
-         return preP;
-      }
-      
-      public DataAccessPointer getPostPointer() {
-         return postP;
-      }
-      
       // for use when len is not yet valid
       protected boolean isEmptyLine(int prelimLen) {
          // empty header line is only \r\n or \n
@@ -181,6 +184,306 @@ public abstract class ProtocolAdaptor extends Adaptor {
          super.invalidateCache();
          numElements = -1;
       }
+   }
+
+   protected class HeaderLine extends Line {
+      private String name;
+      private String value;
+   
+      private int colonPos;
+   
+      HeaderLine(DataAccessPointer startPointer) throws AsyncEventException {
+         super(startPointer);
+   
+         setColonPos();
+      }
+   
+      private void setColonPos() {
+         colonPos = preP.distanceTo((byte) ':');
+         if (colonPos >= len) {   // be sure it's within this header
+            colonPos = -1;
+         }
+      }
+   
+      private boolean isSpaceOrTab(byte b) {
+         return ((b == ' ') || (b == '\t'));
+      }
+
+      // returns distance moved
+      protected int findEndOfLine(DataAccessPointer p)
+                                               throws AsyncEventException {
+         // the following line is a hack! (I should have direct access)
+         AdaptorWindow window = getWindow();
+   
+         int dist = 0;
+   
+         do {
+            dist += super.findEndOfLine(p);
+   
+            // disallow continuation on empty lines
+            if (isEmptyLine(dist)) {
+               return dist;
+            }
+   
+            // make sure there's at least 1 byte available
+            if (window.countRemaining(p) < 1) {
+               window.expand(1);
+            }
+         } while (isSpaceOrTab(p.getByte(0))); // handle continuation
+   
+         return dist;
+      }
+   
+      String getName() {
+         if (name == null) {
+            if (colonPos != -1) {
+               byte[] nameBytes = new byte[colonPos];
+               preP.getBytes(nameBytes, 0, 0, colonPos);
+               name = new String(nameBytes);
+            } else {
+               name = "";
+            }
+         }
+         return name;
+      }
+   
+      String getValue() {
+         if (value == null) {
+            if (colonPos != -1) {
+               byte[] bytes = getBytes();
+   
+               // ignore leading and trailing whitespace
+               int valueStart = Bytes.findNonWhitespace(bytes, colonPos+1);
+               int valueEnd = Bytes.revfindNonWhitespace(bytes,
+                                                         bytes.length - 1);
+   
+               value = new String(bytes, valueStart,
+                                  valueEnd - valueStart + 1);
+            } else {
+               value = "";
+            }
+         }
+         return value;
+      }
+
+      public void cacheSelf() {
+         getName();
+         getValue();
+      }
+   
+      void replaceValue(String newValue) {
+         if (colonPos == -1) {
+            throw new RuntimeException("This shouldn't happen");
+         }
+         byte[] newBytes = newValue.getBytes();
+   
+         // ignore leading and trailing whitespace
+         byte[] oldBytes = getBytes();
+         int oldStart = Bytes.findNonWhitespace(oldBytes, colonPos+1);
+         int oldEnd = Bytes.revfindNonWhitespace(oldBytes, oldBytes.length-1);
+   
+         preP.replaceBytes(newBytes, 0, newBytes.length,
+                           oldStart, oldEnd - oldStart + 1);
+   
+         invalidateCache();
+      }
+   
+      void deleteProp() {
+         byte[] buf = new byte[0];
+         preP.replaceBytes(buf, 0, 0, 0, len);
+         invalidateCache();
+      }
+   
+      protected void invalidateCache() {
+         super.invalidateCache();
+         name = null;
+         value = null;
+         setColonPos();
+      }
+   }
+
+   protected class Header {
+      protected Vector headerLines = new Vector();
+
+      public Header() {
+      }
+
+      public void readHeader(DataAccessPointer currentPos) 
+                                                 throws AsyncEventException {
+         headerLines.removeAllElements();
+
+         DataAccessPointer endOfPrevious = new DataAccessPointer();
+         currentPos.insertPointer(endOfPrevious);
+
+         try {
+            // get headers
+            while (true) {
+               HeaderLine header = new HeaderLine(endOfPrevious);
+               endOfPrevious = header.getPostPointer();
+
+               headerLines.addElement(header);
+
+               if (header.isEmptyLine()) {
+                  break;
+               }
+//Debug.println(this + ": Got header: " + header.getName());
+            }
+         } catch (AsyncEventException e) {
+            removeSelf();
+            throw e;
+         }
+      }
+
+      public DataAccessPointer getPrePointer() {
+         HeaderLine h = (HeaderLine) headerLines.firstElement();
+         return h.getPrePointer();
+      }
+
+      public DataAccessPointer getPostPointer() {
+         HeaderLine h = (HeaderLine) headerLines.lastElement();
+         return h.getPostPointer();
+      }
+
+      int length() {
+         return getPrePointer().distanceTo(getPostPointer());
+      }
+
+      public void cacheSelf() {
+         Enumeration e = headerLines.elements();
+         while (e.hasMoreElements()) {
+            ((HeaderLine) e.nextElement()).cacheSelf();
+         }
+      }
+
+      public void removeSelf() {
+         Enumeration e = headerLines.elements();
+         while (e.hasMoreElements()) {
+            HeaderLine h = (HeaderLine) e.nextElement();
+            // pull all pre-pointers
+            h.getPrePointer().removeSelf();
+
+            // pull last post-pointer
+            if (! e.hasMoreElements()) {
+               h.getPostPointer().removeSelf();
+            }
+         }
+      }
+
+      // ensure that all of the listed lines are in the same semantic segment
+      private void createSemanticSegment(Vector lines) {
+         // find the first and last pointers
+         DataAccessPointer firstPointer = null;
+         DataAccessPointer lastPointer = null;
+         int firstPos = Integer.MAX_VALUE;
+         int lastPos = Integer.MIN_VALUE;
+         for (int i=0; i<lines.size(); i++) {
+            Line l = ((Line) lines.elementAt(i));
+            int pos = window.getPosition(l.getPrePointer());
+            if (pos < firstPos) {
+               firstPos = pos;
+               firstPointer = l.getPrePointer();
+            }
+            pos = window.getPosition(l.getPostPointer());
+            if (pos > lastPos) {
+               lastPos = pos;
+               lastPointer = l.getPostPointer();
+            }
+         }
+   
+         // create a block mod pointer and move it from the first to the last
+         BlockModPointer p = new BlockModPointer();
+         firstPointer.insertPointer(p);
+         p.blockModStart();
+         p.advance(p.distanceTo(lastPointer));
+         p.blockModEnd();
+         p.removeSelf();
+      }
+
+      public Enumeration getHeaderNames() {
+         // interested in all but the last (empty) one
+         int numHeaders = headerLines.size() - 1; 
+         Vector names = new Vector(numHeaders);
+
+         for (int i=0; i<numHeaders; i++) {
+            names.addElement(((HeaderLine) headerLines.elementAt(i)).getName());
+         }
+         return names.elements();
+      }
+
+      public String getHeaderValue(String name) {
+         StringBuffer result = new StringBuffer();
+         boolean resultFound = false;
+
+         Enumeration e = headerLines.elements();
+         while (e.hasMoreElements()) {
+            HeaderLine h = (HeaderLine) e.nextElement();
+            if (h.getName().equalsIgnoreCase(name)) {
+               if (resultFound) {
+                  result.append(',');
+               }
+               result.append(h.getValue());
+               resultFound=true;
+            }
+         }
+
+         if (resultFound) {
+            return result.toString();
+         } else {
+            return null;
+         }
+      }
+
+      // this func can only be used in between readHeaders() and writeHeaders()
+      public boolean replaceHeaderValue(String name, String newValue) {
+         Vector headersModified = new Vector();
+
+         Enumeration e = headerLines.elements();
+         while (e.hasMoreElements()) {
+            HeaderLine h = (HeaderLine) e.nextElement();
+            if (h.getName().equalsIgnoreCase(name)) {
+               if (headersModified.size() == 0) {
+                  h.replaceValue(newValue);
+               } else {
+                  h.deleteProp();
+               }
+               headersModified.addElement(h);
+            }
+         }
+
+         if (headersModified.size() > 1) {
+            /*
+             * When modifying a prop that has been spefied using multiple
+             * entries for the same name, we really should make a semantic
+             * segment around them (or around all the headers if needed
+             */
+            createSemanticSegment(headersModified);
+         }
+         return (headersModified.size() != 0);
+      }
+
+      public boolean deleteHeader(String name) {
+         Vector headersRemoved = new Vector();
+
+         Enumeration e = headerLines.elements();
+         while (e.hasMoreElements()) {
+            HeaderLine h = (HeaderLine) e.nextElement();
+            if (h.getName().equalsIgnoreCase(name)) {
+               h.deleteProp();
+               headersRemoved.addElement(h);
+            }
+         }
+
+         if (headersRemoved.size() > 1) {
+            /*
+             * When modifying a prop that has been spefied using multiple
+             * entries for the same name, we really should make a semantic
+             * segment around them (or around all the headers if needed
+             */
+            createSemanticSegment(headersRemoved);
+         }
+         return (headersRemoved.size() != 0);
+      }
+
    }
 
    public ProtocolAdaptor(AdaptorWindow window) {

@@ -172,20 +172,20 @@ public class HttpResponseAdaptor extends HttpAdaptor {
             readHeaders();
 
             if (Debug.on) {
-               Enumeration names = getHeaderNames();
+               Enumeration names = header.getHeaderNames();
                while (names.hasMoreElements()) {
                   String name = (String) names.nextElement();
                   Debug.println(Debug.ADAPTOR, Debug.EXTRAINFO,
                                 this + ": Header: " +
-                                name + "=" + getHeaderValue(name));
+                                name + "=" + header.getHeaderValue(name));
                }
 
                Debug.println(Debug.ADAPTOR, Debug.INFO, 
                              this + ": handling content");
             }
 
-            String contentType = getHeaderValue("Content-Type");
-            String contentEncoding = getHeaderValue("Content-Encoding");
+            String contentType = header.getHeaderValue("Content-Type");
+            String contentEncoding = header.getHeaderValue("Content-Encoding");
             if (Debug.on) {
                Debug.println(Debug.ADAPTOR, Debug.MOREINFO, 
                              this + ": Content type is " + contentType);
@@ -196,7 +196,7 @@ public class HttpResponseAdaptor extends HttpAdaptor {
                continue;
             }
 
-            String contentLengthStr = getHeaderValue("Content-Length");
+            String contentLengthStr = header.getHeaderValue("Content-Length");
             int contentLength = (contentLengthStr == null ?
                                       Integer.MAX_VALUE :
                                       Integer.parseInt(contentLengthStr));

@@ -159,12 +159,12 @@ public class HttpRequestAdaptor extends HttpAdaptor {
             readHeaders();
 
             if (Debug.on) {
-               Enumeration names = getHeaderNames();
+               Enumeration names = header.getHeaderNames();
                while (names.hasMoreElements()) {
                   String name = (String) names.nextElement();
                   Debug.println(Debug.ADAPTOR, Debug.EXTRAINFO,
                                 this + ": Header: " +
-                                name + "=" + getHeaderValue(name));
+                                name + "=" + header.getHeaderValue(name));
                }
 
                Debug.println(Debug.ADAPTOR, Debug.INFO, this +

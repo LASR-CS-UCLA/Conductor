@@ -38,7 +38,7 @@ System.out.println(this + ": Done with content");
       contentLength = reduceJpegQuality(window, currentPos, contentLength, 
                                                                (float) 0.2);
 
-      replaceHeaderValue("Content-Length", "" + contentLength);
+      header.replaceHeaderValue("Content-Length", "" + contentLength);
 
       writeHeaders();
       forwardContent(contentLength);

@@ -18,14 +18,14 @@ public class MarkTitle extends HtmlAdaptor {
       if (contentType.startsWith("text/html") &&
           contentEncoding == null) {
 System.out.println(this + ": Handling HTML");
-         String contentLengthStr = getHeaderValue("Content-Length");
+         String contentLengthStr = header.getHeaderValue("Content-Length");
 
          if (contentLengthStr == null) {
             writeHeaders();
             markHtmlTitle(Integer.MAX_VALUE);
          } else {
             contentLength += markHtmlTitle(contentLength);
-            replaceHeaderValue("Content-Length", "" + contentLength);
+            header.replaceHeaderValue("Content-Length", "" + contentLength);
             writeHeaders();
          }
 
