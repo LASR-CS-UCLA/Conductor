@@ -1,0 +1,205 @@
+package FMG.ConductorExt.adaptors.tools;
+
+import java.util.*;
+
+import FMG.Conductor.util.Hashlist;
+import FMG.Conductor.dataflow.*;
+
+public class PriorityWriter {
+
+   protected static final int WRITE_GRANULARITY = 1024;
+   protected static final String SYNC_KEY = "CommonWriteSync";
+
+   protected AdaptorWindow window;
+   protected int priority;
+   protected int bytesToWrite;
+   protected int bytesWritten;
+   protected PrioritySync sync;
+   protected int winSize;
+
+   protected class PrioritySync {
+      Hashlist inactiveList = new Hashlist();
+      Vector waitList = new Vector();
+      PriorityWriter currentJob = null;
+      Object schedLock = new Object();
+
+      void createWriteJob(PriorityWriter writer) {
+         inactiveList.addElement(writer);
+      }
+
+      void removeWriteJob(PriorityWriter writer) {
+         inactiveList.removeElement(writer);
+      }
+
+      void requestWrite(PriorityWriter myJob) throws AsyncEventException {
+         inactiveList.removeElement(myJob);
+
+         if (myJob == null) {
+            throw new RuntimeException("Call to requestWrite() before " + 
+                                       "call to createWriteJob()");
+         }
+
+         waitList.addElement(myJob);
+         schedule();
+// - or perhaps when a job finishes, it could specify that no job with lower 
+//   priority can run before X msec from now
+// - any lower priority job taking over will loop around a sleep until the
+//   time has expired (it might get updated in the mean time) and will only 
+//   run if it's still the chosen job
+
+         while (true) {
+            if (currentJob == myJob) {
+// TODO: add code here that allows me to wait to ensure I hold the lock
+//       for some period before I try to use it
+//           -- use a timestamp in the scheduler to tell us when the job 
+//              last changed
+//                -- look around a sleep call to ensure it's been us for 
+//                   long enough
+// - what about lower priority jobs?
+               AsyncEventException thrown = null;
+               boolean res = false;
+
+               try {
+                  res = myJob.doAWriteCycle();
+               } catch (AsyncEventException e) {
+                  thrown = e;
+               }
+
+               if ((res == false) || (thrown != null)) {
+
+                  synchronized (schedLock) {
+                     inactiveList.addElement(myJob);
+                     waitList.removeElement(myJob);
+                     if (currentJob == myJob) {   // if i'm still current
+                        currentJob = null;
+                     }
+
+                     schedule();
+                  }
+
+                  if (thrown != null) {
+                     throw thrown;
+                  }
+
+                  return;
+               }
+            } else {
+               synchronized (schedLock) {
+                  while (currentJob != myJob) {
+//System.out.println("waiting for " + myJob);
+                     try {
+                        schedLock.wait();
+                     } catch (InterruptedException e) {}  // ignore, for now
+//System.out.println(myJob + " is running");
+                  }
+               }
+            }
+         }
+      }
+
+      protected void schedule() {
+         PriorityWriter newJob = null;
+
+         synchronized (schedLock) {
+            for (int i=waitList.size() - 1; i>=0; i--) {
+               PriorityWriter other = (PriorityWriter) waitList.elementAt(i);
+               if ((newJob == null) || (newJob.priority > other.priority)) {
+                  newJob = other;
+               }
+            }
+
+            if (newJob != currentJob) {
+               currentJob = newJob;
+//System.out.println("New current job is " + currentJob);
+               schedLock.notifyAll();
+            }
+         }
+      }
+
+   }
+
+   public PriorityWriter(AdaptorWindow window, int priority, IAC iac) {
+      this.window = window;
+      this.priority = priority;
+
+      sync = getSync(iac);
+
+// TODO: need a finalizer to remove a job when it's done
+      sync.createWriteJob(this);
+   }
+
+   // perhaps not an appropriate use of finalize
+   public void finalize() {
+      sync.removeWriteJob(this);
+   }
+
+   public void setPriority(int priority) {
+      this.priority = priority;
+   }
+
+   protected PrioritySync getSync(IAC iac) {
+      PrioritySync prioritySync = (PrioritySync) iac.lookup(SYNC_KEY);
+      if (prioritySync == null) {
+         PrioritySync newSync = new PrioritySync();
+         iac.store(SYNC_KEY, newSync, false);
+
+         // Note, it may be that (prioritySync != newSync), but that's ok
+         prioritySync = (PrioritySync) iac.lookup(SYNC_KEY);
+      }
+
+      return prioritySync;
+   }
+
+   public void writeData(int len) throws AsyncEventException {
+      bytesToWrite = len;
+      bytesWritten = 0;
+
+      int winSize = window.size();
+
+      while (bytesToWrite > bytesWritten) {
+         sync.requestWrite(this);
+         if (bytesToWrite > bytesWritten) {
+            // wait for more data
+            winSize += window.expand();
+         }
+      }
+   }
+
+   // how many bytes were written? ... useful in case of exception
+   public int bytesWritten() {
+      return bytesWritten;
+   }
+
+   protected boolean doAWriteCycle() throws AsyncEventException {
+//System.out.println(this + " doing a write");
+
+      // don't write past end of content length
+      if (winSize > (bytesToWrite - bytesWritten)) {
+         winSize = bytesToWrite - bytesWritten;
+      }
+
+      if (winSize > WRITE_GRANULARITY) {
+
+         window.contract(WRITE_GRANULARITY);
+         bytesWritten += WRITE_GRANULARITY;
+         winSize -= WRITE_GRANULARITY;
+
+         return true;
+
+      } else { 
+   
+         // get more data if some is ready
+         if (window.dataAvailable()) {
+            winSize += window.expand();
+            return doAWriteCycle();
+         }
+
+         window.contract(winSize);
+         bytesWritten += winSize;
+         winSize = 0;
+
+         return false;
+      }
+   }
+
+}

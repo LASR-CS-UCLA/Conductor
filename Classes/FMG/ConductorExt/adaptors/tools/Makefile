@@ -4,6 +4,7 @@ TARGETS = \
           WindowInputStream.class \
           WindowOutputStream.class \
           Base64InputStream.class \
+          PriorityWriter.class \
 
 PROJECT_DIR=../../../../..
 

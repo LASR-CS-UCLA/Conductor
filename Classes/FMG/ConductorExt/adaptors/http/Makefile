@@ -9,6 +9,7 @@ TARGETS = \
           ReduceJpeg.class \
           LowsrcEnabler.class \
           LowsrcDetector.class \
+          HttpPrioritizer.class \
 
 PROJECT_DIR=../../../../..
 
