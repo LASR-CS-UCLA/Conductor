@@ -42,8 +42,10 @@ installlocal:: $(TARGETS) $(PROJECT_DIR)/java_home
 	@echo     "$(HOME_INSTALL_DIR) ..."
 	install -m 644 Conductor.properties.example $(HOME_INSTALL_DIR)
 	@if [ ! -e $(HOME_INSTALL_DIR)/Conductor.properties ]; then \
-	   @echo  -n "Installing a default Conductor.properties in " \
-	   @echo     "$(HOME_INSTALL_DIR) ..." \
+	   echo  -n "Installing a default Conductor.properties in "; \
+	   echo     "$(HOME_INSTALL_DIR) ..."; \
+	   echo -n "install -m 644 Conductor.properties.example "; \
+	   echo    "$(HOME_INSTALL_DIR)/Conductor.properties"; \
 	   install -m 644 Conductor.properties.example \
 	                  $(HOME_INSTALL_DIR)/Conductor.properties; \
 	fi
