@@ -16,6 +16,8 @@ public class Prioritizer extends Adaptor {
    }
 
    public void handleFlow() {
+      window.requestDownstreamBuffering(AdaptorWindow.MIN_BUFFERING);
+
       while (true) {
          try {
             priorityWriter.writeData(Integer.MAX_VALUE);
