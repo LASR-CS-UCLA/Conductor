@@ -9,7 +9,12 @@ public abstract class ProtocolAdaptor extends Adaptor {
 
    protected DataAccessPointer currentPos = new DataAccessPointer();
 
-   protected class Line {
+   // This is a kludge!  Due to a bug, subclasses, can't refer to "window".
+   protected class WindowAccessor {
+      AdaptorWindow window = getWindow();
+   }
+
+   protected class Line extends WindowAccessor {
       protected DataAccessPointer preP;
       protected DataAccessPointer postP;
       protected int len;
@@ -34,11 +39,6 @@ public abstract class ProtocolAdaptor extends Adaptor {
          }
       }
 
-      // This is a kludge!  Due to a bug, subclasses, can't refer to "window".
-      protected AdaptorWindow getWindow() {
-         return window;
-      }
-      
       public DataAccessPointer getPrePointer() {
          return preP;
       }
@@ -215,9 +215,6 @@ public abstract class ProtocolAdaptor extends Adaptor {
       // returns distance moved
       protected int findEndOfLine(DataAccessPointer p)
                                                throws AsyncEventException {
-         // the following line is a hack! (I should have direct access)
-         AdaptorWindow window = getWindow();
-   
          int dist = 0;
    
          do {
@@ -305,7 +302,7 @@ public abstract class ProtocolAdaptor extends Adaptor {
       }
    }
 
-   protected class Header {
+   protected class Header extends WindowAccessor {
       protected Vector headerLines = new Vector();
 
       public Header() {
@@ -496,6 +493,11 @@ public abstract class ProtocolAdaptor extends Adaptor {
 
    public ProtocolAdaptor(AdaptorWindow window) {
       super(window);
+   }
+
+   // This is a kludge!  Due to a bug, subclasses, can't refer to "window".
+   private AdaptorWindow getWindow() {
+      return window;
    }
 
    public void handleFlow() {
