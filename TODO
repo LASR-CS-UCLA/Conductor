@@ -1,21 +1,12 @@
-Make some objects final
-	candidates:
-		MessageQueue
-		MessageSync
+Create a BlockReplacementPointer
+	keeps track of segment id at begining of block
+	allows a call to replace bytes that follow the pointer
+		- calls window to do replacement
+		- swaps places with those blocks
+		- sets correct id numbers
+	do we need a call to get bytes starting at that point?
+	need a getPos call or a contractToPointer call
 
-Performance, Performance, Performance!!!
+Do I need a getPos(char, int) call?
 
-Connection close
-	- check forward close
-	- implement reverse close
-		- implement reverse message handling
-		- use exceptions on closed queues
-		- use interruptions on waiting calls
-			- require adaptor to find out why it was interrupted
-			  and act
-	- close data channel only when both channels are closed
-
-Adaptation interface
-	- implement window class to inch along data stream
-	- provide finer granularity than per-message
-	- provide segment support
+Work out the protocol for the timing adaptors
