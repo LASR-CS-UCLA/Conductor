@@ -1,7 +1,10 @@
 #!/bin/sh
-export CLASSPATH=/h/users/yarvis/Classes:.
-export LD_LIBRARY_PATH=/h/users/yarvis/Conductor/lib
-export PATH=${PATH}:/usr/local/java/bin
+
+## no longer needed, I hope
+#export CLASSPATH=/h/users/yarvis/Classes:.
+#export PATH=${PATH}:/usr/local/java/bin
+
+export LD_LIBRARY_PATH=./lib
 
 if [ "$1" = "jd" ]; then
    shift
