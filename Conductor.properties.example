@@ -8,3 +8,4 @@ DataPort=2002
 # Properties for BasicMonitor
 BasicMonitor.MonitorPort=2003
 BasicMonitor.ProbeFreq=40000
+BasicMonitor.SampleFreq=5000
