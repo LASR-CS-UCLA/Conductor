@@ -3,6 +3,7 @@ package FMG.ConductorExt.adaptors.tools;
 import java.util.*;
 
 import FMG.Conductor.util.Hashlist;
+import FMG.Conductor.util.Debug;
 import FMG.Conductor.dataflow.*;
 
 public class PriorityWriter {
@@ -33,13 +34,8 @@ public class PriorityWriter {
 
       void requestWrite(PriorityWriter myJob) throws AsyncEventException {
          inactiveList.removeElement(myJob);
-
-         if (myJob == null) {
-            throw new RuntimeException("Call to requestWrite() before " + 
-                                       "call to createWriteJob()");
-         }
-
          waitList.addElement(myJob);
+
          schedule();
 // - or perhaps when a job finishes, it could specify that no job with lower 
 //   priority can run before X msec from now
@@ -86,11 +82,17 @@ public class PriorityWriter {
             } else {
                synchronized (schedLock) {
                   while (currentJob != myJob) {
-//System.out.println("waiting for " + myJob);
+                     if (Debug.on) {
+                        Debug.println(Debug.ADAPTOR, Debug.DETAIL, 
+                                      this + " waiting for " + myJob);
+                     }
                      try {
                         schedLock.wait();
                      } catch (InterruptedException e) {}  // ignore, for now
-//System.out.println(myJob + " is running");
+                  }
+                  if (Debug.on) {
+                     Debug.println(Debug.ADAPTOR, Debug.DETAIL,
+                                   this + " is running");
                   }
                }
             }
@@ -110,7 +112,10 @@ public class PriorityWriter {
 
             if (newJob != currentJob) {
                currentJob = newJob;
-//System.out.println("New current job is " + currentJob);
+               if (Debug.on) {
+                  Debug.println(Debug.ADAPTOR, Debug.DETAIL, 
+                                "New current job is " + currentJob);
+               }
                schedLock.notifyAll();
             }
          }
@@ -151,14 +156,22 @@ public class PriorityWriter {
    }
 
    public void writeData(int len) throws AsyncEventException {
+      if (Debug.on) {
+         Debug.println(Debug.ADAPTOR, Debug.EXTRAINFO,
+                       this + " writing " + len + " bytes");
+      }
       bytesToWrite = len;
       bytesWritten = 0;
 
-      int winSize = window.size();
+      winSize = window.size();
 
       while (bytesToWrite > bytesWritten) {
          sync.requestWrite(this);
          if (bytesToWrite > bytesWritten) {
+            if (Debug.on) {
+               Debug.println(Debug.ADAPTOR, Debug.EXTRAINFO,
+                             this + " waiting for more data");
+            }
             // wait for more data
             winSize += window.expand();
          }
@@ -171,7 +184,6 @@ public class PriorityWriter {
    }
 
    protected boolean doAWriteCycle() throws AsyncEventException {
-//System.out.println(this + " doing a write");
 
       // don't write past end of content length
       if (winSize > (bytesToWrite - bytesWritten)) {
