@@ -144,7 +144,7 @@ public class DataAccessPointer extends Pointer {
          throw new RuntimeException("This shouldn't happen");
       }
 
-      /* find last segment */
+      /* find last segment (actually segment after last) */
       for (se = first; !se.isBoundary(); se = se.next(Direction.up)) {
          if (se instanceof DataFragment) {
             DataFragment df = (DataFragment) se;
@@ -169,26 +169,49 @@ public class DataAccessPointer extends Pointer {
          last = se;
       }
 
-      /* TODO: do segment combination here */
-      /* TODO: deal with non-data segments */
+      int segmentID = -1;
+      boolean atEOS = true;
 
       /* remove everything between first and last */
       se = first;
       while (se != last) {
          StreamElem nextElem = se.next(Direction.up);
+/* TODO: deal with non-data segments */
+         segmentID = ((DataFragment) se).segmentID();
+         atEOS = ((DataFragment) se).isEndOfSegment();
          se.removeSelf();
          se.recycle();
          se = nextElem;
       }
       /* Note: variable first is no longer valid here */
 
-      /* TODO: use appropriate segment id */
+      /* segmentID should now be set to the last segment id */
+      if (segmentID == -1) {
+         throw new RuntimeException("This shouldn't happen");
+      }
+
+      /* handle deletion case */
+      if (sourceLen == 0) {
+         DataFragment newFragment = DataFragment.getNewMessage(null, 0, 0);
+         if (atEOS) {
+            newFragment.makeBlockEnd(segmentID);
+         } else {
+            newFragment.makeBlock();
+         }
+         last.insert(newFragment, Direction.down);
+         return;
+      }
 
       /* insert the new data */
       while (sourceLen > 0) {
          DataFragment newFragment = DataFragment.getNewMessage(bytes, 
                                                        sourceStart, sourceLen);
          sourceLen -= newFragment.length();
+         if ((sourceLen == 0) && atEOS) {
+            newFragment.makeBlockEnd(segmentID);
+         } else {
+            newFragment.makeBlock();
+         }
          sourceStart += newFragment.length();
          last.insert(newFragment, Direction.down);
       }
@@ -203,12 +226,11 @@ public class DataAccessPointer extends Pointer {
    }
 
    public boolean isBoundary() {
-// TODO: this should be false, test it later
-      return true;
+      return false;
    }
 
    public Direction flowDir() {
-      return Direction.up;
+      return Direction.neutral;
    }
 
 }

@@ -43,7 +43,9 @@ public class DataBlock extends Recyclable {
       if (len > MAX_LEN) {
          len = MAX_LEN;
       }
-      System.arraycopy(bytes, start, data, 0, len);
+      if (len > 0) {
+         System.arraycopy(bytes, start, data, 0, len);
+      }
 
       return len;
    }

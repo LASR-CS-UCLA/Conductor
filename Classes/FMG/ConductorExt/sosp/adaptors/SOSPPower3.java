@@ -90,6 +90,9 @@ public class SOSPPower3 extends SOSPAdaptor {
                      window.contract(pointer);         /* push them out */
                   }
 
+                  if (i == numSamples - 1) {
+                     pointer.blockModStart();
+                  }
                   skipBlock(pointer, size, sendTime);
                }
 
@@ -98,10 +101,9 @@ public class SOSPPower3 extends SOSPAdaptor {
                Integer difference = new Integer((int) (finishTime - sendTime));
                byte[] diffBytes = difference.toString().getBytes();
                pointer.insertBytes(diffBytes, 0, diffBytes.length);
-               pointer.advance(diffBytes.length);
                diffBytes[0]=(byte)'\n';
                pointer.insertBytes(diffBytes, 0, 1);
-               pointer.advance(1);
+               pointer.blockModEnd();
 
                // send everything once we're sure it's time
                waitForTime(sendTime);

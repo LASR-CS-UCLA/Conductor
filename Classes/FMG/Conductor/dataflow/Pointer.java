@@ -33,6 +33,7 @@ abstract class Pointer extends StreamElem {
                if (! df.migrateDataTo(next(Direction.down), distance)) {
                   df.split(distance);
                   swap(Direction.up);
+                  next(Direction.down).proceed();
                }
                distance = 0;
             } else {

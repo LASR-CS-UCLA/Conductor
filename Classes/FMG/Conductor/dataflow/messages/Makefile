@@ -5,6 +5,7 @@ TARGETS = \
           EOF.class \
           SwitchPlan.class \
           InterfaceControl.class \
+          SegmentAck.class \
 
 .SUFFIXES: .java .class
 

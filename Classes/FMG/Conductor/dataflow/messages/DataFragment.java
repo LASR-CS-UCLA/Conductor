@@ -17,18 +17,19 @@ public class DataFragment extends StreamElem implements Message {
    private static int numReceived = 0;
 
    DataBlock data;
+// TODO: these really should be short's
    int first; /* position of first byte */
    int last; /* position of last byte */
 
    /* used for encoding and decoding booleans for transmission */
-   private static final byte IS_SEGMENTED = 0x1;
-   private static final byte IS_EOS       = 0x2;
+   private static final byte IS_BLOCKSEG = 0x1;
+   private static final byte IS_EOS      = 0x2;
 
    /*
     * True if this is a real segment.  False if this is a bunch of 
     * unsegmented bytes.
     */
-   protected boolean segmented;
+   protected boolean blockSegment;
 
    /*
     * True if this is the last fragment in the segment.
@@ -63,7 +64,7 @@ public class DataFragment extends StreamElem implements Message {
    }
 
    public static DataFragment getNewMessage(byte[] bytes, int start, int len) {
-      if ((len <=0) || (start < 0)) {
+      if ((len < 0) || (start < 0)) {
          throw new RuntimeException("This shouldn't happen");
       }
 
@@ -72,6 +73,8 @@ public class DataFragment extends StreamElem implements Message {
       df.first = 0;
       len = df.data.storeBytes(bytes, start, len);
       df.last = len - 1;
+      df.blockSegment=true;
+      df.endOfSegment=false;   // by default
 
       return df;
    }
@@ -94,7 +97,7 @@ public class DataFragment extends StreamElem implements Message {
       df.last = last;
 
       // set reliability attributes of tail
-      df.segmented = segmented;
+      df.blockSegment = blockSegment;
       df.segmentID = segmentID;
       df.endOfSegment = endOfSegment;
 
@@ -102,7 +105,7 @@ public class DataFragment extends StreamElem implements Message {
       last = first + length - 1;
 
       // fix reliability attributes of original fragment
-      if (segmented) {
+      if (blockSegment) {
          endOfSegment = false;
       } else {
          segmentID = segmentID + last - df.last;
@@ -132,14 +135,14 @@ public class DataFragment extends StreamElem implements Message {
       byte flags = is.readByte();
 
       /* interpret flags, and decode related data */
-      segmented = ((flags & IS_SEGMENTED) > 0);
+      blockSegment = ((flags & IS_BLOCKSEG) > 0);
       endOfSegment = ((flags & IS_EOS) > 0);
-      if (segmented && endOfSegment) {
+      if (blockSegment && endOfSegment) {
          segmentID = is.readInt();
       }
 
       /* get the data */
-      int len = is.readInt();
+      int len = (int) is.readShort();
 
       if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
          numReceived++;
@@ -161,7 +164,7 @@ public class DataFragment extends StreamElem implements Message {
 
    public void sendSelf(DataOutputStream os) throws IOException {
       byte flags = (byte) ((endOfSegment ? IS_EOS : 0) | 
-                           (segmented ? IS_SEGMENTED : 0));
+                           (blockSegment ? IS_BLOCKSEG : 0));
 
       if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
          numSent++;
@@ -174,12 +177,12 @@ public class DataFragment extends StreamElem implements Message {
 
       os.writeByte(flags);
 
-      if (segmented && endOfSegment) {
+      if (blockSegment && endOfSegment) {
          os.writeInt(segmentID);
       }
 
       /* send data */
-      os.writeInt(last - first + 1);
+      os.writeShort((short) (last - first + 1));
       data.writeBytes(os, first, last);
    }
 
@@ -187,7 +190,7 @@ public class DataFragment extends StreamElem implements Message {
       first = 0;
       last = data.readBytes(is) - 1;
 
-      segmented = false;
+      blockSegment = false;
       endOfSegment = true;
    }
 
@@ -264,13 +267,22 @@ public class DataFragment extends StreamElem implements Message {
          return false;
       }
       DataFragment nextFrag = (DataFragment) se;
-// TODO: ensure compatible segmentation before combining
-// TODO: when combining, fix segment ids
-      if ((data == nextFrag.data) && (last == nextFrag.first - 1)) {
-         last -= length;
-         nextFrag.first -= length;
+      if ((data == nextFrag.data) && (first == nextFrag.last + 1)) {
+         // ensure compatible segmenting
+         if ((blockSegment && ! nextFrag.endOfSegment) || 
+             (! blockSegment && ! nextFrag.blockSegment && 
+               (segmentID == (nextFrag.segmentID + last - first + 1)))) {
 
-         if ((last < first) || (nextFrag.first <0)) {
+            first += length;
+            nextFrag.last += length;
+            if (! blockSegment) {
+               nextFrag.segmentID += length;
+            }
+         } else {
+            return false;
+         }
+
+         if ((last < first) || (nextFrag.first<0) || (nextFrag.segmentID<0)) {
             throw new RuntimeException("This shouldn't happen");
          }
 
@@ -282,34 +294,66 @@ public class DataFragment extends StreamElem implements Message {
 
    public void proceed() {
       StreamElem se = next(Direction.down);
-      /* try to merge with a following StreamElem */
-// TODO: ensure compatible segmentation before combining
-// TODO: when combining, fix segment ids
-      if (se instanceof DataFragment) {
-         DataFragment nextSeg = (DataFragment) se;
-         if ((data == nextSeg.data) && (last == nextSeg.first - 1)) {
-            nextSeg.first = first;
-            removeSelf();
-            recycle();
-         }
 
       /* if someone downstream was moving upstream, let it proceed */
-      } else {
-         while ((!se.isBoundary()) && (se.flowDir().isUp())) {
-            se.proceed();
-            se = next(Direction.down);
+      while ((!se.isBoundary()) && (se.flowDir().isUp())) {
+         se.proceed();
+         se = next(Direction.down);
+      }
+
+      /* try to merge with a following StreamElem */
+      if (se instanceof DataFragment) {
+         DataFragment nextFrag = (DataFragment) se;
+
+         // ensure compatible segmenting
+         if ((blockSegment && ! nextFrag.endOfSegment) || 
+             (! blockSegment && ! nextFrag.blockSegment && 
+               (nextFrag.segmentID == (segmentID + last - first + 1)))) {
+
+            if ((data == nextFrag.data) && (last == nextFrag.first - 1)) {
+               nextFrag.first = first;
+               removeSelf();
+               recycle();
+            } else if (last-first+1 == 0) {
+               if (endOfSegment) {
+                  nextFrag.makeBlockEnd(segmentID);
+                  removeSelf();
+                  recycle();
+               } else {
+                  throw new RuntimeException("This shouldn't happen");
+               }
+            }
          }
       }
    }
 
-   public void setSegment(int segmentID, boolean endOfSegment) {
-      this.segmentID = segmentID;
-      segmented = true;
-      endOfSegment = endOfSegment;
+   public void makeBlock() {
+      blockSegment = true;
+      endOfSegment = false;
    }
 
-   public int nextSegmentID() {
-      return segmentID + 1;
+   public void makeBlockEnd(int segmentID) {
+      this.segmentID = segmentID;
+      blockSegment = true;
+      endOfSegment = true;
+   }
+
+   public int segmentID() {
+      return segmentID;
+   }
+
+   public boolean isEndOfSegment() {
+      return endOfSegment;
+   }
+
+   public boolean isBlock() {
+      return blockSegment;
+   }
+
+   public void informOfPreviousSegmentID(int prevSegmentID) {
+      if (! blockSegment) {
+         segmentID = prevSegmentID + last - first + 1;
+      }
    }
 
 }

@@ -117,6 +117,19 @@ System.out.println("IO got EOF (" + nextElem + ") at input");
             if (outputEndpoint != null) {
                StreamElem nextElem = outputEndpoint.next(Direction.up);
 
+// TODO: Currently this doesn't need to happen because messages flowing
+//       in the other direction are supposed to fix this in proceed()
+//       Which is better?
+//       If we go this route, do we have to deal with multiple upflowing 
+//       messages?
+//       Look for similar code in AdaptorWindow
+//
+//               if ((! nextElem.isBoundary()) && (nextElem.flowDir().isUp())) {
+//                  nextElem.proceed();
+//                  outputLock.notifyMonitors();
+//                  nextElem = outputEndpoint.next(Direction.up);
+//               }
+
                if ((! nextElem.isBoundary()) && 
                    (! nextElem.flowDir().isUp())) {
 

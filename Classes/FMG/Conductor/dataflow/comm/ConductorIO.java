@@ -92,6 +92,21 @@ public class ConductorIO extends IO {
                   }
                   if (m != null) {
                      if (s!=null) {
+//if (m instanceof DataFragment) {
+//   DataFragment df = (DataFragment) m;
+//   if (df.isBlock()) {
+//      if (df.isEndOfSegment()) {
+//         System.out.println("ConductorIO: sending end of block " + 
+//                            df.segmentID() + "(" + df.length() + ")");
+//      } else {
+//         System.out.println("ConductorIO: sending part of block" + 
+//                            "(" + df.length() + ")");
+//      }
+//   } else {
+//         System.out.println("ConductorIO: sending bytes ending in " + 
+//                            df.segmentID() + "(" + df.length() + ")");
+//   }
+//}
                         os.writeMessage(m);
                      }
                      ((Recyclable) m).recycle();
@@ -121,6 +136,10 @@ public class ConductorIO extends IO {
    }
 
    public void handleInputStream() {
+      // TODO: this has to get re-established by the recovery protocol every 
+      //       time the connection is restarted
+      int prevSegmentID = 0;
+
       int messagesReceived = 0;
       int tensReceived = 0;
 
@@ -133,6 +152,24 @@ public class ConductorIO extends IO {
          try {
             while ((inputEndpoint != null) || (outputEndpoint != null)) {
                Message m = is.readMessage();
+
+               /* establish a segment ID on non-block segments */
+               if (m instanceof DataFragment) {
+                  DataFragment df = (DataFragment) m;
+                  df.informOfPreviousSegmentID(prevSegmentID);
+                  prevSegmentID = df.segmentID();
+//if (df.isBlock()) {
+//   if (df.isEndOfSegment()) {
+//      System.out.println("ConductorIO: got end of block " + df.segmentID());
+//   } else {
+//      System.out.println("ConductorIO: got part of block");
+//   }
+//} else {
+//      System.out.println("ConductorIO: got bytes ending in " + 
+//                         df.segmentID());
+//}
+               }
+
                if (Debug.level > Debug.COMM_MESSAGE_HANDLING) {
                   Debug.println("ConductorIO: receiving " + m);
                }

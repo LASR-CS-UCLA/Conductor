@@ -11,7 +11,8 @@ public class DataFlowOutputStream extends BasicMessageOutputStream {
       SwitchPlan.class,
       DataFragment.class,
       EOF.class,
-      ConnectionInit.class
+      ConnectionInit.class,
+      SegmentAck.class
    };
 
    private static Hashtable table = makeIDTable(recognizedMessages);

@@ -53,5 +53,10 @@ public class InterfaceControl extends StreamElem implements Message {
    }
 
    public void proceed() {
+      StreamElem se = next(Direction.down);
+      while ((!se.isBoundary()) && (se.flowDir().isUp())) {
+         se.proceed();
+         se = next(Direction.down);
+      }
    }
 }

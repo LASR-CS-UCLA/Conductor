@@ -99,6 +99,9 @@ public class SOSPPower1 extends SOSPAdaptor {
                   pointer.movePastByte((byte) '\n');
                   window.contract(pointer);         /* push them out */
 
+                  if (i == numSamples -1) {
+                     pointer.blockModStart();
+                  }
                   skipBlock(pointer, size);
                }
 
@@ -108,10 +111,9 @@ public class SOSPPower1 extends SOSPAdaptor {
 
                byte[] timeBuf = sleepTime.toString().getBytes();
                pointer.insertBytes(timeBuf, 0, timeBuf.length);
-               pointer.advance(timeBuf.length);
                timeBuf[0]=(byte)'\n';
                pointer.insertBytes(timeBuf, 0, 1);
-               pointer.advance(1);
+               pointer.blockModEnd();
                window.contract(pointer);
 
                pointer.interfaceOff();

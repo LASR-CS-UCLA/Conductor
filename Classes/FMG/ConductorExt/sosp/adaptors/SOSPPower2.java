@@ -86,8 +86,7 @@ public class SOSPPower2 extends SOSPAdaptor {
                long sendTime = futureTime(sleepTime);
                iac.store("SendTime", new Long(sendTime));
                /* delete the line */
-               pointer.replaceBytes(outbuf, 0, 0, 0, 
-                                    pointer.distanceTo((byte)'\n') + 1);
+               pointer.deleteBytes(pointer.distanceTo((byte)'\n') + 1);
 
                /* allow last bit of request to get to server */
                window.contract(pointer);

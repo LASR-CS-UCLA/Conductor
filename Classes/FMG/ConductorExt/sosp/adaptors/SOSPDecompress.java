@@ -50,7 +50,6 @@ public class SOSPDecompress extends SOSPAdaptor {
    
             int outlen = inflater.inflate(outbuf, 0, buflen);
             pointer.insertBytes(outbuf, 0, outlen);
-            pointer.advance(outlen);
             window.contract(pointer);
             len -= outlen;
 
@@ -58,7 +57,6 @@ public class SOSPDecompress extends SOSPAdaptor {
 //System.out.println("Processing remaining bytes from buffer");
                outlen = inflater.inflate(outbuf, 0, buflen);
                pointer.insertBytes(outbuf, 0, outlen);
-               pointer.advance(outlen);
                window.contract(pointer);
                len -= outlen;
             }
@@ -66,11 +64,9 @@ public class SOSPDecompress extends SOSPAdaptor {
 //System.out.println("Deleting used up bytes");
             if (len == 0) {
                int bytesUsed = inlen - inflater.getRemaining();
-               /* should be delete! */
-               pointer.replaceBytes(outbuf, 0, 0, 0, bytesUsed);
+               pointer.deleteBytes(bytesUsed);
             } else if (len > 0) {
-               /* should be delete! */
-               pointer.replaceBytes(outbuf, 0, 0, 0, inlen);
+               pointer.deleteBytes(inlen);
                window.expand();
             } else {
                throw new RuntimeException("This shouldn't happen");
@@ -119,7 +115,10 @@ public class SOSPDecompress extends SOSPAdaptor {
                   window.contract(pointer);        /* push them out */
 //System.out.println("Image " + i + " has " + size + " bytes");
 
+                  pointer.blockModStart();
                   uncompressBlock(pointer, size);
+                  pointer.blockModEnd();
+                  window.contract(pointer);
                }
 //System.out.println("Finished handling a query/result record");
 

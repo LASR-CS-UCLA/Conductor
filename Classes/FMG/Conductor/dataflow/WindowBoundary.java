@@ -27,6 +27,6 @@ class WindowBoundary extends Pointer {
    }
 
    public Direction flowDir() {
-      return Direction.up;
+      return Direction.neutral;
    }
 }

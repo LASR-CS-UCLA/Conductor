@@ -11,6 +11,7 @@ public class RawDataInputStream extends MessageInputStream {
 
    protected InputStream is;
    protected boolean closed = false;
+   int prevSegmentID = 0;
 
    public RawDataInputStream(InputStream is) {
       this.is = is;
@@ -24,6 +25,8 @@ public class RawDataInputStream extends MessageInputStream {
       DataFragment m = DataFragment.getNewMessage();
       try {
          m.readRawBytes(is);
+         m.informOfPreviousSegmentID(prevSegmentID);
+         prevSegmentID = m.segmentID();
          return m;
       } catch (IOException e) {
          m.recycle();

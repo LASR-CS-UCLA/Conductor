@@ -99,21 +99,48 @@ public class RawIO extends IO {
             try {
                Message m = getAMessage();
                if (m instanceof SwitchPlan) {
-                  if (Debug.level > Debug.COMM_MESSAGE_HANDLING) {
+                  if (Debug.level > Debug.COMM_MESSAGE_INFO) {
                      Debug.println("RawIO: got SwitchPlan");
                   }
                   SwitchPlan sp = (SwitchPlan) m;
                   if (sp.nextLeg()) {
-                     if (Debug.level > Debug.COMM_MESSAGE_HANDLING) {
+                     if (Debug.level > Debug.COMM_MESSAGE_INFO) {
                         Debug.println("RawIO: turning around SwitchPlan");
                      }
                      manager.forwardSwitchPlan(sp);
                   }
+               } else if (m instanceof SegmentAck) {
+                  if (Debug.level > Debug.COMM_MESSAGE_INFO) {
+                     Debug.println("RawIO: got ack: " + m);
+                  }
+                  ((SegmentAck) m).recycle();
                } else if (m != null) {
                   if (Debug.level > Debug.COMM_MESSAGE_HANDLING) {
                      Debug.println("RawIO: delivering " + m);
                   }
                   os.writeMessage(m);
+                  if (m instanceof DataFragment) {
+                     DataFragment df = (DataFragment) m;
+//if (df.isBlock()) {
+//   if (df.isEndOfSegment()) {
+//      System.out.println("Delivering end of block " + df.segmentID());
+//   } else {
+//      System.out.println("Delivering part of block");
+//   }
+//} else {
+//   System.out.println("Delivering bytes ending in " + df.segmentID() + 
+//                      " (" + df.isEndOfSegment() + ")");
+//}
+
+                     if (df.isEndOfSegment()) {
+                        SegmentAck ack = SegmentAck.getNewMessage(
+                                                        df.segmentID());
+                        if (Debug.level > Debug.COMM_MESSAGE_INFO) {
+                           Debug.println("RawIO: sending ack: " + ack);
+                        }
+                        putAMessage(ack);
+                     }
+                  }
                   ((Recyclable) m).recycle();
                }
             } catch (InterruptedException e) {}

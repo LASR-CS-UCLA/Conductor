@@ -48,14 +48,17 @@ public class SOSPCompress extends SOSPAdaptor {
 
          deflater.setInput(inbuf, 0, inlen);
          int outlen = deflater.deflate(outbuf, 0, buflen);
-         pointer.replaceBytes(outbuf, 0, outlen, 0, inlen);
-         pointer.advance(outlen);
-         window.contract(pointer);
+         if (outlen == 0) {
+            pointer.deleteBytes(inlen);
+         } else {
+            pointer.replaceBytes(outbuf, 0, outlen, 0, inlen);
+            pointer.advance(outlen);
+            window.contract(pointer);
+         }
 
          while (! deflater.needsInput()) {
             outlen = deflater.deflate(outbuf, 0, buflen);
             pointer.insertBytes(outbuf, 0, outlen);
-            pointer.advance(outlen);
             window.contract(pointer);
          }
          len -= inlen;
@@ -72,7 +75,6 @@ public class SOSPCompress extends SOSPAdaptor {
       while (! deflater.finished()) {
          int outlen = deflater.deflate(outbuf, 0, buflen);
          pointer.insertBytes(outbuf, 0, outlen);
-         pointer.advance(outlen);
          window.contract(pointer);
       }
 
@@ -117,7 +119,10 @@ public class SOSPCompress extends SOSPAdaptor {
 
 //System.out.println("Image " + i + " is " + size + " bytes");
 
+                  pointer.blockModStart();
                   compressBlock(pointer, size);
+                  pointer.blockModEnd();
+                  window.contract(pointer);
                }
 //System.out.println("Finished handling a query or result record");
 

@@ -53,7 +53,7 @@ public class AdaptorWindow {
    protected void checkForUpwardEvent() throws AsyncEventException {
       StreamElem se = head.next(Direction.down);
 
-      if ((!se.isBoundary()) && se.flowDir().isUp()) {
+      while ((!se.isBoundary()) && se.flowDir().isUp()) {
          /* move into window */
          head.swap(Direction.down);
 
@@ -76,13 +76,30 @@ public class AdaptorWindow {
             upstreamLock.notifyMonitors();
          }
 
-         throw new AsyncEventException();
+         if (! (se instanceof SegmentAck)) {
+            throw new AsyncEventException();
+         }
+         se = head.next(Direction.down);
       }  /* upward event */
    }
 
    /* assmues locks are already held */
    protected void checkForDownwardEvent() throws AsyncEventException {
       StreamElem se = tail.next(Direction.up);
+
+// TODO: Currently this doesn't need to happen because messages flowing
+//       in the other direction are supposed to fix this in proceed()
+//       Which is better?
+//       If we go this route, do we have to deal with multiple upflowing 
+//       messages?
+//       Look for similar code in IO
+//
+//      if ((! se.isBoundary()) && (se.flowDir().isUp())) {
+//System.out.println("Found upward event at output");
+//         se.proceed();
+//         upstreamLock.notifyMonitors();
+//         se = tail.next(Direction.up);
+//      }
 
       if ((! se.isBoundary()) && (! se.flowDir().isUp())) {
 
@@ -189,8 +206,7 @@ public class AdaptorWindow {
          downstreamLock.notifyMonitors();
          downstreamLock.unlock();
       } else {
-System.out.println(this.toString());
-         throw new RuntimeException("attampted advanceSwitchPlan on " + 
+         throw new RuntimeException("attempted advanceSwitchPlan on " + 
                                     head.next(Direction.up));
       }
    }
@@ -204,6 +220,7 @@ System.out.println(this.toString());
 
       while (head.next(Direction.up) != p) {
          head.swap(Direction.up);
+         head.next(Direction.down).proceed();
       }
 
       downstreamLock.notifyMonitors();

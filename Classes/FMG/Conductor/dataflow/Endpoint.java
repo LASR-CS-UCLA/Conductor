@@ -27,7 +27,7 @@ public class Endpoint extends StreamElem {
    }
 
    public Direction flowDir() {
-      return Direction.up;
+      return Direction.neutral;
    }
 
 }
