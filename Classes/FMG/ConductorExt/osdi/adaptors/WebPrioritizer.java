@@ -70,29 +70,29 @@ public class WebPrioritizer extends Adaptor implements PriorityWriter {
             while (true) {
                window.insertPointer(p);
 
+               // TODO: is this a good default?
                contentLen = -1;
 
                // process the header
                while (true) {
                   String header = getHeaderLine(p);
-//   System.out.println("Header: " + header);
+//System.out.println("Header: " + header);
    
                   if (header.length() == 0) {
                      break;
                   }
    
                   if (header.startsWith("Content-Length:")) {
+//System.out.println("Getting content length");
                      contentLen=Integer.parseInt(header.substring(16));
                   }
-               }
-
-               if (contentLen == -1) {
-                  throw new RuntimeException("Case not handled");
                }
 
                // don't count the header in bytes written
                contentBytesWritten = -1 * window.getPosition(p);
                p.removeSelf();
+
+//System.out.println("job length is " + contentLen);
 
                prioritySync.createWriteJob(this, contentLen);
                try {
@@ -113,11 +113,16 @@ public class WebPrioritizer extends Adaptor implements PriorityWriter {
                      throw (AsyncEventException) e.thrown;
                   }
                }
+//System.out.println("job is done");
             }
          } catch (AsyncEventException e) {
             try {
                if (window.inputClosed() || window.outputClosed()) {
-                  prioritySync.requestWrite(this);
+//System.out.println("EOF reached");
+                  p.removeSelf();
+                  if (window.size() > 0) {
+                     prioritySync.requestWrite(this);
+                  }
                   prioritySync.removeWriteJob(this);
                   window.closeOutput();
                   return;
@@ -141,7 +146,7 @@ public class WebPrioritizer extends Adaptor implements PriorityWriter {
 
    public boolean doAWriteCycle() throws AsyncEventException {
       int winSize = window.size();
-System.out.println(this + " doing a write");
+//System.out.println(this + " doing a write");
 
       // don't write past end of content length
       if (winSize > (contentLen - contentBytesWritten)) {
