@@ -12,6 +12,7 @@ import  FMG.Conductor.planning.messages.PlanningMessage;
 import  FMG.Conductor.extensions.security.cert.*;
 import  FMG.Conductor.extensions.security.util.*;
 import  FMG.Conductor.extensions.security.tree.*;
+import  FMG.Conductor.extensions.security.messages.Authenticator;
 
 /**
  * The TreeAuthenticator class implements the authenticator used by the
@@ -23,24 +24,18 @@ import  FMG.Conductor.extensions.security.tree.*;
  * and other certificates from the certificate hierardhy.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */ 
 
-public class TreeAuthenticator extends PlanningMessage {
+public class TreeAuthenticator extends Authenticator {
     /** Boolean indicating whether to cache certificates or not */
     private static boolean   certCacheEnabled = TreeSecurityBox.certificateCacheEnabled();
-
-    /** The certificates useful for forming the TreeAuthenticator */
-    private static Hashtable localCerts = new Hashtable();
 
     /** The recycler used for messages of this type */
     private static Recycler  recycler = new Recycler(TreeAuthenticator.class);
 
     /** The message id assigned to messages of this type */
     private static int       messageID = -1;
-
-    /** The direction that this TreeAuthenticator flows */
-    private Direction        direction;
 
     /** The name of the owner of this TreeAuthenticator */
     private String           node;
@@ -133,8 +128,6 @@ public class TreeAuthenticator extends PlanningMessage {
     public void receiveSelf(DataInputStream is) throws IOException {
       super.receiveSelf(is);
 
-      direction   = Direction.readDir(is);
-
       node        = new String(BytesReader.getFrom(is));
       nodeCert    = Certificate.make(is);
       serverCerts = CertificateList.make(is);
@@ -150,8 +143,6 @@ public class TreeAuthenticator extends PlanningMessage {
      */
     public void sendSelf(DataOutputStream os) throws IOException {
        super.sendSelf(os);
-
-       direction.writeSelf(os);
 
        os.writeInt(node.length());
        os.write(node.getBytes());
@@ -184,23 +175,6 @@ public class TreeAuthenticator extends PlanningMessage {
      */
     public CertificateList getServerCerts() {
         return serverCerts;
-    }
-
-    /**
-     * Determine the direction of motion for this object.
-     * @return returns <code>Direction.up</code> if towards the server;
-     *                 <code>Direction.down</code> if towards the client.
-     */
-    public Direction flowDir() {
-        return direction;
-    }
-    
-    /**
-     * Determine whether this object is understood by the Path object.
-     * @return Always returns false.
-     */
-    public boolean handledByPath() {
-        return false;
     }
 
     /**
@@ -243,8 +217,8 @@ public class TreeAuthenticator extends PlanningMessage {
                       Direction dir, 
                       String pkeyAlgo,
                       String signAlgo) {
-	initMessage(connID);
-	this.direction   = dir;
+
+	super.init(connID, dir);
 
 	try {
 	    this.node = InetAddress.getLocalHost().getHostName();
