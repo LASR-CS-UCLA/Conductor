@@ -29,7 +29,7 @@ import FMG.Conductor.dataflow.SessionTable;
  * node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.17 $
+ * @version $Revision: 1.18 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PlanningMessage
@@ -73,6 +73,12 @@ public class PlanComm extends Job {
       this.sessionTable = sessionTable;
       this.address.copy(address);
 
+      if (Debug.on) {
+         Debug.println(Debug.PLANNING, Debug.INFO, 
+                       "PlanComm: Creating new planning comm channel to node "
+                       + node + "(" + address + ")");
+      }
+
       s = new Socket(address.getAddress(), 
                      PlanCommServer.PLAN_COMM_SERVER_PORT);
 
@@ -104,6 +110,13 @@ public class PlanComm extends Job {
 
       // get the interface address from the socket
       this.address.setBytes(s.getInetAddress().getAddress());
+
+      if (Debug.on) {
+         Debug.println(Debug.PLANNING, Debug.INFO, 
+                       "PlanComm: Accepted a new planning comm channel " + 
+                       "from node " + node + "(" + address + ")");
+      }
+
 
       output = new PlanningOutputStream(s.getOutputStream());
 
