@@ -12,7 +12,7 @@ import java.io.*;
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
  * @author Jun Li      ( lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 public class MakeKeys {
     
@@ -51,7 +51,7 @@ public class MakeKeys {
     void makeKeys(String keyAlgoName) {
 	//        System.out.println("====== "+ keyAlgoName +"=======");
 
-        if ( Security.getProvider("cryptix.provider.Cryptix") == null ) {
+        if ( Security.getProvider("Cryptix") == null ) {
 	    //            System.out.println("Adding a new provider: cryptix.provider.Cryptix");
             Security.insertProviderAt(new cryptix.provider.Cryptix(), 1);
         }

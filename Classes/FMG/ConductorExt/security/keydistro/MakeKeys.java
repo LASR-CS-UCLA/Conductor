@@ -13,7 +13,7 @@ public class MakeKeys {
    static final String PUBLIC_KEY_TYPE = KeyDistroSecurityBox.PUBLIC_KEY_TYPE;
 
    static {
-      if ( Security.getProvider("cryptix.provider.Cryptix") == null ) {
+      if ( Security.getProvider("Cryptix") == null ) {
          Security.insertProviderAt(new cryptix.provider.Cryptix(), 1);
       }
    }
