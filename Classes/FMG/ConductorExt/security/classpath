@@ -1,5 +1,5 @@
 export CLASSPATH=\
-/home/conductor/Conductor/JavaClasses:\
+/home/conductor/Conductor/Classes:\
 /usr/local/java/lib/classes.zip:\
 /usr/local/FMG/Java/Classes/Cryptix:\
 /usr/local/FMG/Java/Classes/Cryptix/ALG_0-1-1.jar:\

@@ -30,7 +30,7 @@ if [ -z "$INSTALL_DIR" ]; then
    fi
    CONDUCTOR_HOME=`dirname $PROG`
 
-   CONDUCTOR_CLASSES=JavaClasses
+   CONDUCTOR_CLASSES=Classes
 
 else
 

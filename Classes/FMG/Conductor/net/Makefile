@@ -2,7 +2,7 @@ TARGETS = OutputCounter.class \
           SocketOps.class \
           AddressList.class \
 
-PROJECT_DIR=../..
+PROJECT_DIR=../../../..
 
 include $(PROJECT_DIR)/Classes/Makefile.in
 

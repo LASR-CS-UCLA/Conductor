@@ -1,9 +1,5 @@
-############
-# Config is not listed in SUBDIRS because we only want to do all and 
-# clean, not install.  Entries to explicitly make all and clean for 
-# Config are below.
-############
 SUBDIRS = lib \
+          Classes \
           bin \
           config \
           Documentation/Classes \
@@ -11,14 +7,6 @@ SUBDIRS = lib \
 TARGETS = 
 
 PROJECT_DIR = .
-
-all:: local
-	@(cd Classes; make all)
-
-cleanlocal:: cleanJavaClasses
-
-clean::
-	@(cd Classes; make clean)
 
 include Makefile.in
 
@@ -41,11 +29,6 @@ installlocal:: all $(TARGETS)
 	@echo  -n "Installing Conductor.properties.example in "
 	@echo     "$(HOME_INSTALL_DIR) ..."
 	install -m 644 Conductor.properties.example $(HOME_INSTALL_DIR)
-	@echo ""
-	@echo "Installing Conductor.jar in $(HOME_INSTALL_DIR)/lib ..."
-	install -d $(HOME_INSTALL_DIR)/lib
-	(cd JavaClasses ; jar -c0f $(HOME_INSTALL_DIR)/lib/Conductor.jar \
-	       `find FMG/Conductor/ -name '*.class' -print`)
 
 uninstall:
 	rm -f $(BIN_INSTALL_DIR)/Conductor

@@ -9,6 +9,6 @@ TARGETS = \
 	SOSPPower3.class \
 	SOSPPower4.class \
 
-PROJECT_DIR=../../../..
+PROJECT_DIR=../../../../../..
 
 include $(PROJECT_DIR)/Classes/Makefile.in

@@ -22,14 +22,3 @@ install:: installlocal
 	@for dir in $(SUBDIRS); do \
 	   (cd $$dir; make install) || exit 1;\
 	done
-
-CLASS_SYMLINK_TARGET = $(PROJECT_DIR)/JavaClasses/FMG/.Conductor.target
-
-cleanJavaClasses:
-	rm -f $(PROJECT_DIR)/JavaClasses/FMG/Conductor
-	@rm -f $(CLASS_SYMLINK_TARGET)
-
-$(CLASS_SYMLINK_TARGET):
-	mkdir -p $(PROJECT_DIR)/JavaClasses/FMG
-	(cd $(PROJECT_DIR)/JavaClasses/FMG ; ln -sf ../../Classes Conductor)
-	@touch $(CLASS_SYMLINK_TARGET)

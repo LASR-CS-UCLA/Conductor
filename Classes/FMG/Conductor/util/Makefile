@@ -15,7 +15,7 @@ TARGETS = IntP.class \
           SparseTable.class \
           PropsLoader.class \
 
-PROJECT_DIR=../..
+PROJECT_DIR=../../../..
 
 include $(PROJECT_DIR)/Classes/Makefile.in
 

@@ -12,6 +12,6 @@ TARGETS = KeySerializer.class \
           MessageBuffer.class \
 
 
-PROJECT_DIR=../../../..
+PROJECT_DIR=../../../../../..
 
 include $(PROJECT_DIR)/Classes/Makefile.in

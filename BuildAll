@@ -46,7 +46,7 @@ fi
 # Build extensions
 echo ""
 echo "** Step 3: Building Conductor extensions."
-(cd Classes/extensions; make clean all)
+(cd Classes/FMG/Conductor/extensions; make clean all)
 
 if [ $? -ne 0 ]; then
    echo "Failed!"
@@ -70,7 +70,7 @@ if [ -d $CRYPTIX_DIR ]; then
    CRYPT_LIBS="${CRYPT_LIBS}:${CRYPTIX_DIR}/OLD_0-2-0.jar"
 
    (export CLASSPATH=${CRYPT_LIBS}:${CLASSPATH} ;\
-    cd Classes/extensions/security ; \
+    cd Classes/FMG/Conductor/extensions/security ; \
     make clean all )
 
    if [ $? -ne 0 ]; then

@@ -27,10 +27,7 @@ _$*
 core
 # CVS default ignores end
 Test
-*.class
 .jdproperties
-JavaClasses
 Conductor.properties
-adaptors.cfg
 java.prof
-security.cfg
+go

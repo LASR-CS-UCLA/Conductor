@@ -1,14 +1,11 @@
 JAVAC_OPTS = -g
-CLASS_PATH=$(PROJECT_DIR)/JavaClasses:/usr/local/JavaClasses/IPcept.jar:$$CLASSPATH
+CLASS_PATH=$(PROJECT_DIR)/Classes:/usr/local/JavaClasses/IPcept.jar:$$CLASSPATH
 
 .SUFFIXES: .java .class
 
 all::
 
 include $(PROJECT_DIR)/Makefile.in
-
-# make sure that the classpath exists before building any targets
-$(TARGETS): $(CLASS_SYMLINK_TARGET)
 
 .java.class:
 	@echo "javac $(JAVAC_OPTS) $<"

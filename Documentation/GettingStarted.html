@@ -4,7 +4,7 @@ Getting         started with Conductor
 </title>
 <body>
 <h1>Getting started with Conductor 
-             <font size=1>(Last updated: $Date: 2000/10/18 22:25:59 $)</font> </h1>
+             <font size=1>(Last updated: $Date: 2000/10/20 15:51:18 $)</font> </h1>
 
 <h2>1.  Preparing your environment</h2>
 
@@ -74,14 +74,14 @@ they live in <code>/usr/local/java/bin</code>.
    <td> In this directory tree, you will find all of the Java source for
 	Conductor.  Running <kbd>make</kbd> in this directory will build 
         <code>Conductor.class</code> and all dependencies.  Running
-        <kbd>make allclean</kbd> will remove all <code>*.class</code>
+        <kbd>make clean</kbd> will remove all <code>*.class</code>
 	files.  Note that neither command will descend into the extensions
 	directory.
    </td>
  </tr>
 
  <tr>
-   <th align=left valign=top><code>Conductor/Classes/extensions</code></th>
+   <th align=left valign=top><code>Conductor/Classes/FMG/Conductor/extensions</code></th>
    <td width=10>
    <td> This directory tree contains all of the extensions upon which the
 	main Conductor code does NOT depend.  Running <kbd>make</kbd> in 
@@ -112,18 +112,6 @@ they live in <code>/usr/local/java/bin</code>.
         kernel version 2.0 ONLY!!!</strong>  It's presence is for historical 
         purposes only.  A new version of IPcept that is compatible with 
         Linux kernel version 2.2 is packaged separately.
-   </td>
- </tr>
-
- <tr>
-   <th align=left valign=top><code>Conductor/JavaClasses/FMG/Conductor
-                                                              </code></th>
-   <td width=10>
-   <td> This directory tree and symlink are needed to make java believe 
-	that the Conductor source classes are part of the 
-        <code>FMG.Conductor</code> package hierarchy.  This directory 
-        structure is automatically built by <code>make</code> prior to 
-        compiling any java source file.
    </td>
  </tr>
 

@@ -2,7 +2,7 @@ all: .documentation.target
 
 .documentation.target:
 	javadoc -author -version -private \
-		-sourcepath ../../JavaClasses:/usr/local/JavaClasses/IPcept.jar:/usr/local/java/lib/classes.zip:${CLASSPATH} \
+		-sourcepath ../../Classes:/usr/local/JavaClasses/IPcept.jar:/usr/local/java/lib/classes.zip:${CLASSPATH} \
 		FMG.Conductor FMG.Conductor.util\
 		FMG.Conductor.comm FMG.Conductor.net \
 		FMG.Conductor.planning FMG.Conductor.planning.comm \

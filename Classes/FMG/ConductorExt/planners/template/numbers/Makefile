@@ -9,7 +9,7 @@ TARGETS = Value.class \
           MinValue.class \
           MaxValue.class \
 
-PROJECT_DIR = ../../../../..
+PROJECT_DIR = ../../../../../../..
 
 include $(PROJECT_DIR)/Classes/Makefile.in
 
