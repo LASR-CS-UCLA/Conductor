@@ -17,7 +17,7 @@ import FMG.Conductor.util.*;
  * response to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $      
+ * @version $Revision: 1.9 $      
  */
 
 public class Pop3ResponseAdaptor extends Pop3Adaptor {
@@ -41,6 +41,10 @@ public class Pop3ResponseAdaptor extends Pop3Adaptor {
          } else if (buf[0] == ERR_RESULT[0]) {
             return false;
          } else {
+            Debug.println(Debug.ADAPTOR, Debug.WARNING, 
+                          "Warning: Pop3ResponseAdaptor, result line " + 
+                          "started with unexpected character '" + 
+                          (char) buf[0] + "'");
             throw new RuntimeException("This shouldn't happen");
          }
       }
