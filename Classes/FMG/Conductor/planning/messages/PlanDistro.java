@@ -112,7 +112,7 @@ public class PlanDistro extends PlanningMessage {
          ((NodePlan) upNodes.elementAt(i)).writeSelf(os);
       }
 
-      num = upNodes.size();
+      num = downNodes.size();
       os.writeInt(num);
       for (int i=0; i<num; i++) {
          ((NodePlan) downNodes.elementAt(i)).writeSelf(os);
