@@ -21,11 +21,11 @@ elif [ "$site" = "slashdot" ]; then
 elif [ "$site" = "photos" ]; then
    url="http://four/exp/PhotoGallery/med2.html"
 elif [ "$site" = "small" ]; then
-   url="http://four/exp/PhotoGallery/small.html"
+   url="http://five/exp/PhotoGallery/small.html"
 elif [ "$site" = "med" ]; then
-   url="http://four/exp/PhotoGallery/med.html"
+   url="http://five/exp/PhotoGallery/med.html"
 elif [ "$site" = "large" ]; then
-   url="http://four/exp/PhotoGallery/large.html"
+   url="http://five/exp/PhotoGallery/large.html"
 else
    echo "unknown site: $site"
    exit 1
