@@ -18,7 +18,7 @@ import FMG.Conductor.Conductor;
  * whether or not this is more efficient than System.getTimeMillis().
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 
 public final class Measure {
@@ -176,9 +176,25 @@ public final class Measure {
       public int secs;
       public int usecs;
 
+      private String usecsString;
+
       TimeOfDay(int secs, int usecs) {
          this.secs = secs;
          this.usecs = usecs;
+      }
+
+      public String usecsString() {
+         if (usecsString == null) {
+            StringBuffer sb = new StringBuffer(6);
+            int val = usecs;
+            for (int i=0; i<6; i++) {
+               sb.append(val % 10);
+               val /= 10;
+            }
+            sb.reverse();
+            usecsString = sb.toString();
+         }
+         return usecsString;
       }
    }
 

@@ -23,7 +23,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.36 $
+ * @version $Revision: 1.37 $
  */
 public class RawIO extends IO {
 
@@ -144,6 +144,12 @@ public class RawIO extends IO {
     * @return No return value.
     */
    public void startInput() {
+      if (Measure.on && ((Measure.mask & Measure.PLANNING) != 0)) {
+         Measure.TimeOfDay tod = Measure.getTimeOfDay();
+         Debug.println("Data flow started at " + 
+                       tod.secs + "." + tod.usecsString());
+      }
+
       // push out any queued messages
       while (! preStartQueue.isEmpty()) {
          putAMessage(preStartQueue.dequeue());
