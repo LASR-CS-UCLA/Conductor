@@ -15,7 +15,7 @@ import java.io.*;
  * by a call to readSelf() or copy()!
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  *
  * @see java.net.InetAddress
  */
@@ -23,7 +23,7 @@ import java.io.*;
 public class NodeID {
 
    /** A cached object representing the local node's address */
-   private static NodeID localhost = getNewLocalID();
+   private static NodeID localhost;
 
    /** The actual address stored as a byte-array */
    private byte[] address;
@@ -75,11 +75,29 @@ public class NodeID {
    }
 
    /**
+    * Obtain a node ID representing our notion of the local host.  If no
+    * such notion exists yet, create one based on Java's notion of the local
+    * host address.
+    * @return A node ID representing the local node.
+    */
+   protected static NodeID localhost() {
+      if (localhost == null) {
+         try {
+            return new NodeID(InetAddress.getLocalHost());
+         } catch (UnknownHostException e) {
+            throw new RuntimeException("Couldn't get local address.");
+         }
+      }
+
+      return localhost;
+   }
+
+   /**
     * Does this NodeID represent a local address for this host?
     * @return True iff this node id represents the local node
     */
    public boolean isLocalNode() {
-      return equals(localhost);
+      return equals(localhost());
    }
 
    /**
@@ -87,11 +105,16 @@ public class NodeID {
     * @return A new object representing the local host.
     */
    public static NodeID getNewLocalID() {
-      try {
-         return new NodeID(InetAddress.getLocalHost());
-      } catch (UnknownHostException e) {
-         throw new RuntimeException("Couldn't get local address.");
-      }
+      return localhost().duplicate();
+   }
+
+   /**
+    * Set Conductor's notion of the local host.
+    * @param addr The address representing the local host.
+    * @return No return value.
+    */
+   public static void setLocalID(InetAddress addr) {
+      localhost = new NodeID(addr);
    }
 
    /**

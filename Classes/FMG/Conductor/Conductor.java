@@ -2,6 +2,7 @@ package FMG.Conductor;
 
 import java.io.*;
 import java.util.*;
+import java.net.*;
 
 import FMG.Conductor.dataflow.IOManager;
 import FMG.Conductor.util.Debug;
@@ -27,7 +28,7 @@ import FMG.Conductor.dataflow.comm.*;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.29 $
+ * @version $Revision: 1.30 $
  */
 
 public class Conductor {
@@ -185,6 +186,7 @@ public class Conductor {
     */
    private void usage() {
       System.out.println("Usage:  Conductor [-v] [-m] [-?] " + 
+                         "[-L<local-address>] " +
                          "[-P<propsfile>] [-D<propanme>=<value>] [<port>]");
       System.out.println("");
       System.out.println("Notes:");
@@ -200,6 +202,8 @@ public class Conductor {
       System.out.println("           - for no properties file, use -P alone");
       System.out.println("     -D: set a given property to the given value");
       System.out.println("           - overrides properties file settings");
+      System.out.println("     -L: set Conductor's notion of the local " + 
+                                  "address");
    }
 
    /**
@@ -245,6 +249,14 @@ public class Conductor {
 
          } else if (args[i].startsWith("-P")) {
             // ignore this option, it was handled above
+
+         } else if (args[i].startsWith("-L")) {
+            String addr = args[i].substring(2, args[i].length());
+            try {
+               NodeID.setLocalID(InetAddress.getByName(addr));
+            } catch (UnknownHostException e) {
+               throw new RuntimeException("Unknown local address: " + addr);
+            }
 
          } else {
             char[] buf = new char[args[i].length()-1];
