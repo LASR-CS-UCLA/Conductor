@@ -12,7 +12,7 @@ import FMG.Conductor.util.*;
  * the content; override this method to write a useful adaptor.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.19 $      
+ * @version $Revision: 1.20 $      
  */
 
 public class HttpResponseAdaptor extends HttpAdaptor {
@@ -168,9 +168,95 @@ public class HttpResponseAdaptor extends HttpAdaptor {
       return statusLine.getPostPointer();
    }
 
+   // the formatshould be : HTTP/1*D.1*D SP NNN SP
+   // we assume it's all in the buffer!
+   private boolean isStartOfStatusLine(byte[] buf) {
+      if ((buf[0] != 'H') || (buf[1] != 'T') || 
+          (buf[2] != 'T') || (buf[3] != 'P') || (buf[4] != '/')) {
+         return false;
+      }
+
+      // look for a version number
+      int i = 5;
+      while (buf[i] != ' ') {
+         if (i >= buf.length) {
+            return false;
+         }
+         if ((buf[i] != '.') && ((buf[i]<'0') || (buf[i]>'9'))) {
+            return false;
+         }
+         i++;
+      }
+
+      i++;  // skip the space
+
+      // look for the 3-digit numeric code
+      for (int j=0; j<3; j++) {
+         if (i+j >= buf.length) {
+            return false;
+         }
+         if ((buf[i+j] < '0') || (buf[i+j] > '9')) {
+            return false;
+         }
+      }
+
+      i+=3;  // skip the code
+
+      // there should be a space after the code
+      if ((i < buf.length) && (buf[i] != ' ')) {  
+         return false;
+      }
+
+      return true;
+   }
+
+   // this is a KLUDGE ... this is hard or impossible to do right
+   private void findResponseStart() throws AsyncEventException {
+      while (true) {
+         int hPos = currentPos.distanceTo((byte) 'H');
+         if (hPos == -1) {
+            window.contract();
+            window.expand('H');
+         } else {
+            currentPos.advance(hPos);
+            window.contract(currentPos);
+
+            /* 
+             * Get "enough" bytes assuming that the version numbers have 
+             * more than two digits in each position.
+             */
+            int windowSize = window.size();
+            if (windowSize < 15) {
+               window.expand(15);
+            }
+
+            byte[] buf = new byte[15];
+            currentPos.getBytes(buf, 0, 0, 15);
+
+            if (isStartOfStatusLine(buf)) {
+               return;
+            }
+
+            currentPos.advance(1);
+         }
+      }
+   }
+
    protected void handleProtocol() {
+      boolean firstTimeThrough = true;
+
       while (true) {
          try {
+            if (firstTimeThrough) {
+               /**
+                * When the adaptor is started up, we may not be at the start 
+                * of the stream (due to re-planning), so we have to find a 
+                * good place to start adapting!
+                */
+               findResponseStart();
+               firstTimeThrough = false;
+            }
+
             if (Debug.on) {
                Debug.println(Debug.ADAPTOR, Debug.MOREINFO,
                              this + ": reading headers");
