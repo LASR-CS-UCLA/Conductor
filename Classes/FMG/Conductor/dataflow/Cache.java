@@ -74,7 +74,7 @@ public class Cache extends Boundary {
       int adjustment = 0;
 
       if (Debug.on) {
-         Debug.println(Debug.PLANNING, Debug.INFO, 
+         Debug.println(Debug.DATAFLOW, Debug.INFO, 
                        this + ": Retransmission starting after segment " + 
                        lastReceivedSegmentID);
       }
@@ -103,21 +103,34 @@ public class Cache extends Boundary {
       if (!df.isBlock() && 
           (df.segmentID() - df.length() < lastReceivedSegmentID)) {
          // split of the unnecessary part of the segment and throw it away
-//System.out.println("Splitting up segment " + df);
          DataFragment tail = df.split(df.length() - df.segmentID() + 
                                       lastReceivedSegmentID);
          df.unlink();
          df.recycle();
          df = tail;
       }
-//System.out.println("Retransmitting " + df);
+
+      if (Debug.on) {
+         Debug.println(Debug.DATAFLOW, Debug.DETAIL,
+                       this + ": Retransmitting " + df);
+      }
       insert(df, Direction.down);
       adjustment++;
 
       while (++index < cache.size()) {
          df = ((DataFragment) cache.elementAt(index)).duplicate();
+         if (Debug.on) {
+            Debug.println(Debug.DATAFLOW, Debug.DETAIL,
+                          this + ": Retransmitting " + df);
+         }
          insert(df, Direction.down);
          adjustment++;
+      }
+
+      if (Debug.on) {
+         Debug.println(Debug.DATAFLOW, Debug.INFO, 
+                       this + ": Retransmitted " + adjustment + 
+                              " DataFragment objects");
       }
 
       return adjustment;
