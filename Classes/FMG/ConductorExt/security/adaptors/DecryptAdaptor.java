@@ -15,28 +15,29 @@ public class DecryptAdaptor extends Adaptor {
    private static final String DEFAULT_KEYLABEL="DES";
    private static final String DEFAULT_MODE    ="CFB";
 
-   static int instances = 0;
-   static char echochars[] = { '.', ',', ';', ':', '|'};
-
    DataAccessPointer pointer = new DataAccessPointer();
 
    Cipher cipher; 
 
    Key    key;
 
-   char e;
-
    public DecryptAdaptor(AdaptorWindow window) {
       super(window);
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO,
                        "[Decryptor] New DecryptAdaptor instantiated");
-
-         if (Debug.getLevel(Debug.ADAPTOR) > Debug.DETAIL) {
-            e = echochars[(instances++) % echochars.length];
-         }
       }
+   }
 
+   public static String getKeyLabel() {
+      return EncryptAdaptor.getKeyLabel();
+   }
+
+   public static byte[] generateKey() {
+      return EncryptAdaptor.generateKey();
+   }
+
+   protected void initCipher() {
       key = getKey();
 
       try {
@@ -48,21 +49,14 @@ public class DecryptAdaptor extends Adaptor {
       } catch ( KeyException e ) {
 	  throw new RuntimeException("KeyException in cipher initialization");
       }
-
-   }
-
-   public static String getKeyLabel() {
-      return EncryptAdaptor.getKeyLabel();
-   }
-
-   public static byte[] generateKey() {
-      return EncryptAdaptor.generateKey();
    }
 
    public void handleFlow() {
       if (Debug.on) {
          Debug.print(Debug.ADAPTOR, Debug.INFO, "[Decryptor] (");
       }
+
+      initCipher();
 
       window.insertPointer(pointer);
 

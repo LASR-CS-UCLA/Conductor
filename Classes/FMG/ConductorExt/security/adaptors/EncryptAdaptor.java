@@ -16,28 +16,45 @@ public class EncryptAdaptor extends Adaptor {
    private static final String DEFAULT_KEYLABEL="DES";
    private static final String DEFAULT_MODE    ="CFB";
 
-   static int instances = 0;
-   static char echochars[] = { '.', ',', ';', ':', '|'};
-
    DataAccessPointer pointer = new DataAccessPointer();
 
    Cipher cipher; 
 
    Key    key;
 
-   char e;
+   protected static KeyGenerator keygen;
+      
+   static {
+      try {
+         SecureRandom rand = new SecureRandom();
+	 keygen = KeyGenerator.getInstance(getKeyLabel());
+	 keygen.initialize(rand);
+      } catch ( Exception e ) {
+	 System.out.println("Key generator initialization failed: " + e);
+	 System.exit(1);
+      }
+   }
 
    public EncryptAdaptor(AdaptorWindow window) {
       super(window);
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
                        "[Encryptor] New EncryptAdaptor instantiated");
-
-         if (Debug.getLevel(Debug.ADAPTOR) > Debug.DETAIL) {
-            e = echochars[(instances++) % echochars.length];
-         }
       }
+   }
 
+   //TODO: make this configurable
+   public static String getKeyLabel() {
+      return DEFAULT_KEYLABEL;
+   }
+
+   public static byte[] generateKey() {
+      synchronized (keygen) {   // just in case
+         return keygen.generateKey().getEncoded();
+      }
+   }
+
+   protected void initCipher() {
       key = getKey();
 
       try {
@@ -51,30 +68,12 @@ public class EncryptAdaptor extends Adaptor {
       }
    }
 
-   //TODO: make this configurable
-   public static String getKeyLabel() {
-      return DEFAULT_KEYLABEL;
-   }
-
-   public static byte[] generateKey() {
-      KeyGenerator keygen= null;
-      
-      try {
-         SecureRandom rand = new SecureRandom();
-	 keygen = KeyGenerator.getInstance(getKeyLabel());
-	 keygen.initialize(rand);
-      } catch ( Exception e ) {
-	 System.out.println("Key generator initialization failed" + "[" + e + "]");
-	 System.exit(1);
-      }
-      
-      return keygen.generateKey().getEncoded();
-   }
-
    public void handleFlow() {
       if (Debug.on) {
          Debug.print(Debug.ADAPTOR, Debug.INFO, "[Encryptor] (");
       }
+
+      initCipher();
 
       window.insertPointer(pointer);
 
