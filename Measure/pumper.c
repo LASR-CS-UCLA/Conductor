@@ -1,55 +1,65 @@
 #include <signal.h>
 #include <sys/time.h>
 #include <unistd.h>
+#include <stdlib.h>
 
-#define BUFFER_SIZE 10240/2
-#define BYTES_TO_PUMP (BUFFER_SIZE * 1000)
+#define BYTES_TO_PUMP 1024000
+
+#define READ_SIZE 10240
 
 #define min(a,b) ((a) < (b) ? (a) : (b))
 
 long getTime() {
    struct timeval tv;
    gettimeofday(&tv, 0);
-   return ((long) tv.tv_sec * 1000L) + ((long) tv.tv_usec / 1000L);
+   return (((long) tv.tv_sec % 100L) * 1000000) + ((long) tv.tv_usec);
+}
+
+void writeNum(int s, long n) {
+   write(s, (char *) &n, sizeof(n));
+}
+
+long readNum(s) {
+   long n;
+   char * buf = (char *) &n;
+   int bytesRead = 0;
+
+   while (bytesRead < sizeof(n)) {
+      int res = read(s, buf, sizeof(n) - bytesRead);
+      if (res < 0) {
+         return -1;
+      }
+      bytesRead += res;
+      buf += bytesRead;
+   }
+   return n;
 }
 
 void handleSignal(int signo) {
-   printf("End time: %ld\n", getTime());
+   printf("Ending on signal %d\n", signo);
    exit(0);
 }
 
-/* potential args: chunkSize (in bytes), delay (in msec) */
-void doClientProt(int s, int argc, char *argv[]) {
-   char buf[BUFFER_SIZE];
+void doServerProt(int s, int argc, char *argv[]) {
    long bytesToGo = BYTES_TO_PUMP;
-   long delay = 0;
-   int chunkSize = BUFFER_SIZE;
+   int chunkSize = readNum(s);
+   char buf[chunkSize];
+   long delay = readNum(s);
    int i;
 
-   for (i = 0; i < BUFFER_SIZE; i++) {
-      buf[i]='a' + i;
+   for (i = 0; i < chunkSize; i++) {
+      buf[i] = random();
    }
 
-   printf("Start time: %ld\n", getTime());
+   printf("Starting to serve data (chunk=%d, delay=%ld).\n", chunkSize, delay);
    signal(SIGINT, handleSignal);
    signal(SIGTERM, handleSignal);
 
-   if (argc > 0) {
-      chunkSize = atoi(argv[0]);
-   }
-
-   if (argc > 1) {
-      delay = atol(argv[1]) * 1000;
-   }
-
-   if (argc > 2) {
-      bytesToGo = atol(argv[2]);
-   }
-
-printf("chunkSize is %d, delay is %ld\n",chunkSize, delay);
-
    write(s, buf, 1);
    while (bytesToGo > 0) {
+//      long preTime = getTime();
+      long sleepTime;
+
       int bytesWritten = write(s, buf, min(chunkSize, bytesToGo));
       if (bytesWritten <= 0) {
          printf("Closing on error or premature EOF\n");
@@ -59,33 +69,53 @@ printf("chunkSize is %d, delay is %ld\n",chunkSize, delay);
       bytesToGo -= bytesWritten;
 //printf("%ld bytes to go\n", bytesToGo);
 
-      if (delay > 0) {
-         usleep(delay);
+//      sleepTime = delay - (getTime() - preTime);
+sleepTime = delay;
+      if (sleepTime > 0) {
+//         printf("sleeping for %ld mics\n", sleepTime);
+         usleep(sleepTime);
+      } else {
+         printf("Warning, not sleeping\n");
       }
    }
 
    close(s);
-   printf("Start time: %ld\n", getTime());
+   printf("Done sending data\n");
 
 }
 
-void doServerProt(int s, int argc, char *argv[]) {
-   char buf[BUFFER_SIZE];
+/* potential args: chunkSize (in bytes), delay (in usec) */
+void doClientProt(int s, int argc, char *argv[]) {
+   char buf[READ_SIZE];
+   int chunkSize = 1024;
+   int delay = 0;
    long bytesToGo = BYTES_TO_PUMP;
    struct timeval start;
    struct timeval end;
-   double totalTime;
 
-   printf("Server protocol starting\n");
-   printf("Start time: %ld\n", getTime());
+   if (argc > 0) {
+      chunkSize = atoi(argv[0]);
+   }
+
+   if (argc > 1) {
+      delay = atol(argv[1]);
+   }
+
+   printf("Chunk size is %d\n", chunkSize);
+   printf("Delay is %ld\n", delay);
+
+   writeNum(s, chunkSize);
+   writeNum(s, delay);
 
    read(s, buf, 1);
+   printf("Receiving data ...\n");
+
    gettimeofday(&start, 0);
+
    while (bytesToGo > 0) {
-      int bytesReceived = read(s, buf, min(bytesToGo, BUFFER_SIZE));
+      int bytesReceived = read(s, buf, READ_SIZE);
       if (bytesReceived <= 0) {
          printf("Closing on error or premature EOF\n");
-         printf("End time: %ld\n", getTime());
          close(s);
          exit(1);
       }
@@ -94,14 +124,7 @@ void doServerProt(int s, int argc, char *argv[]) {
    }
    gettimeofday(&end, 0);
 
-   printf("End time: %ld\n", getTime());
-   printf("Start time was %ld %ld\n", start.tv_sec, start.tv_usec);
-   printf("End time was %ld %ld\n", end.tv_sec, end.tv_usec);
-   totalTime = (double) (end.tv_sec - start.tv_sec) + 
-                (((double) end.tv_usec - start.tv_usec) / 1000000);
-   printf("Transported %ld bytes over %lf seconds", 
-          (long) BYTES_TO_PUMP, totalTime);
-   printf("Throughput was %lf Kbytes/sec\n", 
-                               (BYTES_TO_PUMP / totalTime) / 1024);
-
+   printf("Finished.");
+   printf("Start time was %ld.%06ld\n", start.tv_sec, start.tv_usec);
+   printf("End time was %ld.%06ld\n", end.tv_sec, end.tv_usec);
 }
