@@ -2,6 +2,7 @@ package FMG.ConductorExt.adaptors.tools;
 
 import java.io.*;
 import FMG.Conductor.dataflow.*;
+import FMG.Conductor.util.Debug;
 
 public class WindowInputStream extends InputStream {
 
@@ -9,6 +10,9 @@ public class WindowInputStream extends InputStream {
    protected BlockModPointer readPos;
 
    protected int bytesRead = 0;
+
+   boolean isLimited = false;
+   int bytesRemaining;
 
    public WindowInputStream(AdaptorWindow w, int pos) {
       super();
@@ -20,6 +24,12 @@ public class WindowInputStream extends InputStream {
       readPos.blockModStart();
    }
 
+   public WindowInputStream(AdaptorWindow w, int pos, int distanceAllowed) {
+      this(w, pos);
+      isLimited = true;
+      bytesRemaining = distanceAllowed;
+   }
+
    public WindowInputStream(AdaptorWindow w, DataAccessPointer p) {
       super();
       window = w;
@@ -27,6 +37,13 @@ public class WindowInputStream extends InputStream {
       readPos = new BlockModPointer();
       p.insertPointer(readPos);
       readPos.blockModStart();
+   }
+
+   public WindowInputStream(AdaptorWindow w, DataAccessPointer p, 
+                                             int distanceAllowed) {
+      this(w, p);
+      isLimited = true;
+      bytesRemaining = distanceAllowed;
    }
 
    BlockModPointer getPointer() {
@@ -40,6 +57,10 @@ public class WindowInputStream extends InputStream {
    public int read() throws IOException {
       if (readPos == null) {
          throw new IOException("Already closed");
+      }
+
+      if (isLimited && (bytesRemaining <= 0)) {
+         return -1;
       }
 
       if (window.countRemaining(readPos)==0) {
@@ -59,12 +80,26 @@ public class WindowInputStream extends InputStream {
       byte ret = readPos.getByte(0);
       readPos.deleteBytes(1);
       bytesRead++;
+
+      if (isLimited) {
+         bytesRemaining--;
+
+         if (Debug.on && (bytesRemaining < 0)) {
+            Debug.println(Debug.ADAPTOR, Debug.WARNING, 
+                          "WindowInputStream: overran input limit");
+         }
+      }
+
       return ret;
    }
 
    public int read(byte buf[], int bufOff, int bufLen) throws IOException {
       if (readPos == null) {
          throw new IOException("Already closed");
+      }
+
+      if (isLimited && (bytesRemaining <= 0)) {
+         return -1;
       }
 
       getAvailableData();
@@ -89,14 +124,26 @@ public class WindowInputStream extends InputStream {
          dataLen = window.countRemaining(readPos);
       }
 
-      // transfer the min of dataLen and bufLen
+      // transfer the min of dataLen, bufLen, and bytesRemaining
       dataLen = (dataLen > bufLen ? bufLen : dataLen);
+      if (isLimited) {
+         dataLen = (dataLen > bytesRemaining ? bytesRemaining : dataLen);
+      }
 
       readPos.getBytes(buf, bufOff, 0, dataLen);
 
       readPos.deleteBytes(dataLen);
 
       bytesRead += dataLen;
+
+      if (isLimited) {
+         bytesRemaining -= dataLen;
+
+         if (Debug.on && (bytesRemaining < 0)) {
+            Debug.println(Debug.ADAPTOR, Debug.WARNING, 
+                          "WindowInputStream: overran input limit");
+         }
+      }
 
       return dataLen;
    }
@@ -107,16 +154,34 @@ public class WindowInputStream extends InputStream {
          throw new RuntimeException("Case not handled");
       }
 
+      if (isLimited && (bytesRemaining <= 0)) {
+         return -1;
+      }
+
+      if (isLimited) {
+         // don't try to skip beyond where we're allowed to go
+         n = (n > bytesRemaining ? bytesRemaining: n);
+      }
+
       ensureSufficientBytes((int) n);
 
       int dataLen = window.countRemaining(readPos);
 
-      // skip the min of dataLen and requested data to skip
+      // skip the min of dataLen, requested data to skip
       dataLen = (n<dataLen ? (int) n : dataLen);
 
       readPos.deleteBytes(dataLen);
 
       bytesRead += dataLen;
+
+      if (isLimited) {
+         bytesRemaining -= dataLen;
+
+         if (Debug.on && (bytesRemaining < 0)) {
+            Debug.println(Debug.ADAPTOR, Debug.WARNING, 
+                          "WindowInputStream: overran input limit");
+         }
+      }
 
       return dataLen;
    }
@@ -155,7 +220,14 @@ public class WindowInputStream extends InputStream {
 
       getAvailableData();
 
-      return window.countRemaining(readPos);
+      int available = window.countRemaining(readPos);
+
+      // don't report more data than we're allowed to read
+      if (isLimited) {
+         available = (available > bytesRemaining ? bytesRemaining : available);
+      }
+
+      return available;
    }
 
    public void close() throws IOException {
