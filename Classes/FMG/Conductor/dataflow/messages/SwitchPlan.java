@@ -82,7 +82,7 @@ public class SwitchPlan extends StreamElem implements Message {
    }
 
    // temporary solution to adaptor instantiation
-   private void checkOffNextAdaptor() {
+   public void checkOffNextAdaptor() {
       installed++;
    }
 
@@ -95,19 +95,31 @@ public class SwitchPlan extends StreamElem implements Message {
    }
 
    public void installAdaptors(Lock origLock) {
+      installAdaptors(origLock, null);
+   }
+
+   private boolean sameAdaptors(String a1, String a2) {
+      if (a1 == null) {
+         return (a2 == null);
+      } else {
+         return a1.equals(a2);
+      }
+   }
+
+   public void installAdaptors(Lock origLock, String upTo) {
       String adaptor = getNextAdaptor();
 
       if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
          Debug.println("In installAdaptors, next adaptor is " + adaptor);
       }
 
-      if (adaptor != null) {
+      if (! sameAdaptors(adaptor, upTo)) {
          Lock l1 = new Lock(origLock);
          Lock l2;
 
          checkOffNextAdaptor();
 
-         while (getNextAdaptor() != null) {
+         while (! sameAdaptors(getNextAdaptor(), upTo)) {
             l2 = new Lock();
             new AdaptorWindow(adaptor, connID.duplicate(), l1, l2, this);
 

@@ -19,6 +19,8 @@ public class AdaptorWindow {
    protected boolean inputClosed = false;
    protected boolean outputClosed = false;
 
+   String adaptorName;
+
    public AdaptorWindow(String adaptor, ConnID connID, Lock upstreamLock, 
                         Lock downstreamLock, StreamElem where) {
       this.upstreamLock = upstreamLock;
@@ -35,6 +37,7 @@ public class AdaptorWindow {
       this.connID = connID;
 
       /* create and start adaptor */
+      adaptorName = adaptor;
       Adaptor.createNewAdaptor(adaptor, this);
    }
 
@@ -46,6 +49,68 @@ public class AdaptorWindow {
       return IAC.getNodeIAC();
    }
 
+   /* assmues locks are already held */
+   protected void checkForUpwardEvent() throws AsyncEventException {
+      StreamElem se = head.next(Direction.down);
+
+      if ((!se.isBoundary()) && se.flowDir().isUp()) {
+         /* move into window */
+         head.swap(Direction.down);
+
+         /* deal with any local consequences here */
+         if (se instanceof EOF) {
+            outputClosed = true;
+         }
+
+         /* allow it to proceed */
+         head.next(Direction.up).proceed();
+
+         /* did it get to the other side? */
+         if (tail.next(Direction.down) == se) {
+            if (se instanceof EOF) {
+               inputClosed = true;
+            }
+
+            tail.swap(Direction.down);
+            tail.next(Direction.up).proceed();
+            upstreamLock.notifyMonitors();
+         }
+
+         throw new AsyncEventException();
+      }  /* upward event */
+   }
+
+   /* assmues locks are already held */
+   protected void checkForDownwardEvent() throws AsyncEventException {
+      StreamElem se = tail.next(Direction.up);
+
+      if ((! se.isBoundary()) && (! se.flowDir().isUp())) {
+
+         if (se instanceof SwitchPlan) {
+            SwitchPlan sp = (SwitchPlan) se;
+            sp.installAdaptors(upstreamLock, adaptorName);
+            // TODO: handle deletions
+            sp.checkOffNextAdaptor();
+         }
+
+         se.swap(Direction.down);
+
+         /* deal with any local consequences here */
+         if (se instanceof EOF) {
+            inputClosed = true;
+         }
+
+         se.proceed();
+         if ((head.next(Direction.up) == se) && se.flowDir().isDown()) {
+            head.swap(Direction.up);
+            head.next(Direction.down).proceed();
+            downstreamLock.notifyMonitors();
+         }
+
+         throw new AsyncEventException();
+      }
+   }
+
    /* waits for a byte and then moves until it would block */
    public int expand() throws AsyncEventException, InterruptedException {
       return expand(1);
@@ -54,40 +119,13 @@ public class AdaptorWindow {
    /* moves at least bytesDesired bytes */
    public int expand(int bytesDesired) throws AsyncEventException, 
                                               InterruptedException {
-      StreamElem se;
       int bytesAdded = 0;
 
       lockMonitor.lockAll();
 
       try {
          while (true) {
-            /* upward moving event? */
-            se = head.next(Direction.down);
-            if ((!se.isBoundary()) && se.flowDir().isUp()) {
-               /* move into window */
-               head.swap(Direction.down);
-
-               /* deal with any local consequences here */
-               if (se instanceof EOF) {
-                  outputClosed = true;
-               }
-
-               /* allow it to proceed */
-               head.next(Direction.up).proceed();
-
-               /* did it get to the other side? */
-               if (tail.next(Direction.down) == se) {
-                  if (se instanceof EOF) {
-                     inputClosed = true;
-                  }
-
-                  tail.swap(Direction.down);
-                  tail.next(Direction.up).proceed();
-                  upstreamLock.notifyMonitors();
-               }
-
-               throw new AsyncEventException();
-            }  /* upward event */
+            checkForUpwardEvent();
 
             /* bytes available? */
             bytesAdded += tail.moveToNextEvent();
@@ -97,29 +135,7 @@ public class AdaptorWindow {
                return bytesAdded;
             }
 
-            /* downward or stationary event is next? */
-            se = tail.next(Direction.up);
-            if ((! se.isBoundary()) && (! se.flowDir().isUp())) {
-
-               if (se instanceof SwitchPlan) {
-                  throw new RuntimeException("Case not handled");
-               }
-
-               se.swap(Direction.down);
-
-               /* deal with any local consequences here */
-               if (se instanceof EOF) {
-                  inputClosed = true;
-               }
-
-               se.proceed();
-               if ((head.next(Direction.up) == se) && (se.flowDir().isDown())) {
-                  head.swap(Direction.up);
-                  head.next(Direction.down).proceed();
-                  downstreamLock.notifyMonitors();
-               }
-               throw new AsyncEventException();
-            }
+            checkForDownwardEvent();
 
             /* wait for more events or data */
             lockMonitor.waitAll();
@@ -127,6 +143,24 @@ public class AdaptorWindow {
       } finally {
          /* no matter how we leave, we must unlock all locks */
          lockMonitor.unlockAll();
+      }
+   }
+
+   // TODO: finish
+   public int expand(char targetChar) {
+      return 0;
+   }
+
+   public void advanceSwitchPlan() throws InterruptedException {
+      if (head.next(Direction.up) instanceof SwitchPlan) {
+         downstreamLock.lock();
+         head.swap(Direction.up);
+         downstreamLock.notifyMonitors();
+         downstreamLock.unlock();
+      } else {
+System.out.println(this.toString());
+         throw new RuntimeException("attampted advanceSwitchPlan on " + 
+                                    head.next(Direction.up));
       }
    }
 
@@ -184,6 +218,13 @@ public class AdaptorWindow {
       StreamElem se = head.next(Direction.up);
       int bytesCopied = 0;
 
+      if (len <= 0) {
+         if (len == 0) {
+            return;
+         }
+         throw new RuntimeException("Bad argumenet.");
+      }
+
       while (se != tail) {
          if (se instanceof DataFragment) {
             DataFragment df = (DataFragment) se;
@@ -219,8 +260,16 @@ public class AdaptorWindow {
       StreamElem se;
       DataFragment first = null;  /* segment starting with first byte of data 
                                     to replace */
-      DataFragment last = null;   /* segment starting after last byte of data 
+      StreamElem last = null;   /* segment starting after last byte of data 
                                     to replace */
+
+      if ((sourceLen == 0) && (targetLen == 0)) {
+         return;
+      }
+
+      if ((sourceLen < 0) && (targetLen < 0)) {
+         throw new RuntimeException("Bad argument");
+      }
 
       /* find first segment */
       for (se = head.next(Direction.up); (se != tail); 
@@ -254,7 +303,7 @@ public class AdaptorWindow {
             DataFragment df = (DataFragment) se;
             int segLen = df.length();
 
-            if (segLen < targetLen) {
+            if (segLen <= targetLen) {
                /* not there yet */
                targetLen -= segLen;
             } else {
@@ -270,10 +319,11 @@ public class AdaptorWindow {
       }
 
       if (last == null) {
-         throw new RuntimeException("This shouldn't happen");
+         last = tail;
       }
 
       /* TODO: do segment combination here */
+      /* TODO: deal with non-data segments */
 
       /* remove everything between first and last */
       se = first;
@@ -299,6 +349,24 @@ public class AdaptorWindow {
 
    public int size() {
       return tail.distanceTo(head, Direction.down);
+   }
+
+   public boolean inputClosed() {
+      return inputClosed;
+   }
+
+   public boolean outputClosed() {
+      return outputClosed;
+   }
+
+   public boolean switchPlanInWindow() {
+      for (StreamElem se = head; se != tail; se = se.next(Direction.up)) {
+         if (se instanceof SwitchPlan) {
+            return true;
+         }
+      }
+
+      return false;
    }
 
    public void closeInput() {

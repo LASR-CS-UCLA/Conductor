@@ -66,6 +66,10 @@ public class DataFragment extends StreamElem implements Message {
    }
 
    public static DataFragment getNewMessage(byte[] bytes, int start, int len) {
+      if ((len <=0) || (start < 0)) {
+         throw new RuntimeException("This shouldn't happen");
+      }
+
       DataFragment df = (DataFragment) recycler.getOne();
       df.data = DataBlock.getNewMessage();
       df.first = 0;
@@ -83,6 +87,10 @@ public class DataFragment extends StreamElem implements Message {
     *  the tail bytes.
     */
    public DataFragment split(int length) {
+      if ((length <= 0) || (length >= last - first + 1)) {
+         throw new RuntimeException("This shouldn't happen");
+      }
+
       // Create tail fragment
       DataFragment df = (DataFragment) recycler.getOne();
       df.data = data;
@@ -143,6 +151,9 @@ public class DataFragment extends StreamElem implements Message {
 
       /* get the data */
       int len = is.readInt();
+      if (len < 0) {
+         throw new RuntimeException("This shouldn't happen");
+      }
       data = DataBlock.getNewMessage();
       data.readBytes(is, len);
       first = 0;

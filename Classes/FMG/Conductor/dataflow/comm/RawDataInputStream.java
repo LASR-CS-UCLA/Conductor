@@ -29,7 +29,7 @@ public class RawDataInputStream extends MessageInputStream {
          m.recycle();
          closed=true;
          if (Debug.level > Debug.COMM_OPEN_CLOSE) {
-            Debug.println("Raw input closing for EOF or error");
+            Debug.println("Raw input closing: " + e);
          }
          return EOF.getNewMessage(Direction.neutral);
       }

@@ -65,10 +65,16 @@ public abstract class IO {
       return socketSet;
    }
    
-   public synchronized void setInputEndpoint(Endpoint inputEndpoint, 
-                                             Lock inputLock) {
-      this.inputEndpoint = inputEndpoint;
-      this.inputLock = inputLock;
+   public synchronized void setInputEndpoint(Endpoint newEndpoint, 
+                                             Lock newLock) {
+
+      if (inputLock != null) {
+System.out.println("############ IO Removing lock " + inputLock);
+         lockMonitor.removeLock(inputLock);
+      }
+
+      inputEndpoint = newEndpoint;
+      inputLock = newLock;
 
       /* NOTE!!!! Lock order must depend on direction, to avoid deadlock! */
       lockMonitor.setLock(inputLock,(dir.isUp()? 0 : 1));
@@ -97,6 +103,7 @@ public abstract class IO {
                if ((! nextElem.isBoundary()) && (nextElem.flowDir().isUp())) {
 
                   if (nextElem instanceof EOF) {
+System.out.println("IO got EOF (" + nextElem + ") at input");
                      inputEndpoint = null;
                   }
 
@@ -114,6 +121,7 @@ public abstract class IO {
                    (! nextElem.flowDir().isUp())) {
 
                   if (nextElem instanceof EOF) {
+System.out.println("IO got EOF (" + nextElem + ") at output");
                      outputEndpoint = null;
                   }
 

@@ -173,8 +173,9 @@ public class IOManager {
 
       if ((inputIO == null) && !((ConductorIO)outputIO).isConnected()) {
          makeInputIO(outputIO);
-      } else {
-         makeInputIO(new ConductorIO(null, null, dir, this));
+      } else if (((ConductorIO) inputIO).isConnected()) {
+Debug.println("###########################################");
+         makeInputIO(new ConductorIO(inputEndpoint, inputLock, dir, this));
       }
       ((ConductorIO)inputIO).setSocket(s);
    }
@@ -187,7 +188,7 @@ public class IOManager {
    }
 
    public void forwardSwitchPlan(SwitchPlan m) {
-      if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
+      if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
          Debug.println("In IOManager:forwardSwitchPlan");
       }
 
