@@ -6,8 +6,19 @@ import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.comm.*;
 
 public class DataCommMgr {
-   public DataCommMgr() {
+
+   protected static DataCommMgr dcm;
+
+   protected DataCommMgr() {
       (new DataCommServer(this)).start();
+   }
+
+   public static DataCommMgr getDataCommMgr() {
+      if (dcm == null) {
+         dcm = new DataCommMgr();
+      }
+
+      return dcm;
    }
 
    public void acceptRawIncoming(ConnID connID, Socket s) {

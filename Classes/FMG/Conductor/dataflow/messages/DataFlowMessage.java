@@ -10,7 +10,7 @@ public abstract class DataFlowMessage extends Message {
       super();
    }
 
-   public DataFlowMessage(DataInputStream is) throws IOException {
+   protected DataFlowMessage(DataInputStream is) throws IOException {
       super(is);
    }
 }

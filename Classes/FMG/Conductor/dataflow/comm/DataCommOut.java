@@ -36,9 +36,9 @@ public class DataCommOut extends Thread {
 
             DataInputStream is = new DataInputStream(s.getInputStream());
             (new DataCommIn(is,Flow.findDownFlow(connID).getIn())).start();
-         }
 
-         factory.writeMessage(os, new DataFlowInit(connID));
+            factory.writeMessage(os, new DataFlowInit(connID));
+         }
 
          while (true) {
             try {
@@ -48,6 +48,8 @@ public class DataCommOut extends Thread {
       } catch (IOException e) {
          System.err.println("Data connection failed: " + e);
          // TODO: what to do?  replan?  reconnect?
+      } catch (MessageFlowClosed e) {
+         System.err.println("Data connection failed: " + e);
       }
    }
 

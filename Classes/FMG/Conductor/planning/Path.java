@@ -1,6 +1,6 @@
 package FMG.Conductor.planning;
 
-import java.util.Hashtable;
+import java.util.*;
 import java.net.*;
 import java.io.IOException;
 
@@ -8,6 +8,7 @@ import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.comm.*;
 import FMG.Conductor.planning.messages.*;
+import FMG.Conductor.dataflow.*;
 
 public class Path implements Timeable {
 
@@ -17,6 +18,7 @@ public class Path implements Timeable {
    static Timer timer = Timer.createTimer();
    static PlanCommMgr commMgr;
    static InetAddress localhost;
+   static DataCommMgr dcm = DataCommMgr.getDataCommMgr();
 
    ConnID connID;
    InetAddress source;
@@ -45,7 +47,11 @@ public class Path implements Timeable {
    public Path(ConnID connID, InetAddress source, InetAddress targetAddr, 
                                  int targetPort) {
       if (targetAddr.equals(localhost)) {
-         // TODO: establish local connection here
+         // establish local connection
+         Flow.createIfNeeded(connID);
+         dcm.connectToRaw(connID, targetAddr, targetPort);
+
+         // i'm the planner
          isPlannerNode = true;
       } else {
          commMgr.seekPath(connID, source, targetAddr, targetPort);
@@ -116,9 +122,8 @@ public class Path implements Timeable {
  * Could even take this further and never even call handleMessage ... CommIn
  * can just determine the right path and call a message method.
  */
-System.out.println("Handling message type " + m.getClass().getName());
       if (m instanceof RootStartup) {
-System.out.println("Doing root startup");
+         System.out.println("Path: Doing root startup");
          isRootNode = true;
          try {
             sendS(new PlanningInfo(connID, localhost));
@@ -127,6 +132,7 @@ System.out.println("Doing root startup");
             pendingFromC.enqueue(m);
          }
       } else if (m instanceof PathRequest) {
+         System.out.println("Path: got path request");
 
          /* record identity of previous node */
          prevNode = ((PathRequest)m).prevNode;
@@ -145,7 +151,7 @@ System.out.println("Doing root startup");
          } catch (MessageFlowClosed e) {}
 
       } else if (m instanceof PlanPathInitMessage) {
-         System.out.println("Got connected");
+         System.out.println("Path: got path init (connected)");
 
          /* record the identity of the next node */
          nextNode = ((PlanPathInitMessage) m).nextNode;
@@ -158,12 +164,15 @@ System.out.println("Doing root startup");
             handleMessage(pendingFromC.dequeue());
          }
       } else if (m instanceof PlanningInfo) {
+         System.out.println("Path: got planning info");
          if (isPlannerNode) {
+            // add info toward plan
             if (plan == null) {
                plan = new PlanDistro(connID);
             }
             plan.addNode(((PlanningInfo) m).node);
          } else {
+            // forward info to planner
             try {
                sendS(m);
             } catch (MessageFlowClosed e) {
@@ -171,14 +180,16 @@ System.out.println("Doing root startup");
             }
          }
       } else if (m instanceof PlanningDone) {
+         System.out.println("Path: got planning done");
          try {
             if (isPlannerNode) {
-System.out.println("Planner sending plan");
+               // complete and distribute plan
+               plan.addNode(localhost);
+               System.out.println("Planner sending plan");
                sendC(plan);
                plan = null;
-
-               // TODO: create and/or hook up data handler
             } else {
+               // send local info and forward done message
                sendS(new PlanningInfo(connID, localhost));
                sendS(m);
             }
@@ -186,7 +197,7 @@ System.out.println("Planner sending plan");
             pendingFromC.enqueue(m);
          }
       } else if (m instanceof PlanDistro) {
-System.out.println("Got plan");
+         System.out.println("Path: got plan distro");
          if (! isRootNode) {
             try {
                sendC(m);
@@ -195,7 +206,19 @@ System.out.println("Got plan");
             }
          }
 
-         // TODO: create and/or hook up data handler
+         PlanDistro plan = (PlanDistro) m;
+
+         // create and/or hook up data handler
+         Flow.createIfNeeded(plan.connID);
+         Enumeration nodes = plan.getNodes();
+         while (nodes.hasMoreElements() && 
+                ! ((InetAddress) nodes.nextElement()).equals(localhost)) { }
+         if (nodes.hasMoreElements()) {
+            InetAddress nextNode = (InetAddress) nodes.nextElement();
+            dcm.connectTo(plan.connID, nextNode);
+         } else {
+            System.out.println("Couldn't get next node from plan");
+         }
       }
    }
 }

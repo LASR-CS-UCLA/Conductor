@@ -24,7 +24,9 @@ public class DataCommServer extends Thread {
    public void run() {
       while (true) {
          try {
-            dcm.acceptIncoming(ss.accept());
+            Socket s = ss.accept();
+System.out.println("Got a new data connection");
+            dcm.acceptIncoming(s);
          } catch (IOException e) {
             System.err.println("Error accepting connection to data comm port "
                                + e);

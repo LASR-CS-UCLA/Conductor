@@ -5,6 +5,7 @@ import java.net.*;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
+import FMG.Conductor.net.SocketControl;
 import FMG.Conductor.dataflow.messages.*;
 
 public class RawDataCommOut extends Thread {
@@ -44,14 +45,24 @@ public class RawDataCommOut extends Thread {
 
                if (m instanceof RawData) {
                   ((RawData) m).writeToStream(os);
+               } else if (m instanceof DataFlowClose) {
+                  throw new EOFException();
                } else {
                   throw new RuntimeException("Attempt to write non-RawData " +
                                              "message to application");
                }
             } catch (InterruptedException e) { }
          }
+      } catch (EOFException e) {
+         try {
+            SocketControl.shutdown(os);
+         } catch (IOException e2) {}
+         sync.close();
       } catch (IOException e) {
          System.err.println("Data connection failed: " + e);
+         // TODO: what to do?  replan?  reconnect?
+      } catch (MessageFlowClosed e) {
+         System.err.println("message flow closed: " + e);
          // TODO: what to do?  replan?  reconnect?
       }
    }

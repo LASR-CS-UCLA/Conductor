@@ -4,6 +4,7 @@ import java.io.*;
 import java.net.*;
 
 import FMG.Conductor.comm.*;
+import FMG.Conductor.net.SocketControl;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.messages.*;
 
@@ -27,10 +28,8 @@ public class RawDataCommIn extends Thread {
    public void run() {
       try {
          if (is == null) {
-            Flow up = new Flow(connID, true);
-            Flow down = new Flow(connID, false);
-            up.start();
-            down.start();
+            Flow up = Flow.findUpFlow(connID);
+            Flow down = Flow.findDownFlow(connID);
 
             is = new DataInputStream(s.getInputStream());
             sync = up.getIn();
@@ -41,6 +40,17 @@ public class RawDataCommIn extends Thread {
          while (true) {
             sync.putMessage(new RawData(is));
          }
+      } catch (EOFException e) {
+         try {
+            sync.putMessage(new DataFlowClose());
+         } catch (MessageFlowClosed e2) {
+         // TODO: what now?
+         }
+         sync.close();
+         try {
+            SocketControl.shutdown(is);
+         } catch (IOException e2) {}
+         System.out.println("Raw stream closed");
       } catch (IOException e) {
          System.err.println("Raw flow input failed: " + e);
          // TODO: what now?

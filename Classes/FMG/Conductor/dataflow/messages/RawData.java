@@ -13,6 +13,10 @@ public class RawData extends DataFlowMessage {
       super();
    }
 
+   public RawData(DataInputStream is) throws IOException {
+      this((InputStream) is);
+   }
+
    public RawData(InputStream is) throws IOException {
       len = is.read(data,0,MAX_SIZE);
    }
@@ -22,6 +26,11 @@ public class RawData extends DataFlowMessage {
    }
 
    public void writeToStream(DataOutputStream os) throws IOException {
-      os.write(data,0,len);
+      super.writeToStream(os);
+      writeToStream((OutputStream) os);
+   }
+
+   public String toString() {
+      return "RawData[" + new String(data,0,len) + "]";
    }
 }

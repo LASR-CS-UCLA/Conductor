@@ -13,22 +13,27 @@ public class Flow extends Thread {
    protected MessageSync in = new MessageSync();
    protected MessageSync out = new MessageSync();
 
-   public Flow(ConnID connID, boolean up) {
+   private String name;
+
+   protected Flow(ConnID connID, String name) {
       this.connID = connID;
-      if (up) {
-         addUpFlow(this);
-      } else {
-         addDownFlow(this);
+      this.name = name;
+   }
+
+   public static synchronized void createIfNeeded(ConnID connID) {
+      if (!upFlowList.containsKey(connID)) {
+         Flow f = new Flow(connID, "up");
+         f.start();
+         upFlowList.put(connID, f);
+      }
+
+      if (!downFlowList.containsKey(connID)) {
+         Flow f = new Flow(connID, "down");
+         f.start();
+         downFlowList.put(connID, f);
       }
    }
 
-   public static synchronized void addUpFlow(Flow flow) {
-      upFlowList.put(flow.connID, flow);
-   }
-
-   public static synchronized void addDownFlow(Flow flow) {
-      downFlowList.put(flow.connID, flow);
-   }
 
    public static synchronized Flow findUpFlow(ConnID connID) {
       return (Flow) upFlowList.get(connID);
@@ -49,12 +54,12 @@ public class Flow extends Thread {
    public void run() {
       while (true) {
          try {
-            out.putMessage(in.getMessage());
+            Message m = in.getMessage();
+System.out.println("Flow(" + name + "): handling message " + m);
+            out.putMessage(m);
          } catch (MessageFlowClosed e) {
             throw new RuntimeException("Flow closed\n");
-         } catch (InterruptedException e) {
-            throw new RuntimeException("Flow doesn't handle interruptions\n");
-         }
+         } catch (InterruptedException e) { }
       }
    }
 }

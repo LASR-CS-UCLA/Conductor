@@ -18,7 +18,7 @@ public class DataFlowInit extends  DataFlowMessage {
    }
 
    public void writeToStream(DataOutputStream os) throws IOException {
+      super.writeToStream(os);
       connID.writeToStream(os);
    }
-
 }
