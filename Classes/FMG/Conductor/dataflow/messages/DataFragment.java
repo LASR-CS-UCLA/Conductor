@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.comm.IO;
  * This object is fully recyclable to prevent frequent re-allocation.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.33 $
+ * @version $Revision: 1.34 $
  * @see FMG.Conductor.dataflow.messages.DataBlock
  */
 
@@ -97,6 +97,12 @@ public class DataFragment extends StreamElem implements Message {
     * is the id of the last byte.
     */
    protected int segmentID;
+
+   /**
+    * A timestamp that can be used for measurement purposes only.  The value
+    * is never trasnsmitted.
+    */
+   public long timestamp;
 
    /** The message id dynamicall assigned by BasicMessageInputStream */
    private static int messageID = -1;

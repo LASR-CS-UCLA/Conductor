@@ -23,7 +23,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.43 $
+ * @version $Revision: 1.44 $
  */
 public class RawIO extends IO {
 
@@ -108,6 +108,18 @@ public class RawIO extends IO {
     * use only! 
     */
    int numSingleSegmentChunks = 0;
+
+   /**
+    * The number of bytes that received delayed delivery as part of a 
+    * partial segment.  Measurement use only!
+    */
+   long bytesDelayed = 0;
+
+   /**
+    * The total delay time for all bytes delivered as part of a 
+    * partial segment.  Measurement use only!
+    */
+   long totalDelayTime = 0;
 
 
    /**
@@ -349,6 +361,10 @@ public class RawIO extends IO {
                                                       numBlockSegments);
             Measure.println("Total bytes received in block segments: " + 
                                                       totalBlockSegmentSize);
+            Measure.println("Number of partial-segment bytes that received " +
+                            "delayed delivery: " + bytesDelayed);
+            Measure.println("Total delivery delay for all bytes that " +
+                            "received delayed delivery: " + totalDelayTime);
          }
       }
       manager.connectionEnded(dir.isDown());
@@ -384,8 +400,22 @@ public class RawIO extends IO {
                        "sending queued messages.");
       }
 
+      long now = 0;
+      if (Measure.on && ((Measure.mask & Measure.SEGMENTATION) != 0)) {
+         now = System.currentTimeMillis();
+      }
+
       while (! messageQueue.isEmpty()) {
          Message m = messageQueue.dequeue();
+
+         if (Measure.on && ((Measure.mask & Measure.SEGMENTATION) != 0)) {
+            if (((StreamElem) m).isData()) {
+               DataFragment df = (DataFragment) m;
+               bytesDelayed += df.length();
+               totalDelayTime += df.length() * (now - df.timestamp);
+            }
+         }
+
          writeMessage(m);
       }
    }
@@ -420,6 +450,13 @@ public class RawIO extends IO {
                           " ... is this OK?");
          }
       }
+
+      if (Measure.on && ((Measure.mask & Measure.SEGMENTATION) != 0)) {
+         if (((StreamElem) m).isData()) {
+            ((DataFragment) m).timestamp = System.currentTimeMillis();
+         }
+      }
+
       messageQueue.enqueue(m);
    }
 
