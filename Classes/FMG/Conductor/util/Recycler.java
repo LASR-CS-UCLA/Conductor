@@ -2,19 +2,50 @@ package FMG.Conductor.util;
 
 import java.util.Vector;
 
+/**
+ * The Recycler class allows the cost of creating objects to be saved by
+ * caching them for reuse.  This is useful for objects that are created and
+ * discarded frequently or for objects that are expensive to create.
+ * <p>
+ * One or more recyclers is created for each class of objects that are
+ * to be reused.  When an object is requested from the recycler, one is either
+ * created or one is taken from the cache.  Objects to be recycled must
+ * be a sublcass of Recyclable.
+ * <p>
+ * TODO: There should be two separate limits: a creation limit (number of 
+ *       outstanding objects) and a caching limit (number of objects saved 
+ *       for reuse).
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ *
+ * @see FMG.Conductor.util.Recyclable
+ */
+
 public final class Recycler {
+   /** The cache of previously created objects */
    protected Vector cache = new Vector();
+
+   /** The class of objects created by this recycler */
    protected Class objectClass;
 
-// TODO: make two spearate limits ... a creation limit and a caching limit
 
+   /** Does this Recycler have a creation limit? */
    protected boolean hasLimit = false;
+
+   /** The number of new objects that may be created by this Recycler */
    protected int instanceLimit;
+
+   /** The number of new objects that have been created by this Recycler */
    protected int instanceCount = 0;
 
-   // for debugging only
+   /** Another object instantiation count, used for debuggin only!!! */
    private int numInstantiated = 0;
 
+   /** 
+    * Creates a new recycler for a particular class of objects.  This recycler
+    * will have not instance limit.
+    * @param objectClass the class of objects to produce from this recycler.
+    */
    public Recycler(Class objectClass) {
       if (Debug.level > Debug.SANITY_CHECK) {
          for (Class c = objectClass; 
@@ -29,12 +60,23 @@ public final class Recycler {
       this.objectClass = objectClass;
    }
 
+   /** 
+    * Creates a new recycler for a particular class of objects with a specified
+    * instance limit.  Once this many objects is created, further requests
+    * for new objects will block.
+    * @param objectClass The class of objects to produce from this recycler.
+    * @param instanceLimit The number of new objects that may be created.
+    */
    public Recycler(Class objectClass, int instanceLimit) {
       this(objectClass);
       hasLimit = true;
       this.instanceLimit = instanceLimit;
    }
 
+   /**
+    * Creates a new object of the class specified for this Recycler.
+    * @return A newly instantiated object of the correct class.
+    */
    private Recyclable createOne() {
       try {
 
@@ -59,6 +101,13 @@ public final class Recycler {
       }
    }
 
+   /**
+    * This method allows the caller to get an object of the type handled
+    * by this recycler.  It can either be a newly created object or one
+    * previously recycled.  This call can block if the instance limit has
+    * been met and there are no objects in the cache.
+    * @return An object of the type handled by this recycler.
+    */
    public Recyclable getOne() {
       if (hasLimit) {
          synchronized (this) {
@@ -92,6 +141,12 @@ public final class Recycler {
       }
    }
 
+   /**
+    * This method is called by a Recyclable object when that object
+    * is ready to be recycled.  The object is added to the cache.
+    * @param o The object to be recycled.
+    * @return No return value.
+    */
    public void reclaim(Recyclable o) {
       if (hasLimit) {
          synchronized (this) {

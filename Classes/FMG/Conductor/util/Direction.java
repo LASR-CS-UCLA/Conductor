@@ -110,6 +110,8 @@ public final class Direction {
     * @param is The stream to read from.
     * @return A Direction object representing the direction read
     *         from the stream.
+    * @exception java.io.IOException if an exception occurs while reading 
+    *            from the input stream.
     */
    public static Direction readDir(DataInputStream is) throws IOException {
       int dir = is.readInt();
@@ -130,6 +132,8 @@ public final class Direction {
     * @param os The stream to write to.
     * @return A Direction object representing the direction read
     *         from the stream.
+    * @exception java.io.IOException if an exception occurs while writing 
+    *                                to the output stream.
     */
    public void writeSelf(DataOutputStream os) throws IOException {
       os.writeInt(dir);

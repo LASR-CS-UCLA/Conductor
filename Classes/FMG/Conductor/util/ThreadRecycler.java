@@ -30,6 +30,11 @@ public final class ThreadRecycler {
     */
    protected static Vector ready = new Vector();
 
+   /**
+    * the limit to the number of threads that will be cached.  Once this
+    * many threads are cached, any other threads whose jobs end will be
+    * destroyed.
+    */
    protected static int cacheLimit = 
                Conductor.getIntProperty("ThreadCacheLimit", Integer.MAX_VALUE);
 
