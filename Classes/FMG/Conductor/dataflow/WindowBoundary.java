@@ -3,7 +3,7 @@ package FMG.Conductor.dataflow;
 import FMG.Conductor.dataflow.messages.DataFragment;
 import FMG.Conductor.util.Direction;
 
-class WindowBoundary extends StreamElem {
+class WindowBoundary extends Pointer {
 
    public int moveToNextEvent() {
       int distance = 0;
@@ -18,34 +18,8 @@ class WindowBoundary extends StreamElem {
       }
    }
 
-   public void moveByBytes(int distance) {
-
-      while (distance > 0) {
-         StreamElem se = next(Direction.up);
-
-         if (distance >= se.length()) {
-            if (!(se instanceof DataFragment)) {
-               /*
-                * TODO: be careful that user defined pointers, and opposite 
-                *       flowing segments don't leave the window
-                */
-               System.err.println("**** Warning: swapping non-DataFragment (" 
-                                  + se + ") out of window");
-            }
-
-            distance -= se.length();
-            swap(Direction.up);
-         } else {
-            if (se instanceof DataFragment) {
-               DataFragment df = (DataFragment) se;
-               df.split(distance);
-               swap(Direction.up);
-               distance = 0;
-            } else {
-               throw new RuntimeException("This shouldn't happen.");
-            }
-         }
-      }
+   public int distanceTo(byte targetByte) {
+      return -1;
    }
 
    public boolean isBoundary() {

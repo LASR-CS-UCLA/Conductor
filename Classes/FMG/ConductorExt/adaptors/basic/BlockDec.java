@@ -10,6 +10,7 @@ public class BlockDec extends Adaptor {
    static byte echochars[] = { '.', ',', ';', ':', '|'};
 
    byte e;
+   DataAccessPointer pointer = new DataAccessPointer();
 
    public BlockDec(AdaptorWindow window) {
       super(window);
@@ -25,17 +26,20 @@ public class BlockDec extends Adaptor {
       int i;
       byte[] bytes = new byte[5];
 
-      window.getBytes(bytes, 0, 0, blockLen);
+      pointer.getBytes(bytes, 0, 0, blockLen);
       for (i=0; i<blockLen; i++) {
          bytes[i]--;
       }
-      window.replaceBytes(bytes, 0, blockLen, 0, blockLen);
+      pointer.replaceBytes(bytes, 0, blockLen, 0, blockLen);
+      pointer.advance(blockLen);
    }
 
    public void handleFlow() {
       if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
          Debug.print("(");
       }
+
+      window.insertPointer(pointer);
 
       try {
          while (true) {
@@ -44,19 +48,19 @@ public class BlockDec extends Adaptor {
                if (Debug.level > Debug.ADAPTOR_DATA) {
                   Debug.println(window.toString());
                }
-   
+
                while (window.size() > 5) {
                   doDec(5);
                   window.contract(5);
                }
-   
+
                if (Debug.level > Debug.ADAPTOR_DATA) {
                   Debug.println(window.toString());
                }
-   
+
                doDec(window.size());
                window.contract();
-   
+
                if (Debug.level > Debug.ADAPTOR_DATA) {
                   Debug.println(window.toString());
                }
@@ -73,11 +77,13 @@ public class BlockDec extends Adaptor {
                if (window.switchPlanInWindow()) {
                   doDec(window.size());
                   window.contract();
+                  pointer.removeSelf();
                   window.advanceSwitchPlan();
+                  window.insertPointer(pointer);
                }
             }
          }
-      } catch (InterruptedException e) {
+      } catch (InterruptedException ignore) {
          throw new RuntimeException("Case not handled");
       }
    }

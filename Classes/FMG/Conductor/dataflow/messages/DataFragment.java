@@ -199,6 +199,24 @@ public class DataFragment extends StreamElem implements Message {
       return false;
    }
 
+   public int distanceTo(byte targetByte) {
+      for (int i = first; i <= last; i++) {
+         if (data.data[i] == targetByte) {
+            /* found here, return position */
+            return (i - first);
+         }
+      }
+
+      int res = next(Direction.up).distanceTo(targetByte);
+      if (res == -1) {
+         /* wasn't found further on */
+         return -1;
+      } else {
+         /* found further on, add my length to the distance */
+         return last - first + 1 + res;
+      }
+   }
+
    public void recycling() {
       data.recycle();
       data = null;

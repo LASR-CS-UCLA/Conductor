@@ -37,6 +37,11 @@ public abstract class StreamElem extends LLElem {
       return false;
    }
 
+   /* alwasy looking in the up direction */
+   public int distanceTo(byte targetByte) {
+      return next(Direction.up).distanceTo(targetByte);
+   }
+
    public int distanceTo(StreamElem other) {
       if (other == this) {
          return 0;

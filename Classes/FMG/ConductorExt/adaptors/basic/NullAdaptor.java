@@ -36,13 +36,22 @@ public class NullAdaptor extends Adaptor {
                   //System.out.flush();
                }
                window.contract(len);
-            } catch (InterruptedException e) { }
+            } catch (AsyncEventException e) {
+               if (window.inputClosed() || window.outputClosed()) {
+                  if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
+                     Debug.print(")");
+                  }
+                  window.closeOutput();
+                  return;
+               }
+               if (window.switchPlanInWindow()) {
+                  window.contract();
+                  window.advanceSwitchPlan();
+               }
+            }
          }
-      } catch (AsyncEventException e) {
-         if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-            Debug.print(")");
-         }
-         window.closeOutput();
+      } catch (InterruptedException e) {
+         throw new RuntimeException("Case not handled");
       }
    }
 }

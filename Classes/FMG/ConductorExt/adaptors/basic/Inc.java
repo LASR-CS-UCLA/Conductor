@@ -10,6 +10,7 @@ public class Inc extends Adaptor {
    static byte echochars[] = { '.', ',', ';', ':', '|'};
 
    byte e;
+   DataAccessPointer pointer = new DataAccessPointer();
 
    public Inc(AdaptorWindow window) {
       super(window);
@@ -21,10 +22,19 @@ public class Inc extends Adaptor {
       }
    }
 
+   void processWindow(int len) {
+      for (int i = 0; i < len ; i++) {
+         pointer.replaceByte(i, (byte) (pointer.getByte(i) + 1));
+      }
+      pointer.advance(len);
+   }
+
    public void handleFlow() {
       if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
          Debug.print("(");
       }
+
+      window.insertPointer(pointer);
 
       try {
          while (true) {
@@ -35,17 +45,26 @@ public class Inc extends Adaptor {
                   //System.out.write(e);
                   //System.out.flush();
                }
-               for (int i = 0; i < len ; i++) {
-                  window.replaceByte(i, (byte) (window.getByte(i) + 1));
+               processWindow(len);
+               window.contract();
+            } catch (AsyncEventException e) {
+               if (window.inputClosed() || window.outputClosed()) {
+                  if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
+                     Debug.print(")");
+                  }
+                  window.closeOutput();
+                  return;
                }
-               window.contract(len);
-            } catch (InterruptedException e) { }
+               if (window.switchPlanInWindow()) {
+                  processWindow(window.size());
+                  pointer.removeSelf();
+                  window.advanceSwitchPlan();
+                  window.insertPointer(pointer);
+               }
+            }
          }
-      } catch (AsyncEventException e) {
-         if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
-            Debug.print(")");
-         }
-         window.closeOutput();
+      } catch (InterruptedException e) {
+         throw new RuntimeException("Case not handled");
       }
    }
 }

@@ -200,188 +200,31 @@ System.out.println(this.toString());
       contract(size());
    }
 
+   public void contract(Pointer p) throws InterruptedException {
+      contract(getPosition(p));
+   }
+
    public void contract(int n) throws InterruptedException {
       downstreamLock.lock();
 
-      head.moveByBytes(n);
+      head.advance(n);
 
       downstreamLock.notifyMonitors();
       downstreamLock.unlock();
    }
 
-   public byte getByte(int targetPos) {
-      StreamElem se = head.next(Direction.up);
-      int pos = 0;
+/* Removed data access oriented window functions from here */
 
-      while (se != tail) {
-         if (se instanceof DataFragment) {
-            int len = se.length();
-            if (pos + len > targetPos) {
-               return ((DataFragment) se).getByte(targetPos - pos);
-            }
-            pos += len;
-         }
-         se = se.next(Direction.up);
-      }
-      throw new RuntimeException("getByte(): accessed data outside of window");
+   public void insertPointer(Pointer p) {
+      head.insertPointer(p);
    }
 
-   // TODO: is this the right way to do this?
-   public int getInteger(int targetPos) {
-      return 0;
+   public int getPosition(Pointer p) {
+      return p.distanceTo(head, Direction.down);
    }
 
-   public void replaceByte(int targetPos, byte b) {
-      StreamElem se = head.next(Direction.up);
-      int pos = 0;
-
-      while (se != tail) {
-         int len = se.length();
-         if (pos + len > targetPos) {
-            ((DataFragment) se).setByte(targetPos - pos, b);
-            return;
-         }
-         pos += len;
-         se = se.next(Direction.up);
-      }
-      throw new RuntimeException("getByte(): accessed data outside of window");
-   }
-
-   private int min(int i, int j) {
-      return (i<j ? i : j);
-   }
-
-   public void getBytes(byte[] bytes, int targetPos, int start, int len) {
-      StreamElem se = head.next(Direction.up);
-      int bytesCopied = 0;
-
-      if (len <= 0) {
-         if (len == 0) {
-            return;
-         }
-         throw new RuntimeException("Bad argumenet.");
-      }
-
-      while (se != tail) {
-         if (se instanceof DataFragment) {
-            DataFragment df = (DataFragment) se;
-            int segLen = df.length();
-
-            if (segLen > start) {  /* found start? */
-               /* get available bytes */
-               int count = min(len - bytesCopied, segLen);
-               df.getBytes(bytes, targetPos, start, count);
-               bytesCopied += count;
-               targetPos += count;
-               start = 0;   /* subsequent copies start from first byte */
-
-               if (bytesCopied >= len) {
-                  if (bytesCopied > len) {
-                     throw new RuntimeException("this shouldn't happen");
-                  }
-                  return;
-               }
-
-            } else {   /* still looking for start */
-               start -= segLen;
-            }
-         }
-         se = se.next(Direction.up);
-      }
-      throw new RuntimeException("getByte(): accessed data outside of window");
-   }
-
-   /* targetStart is relative to head */
-   public void replaceBytes(byte[] bytes, int sourceStart, int sourceLen, 
-                            int targetStart, int targetLen) {
-      StreamElem se;
-      DataFragment first = null;  /* segment starting with first byte of data 
-                                    to replace */
-      StreamElem last = null;   /* segment starting after last byte of data 
-                                    to replace */
-
-      if ((sourceLen == 0) && (targetLen == 0)) {
-         return;
-      }
-
-      if ((sourceLen < 0) && (targetLen < 0)) {
-         throw new RuntimeException("Bad argument");
-      }
-
-      /* find first segment */
-      for (se = head.next(Direction.up); (se != tail); 
-                                              se = se.next(Direction.up)) {
-         if (se instanceof DataFragment) {
-            DataFragment df = (DataFragment) se;
-            int segLen = df.length();
-
-            if (segLen < targetStart) {
-               /* not there yet */
-               targetStart -= segLen;
-            } else {
-               if (targetStart != 0) {
-                  /* split the segment if we didn't fall at the start of one */
-                  first = df.split(targetStart + 1);
-               } else {
-                  first = df;
-               }
-               break;
-            }
-         }
-      }
-
-      if (first == null) {
-         throw new RuntimeException("This shouldn't happen");
-      }
-
-      /* find last segment */
-      for (se = first; (se != tail); se = se.next(Direction.up)) {
-         if (se instanceof DataFragment) {
-            DataFragment df = (DataFragment) se;
-            int segLen = df.length();
-
-            if (segLen <= targetLen) {
-               /* not there yet */
-               targetLen -= segLen;
-            } else {
-               if (targetLen != 0) {
-                  /* split the segment if we didn't fall at the start of one */
-                  last = df.split(targetLen);
-               } else {
-                  last = df;
-               }
-               break;
-            }
-         }
-      }
-
-      if (last == null) {
-         last = tail;
-      }
-
-      /* TODO: do segment combination here */
-      /* TODO: deal with non-data segments */
-
-      /* remove everything between first and last */
-      se = first;
-      while (se != last) {
-         StreamElem nextElem = se.next(Direction.up);
-         se.removeSelf();
-         se.recycle();
-         se = nextElem;
-      }
-      /* Note: variable first is no longer valid here */
-
-      /* TODO: use appropriate segment id */
-
-      /* insert the new data */
-      while (sourceLen > 0) {
-         DataFragment newFragment = DataFragment.getNewMessage(bytes, 
-                                                       sourceStart, sourceLen);
-         sourceLen -= newFragment.length();
-         sourceStart += newFragment.length();
-         last.insert(newFragment, Direction.down);
-      }
+   public int countRemaining(Pointer p) {
+      return p.distanceTo(tail, Direction.up);
    }
 
    public int size() {

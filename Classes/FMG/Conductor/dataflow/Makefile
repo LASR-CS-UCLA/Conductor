@@ -4,6 +4,9 @@ TARGETS = \
           AsyncEventException.class \
           StreamElem.class \
           Endpoint.class \
+          Pointer.class \
+          DataAccessPointer.class \
+          BlockModPointer.class \
           WindowBoundary.class \
           AdaptorWindow.class \
           IOManager.class \
