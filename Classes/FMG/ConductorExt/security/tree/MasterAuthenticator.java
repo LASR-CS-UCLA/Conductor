@@ -22,18 +22,14 @@ import FMG.Conductor.extensions.security.tree.messages.TreeAuthenticator;
  * key of the planner in the reverse direction.
  * <p> 
  * Each node whose public key needs verification passes its own authenticator
- * to the MasterAuthenticator object. If there is already an authentic
- * certificate cached verifying the public key of this certificate, then we
- * simply maintain the public key of this node and other information;
- * otherwise, certificate obtainment and verification has to be done.
+ * to the MasterAuthenticator object.
  * <p>
  * When a "tree" strategy is to be enforced, certificate servers are
  * arranged hierarchically. A node verifies a certificate as following:
  * <ul>
  *    <li> check whether the node knows the public key of the signing
- *         certificate server. The public key certificate of the signing
- *         certificate server may already be cached. In particular, every
- *         node knows the public key of the certificate hierarchy root.
+ *         certificate server.  In particular, every node knows the public
+ *         key of the certificate hierarchy root.
  *    <li> if yes, run verification algorithm;
  *    <li> otherwise, try to get the verified public key of the
  *         certificate server, which is done by recursively verifying the
@@ -44,23 +40,9 @@ import FMG.Conductor.extensions.security.tree.messages.TreeAuthenticator;
  * The verified public keys for each conductor node is maintained for later usage.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class MasterAuthenticator {
-    /** The maximum number of certificates that can be cached */
-    private static final int CACHE_MAX_SIZE = 20;
-
-    /** Boolean indicating whether to cache certificates or not */
-    private static boolean   certCacheEnabled = TreeSecurityBox.certificateCacheEnabled();
-
-    /**
-     * The cache where the certificates are kept. It is a Hashtable with
-     * each element a CertificateList
-     */
-    private static Hashtable cachedCerts = new Hashtable(CACHE_MAX_SIZE);
-
-    /** The size of the certificate cache */
-    private static int       cacheSize = 0;
 
     /** The TreeSecurityBox object with which this MasterAuthenticator is associated */
     private TreeSecurityBox  sbox;
@@ -100,7 +82,13 @@ public class MasterAuthenticator {
         Certificate cert = getAuthenticCertificate(auth);
         
         if (cert != null) {
-            NodeID    node = cert.getNode();
+	    NodeID    node;
+	    try {
+		node = new NodeID(InetAddress.getByName(cert.getNode()));
+	    } catch ( UnknownHostException e ) {
+		throw new RuntimeException("Unknow node from cert "+cert);
+	    }
+
             PublicKey pk   = KeySerializer.toPubKey(cert.getPubKey(), 
                                                     sbox.getPubKeyAlgo());
             int       rand = auth.getRandom();
@@ -196,11 +184,6 @@ public class MasterAuthenticator {
      * @return the authentic certificate if it exists; null otherwise
      */
     private Certificate getAuthenticCertificate(TreeAuthenticator auth) {
-        Certificate cert = getCachedCertificate(auth.getNode(), 
-                                                sbox.getPubKeyAlgo(),
-                                                sbox.getSignAlgo());
-        if ( cert != null )
-            return cert;
 
         /* don't bother if we don't trust this host */
         if (!TreeSecurityBox.trusted(auth.getNode())) {
@@ -209,13 +192,10 @@ public class MasterAuthenticator {
             return null;
         }
         
-        CertificateList certs = auth.getAuthCerts();
+        Certificate nodeCert = auth.getNodeCert();
 
-        // There is supposed to be only one certificate for the node auth.getNode()
-        cert  = certs.findCertForNode(auth.getNode()); 
-
-        if (verifyCertificate(cert, certs)) {
-            return cert;
+        if (verifyCertificate(nodeCert, auth.getServerCerts())) {
+            return nodeCert;
         } else {
             return null;
         }
@@ -233,18 +213,12 @@ public class MasterAuthenticator {
      */
     private boolean verifyCertificate(Certificate cert, CertificateList list) {
 
-        boolean     verified;
+        if ( Debug.level > Debug.SECURITY) 
+            Debug.println("[secbox] Verifying "+cert);
+
         PublicKey   csPubKey;
         Certificate authCert;
-        Certificate cachedReplica = getCachedCertificate(cert.getNode(),
-                                                         sbox.getPubKeyAlgo(),
-                                                         sbox.getSignAlgo());
-
-        if ( cachedReplica != null ) {
-            if ( !cert.getAuthority().equals(cachedReplica.getAuthority()) )
-                throw new RuntimeException("Certificate Cache Error");
-            return true;   // cached certificates are all authentic
-        }
+        boolean     verified;
 
         authCert =  list.findCertForNode(cert.getAuthority());
 
@@ -262,9 +236,6 @@ public class MasterAuthenticator {
         }
 
         verified = cert.verify(sbox.getSignAlgo(), csPubKey);
-
-        if (verified)
-            addCachedCert(cert, sbox.getPubKeyAlgo(), sbox.getSignAlgo());
 
         return verified;
     }
@@ -296,74 +267,4 @@ public class MasterAuthenticator {
             return -1;  // A random number is >=0. -1 means non-existence.
         return vu.random;
     }
-
-    synchronized private static Certificate getCachedCertificate(NodeID principal,
-                                                                 String pkeyAlgo,
-                                                                 String signAlgo) {
-        
-        String          format = new String(pkeyAlgo+signAlgo);
-        CertificateList list   = (CertificateList)cachedCerts.get(format);
-        Certificate     cert   = null;
-
-        if ( list != null )
-            cert = list.findCertForNode(principal);
-
-        return cert;
-    }
-
-  
-    synchronized private static void addCachedCert(Certificate cert,
-                                                   String pkeyAlgo,
-                                                   String signAlgo) {
-        String          format;
-        CertificateList list;
-        
-	/*
-	 * By not adding any certificates at all, cache is useless. This
-	 * way the cache is diabled. All other code unchanged.
-	 */
-	if ( !certCacheEnabled )
-	    return;  
-
-	/*
-	 *  Assuming a conductor node can not be its own certificate server;
-	 *  Otherwise, the cache may contain two certificates with same principal,
-	 *  A(conductor) by A(CS), and A(CS) by B(next level CS).
-	 */
-        if (getCachedCertificate(cert.getNode(), pkeyAlgo, signAlgo) != null)
-	    throw new RuntimeException("Warning: certificate cache already contains the certificate to add");
-
-        if ( cacheSize == CACHE_MAX_SIZE )
-            shrinkCache();
-
-        format = new String(pkeyAlgo+signAlgo);
-        list   = (CertificateList)cachedCerts.get(format);
-
-        if ( list == null ) {
-            list = CertificateList.create();
-            cachedCerts.put(format, list);
-        }
-
-        list.addCertificate(cert);
-        cacheSize ++;
-    }
-
-    synchronized private static void shrinkCache() {
-        Enumeration formats   = cachedCerts.keys();
-        String      aFormat   = (String)formats.nextElement();
-        CertificateList aList = (CertificateList)cachedCerts.get(aFormat);
-
-        if ( aList.size() == 0 )
-            throw new RuntimeException("Cached CertificateList size is zero");
-
-        aList.removeOldestCertificate();
-
-        if ( aList.size() == 0 ) {
-            aList.recycle();
-            cachedCerts.remove(aFormat);
-        }
-
-        cacheSize --;
-    }
-    
 }
