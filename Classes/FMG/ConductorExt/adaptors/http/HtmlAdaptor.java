@@ -9,8 +9,12 @@ import FMG.Conductor.util.Bytes;
  * HTTP header and inner classes that help find and modify tags in the
  * data stream.
  * <p>
+ * TODO: I'm pretty sure the TagParser will not work properly if an attribute
+ * definition has spaces around the equals sign.  I'm not sure if this is 
+ * legal syntax, but I have seen a (very) few web sites use it.
+ * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $      
+ * @version $Revision: 1.8 $      
  */
 
 public class HtmlAdaptor extends HttpResponseAdaptor {
