@@ -29,9 +29,10 @@ class WindowBoundary extends StreamElem {
                distance -= ds.length();
                swap(Direction.up);
             } else {
-               DataSegment tail = ds.getTail(distance);
+               DataSegment tail = ds.getTail(ds.length() - distance);
+               swap(Direction.up);
                ds.truncateBy(distance);
-               insert(tail, Direction.down);
+               insert(tail, Direction.up);
                distance = 0;
             }
          } else {

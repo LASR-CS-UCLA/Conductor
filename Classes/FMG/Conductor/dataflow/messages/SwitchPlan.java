@@ -46,6 +46,7 @@ public class SwitchPlan extends StreamElem implements Message {
       version = is.readInt();
       secondLeg = is.readBoolean();
       plan = null;
+      adaptors = null;
    }
 
    public void sendSelf(DataOutputStream os) throws IOException {
@@ -95,7 +96,7 @@ public class SwitchPlan extends StreamElem implements Message {
 
    public void installAdaptors(Lock origLock) {
       String adaptor = getNextAdaptor();
-      if (Debug.level < Debug.DATAFLOW_OPEN_CLOSE) {
+      if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
          Debug.println("In installAdaptors, next adaptor is " + adaptor);
       }
 
@@ -111,6 +112,11 @@ public class SwitchPlan extends StreamElem implements Message {
 
             l1 = new Lock(l2);
             adaptor = getNextAdaptor();
+
+            if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
+               Debug.println("In installAdaptors, next adaptor is " + adaptor);
+            }
+
             checkOffNextAdaptor();
          }
 

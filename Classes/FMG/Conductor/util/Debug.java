@@ -22,10 +22,27 @@ public class Debug {
 
    public static void print(String msg) {
       System.out.print(msg);
+      System.out.flush();
    }
 
    public static void println(String msg) {
       System.out.println(msg);
+   }
+
+   public static String printableString(byte[] bytes, int first, int last) {
+      StringBuffer sb = new StringBuffer(last - first + 1);
+      for (int i=first; i<=last; i++) {
+         sb.append(printableChar(bytes[i]));
+      }
+      return sb.toString();
+   }
+
+   public static char printableChar(byte b) {
+      if ((b >= 32) && (b <= 126)) {
+         return (char) b;
+      } else {
+         return '.';
+      }
    }
 
 }

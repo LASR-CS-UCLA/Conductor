@@ -29,7 +29,7 @@ public abstract class StreamElem extends LLElem {
 
       int dist = 0;
 
-      for (StreamElem se = next(dir); se != other; se = next(dir)) {
+      for (StreamElem se = next(dir); se != other; se = se.next(dir)) {
          if (se instanceof DataSegment) {
             dist += ((DataSegment) se).length();
          }

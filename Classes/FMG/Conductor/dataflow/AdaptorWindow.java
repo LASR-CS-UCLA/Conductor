@@ -117,6 +117,10 @@ public class AdaptorWindow {
       }
    }
 
+   public void contract() throws InterruptedException {
+      contract(size());
+   }
+
    public void contract(int n) throws InterruptedException {
       downstreamLock.lock();
 
@@ -125,6 +129,167 @@ public class AdaptorWindow {
       downstreamLock.notifyMonitors();
       downstreamLock.unlock();
    }
+
+   public byte getByte(int targetPos) {
+      StreamElem se = head.next(Direction.up);
+      int pos = 0;
+
+      while (se != tail) {
+         if (se instanceof DataSegment) {
+            int len = ((DataSegment) se).length();
+            if (pos + len > targetPos) {
+               return ((DataSegment) se).getByte(targetPos - pos);
+            }
+            pos += len;
+         }
+         se = se.next(Direction.up);
+      }
+      throw new RuntimeException("getByte(): accessed data outside of window");
+   }
+
+   public void replaceByte(int targetPos, byte b) {
+      StreamElem se = head.next(Direction.up);
+      int pos = 0;
+
+      while (se != tail) {
+         if (se instanceof DataSegment) {
+            int len = ((DataSegment) se).length();
+            if (pos + len > targetPos) {
+               ((DataSegment) se).setByte(targetPos - pos, b);
+               return;
+            }
+            pos += len;
+         }
+         se = se.next(Direction.up);
+      }
+      throw new RuntimeException("getByte(): accessed data outside of window");
+   }
+
+   private int min(int i, int j) {
+      return (i<j ? i : j);
+   }
+
+   public void getBytes(byte[] bytes, int targetPos, int start, int len) {
+      StreamElem se = head.next(Direction.up);
+      int bytesCopied = 0;
+
+      while (se != tail) {
+         if (se instanceof DataSegment) {
+            DataSegment ds = (DataSegment) se;
+            int segLen = ds.length();
+
+            if (segLen > start) {  /* found start? */
+               /* get available bytes */
+               int count = min(len - bytesCopied, segLen);
+               ds.getBytes(bytes, targetPos, start, count);
+               bytesCopied += count;
+               targetPos += count;
+               start = 0;   /* subsequent copies start from first byte */
+
+               if (bytesCopied >= len) {
+                  if (bytesCopied > len) {
+                     throw new RuntimeException("this shouldn't happen");
+                  }
+                  return;
+               }
+
+            } else {   /* still looking for start */
+               start -= segLen;
+            }
+         }
+         se = se.next(Direction.up);
+      }
+      throw new RuntimeException("getByte(): accessed data outside of window");
+   }
+
+   /* targetStart is relative to head */
+   public void replaceBytes(byte[] bytes, int sourceStart, int sourceLen, 
+                            int targetStart, int targetLen) {
+      StreamElem se;
+      DataSegment first = null;  /* segment starting with first byte of data 
+                                    to replace */
+      DataSegment last = null;   /* segment starting after last byte of data 
+                                    to replace */
+
+      /* find first segment */
+      for (se = head.next(Direction.up); (se != tail); 
+                                              se = se.next(Direction.up)) {
+         if (se instanceof DataSegment) {
+            DataSegment ds = (DataSegment) se;
+            int segLen = ds.length();
+
+            if (segLen < targetStart) {
+               /* not there yet */
+               targetStart -= segLen;
+            } else {
+               if (targetStart != 0) {
+                  /* split the segment if we didn't fall at the start of one */
+                  first = ds.getTail(segLen - targetStart - 1);
+                  ds.truncate(targetStart + 1);
+                  ds.insert(first, Direction.up);
+               } else {
+                  first = ds;
+               }
+               break;
+            }
+         }
+      }
+
+      if (first == null) {
+         throw new RuntimeException("This shouldn't happen");
+      }
+
+      /* find last segment */
+      for (se = first; (se != tail); se = se.next(Direction.up)) {
+         if (se instanceof DataSegment) {
+            DataSegment ds = (DataSegment) se;
+            int segLen = ds.length();
+
+            if (segLen < targetLen) {
+               /* not there yet */
+               targetLen -= segLen;
+            } else {
+               if (targetLen != 0) {
+                  /* split the segment if we didn't fall at the start of one */
+                  last = ds.getTail(segLen - targetLen);
+                  ds.truncate(targetLen);
+                  ds.insert(last, Direction.up);
+               } else {
+                  last = ds;
+               }
+               break;
+            }
+         }
+      }
+
+      if (last == null) {
+         throw new RuntimeException("This shouldn't happen");
+      }
+
+      /* TODO: do segment combination here */
+
+      /* remove everything between first and last */
+      se = first;
+      while (se != last) {
+         StreamElem nextElem = se.next(Direction.up);
+         se.removeSelf();
+         se = nextElem;
+      }
+      /* Note: variable first is no longer valid here */
+
+      /* TODO: use appropriate segment id */
+
+      /* insert the new data */
+      while (sourceLen > 0) {
+         DataSegment newSegment = DataSegment.getNewMessage(bytes, 
+                                                       sourceStart, sourceLen);
+         sourceLen -= newSegment.length();
+         sourceStart += newSegment.length();
+         last.insert(newSegment, Direction.down);
+      }
+   }
+
+/* TODO: add IAC operations */
 
    public int size() {
       return tail.distanceTo(head, Direction.down);
@@ -174,5 +339,18 @@ public class AdaptorWindow {
 
       downstreamLock.notifyMonitors();
       downstreamLock.unlock();
+   }
+
+   public String toString() {
+      StringBuffer sb = new StringBuffer();
+
+      sb.append("AdaptorWindow{");
+      for (StreamElem se = head; (se != tail); se = se.next(Direction.up)) {
+         sb.append(se.toString());
+         sb.append(", ");
+      }
+      sb.append(tail.toString());
+      sb.append("}");
+      return sb.toString();
    }
 }

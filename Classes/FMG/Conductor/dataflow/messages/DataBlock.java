@@ -37,6 +37,20 @@ public class DataBlock extends Recyclable {
       }
       return len;
    }
+
+   /* return number of bytes actually stored */
+   public int storeBytes(byte[] bytes, int start, int len) {
+      if (len > MAX_LEN) {
+         len = MAX_LEN;
+      }
+      System.arraycopy(bytes, start, data, 0, len);
+
+      return len;
+   }
+
+   public void getBytes(byte[] bytes, int targetPos, int start, int len) {
+      System.arraycopy(data, start, bytes, targetPos, len);
+   }
    
    void writeBytes(OutputStream os, int first, int last) 
                                 throws IOException {

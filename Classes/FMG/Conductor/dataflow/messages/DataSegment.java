@@ -28,7 +28,16 @@ public class DataSegment extends StreamElem implements Message {
       ds.receiveSelf(is);
       return ds;
    }
- 
+
+   public static DataSegment getNewMessage(byte[] bytes, int start, int len) {
+      DataSegment ds = (DataSegment) recycler.getOne();
+      ds.data = DataBlock.getNewMessage();
+      ds.first = 0;
+      len = ds.data.storeBytes(bytes, start, len);
+      ds.last = len - 1;
+      return ds;
+   }
+
    /* creat a segment from the tail of another one */
    public DataSegment getTail(int length) {
       DataSegment ds = (DataSegment) recycler.getOne();
@@ -39,12 +48,27 @@ public class DataSegment extends StreamElem implements Message {
       return ds;
    }
 
+   public byte getByte(int pos) {
+      return data.data[first + pos];
+   }
+
+   public void getBytes(byte[] bytes, int targetPos, int start, int len) {
+      if (len > last - first + 1) {
+         throw new RuntimeException("this shouldn't happen");
+      }
+      data.getBytes(bytes, targetPos, start + first, len);
+   }
+
+   public void setByte(int pos, byte b) {
+      data.data[first + pos] = b;
+   }
+
    /* truncate to indicated length */
    public void truncate(int len) {
       last = first + len - 1;
    }
 
-   /* truncate to indicated length */
+   /* truncate by indicated ammount */
    public void truncateBy(int len) {
       last -= len;
    }
@@ -72,8 +96,18 @@ public class DataSegment extends StreamElem implements Message {
    }
 
    public String toString() {
-      return "DataSegment[" + first + "," + last + "](" +
-                    data.toString(first, last) + ")";
+      /* create a string buffer of approximately the right size */
+      StringBuffer sb = new StringBuffer(last - first + 20);
+
+      sb.append("DataSegment[");
+      sb.append(first);
+      sb.append(",");
+      sb.append(last);
+      sb.append("](");
+      sb.append(Debug.printableString(data.data, first, last));
+      sb.append(")");
+
+      return sb.toString();
    }
 
    public int length() {
