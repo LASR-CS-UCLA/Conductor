@@ -8,7 +8,7 @@ import FMG.Conductor.util.Direction;
  * that data flow in an upstream manner.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  */
 
 abstract class Pointer extends StreamElem {
@@ -35,20 +35,23 @@ abstract class Pointer extends StreamElem {
 
       while (distToGo > 0) {
          StreamElem se = next(Direction.up);
+         int seLen = se.length();
 
          if (se.isBoundary()) {
             return (distance - distToGo);
          }
 
-         if (distToGo >= se.length()) {
+         if (distToGo > seLen) {
 
-            distToGo -= se.length();
+            distToGo -= seLen;
             super.swap(Direction.up);
          } else {
             // This must be a data fragment!!!
             DataFragment df = (DataFragment) se;
             if (! df.migrateBytesTo(next(Direction.down), distToGo)) {
-               df.split(distToGo);
+               if (distToGo < seLen) {
+                  df.split(distToGo);
+               }
                super.swap(Direction.up);
             }
             distToGo = 0;

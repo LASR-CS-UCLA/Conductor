@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.comm.IO;
  * This object is fully recyclable to prevent frequent re-allocation.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.22 $
+ * @version $Revision: 1.23 $
  * @see FMG.Conductor.dataflow.messages.DataBlock
  */
 
@@ -357,10 +357,11 @@ public class DataFragment extends StreamElem implements Message {
       sb.append(",");
       sb.append(last);
       sb.append("]");
-      if (length() != 0) {
+      int length = length();
+      if (length > 0) {
          sb.append("(");
          if (Debug.on && ((Debug.getLevel(Debug.DATAFLOW) > Debug.DATA) || 
-                          (first == last))) {
+                          (length < 5))) {
             sb.append(Debug.printableString(data.data, first, last));
          } else {
             sb.append(Debug.printableChar(data.data[first]));
@@ -486,7 +487,7 @@ public class DataFragment extends StreamElem implements Message {
    protected final boolean isNextSegmentFrag(DataFragment nextFrag) {
       return ((nextFrag.blockSegment && ! endOfSegment) || 
               (! nextFrag.blockSegment && ! blockSegment && 
-                (segmentID == (nextFrag.segmentID + nextFrag.last - 
+                (nextFrag.segmentID == (segmentID + nextFrag.last - 
                                                     nextFrag.first + 1))));
    }
 
@@ -523,7 +524,14 @@ public class DataFragment extends StreamElem implements Message {
          targetFrag.segmentID += length;
       }
 
-      if ((last < first) || (targetFrag.first<0) || (targetFrag.segmentID<0)) {
+      if (length() == 0) {
+         removeSelf();
+         recycle();
+         return true;
+      }
+
+      if (Debug.on && ((last < first) || (targetFrag.first<0) || 
+                                         (targetFrag.segmentID<0))) {
          throw new RuntimeException("This shouldn't happen");
       }
 

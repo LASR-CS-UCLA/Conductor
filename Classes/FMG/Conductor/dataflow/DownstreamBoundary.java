@@ -11,7 +11,7 @@ import FMG.Conductor.dataflow.messages.DataFragment;
  * to each.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  *
  * @see FMG.Conductor.dataflow.UpstreamBoundary
  */
@@ -76,6 +76,7 @@ public class DownstreamBoundary extends Boundary {
 
          while (distToGo > 0) {
             StreamElem se = prevPos.next(Direction.up);
+            int seLen = se.length();
 
             if (se.isBoundary()) {
                break;
@@ -83,9 +84,9 @@ public class DownstreamBoundary extends Boundary {
 
             if (se.isUserLevel()) {
                prevPos = se;     // skip this one to keep it in the window
-            } else if (distToGo >= se.length()) {
+            } else if (distToGo > seLen) {
 
-               distToGo -= se.length();
+               distToGo -= seLen;
                se.removeSelf();
                safeInsert(se, Direction.down);
                downCount += se.proceed();
@@ -93,9 +94,13 @@ public class DownstreamBoundary extends Boundary {
                // This must be a data fragment!!!
                DataFragment df = (DataFragment) se;
                if (! df.migrateBytesTo(safeNext(Direction.down), distToGo)) {
-                  df.split(distToGo);
+
+                  if (distToGo < seLen) {
+                     df.split(distToGo);
+                  }
                   df.removeSelf();
                   safeInsert(df, Direction.down);
+
                   downCount += df.proceed();
                }
                distToGo = 0;
