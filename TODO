@@ -1,8 +1,4 @@
 RSN:
-	include developer info in README
-		- instructions on how to build adaptors, extensions, and 
-		  security modules
-
 	clean up IOManager/IO code
 		- should probably have exactly 2 threads ... always
 
@@ -14,7 +10,6 @@ Testing
 
 
 Cleanup
-	External documentation!!!
 	Internal documentation for modules.
 
 Think about:
