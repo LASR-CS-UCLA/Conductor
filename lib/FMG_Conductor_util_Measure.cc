@@ -1,5 +1,6 @@
 #include <sys/time.h>
 #include <unistd.h>
+#include <sys/types.h>
 
 #include "FMG_Conductor_util_Measure.h"
 
