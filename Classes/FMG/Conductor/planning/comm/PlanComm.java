@@ -43,6 +43,9 @@ public class PlanComm extends Job {
 
          while (true) {
             PlanningMessage m = (PlanningMessage) input.readMessage();
+            if (Debug.level > Debug.PATH_DATA) {
+               Debug.println("## Got: " + m);
+            }
             Path.findPath(m.connID).handleMessage(m);
          }
       } catch (IOException e) {
@@ -56,6 +59,9 @@ public class PlanComm extends Job {
    }
 
    public void sendMessage(PlanningMessage m) throws IOException {
+      if (Debug.level > Debug.PATH_DATA) {
+         Debug.println("## Sending: " + m);
+      }
       output.writeMessage(m);
       m.recycle();
    }
