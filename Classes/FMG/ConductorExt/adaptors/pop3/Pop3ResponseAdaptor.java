@@ -58,17 +58,27 @@ public class Pop3ResponseAdaptor extends Pop3Adaptor {
       // returns distance moved
       protected int findEndOfLine(DataAccessPointer p)
                                                throws AsyncEventException {
-         int bytesSoFar = 0;
+         int distance = 0;
+         boolean done = false;
 
-         while (true) {
-            int lineLen = super.findEndOfLine(p);
-
-            if ((lineLen == 3) && (preP.getByte(bytesSoFar) == '.')) {
-               return bytesSoFar + lineLen;
+         while (!done) {
+            // find end of line
+            int lineLen = p.distanceTo((byte) '\n');
+            if (lineLen == -1) {
+               myWindow.expand((byte) '\n');
+               lineLen = p.distanceTo((byte) '\n');
             }
 
-            bytesSoFar += lineLen;
+            // look for eol
+            if ((lineLen == 2) && (p.getByte(0) == '.')) {
+               done = true;
+            }
+
+            p.advance(lineLen + 1);
+
+            distance += (lineLen +1);
          }
+         return distance;
       }
 
    }

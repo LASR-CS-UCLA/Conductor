@@ -11,7 +11,7 @@ public abstract class ProtocolAdaptor extends Adaptor {
 
    // This is a kludge!  Due to a bug, subclasses, can't refer to "window".
    protected class WindowAccessor {
-      AdaptorWindow myWindow = getWindow();
+      protected AdaptorWindow myWindow = getWindow();
    }
 
    protected class Line extends WindowAccessor {
