@@ -3,7 +3,7 @@ BIN_INSTALL_DIR = /usr/local/sbin
 
 all:: local
 	@for dir in $(SUBDIRS); do \
-	   (cd $$dir; make all) \
+	   (cd $$dir; make all) || exit 1;\
 	done
 
 local:: $(TARGETS)
@@ -13,14 +13,14 @@ cleanlocal::
 
 clean:: cleanlocal
 	@for dir in $(SUBDIRS); do \
-	   (cd $$dir; make clean) \
+	   (cd $$dir; make clean) || exit 1;\
 	done
 
 installlocal:: $(TARGETS)
 
 install:: installlocal
 	@for dir in $(SUBDIRS); do \
-	   (cd $$dir; make install) \
+	   (cd $$dir; make install) || exit 1;\
 	done
 
 CLASS_SYMLINK_TARGET = $(PROJECT_DIR)/JavaClasses/FMG/.Conductor.target
