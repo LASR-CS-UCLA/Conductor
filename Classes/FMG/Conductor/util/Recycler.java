@@ -6,6 +6,8 @@ public final class Recycler {
    protected Vector cache = new Vector();
    protected Class objectClass;
 
+// TODO: make two spearate limits ... a creation limit and a caching limit
+
    protected boolean hasLimit = false;
    protected int instanceLimit;
    protected int instanceCount = 0;
@@ -78,12 +80,14 @@ public final class Recycler {
             }
          }
       } else {
-         if (cache.isEmpty()) {
-            return createOne();
-         } else {
-            Recyclable o = (Recyclable) cache.firstElement();
-            cache.removeElementAt(0);
-            return o;
+         synchronized (cache) {
+            if (cache.isEmpty()) {
+               return createOne();
+            } else {
+               Recyclable o = (Recyclable) cache.firstElement();
+               cache.removeElementAt(0);
+               return o;
+            }
          }
       }
    }
