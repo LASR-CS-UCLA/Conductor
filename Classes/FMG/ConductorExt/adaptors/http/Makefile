@@ -1,6 +1,6 @@
 SUBDIRS =
 
-TARGETS = \
+TARGETS = AsciiJpeg.class \
           HttpAdaptor.class \
           HttpRequestAdaptor.class \
           HttpResponseAdaptor.class \

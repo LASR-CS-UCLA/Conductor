@@ -18,9 +18,13 @@ import FMG.ConductorExt.adaptors.tools.image.*;
  * images (with a lower quality level).
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $      
+ * @version $Revision: 1.3 $      
  */
 public class JpegAscii extends HttpResponseAdaptor {
+   public static final String ORIG_ENCODING_HEADER = "AA-Orig-Encoding";
+   public static final String ASCII_ART_ENCODING_HEADER = "asciiart";
+
+
 
     static {
 	System.loadLibrary("condext");
@@ -34,9 +38,11 @@ public class JpegAscii extends HttpResponseAdaptor {
                                                    String contentEncoding)  
                                               throws AsyncEventException {
       if (contentType.startsWith("image/jpeg")) {
-System.out.println(this + "Handling JPEG");
-
-         handleJpeg(contentLength);
+	System.out.println(this + "Handling JPEG");
+	
+	header.addHeader(ORIG_ENCODING_HEADER,contentEncoding);
+	header.replaceHeaderValue("Content-Encoding",ASCII_ART_ENCODING_HEADER);
+	handleJpeg(contentLength);
 
       } else {  // I don't know what it is, just forward it
 System.out.println(this + "Handling unknown data");
