@@ -48,6 +48,11 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
       public boolean isEnd() {
          return isEnd;
       }
+
+      public void removeSelf() {
+         preP.removeSelf();
+         postP.removeSelf();
+      }
    }
 
    public Pop3MimeFilter(AdaptorWindow window) {
@@ -70,6 +75,7 @@ System.out.println("Got the entire message");
             // recursively handle message
             Header header = new Header(data.getPrePointer());
             handleMessagePart(header, data.getPostPointer());
+            header.removeSelf();
 
             // write out the response line
             writeResponse();
@@ -150,7 +156,9 @@ System.out.println("Handling multi-part attachment with boundary " +
 
          Header subHeader = new Header(prevBound.getPostPointer());
          handleMessagePart(subHeader, nextBound.getPrePointer());
-         subHeader.getPostPointer().removeSelf();
+         subHeader.removeSelf();
+         prevBound.removeSelf();
       }
+      nextBound.removeSelf();
    }
 }
