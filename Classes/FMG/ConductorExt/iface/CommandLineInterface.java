@@ -2,8 +2,7 @@ package FMG.Conductor.extensions.iface;
 
 import java.io.*;
 
-import FMG.Conductor.util.Debug;
-import FMG.Conductor.util.ThreadRecycler;
+import FMG.Conductor.util.*;
 import FMG.Conductor.Interface;
 import FMG.Conductor.dataflow.IOManager;
 
@@ -40,6 +39,20 @@ public class CommandLineInterface extends Interface {
                                      "How much verbosity?");
                }
 
+            } else if (s.startsWith("m")) {
+               String arg = (s.startsWith("m ") ? s.substring(2) : 
+                                                  s.substring(1));
+               if (arg.equalsIgnoreCase("off")) {
+                  Measure.turnOff();
+                  System.out.println("Measurement mode off");
+               } else if (arg.length() == 0) {
+                  Measure.turnOn(null);   // turn everything on
+                  System.out.println("All measurements enabled");
+               } else {
+                  Measure.turnOn(arg);
+                  System.out.println("Measurement mode enabled");
+               }
+
             } else if (s.equals("threads")) {
 
                Thread[] tarray = new Thread[100];
@@ -63,6 +76,8 @@ public class CommandLineInterface extends Interface {
             } else if (s.startsWith("?") || s.startsWith("h")) {
                System.out.println("Available commands:");
                System.out.println("   v <level>    - set verbosity to <level>");
+               System.out.println("   m <mask>     - enable measurements");
+               System.out.println("   m off        - disable measurements");
                System.out.println("   threads      - print threads");
                System.out.println("   threadkill   - kill all cached threads");
                System.out.println("   datapaths    - dump datapaths");

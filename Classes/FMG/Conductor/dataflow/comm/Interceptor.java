@@ -20,7 +20,7 @@ import FMG.Conductor.planning.Path;
  * In particular, there will be one per port number being intercepted.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.19 $
+ * @version $Revision: 1.20 $
  *
  * @see FMG.IPcept.ServerSocketControl
  * @see FMG.Conductor.dataflow.IOManager
@@ -100,7 +100,7 @@ public class Interceptor extends Thread {
                                SocketControl.getLocalPort(s));
             }
 
-            if (Measure.on) {
+            if (Measure.on && ((Measure.mask & Measure.DATAFLOW) != 0)) {
                Measure.println("Interceptor trapped a client connection");
             }
 

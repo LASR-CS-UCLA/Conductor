@@ -105,7 +105,7 @@ import FMG.Conductor.security.SecurityCoordinator;
  * TODO: when a path dies, cancel outstanding timer events.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.40 $
+ * @version $Revision: 1.41 $
  */
 
 public class Path extends Job implements Timeable {
@@ -535,7 +535,7 @@ public class Path extends Job implements Timeable {
       if (m instanceof TriggerPlanning) {
 
          if (isRootNode) {
-            if (Measure.on) {
+            if (Measure.on && ((Measure.mask & Measure.PLANNING) != 0)) {
                planningStartTime = Measure.getTime();
                Measure.println("Path: Planning started", planningStartTime);
             }
@@ -663,7 +663,8 @@ public class Path extends Job implements Timeable {
             }
          }
 
-         if (Measure.on && isRootNode) {
+         if (Measure.on && ((Measure.mask & Measure.PLANNING) != 0) && 
+             isRootNode) {
             long planningDoneTime = Measure.getTime();
             Measure.println("Path: Planning completed after " + 
                             (planningDoneTime - planningStartTime) + 

@@ -20,7 +20,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.22 $
+ * @version $Revision: 1.23 $
  */
 public class RawIO extends IO {
 
@@ -171,7 +171,7 @@ public class RawIO extends IO {
       waitForSocket();
       waitForStartInput();
 
-      if (Measure.on) {
+      if (Measure.on && ((Measure.mask & Measure.DATAFLOW) != 0)) {
          Measure.println("RawIO data flow begins ");
       }
 
