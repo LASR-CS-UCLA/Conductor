@@ -10,13 +10,15 @@ import FMG.Conductor.util.*;
  * width and height attributes are added to IMG tags.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public class ImageSizeCache extends HtmlAdaptor {
 
    Hashtable sizeCache;
    IAC iac;
+
+   protected static final String CACHE_KEY = "ImageSizeCache";
 
    private class Dimensions {
       int width;
@@ -32,7 +34,15 @@ public class ImageSizeCache extends HtmlAdaptor {
       super(window);
  
       iac = getStreamIAC();
-      sizeCache = (Hashtable) getNodeIAC().lookup("ImageSizeCache");
+
+      IAC nodeIAC = getNodeIAC();
+
+      sizeCache = (Hashtable) nodeIAC.lookup(CACHE_KEY);
+      if (sizeCache == null) {
+         nodeIAC.store(CACHE_KEY, new Hashtable(), false);
+         // avoid the race condition and use whatever is actually in the IAC
+         sizeCache = (Hashtable) nodeIAC.lookup(CACHE_KEY);
+      }
    }
 
    protected void handleContent(int contentLength, String contentType, 
