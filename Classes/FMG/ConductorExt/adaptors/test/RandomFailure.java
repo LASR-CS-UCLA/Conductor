@@ -11,15 +11,24 @@ import java.util.Random;
  * a random probability.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 public class RandomFailure extends Adaptor {
 
    private Random rand = new Random(System.currentTimeMillis());
 
+   private double stdDevs = 2.5;
+
    public RandomFailure(AdaptorWindow window, String parameter) {
       super(window, parameter);
+
+      if (parameter != null) {
+         try {
+            stdDevs = Double.parseDouble(parameter);
+         } catch (NumberFormatException e) {}
+      }
+
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
                        this + " instantiated");
@@ -28,7 +37,7 @@ public class RandomFailure extends Adaptor {
 
    protected boolean shouldFail() {
       double n = rand.nextGaussian();
-      return ((n > 2.5) || (n < -2.5)); // at least 2 standard deviations away
+      return ((n > stdDevs) || (n < - stdDevs));
    }
 
    public void handleFlow() {
