@@ -37,7 +37,7 @@ main(int argc, char *argv[]) {
    }
 
    sa.sin_family = AF_INET;
-   sa.sin_port = htons(80);
+   sa.sin_port = htons(atoi(argv[2]));
    bcopy(he->h_addr, &(sa.sin_addr), he->h_length);
 
    gettimeofday(&start, 0);
