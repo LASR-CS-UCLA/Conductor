@@ -1,0 +1,227 @@
+From owner-sigmob@acm.org  Mon Mar  5 09:32:41 2001
+Return-Path: <owner-sigmob@acm.org>
+Received: from mailman.cs.ucla.edu (Mailman.CS.UCLA.EDU [131.179.128.30])
+	by lever.cs.ucla.edu (8.11.0/8.11.0) with ESMTP id f25HWbk17272
+	for <reiher@lever.cs.ucla.edu>; Mon, 5 Mar 2001 09:32:37 -0800
+Received: from mail.acm.org (mail.acm.org [199.222.69.4])
+	by mailman.cs.ucla.edu (8.9.1/UCLACS-5.0) with ESMTP id JAA12983
+	for <REIHER@CS.UCLA.EDU>; Mon, 5 Mar 2001 09:32:36 -0800 (PST)
+Received: from mail (localhost [127.0.0.1])
+	by mail.acm.org (8.9.3/8.9.3) with ESMTP id MAA52848;
+	Mon, 5 Mar 2001 12:26:46 -0500
+Received: from ACM.ORG by ACM.ORG (LISTSERV-TCP/IP release 1.8d) with spool id
+          3224 for SIGMOB@ACM.ORG; Mon, 5 Mar 2001 12:26:46 -0500
+Received: from himalia.eastgw.xerox.com (himalia.xerox.com [208.140.33.21]) by
+          mail.acm.org (8.9.3/8.9.3) with ESMTP id MAA44118 for
+          <sigmob@acm.org>; Mon, 5 Mar 2001 12:16:44 -0500
+Received: from buddy.pal.xerox.com (buddy.pal.xerox.com [13.242.36.210]) by
+          himalia.eastgw.xerox.com (8.9.3/8.9.3) with ESMTP id MAA23556 for
+          <sigmob@acm.org>; Mon, 5 Mar 2001 12:16:45 -0500 (EST)
+Received: from palxchange.pal.xerox.com (palxchange.pal.xerox.com
+          [13.242.36.116]) by buddy.pal.xerox.com (8.9.1a/8.9.1) with ESMTP id
+          JAA15442 for <sigmob@acm.org>; Mon, 5 Mar 2001 09:17:04 -0800 (PST)
+Received: by palxchange.pal.xerox.com with Internet Mail Service (5.5.1960.3)
+          id <GFWSSBMX>; Mon, 5 Mar 2001 09:16:21 -0800
+MIME-Version: 1.0
+X-Mailer: Internet Mail Service (5.5.1960.3)
+Content-Type: multipart/alternative; boundary="----
+              =_NextPart_001_01C0A597.FF6C6534"
+Message-ID:  <E74A9FE04C01D2119E9E00A02475D26ABE5B87@server1.pal.xerox.com>
+Date:         Mon, 5 Mar 2001 09:16:37 -0800
+Reply-To: Bill Schilit <schilit@PAL.XEROX.COM>
+Sender: Sigmob active members <SIGMOB@acm.org>
+From: Bill Schilit <schilit@PAL.XEROX.COM>
+Subject:      CALL FOR PAPERS - IEEE Computer Special Issue: Location-Based Com
+              puting
+To: SIGMOB@acm.org
+
+This message is in MIME format. Since your mail reader does not understand
+this format, some or all of this message may not be legible.
+
+------ =_NextPart_001_01C0A597.FF6C6534
+Content-Type: text/plain
+
+Hi Folks,
+
+Please forward to your colleagues working in the area. Thanks.
+
+Bill Schilit
+
+-------------
+
+CALL FOR PAPERS
+
+IEEE Computer Magazine, August 2001
+Special Issue: Location-Based Computing
+
+Submission deadline: 1st May, 2001
+
+Editors: Roy Want (Intel Research) & Bill Schilit (FXPAL)
+
+
+Portable computers are everywhere and many are now wirelessly connected.
+This powerful combination has enabled a new class of application
+enhanced by
+information about the location of the user. To support this capability,
+the
+computer and telecommunications industry is rapidly taking advantage of
+developments in location technologies: Global Positioning, e911, RFID
+tags,
+and proprietary in-building locations systems, among others.
+
+The August issue of IEEE Computer will be devoted to location-based
+computing. We are soliciting papers that provide a perspective on all
+aspects of the field: infrastructure technologies, devices, middleware,
+and
+location-aware applications. There are opportunities for short and long
+papers, providing a forum for reporting on both early and mature
+research.
+We also wish to solicit descriptions of location-based technology in
+existing products and services. Topics of particular interest for this
+issue
+are, but not limited to, the list below:
+
+*       Location sensing technologies (e.g. electronic tags)
+*       Representation and use of location data
+*       Location architectures
+*       Ad-hoc networking and location
+*       Experience with location-aware applications
+*       Novel location-based applications
+
+Submissions should be limited to 6000 words (8 pages) with pictures
+counting as 300 words. Short papers and sidebars can run 400-750 words
+(0.5-1 page). Author style guides can be found at
+
+http://www.computer.org/computer/contrib.htm.
+
+Submission deadline, May 1st,  in PDF or MSWord format to:
+Roy Want <mailto:roy.want@intel.com> & Bill Schilit
+<mailto:schilit@pal.xerox.com>
+
+
+------ =_NextPart_001_01C0A597.FF6C6534
+Content-Type: text/html
+Content-Transfer-Encoding: quoted-printable
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2//EN">
+<HTML>
+<HEAD>
+<META HTTP-EQUIV=3D"Content-Type" CONTENT=3D"text/html; =
+charset=3Dus-ascii">
+<META NAME=3D"Generator" CONTENT=3D"MS Exchange Server version =
+5.5.1960.3">
+<TITLE>CALL FOR PAPERS - IEEE Computer Special Issue: Location-Based =
+Computing</TITLE>
+</HEAD>
+<BODY>
+
+<P><FONT SIZE=3D2 FACE=3D"Courier New">Hi Folks,</FONT>
+</P>
+
+<P><FONT SIZE=3D2 FACE=3D"Courier New">Please forward to your =
+colleagues working in the area. Thanks.</FONT>
+</P>
+
+<P><FONT SIZE=3D2 FACE=3D"Courier New">Bill Schilit</FONT>
+</P>
+
+<P><FONT SIZE=3D2 FACE=3D"Courier New">-------------</FONT>
+</P>
+
+<P><FONT SIZE=3D2 FACE=3D"Courier New">CALL FOR PAPERS</FONT>
+</P>
+
+<P><FONT SIZE=3D2 FACE=3D"Courier New">IEEE Computer Magazine, August =
+2001</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier New">Special Issue: Location-Based =
+Computing</FONT>
+</P>
+
+<P><FONT SIZE=3D2 FACE=3D"Courier New">Submission deadline: 1st May, =
+2001</FONT>
+</P>
+
+<P><FONT SIZE=3D2 FACE=3D"Courier New">Editors: Roy Want (Intel =
+Research) &amp; Bill Schilit (FXPAL)</FONT>
+</P>
+<BR>
+
+<P><FONT SIZE=3D2 FACE=3D"Courier New">Portable computers are =
+everywhere and many are now wirelessly connected.</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier New">This powerful combination has =
+enabled a new class of application enhanced by</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier New">information about the location =
+of the user. To support this capability, the</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier New">computer and telecommunications =
+industry is rapidly taking advantage of</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier New">developments in location =
+technologies: Global Positioning, e911, RFID tags,</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier New">and proprietary in-building =
+locations systems, among others.</FONT>
+</P>
+
+<P><FONT SIZE=3D2 FACE=3D"Courier New">The August issue of IEEE =
+Computer will be devoted to location-based</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier New">computing. We are soliciting =
+papers that provide a perspective on all</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier New">aspects of the field: =
+infrastructure technologies, devices, middleware, and</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier New">location-aware applications. =
+There are opportunities for short and long</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier New">papers, providing a forum for =
+reporting on both early and mature research.</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier New">We also wish to solicit =
+descriptions of location-based technology in</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier New">existing products and services. =
+Topics of particular interest for this issue</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier New">are, but not limited to, the =
+list below:</FONT>
+</P>
+
+<P><FONT SIZE=3D2 FACE=3D"Courier =
+New">*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Location sensing =
+technologies (e.g. electronic tags)</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier =
+New">*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Representation and use of =
+location data</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier =
+New">*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Location =
+architectures</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier =
+New">*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Ad-hoc networking and =
+location</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier =
+New">*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Experience with =
+location-aware applications</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier =
+New">*&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Novel location-based =
+applications</FONT>
+</P>
+
+<P><FONT SIZE=3D2 FACE=3D"Courier New">Submissions should be limited to =
+6000 words (8 pages) with pictures</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier New">counting as 300 words. Short =
+papers and sidebars can run 400-750 words</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier New">(0.5-1 page). Author style =
+guides can be found at</FONT>
+</P>
+
+<P><FONT SIZE=3D2 FACE=3D"Courier New"><A =
+HREF=3D"http://www.computer.org/computer/contrib.htm" =
+TARGET=3D"_blank">http://www.computer.org/computer/contrib.htm</A>.</FON=
+T>
+</P>
+
+<P><FONT SIZE=3D2 FACE=3D"Courier New">Submission deadline, May =
+1st,&nbsp; in PDF or MSWord format to:</FONT>
+<BR><FONT SIZE=3D2 FACE=3D"Courier New">Roy Want &lt;<A =
+HREF=3D"mailto:roy.want@intel.com" TARGET=3D"_blank">mailto:roy.want@int=
+el.com</A>&gt; &amp; Bill Schilit &lt;<A =
+HREF=3D"mailto:schilit@pal.xerox.com" =
+TARGET=3D"_blank">mailto:schilit@pal.xerox.com</A>&gt;</FONT>
+</P>
+
+</BODY>
+</HTML>
+------ =_NextPart_001_01C0A597.FF6C6534--
+
