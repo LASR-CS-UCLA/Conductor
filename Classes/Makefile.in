@@ -3,9 +3,14 @@ CLASS_PATH=$(PROJECT_DIR)/JavaClasses:/usr/local/JavaClasses/IPcept.jar:$$CLASSP
 
 .SUFFIXES: .java .class
 
+all::
+
+include $(PROJECT_DIR)/Makefile.in
+
+# make sure that the classpath exists before building any targets
+$(TARGETS): $(CLASS_SYMLINK_TARGET)
+
 .java.class:
 	@echo "javac $(JAVAC_OPTS) $<"
 	@(export CLASSPATH=$(CLASS_PATH); \
 	  javac $(JAVAC_OPTS) $<)
-
-include $(PROJECT_DIR)/Makefile.in

@@ -1,10 +1,12 @@
 #!/bin/sh
 
+CRYPTIX_DIR=/usr/local/FMG/Java/Classes/Cryptix
+
 cd `dirname $0`
 
 export PATH=${PATH}:/usr/local/java/bin
 
-echo -n "Testing your environment ..."
+echo -n "** Step 1: Testing your environment ..."
 
 which javac > /dev/null 2>&1
 if [ $? != 0 ]; then
@@ -29,48 +31,21 @@ fi
 
 echo "OK"
 
-# Create or replace class hierarchy and symlink
-echo "Building the class directory structure."
 
-make JavaClasses
-
-if [ $? -ne 0 ]; then
-   echo "Failed!"
-   exit 1
-fi
-
-# Build libs from scratch
+# Build the basic parts from scratch
 echo ""
-echo "Building native libs."
-(cd lib; make clean all)
+echo "** Step 2: Building the Conductor base from scratch."
+make clean all
 
 if [ $? -ne 0 ]; then
    echo "Failed!"
    exit 1
 fi
 
-# Build classes
-echo ""
-echo "Building Conductor classes."
-(cd Classes; make clean all)
-
-if [ $? -ne 0 ]; then
-   echo "Failed!"
-   exit 1
-fi
-
-# Building the documentation
-echo ""
-echo "Building Conductor class documentation."
-(cd Documentation/Classes ; make all)
-if [ $? -ne 0 ]; then
-   echo "Failed!"
-   exit 1
-fi
 
 # Build extensions
 echo ""
-echo "Building Conductor extensions."
+echo "** Step 3: Building Conductor extensions."
 (cd Classes/extensions; make clean all)
 
 if [ $? -ne 0 ]; then
@@ -79,4 +54,35 @@ if [ $? -ne 0 ]; then
 fi
 
 
-echo "Done."
+# Build security extension
+echo ""
+echo "** Step 4: Building Conductor security extensions."
+
+if [ -d $CRYPTIX_DIR ]; then
+
+   CRYPT_LIBS="${CRYPTIX_DIR}:${CRYPTIX_DIR}/ALG_0-1-1.jar"
+   CRYPT_LIBS="${CRYPT_LIBS}:${CRYPTIX_DIR}/ELGAMAL_0-1-1.jar"
+   CRYPT_LIBS="${CRYPT_LIBS}:${CRYPTIX_DIR}/IJCE_0-1-1.jar"
+   CRYPT_LIBS="${CRYPT_LIBS}:${CRYPTIX_DIR}/PGP26_0-1-1.jar"
+   CRYPT_LIBS="${CRYPT_LIBS}:${CRYPTIX_DIR}/RSA_0-1-1.jar"
+   CRYPT_LIBS="${CRYPT_LIBS}:${CRYPTIX_DIR}/SPT_0-1-1.jar"
+   CRYPT_LIBS="${CRYPT_LIBS}:${CRYPTIX_DIR}/TOOLS_0-1-1.jar"
+   CRYPT_LIBS="${CRYPT_LIBS}:${CRYPTIX_DIR}/OLD_0-2-0.jar"
+
+   (export CLASSPATH=${CRYPT_LIBS}:${CLASSPATH} ;\
+    cd Classes/extensions/security ; \
+    make clean all )
+
+   if [ $? -ne 0 ]; then
+      echo "Failed!"
+      exit 1
+   fi
+
+else
+   echo "Crytix not found in $CRYPTIX_DIR"
+   echo "Skipping build of security extensions."
+fi
+
+# Done
+echo ""
+echo "End: Conductor has been successfully built."

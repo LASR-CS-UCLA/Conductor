@@ -1,25 +1,26 @@
+############
+# Config is not listed in SUBDIRS because we only want to do all and 
+# clean, not install.  Entries to explicitly make all and clean for 
+# Config are below.
+############
 SUBDIRS = lib \
           bin \
           config \
+          Documentation/Classes \
 
-TARGETS = JavaClasses
+TARGETS = 
 
 PROJECT_DIR = .
 
 all:: local
 	@(cd Classes; make all)
 
+cleanlocal:: cleanJavaClasses
+
 clean::
 	@(cd Classes; make clean)
 
-cleanlocal::
-	rm -fr JavaClasses
-
 include Makefile.in
-
-JavaClasses:
-	mkdir -p JavaClasses/FMG
-	(cd JavaClasses/FMG ; ln -s ../../Classes Conductor)
 
 installlocal:: all $(TARGETS)
 	@echo ""
@@ -27,13 +28,19 @@ installlocal:: all $(TARGETS)
 	install -d $(BIN_INSTALL_DIR)
 	install -d $(HOME_INSTALL_DIR)
 	@echo ""
-	@echo "Installing Conductor in $(BIN_INSTALL_DIR) ..."
+	@echo "Installing Conductor in $(HOME_INSTALL_DIR)/bin ..."
+	install -d $(HOME_INSTALL_DIR)/bin
 	cat Conductor | \
 	   sed 's%^INSTALL_DIR=$$%INSTALL_DIR=$(HOME_INSTALL_DIR)%' \
-	                         > $(BIN_INSTALL_DIR)/Conductor
-	chmod 755 $(BIN_INSTALL_DIR)/Conductor
+	                         > $(HOME_INSTALL_DIR)/bin/Conductor
+	chmod 755 $(HOME_INSTALL_DIR)/bin/Conductor
 	@echo ""
-	@echo "Installing Conductor.properties.example in $(HOME_INSTALL_DIR) ..."
+	@echo "Creating symlink $(BIN_INSTALL_DIR)/Conductor ..."
+	rm -f $(BIN_INSTALL_DIR)/Conductor
+	ln -s $(HOME_INSTALL_DIR)/bin/Conductor $(BIN_INSTALL_DIR)/Conductor
+	@echo ""
+	@echo  -n "Installing Conductor.properties.example in "
+	@echo     "$(HOME_INSTALL_DIR) ..."
 	install -m 644 Conductor.properties.example $(HOME_INSTALL_DIR)
 	@echo ""
 	@echo "Installing Conductor.jar in $(HOME_INSTALL_DIR)/lib ..."

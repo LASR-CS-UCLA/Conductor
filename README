@@ -44,11 +44,9 @@ Make appropriate adjustments if needed.
 
 1.5  Setting up your environment
 
-You can build Conductor using the BuildAll script and run it without
-any changes in your environment.  However, if you want to be able to
-build individual code files using "make", you should ensure that javac
-and java are in your path.  Typically, they live in /usr/local/java/bin,
-so add this to your PATH.
+To build Conductor using BuildAll or make, you should ensure that javac
+is in your path.  To run Conductor, ensure that java is in your PATH.
+Typically, they live in /usr/local/java/bin.
 
 2.  The file hierarchy
 
@@ -86,29 +84,34 @@ Conductor/IPcept
 	A new version of IPcept that is compatible with Linux kernel
 	version 2.2 is packaged separately.
 
-Conductor/JavaClasses
+Conductor/JavaClasses/FMG/Conductor
 
-	This directory tree contains the directory structure needed to make
-	java believe that the Conductor source classes are part of the
-	FMG.Conductor package hierarchy.  This directory structure is built
-	by BuildAll.
+	This directory tree and symlink are needed to make java believe 
+	that the Conductor source classes are part of the FMG.Conductor 
+	package hierarchy.  This directory structure is built by make prior
+	to compiling any java source file.
 
 Conductor/Documentation
 
 	This directory contains additional documentation for Conductor
 	including javadoc generated class documentation.
 
+Conductor/EnvironmentTest
+
+	This directory contains code that is compiled by BuildAll to 
+	determine if your environment is corectly set up.
+
 
 3.  Building Conductor
 
 The easiest way to build Conductor is to us the BuildAll script in the
 top level directory.  The "BuildAll" command will clean all parts of
-Conductor and then build the java class files, the libraries, 
-and the JavaClasses directory.
+Conductor and then build the java class files, extensions, and libraries.
 
-You should use "BuildAll" after you check out Conductor.  You can
-subsequently use "make" in any subdirectory to build sub-pieces of
-Conductor.
+You can also build Conductor using "make" in the root directory or
+any subdirectory.  However, the extensions and security code will not
+automatically be build.  Use make in Conductor/Classes/extensions and
+Conductor/Classes/extensions/security to build these pieces.
 
 
 4.  Installing Conductor
@@ -117,17 +120,20 @@ Conductor can be run from the source directories, or it can be installed
 on a machine and run from the system directories.  The installation
 procedure follows:
 
-	1. Modify the first few lines of the Conductor script as
+	1. Go to the Conductor directory.
+
+	2. Modify the first few lines of the Conductor script as
 	   appropriate for your installation.
 
-	2. Modify the definitions of HOME_INSTALL_DIR and BIN_INSTALL_DIR
-	   in Condcutor/Makefile.in to suit your installation.
+	3. Modify the definitions of HOME_INSTALL_DIR and BIN_INSTALL_DIR
+	   in Makefile.in (in the top-level directory) to suit your
+	   installation.
 
-	3. Build Conductor (use BuildAll or "make all").  Note that if you
+	4. Build Conductor (use BuildAll or "make all").  Note that if you
 	   want extensions to be build (particularly security extensions),
-	   you may have to build them manually.
+	   you should run BuildAll or build them manually.
 
-	4. Become root and type "make install"
+	5. Become root and type "make install"
 
 
 5.  Running Conductor
@@ -190,7 +196,12 @@ Conductor/Documentation/StaticPlanner.
 
 Conductor is invoked as follows
 
-	[sudo] ./Conductor [-v] [port]
+	Conductor [-v] [port]
+
+If you run an installed copy of Conductor, the configuration
+(Conductor.properties) is taken from the installation home (normally
+/usr/local/Conductor).  If you run Conductor from the source directory
+the configuration is taken from the current directory.
 
 Conductor must run as root (sudo is acceptable) at all nodes other than
 the server node (though it can also be used there, if you wish).  The -v
@@ -236,9 +247,11 @@ the port number is only required on the client.
 
 The following additional documentation is located in Conductor/Documentation:
 
+AdaptorWriting		How to write adaptors
+EdgeNodes		How to deal with non-Conductor nodes
 CommandLineOptions	A description of Conductor's command-line options
 ConductorProperties	How to configure Conductor
-StaticPlanner		How to configure the static planner
-SecurePlanning		How to enable security for planning
-AdaptorWriting		How to write adaptors
 PlannerWriting		How to write planners
+SecurePlanning		How to enable security for planning
+StaticPlanner		How to configure the static planner
+TemplatePlanner		how to configure the template-based planner

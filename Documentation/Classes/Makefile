@@ -1,4 +1,6 @@
-all: clean
+all: .documentation.target
+
+.documentation.target:
 	javadoc -author -version -private \
 		-sourcepath ../../JavaClasses:/usr/local/JavaClasses/IPcept.jar:/usr/local/java/lib/classes.zip:${CLASSPATH} \
 		FMG.Conductor FMG.Conductor.util\
@@ -9,6 +11,8 @@ all: clean
 		FMG.Conductor.dataflow FMG.Conductor.dataflow.comm \
 		FMG.Conductor.dataflow.messages \
 		FMG.Conductor.monitor
+	@touch .documentation.target
 
 clean:
 	rm -f *.html
+	rm -f .documentation.target
