@@ -132,6 +132,16 @@ e.printStackTrace();
                           t.getName());
          }
 
+         // Are there enough nodes present to support this template?
+         if (t.getNumNodes() > network.getNumNodes()) {
+            if (Debug.on) {
+               Debug.println(Debug.PLANNING_INFO, 
+                             "TemplatePlanner: template requires more nodes " +
+                             "than are physically present.");
+            }
+            continue;
+         }
+
          // Does the current protocol match?
          if (! t.handlesProtocol(protocol)) {
             if (Debug.on) {
