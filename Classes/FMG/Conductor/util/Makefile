@@ -1,5 +1,6 @@
 TARGETS = Timeable.class \
           Timer.class \
+          Recycler.class \
 
 .SUFFIXES: .java .class
 
