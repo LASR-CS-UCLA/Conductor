@@ -1,4 +1,4 @@
-SUBDIRS = cert messages util chain hier
+SUBDIRS = cert messages util chain hier tree
 
 TARGETS = 
 
