@@ -53,3 +53,8 @@ StaticMonitor.ConfigFile.22=./config/NodeInfo.ssh
 # Properties for TemplatePlanner
 #
 #TemplatePlanner.TemplateDir=./config/templates
+
+#
+# Properties for Adaptors
+#
+#Pop3.MailSpoolDir=/var/spool/mail
