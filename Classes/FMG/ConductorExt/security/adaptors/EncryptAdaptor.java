@@ -90,7 +90,6 @@ public class EncryptAdaptor extends Adaptor {
       while (true) {
          try {
             int len = window.expand();
-System.out.println("Window size is " + window.size());
             if (Debug.on) {
                Debug.println(Debug.ADAPTOR, Debug.DATA, 
                              "[Encryptor] moving " + len + " bytes");
