@@ -21,7 +21,7 @@ public class KeyMessage extends SignedEncryptedPlanningMessage {
    byte[] key;
    String keyLabel;
 
-   private static final int messageID = 520;
+   private static final int messageID = 120;
 
    public static void registerSelf() {
       // since we're a dynamic module, use a static message id
