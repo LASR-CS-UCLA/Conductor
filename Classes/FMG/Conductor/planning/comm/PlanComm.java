@@ -29,7 +29,7 @@ import FMG.Conductor.dataflow.SessionTable;
  * node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PlanningMessage
@@ -135,8 +135,14 @@ public class PlanComm extends Job {
             if (Debug.on) {
                Debug.println(Debug.PLANNING, Debug.DATA, "## Got: " + m);
             }
-            sessionTable.getSession(m.connID).getPath().
-                                              handleIncomingFromNet(m);
+
+            Path path = sessionTable.getSession(m.connID).getPath();
+
+            if (path != null) {
+               path.handleIncomingFromNet(m);
+            } else {
+               Debug.println("ERROR: No path to handle message " + m);
+            }
          }
       } catch (IOException e) {
          if (Debug.on) {

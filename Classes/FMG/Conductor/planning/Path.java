@@ -108,7 +108,7 @@ import FMG.Conductor.dataflow.comm.FastPathIO;
  * TODO: when a path dies, cancel outstanding timer events.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.50 $
+ * @version $Revision: 1.51 $
  */
 
 public class Path extends Job implements Timeable {
@@ -246,12 +246,6 @@ public class Path extends Job implements Timeable {
    public Path(Session session, NodeID sourceAddr, int sourcePort, 
                                 NodeID targetAddr, int targetPort,
                                 Socket rawSocket) {
-      if (Debug.on) {
-         Debug.println(Debug.PLANNING, Debug.INFO, 
-                       "Creating path from " + sourceAddr + "/" + sourcePort + 
-                            " to " + targetAddr + "/" + targetPort);
-      }
-
       this.session = session;
       this.sourceAddr.copy(sourceAddr);
       this.sourcePort = sourcePort;
@@ -261,6 +255,13 @@ public class Path extends Job implements Timeable {
       this.session.setPath(this);
 
       connID = session.getConnID();
+
+      if (Debug.on) {
+         Debug.println(Debug.PLANNING, Debug.INFO, 
+                       "Creating path from " + sourceAddr + "/" + sourcePort + 
+                            " to " + targetAddr + "/" + targetPort +
+                            "(ID=" + connID + ")");
+      }
 
       isRootNode = (rawSocket != null);
       isPlannerNode = (targetAddr.isLocalNode() || 
