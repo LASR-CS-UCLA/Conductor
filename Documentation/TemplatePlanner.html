@@ -2,7 +2,7 @@
 <title>Configuring Conductor's Template-based Planner</title>
 <body>
 <h1>Configuring Conductor's Template-based Planner 
-                  <font size=1>(Last updated: $Date: 2001/01/29 22:03:40 $)</font> </h1>
+                  <font size=1>(Last updated: $Date: 2001/05/23 18:28:51 $)</font> </h1>
 
 <h2>1. Introduction</h2>
 
@@ -221,24 +221,40 @@ Each node should provide the following properties:
    </tr>
    <tr>
       <td valign=top>
+          NextLinkProps.Priority</var>=<var>int</var></td>
+      <td>The priority of this "next link" information relative to the next 
+          node's "previous link" information.</td>
+   </tr>
+   <tr>
+      <td valign=top>
           NextLinkProps.Quality.<var>&lt;i&gt;</var>=<var>Attribute</var></td>
       <td>A list of attributed describing the quality of the upstream (toward
       the server) link.</td>
    </tr>
    <tr>
       <td valign=top>
+          PrevLinkProps.Priority</var>=<var>int</var></td>
+      <td>The priority of this "previous link" information relative to the 
+          previous node's "next link" information.</td>
+   </tr>
+   <tr>
+      <td valign=top>
          PrevLinkProps.Quality.<var>&lt;i&gt;</var>=<var>Attribute</var>
       </td>
       <td>A list of attributed describing the quality of the downstream
-      (toward the client) link.  <strong>NOTE:</strong> currently the
-      previous link properties are only used if no next link properties
-      have been specified for the adjacent node.</td>
+      (toward the client) link.
    </tr>
 </table>
 <p>
 The names of the attributes specified in the above properties should
 typically match with the names of the attributes specified in the
 templates and the user requirements.
+<p>
+Note that for any given link there are two nodes that could potentially
+specify link properties.  This conflict is resolved via the <var>Priority</var>
+property of <var>NextLinkProps</var> and <var>PrevLinkProps</var>.  If the 
+priorities are equal, the <var>NextLink</var> properties are preferred 
+(ie, the node nearest the client specifies the link characteristics).
 
 <h2><a NAME=SEC5>5. User Input</a></h2>
 

@@ -4,6 +4,7 @@ import java.util.*;
 
 import FMG.Conductor.comm.NodeID;
 import FMG.Conductor.planning.messages.PlanningInfo;
+import FMG.Conductor.util.Debug;
 
 class NetworkModel {
 
@@ -41,17 +42,51 @@ class NetworkModel {
       protected AttributeList qualities;
 
       protected LinkInfo(Hashtable prevNodeInfo, Hashtable nextNodeInfo) {
-         try {
-            /*
-             * ASSUME link info is reported in EITHER prev node OR next node, 
-             * but not both.
-             */
-            qualities = new AttributeList(prevNodeInfo, 
-                                          "NextLinkProps.Quality.");
+         int prevPriority = 0;
+         int nextPriority = 0;
+         String priority = "";
 
-            if (qualities.size() == 0) {
+         try {
+            priority = (String) prevNodeInfo.get("NextLinkProps.Priority");
+            if (priority != null) {
+               prevPriority = Integer.parseInt(priority);
+            }
+         } catch (NumberFormatException ignore) {
+            Debug.println(Debug.WARNING, 
+                          "WARNING: improper number format '" + 
+                          priority + "' in NextLinkProps.Priority.");
+         }
+
+         try {
+            priority = (String) nextNodeInfo.get("PrevLinkProps.Priority");
+            if (priority != null) {
+               nextPriority = Integer.parseInt(priority);
+            }
+         } catch (NumberFormatException ignore) {
+            Debug.println(Debug.WARNING, 
+                          "WARNING: improper number format '" + 
+                          priority + "' in PrevLinkProps.Priority.");
+         }
+
+         try {
+            if (prevPriority > nextPriority) {
+               qualities = new AttributeList(prevNodeInfo, 
+                                             "NextLinkProps.Quality.");
+            } else if (nextPriority > prevPriority) {
                qualities = new AttributeList(nextNodeInfo, 
                                              "PrevLinkProps.Quality.");
+            } else {
+               /*
+                * Priorities were equal.  So, just find one.  Prefer 
+                * client-side data over server-side data.
+                */
+               qualities = new AttributeList(prevNodeInfo, 
+                                             "NextLinkProps.Quality.");
+
+               if (qualities.size() == 0) {
+                  qualities = new AttributeList(nextNodeInfo, 
+                                                "PrevLinkProps.Quality.");
+               }
             }
          } catch (FieldFormatException e) {
             throw new RuntimeException("Case not handled");
