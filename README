@@ -1,0 +1,208 @@
+1.  Preparing your environment
+
+1.1  Getting Java
+
+You must have Java installed on your machine to use Conductor.
+
+Currently, you get Java by adding your machine to JAVA_HOSTS in
+/usr/local/etc/distfiles/distfile.redhat on lever and running linux_rdist.
+This procedure has a tendency to change frequently; consult your sysadmin.
+
+You must also make sure that javac and java are in your path.  Typically,
+they live in /usr/local/java/bin, so add this to your PATH.
+
+1.2  Getting the Conductor code
+
+The Conductor source code lives in CVS.  To get the code, type
+
+	cvs checkout Conductor
+
+The rest of this document will assume that you performed this command
+in your home directory, so you will now have the directory ~/Conductor.
+Make appropriate adjustments if needed.
+
+1.3  Setting up the FMG class structure
+
+Conductor classes are part of the FMG.Conductor package.  To make java
+aware of this, you have to (1) set up a class directory, and (2) put
+this directory in your class path.
+
+Perform the following commands in your home directory:
+
+	mkdir JavaClasses
+	cd JavaClasses
+	mkdir FMG
+	cd FMG
+	ln -s ~/Conductor/Classes Conductor
+
+Now you have to make sure that ~/JavaClasses is in your CLASSPATH
+environment variable.  For BASH, you might put
+
+	export CLASSPATH=~/JavaClasses
+
+in your .bash_profile.  Your mileage may vary.
+
+1.4  Preparing to load Conductor libs
+
+You must also ensure that Linux can find Conductor's dynamically
+loadable libraries.  Add ~/Conductor/lib to your LD_LIBRARY_PATH
+environment variable.
+
+2.  Building Conductor
+
+2.1  Building the libraries
+
+To build Conductor's dynamically loadable libraries, do the following:
+
+	cd ~/Conductor/lib
+	make all links
+
+This will build libnetctl.so and create the symbolic links needed to
+allow Linux to find it.
+
+2.2  Building the IPcept module
+
+To build the IPcept loadable kernel module, do the following:
+
+	cd ~/Conductor/IPcept
+	make all
+
+This will build IPcept.o which is needed in step 3.1
+
+2.3  Building Conductor
+
+To build Conductor, do the following:
+
+	cd ~/Conductor/Classes
+	make all
+
+If you modify Conductor, you may also find it useful to do a "make
+allclean" followed by "make all" before testing your changes..
+
+
+3.  Running Conductor
+
+3.1  Overview
+
+When you use Conductor, you will normally have at least two
+Conductor-enabled nodes: the client and the server.  You can also have
+intermediate nodes.  See section 3.5 for dealing with more than two nodes.
+Each Conductor-enabled node will run a copy of the Conductor software.
+
+It will be easiest to run Conductor at each node if all of the nodes
+mount your home directory from one machine.  This is not required, but
+it is more convenient.  You may need to modify the amd configuration to
+arrange this.
+
+3.2  Using IPcept
+
+The client node must have the IPcept loadable kernel module installed
+when you run conductor.  To install IPcept, do the following:
+
+	cd ~/Conductor/IPcept
+	make start
+
+You will be prompted by sudo for a password.  Enter your normal password.
+You only need to load IPcept once, each time you boot your system.
+
+If you want to unload IPcept, do the following
+
+	cd ~/Conductor/IPcept
+	make stop
+
+You may be asked for your password.  If the operation fails, make sure
+that Conductor is not running.
+
+3.3  Config files
+
+The default planner requires that the configuration file adaptors.cfg
+be present in the Conductor directory.  There are several sample files
+checked into CVS.  For starters, use no adaptors by typing
+
+	ln -s adaptors.cfg.none adaptors.cfg
+
+More information about adaptors.cfg is provided in section 4.1.
+
+3.4  Starting Conductor
+
+Conductor is invoked as follows
+
+	[sudo] ./Conductor [-v] [port]
+
+Sudo is required at all nodes other than the server node (though it can
+also be used there, if you wish).  The -v option provides debugging
+output.  Additional v's mean more verbosity.  The port number, when
+specified indicates the port number of connections that Conductor will
+capture.  It is only required on the client node.
+
+So, for example, if the client is yeager and the server is hinge, the
+following two commands start up conductor on the respective machines to
+capture telnet traffic.
+
+	on yeager:     sudo ./Conductor -vvv 23
+	on hinge:      Conductor -vvv
+
+Once Conductor is running, simply run the application on the client
+(yeager):
+
+	telnet hinge
+
+3.5  Using with more than two machines
+
+Conductor will automatically detect Conductor-enabled nodes on the route
+between the client and server.  To ensure that a machine is included in
+the route between two other machines, use the route command.
+
+For example, if we want the machine york to sit between yeager and hinge
+in the above example, we would do the following on yeager as root:
+
+	route add hinge gw york metric 1
+
+Now we would do the following:
+
+	on yeager:     sudo ./Conductor -vvv 23
+	on york:       sudo ./Conductor -vvv
+	on hinge:      Conductor -vvv
+
+Note that sudo is required on all nodes, but the server.  Also note that
+the port number is only required on the client.
+
+
+4.  Advanced Configuration
+
+4.1  Configuring StaticPlanner
+
+The configuration file adaptors.cfg specifies which adaptors should
+be deployed on each node.  The file consists of two parts, upstream
+and downstream.  The upstream part specifies which adaptors should be
+deployed for the stream from the client to the server.  The downstream
+part specifies which adaptors should be deployed for the stream from
+the server to the client.
+
+The upstream part of adaptors.cfg consists of one line per node.  Each
+line is preceded by the "+" character, followed by a space-delimited list
+of zero or more adaptors.  An adaptor is specified using a fully-qualified
+Java class name.  There should be at least as many lines as there are
+nodes in the real system (more is ok).
+
+The downstream part of adaptors.cfg immediately follows the upstream part.
+it is the same, except that each line is preceded by a "-" character.
+There should be exactly the same number of lines in the downstream
+section as there are in the upstream section.
+
+Experimentation will help you determine how the ordering of nodes and
+adaptors in the configuration file is reflected during deployment.
+
+4.2  Replacing StaticPlanner
+
+The StaticPlanner can be replaced with a custom planner.  The custom
+planner should be a subclass of Planner.  You can cause Conductor to use
+your custom planner by altering the call to Planner.setPlannerClass()
+in Conductor.initialize().
+
+Your planner will probably also require additional planning information
+to be passed to the planner.  In this case you will probably also want
+to subclass PlanningInfo and EnvMonitor.  Your subclass of PlanningInfo
+must be listed in the PlanningOutputStream class.  Also, to make Conductor
+use your subclass of EnvMonitor, modify the call to Path.setEnvMonitor()
+in Conductor.initialize().
