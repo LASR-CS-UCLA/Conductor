@@ -64,7 +64,16 @@ public class InterfaceControl extends StreamElem implements Message {
    }
 
    public int proceed() {
-      return next(Direction.down).handleNewAdjacent(Direction.up, this);
+      StreamElem prevNeighbor = null;
+      int ret = 0;
+    
+      for (StreamElem neighbor = next(Direction.down);
+           (neighbor!=null) && (neighbor != prevNeighbor);
+           neighbor = next(Direction.down)) {
+         ret += neighbor.handleNewAdjacent(Direction.up, this);
+         prevNeighbor = neighbor;
+      }    
+      return ret; 
    }
 
    public boolean handleEntry(StreamAccessor sa) {
