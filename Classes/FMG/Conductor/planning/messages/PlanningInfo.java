@@ -22,7 +22,7 @@ import FMG.Conductor.util.*;
  * The PlanningInfo object is fully recyclable.
  *  
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.19 $
+ * @version $Revision: 1.20 $
  * 
  * @see FMG.Conductor.comm.BasicMessageInputStream
  * @see FMG.Conductor.monitor.EnvMonitor
@@ -181,6 +181,10 @@ public class PlanningInfo extends PlanningMessage {
          String aKey = (String) keys.nextElement();
          info.put(aKey, newInfo.get(aKey));
       }
+   }
+
+   public void addInfo(String key, String value) {
+      info.put(key, value);
    }
 
    /**

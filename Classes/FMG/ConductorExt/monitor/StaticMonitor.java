@@ -7,8 +7,8 @@ import FMG.Conductor.Conductor;
 import FMG.Conductor.monitor.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.messages.PlanningInfo;
-import FMG.Conductor.util.PropsLoader;
-import FMG.Conductor.util.Debug;
+import FMG.Conductor.util.*;
+import FMG.Conductor.net.AddressEntry;
 
 /**
  * This class implements a static monitor.  No actual node monitoring 
@@ -17,32 +17,146 @@ import FMG.Conductor.util.Debug;
  * properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  */
 
 public class StaticMonitor extends EnvMonitor {
 
-   static PropsLoader propsLoader;
+   protected static class LinkInfo {
+      AddressEntry remoteNode;
+      AddressEntry localInterface;
+      Hashtable properties;
 
-   static Properties defaultProps;
+      protected LinkInfo(AddressEntry remoteNode, AddressEntry localInterface,
+                         Hashtable linkProps, Hashtable properties) {
+         this.remoteNode = remoteNode;
+         this.localInterface = localInterface;
+         this.properties = properties;
+      }
 
-   static String PROT_SPECIFIC_CONFIG_FILE_PREFIX = 
-                                "StaticMonitor.ConfigFile.";
+      protected boolean isMatch(NodeID remoteNode, NodeID localInterface) {
+         return (this.remoteNode.isMatch(remoteNode.getBytes()) && 
+                 this.localInterface.isMatch(localInterface.getBytes()));
+      }
 
-   static String DEFAULT_INFO_FILE = 
-               Conductor.getFilenameProperty("StaticMonitor.DefaultConfigFile", 
+      protected void addInfo(PlanningInfo pi, String prefix) {
+         if (properties == null) {
+            return;
+         }
+
+         Enumeration keys = properties.keys();
+         while (keys.hasMoreElements()) {
+            String key = (String) keys.nextElement();
+            pi.addInfo(prefix + "." + key, (String) properties.get(key));
+         }
+      }
+   }
+
+   protected static final NodeID localhost = NodeID.getNewLocalID();
+
+   protected static PropsLoader propsLoader;
+
+   protected static Properties defaultUserPrefs;
+
+   protected static Properties nodeInfo;
+
+   protected static LinkInfo[] linkInfo;
+
+   protected static final String PROT_SPECIFIC_USER_PREFS_FILE_PREFIX = 
+                                            "StaticMonitor.UserPrefsFile.";
+
+   protected static final String DEFAULT_USER_PREFS_FILE = 
+                     Conductor.getFilenameProperty(
+                                 "StaticMonitor.DefaultUserPrefsFile", 
+                                 "./config/UserPrefs");
+
+   protected static final String NODE_INFO_FILE = 
+               Conductor.getFilenameProperty("StaticMonitor.NodeInfoFile", 
                                              "./config/NodeInfo");
 
+   protected static final String LINK_INFO_FILE = 
+               Conductor.getFilenameProperty("StaticMonitor.LinkInfoFile", 
+                                             "./config/LinkInfo");
+
    static {
+      propsLoader = new PropsLoader(true);
       try {
-         propsLoader = new PropsLoader(true);
-         defaultProps = propsLoader.getProps(DEFAULT_INFO_FILE);
+         defaultUserPrefs = propsLoader.getProps(DEFAULT_USER_PREFS_FILE);
       } catch (IOException e) {
          System.err.println("StaticMonitor: failed to load default "+
-                            "info file '" + DEFAULT_INFO_FILE + 
+                            "user prefs file '" + DEFAULT_USER_PREFS_FILE + 
                             "' (" + e + ")");
          System.exit(1);
       }
+
+      try {
+         nodeInfo = propsLoader.getProps(NODE_INFO_FILE);
+      } catch (IOException e) {
+         System.err.println("StaticMonitor: failed to load node "+
+                            "info file '" + NODE_INFO_FILE + 
+                            "' (" + e + ")");
+         System.exit(1);
+      }
+
+      try {
+         Properties linkProps = propsLoader.getProps(LINK_INFO_FILE);
+         linkInfo = processLinkInfo(linkProps);
+      } catch (IOException e) {
+         System.err.println("StaticMonitor: failed to load link "+
+                            "info file '" + LINK_INFO_FILE + 
+                            "' (" + e + ")");
+         System.exit(1);
+      }
+   }
+
+   protected static LinkInfo[] processLinkInfo(Hashtable linkProps) {
+      // get number of entries
+      int numEntries;
+      try {
+         numEntries = Integer.parseInt((String) linkProps.get("NumEntries"));
+      } catch (Exception e) {
+         throw new RuntimeException("Error reading link properties: " + 
+                                    "NumEntries?");
+      }
+
+      String filename = null;
+
+      Vector keepers = new Vector(numEntries);
+      for (int i=0; i<numEntries; i++) {
+         try {
+            AddressEntry localNode = new AddressEntry(
+                               (String) linkProps.get(i + ".LocalNode"));
+            // only keep entries that pertain to this node
+            if (! localNode.isMatch(localhost.getBytes())) {
+               continue;
+            }
+
+            AddressEntry remoteNode = new AddressEntry(
+                                (String) linkProps.get(i + ".NextNode"));
+            AddressEntry localInterface = new AddressEntry(
+                                (String) linkProps.get(i + ".LocalInterface"));
+            filename = (String) linkProps.get(i + ".File");
+            Hashtable properties = null;
+            if (filename != null) {
+               properties = propsLoader.getProps(filename);
+            }
+
+            keepers.addElement(new LinkInfo(remoteNode, localInterface, 
+                                            linkProps, properties));
+         } catch (IOException e) {
+            throw new RuntimeException("Error loading file '" + filename + 
+                                       "': " + e);
+         } catch (Exception e) {
+            throw new RuntimeException(
+                           "Unable to decipher link info entry " + i);
+         }
+      }
+
+      // turn the keepers into an array
+      LinkInfo[] ret = new LinkInfo[keepers.size()];
+      keepers.copyInto(ret);
+
+      return ret;
    }
 
    /**
@@ -69,28 +183,64 @@ public class StaticMonitor extends EnvMonitor {
     *         statically defined node/link info from the config file.
     */
    public PlanningInfo getLocalInfo(ConnID connID, NodeID nodeID, 
-                                    NodeID prevNode, NodeID prevInterface,
-                                    NodeID nextNode, NodeID nextInterface,
+                                    NodeID prevNode, NodeID interfaceToPrev,
+                                    NodeID nextNode, NodeID interfaceToNext,
                                     NodeID srcNode, int srcPort,
                                     NodeID dstNode, int dstPort,
                                     boolean isPlanner, boolean isRoot) {
       PlanningInfo pi = PlanningInfo.getNewMessage(connID, nodeID, 
-                                                   prevNode, prevInterface,
-                                                   nextNode, nextInterface,
+                                                   prevNode, interfaceToPrev,
+                                                   nextNode, interfaceToNext,
                                                    isPlanner, isRoot);
+      addUserPrefs(pi, dstPort);
+      addNodeInfo(pi);
+      addLinkInfo(pi, prevNode, interfaceToPrev, nextNode, interfaceToNext);
+
+      return pi;
+   }
+
+   protected void addUserPrefs(PlanningInfo pi, int dstPort) {
       String filename = Conductor.getFilenameProperty(
-                              PROT_SPECIFIC_CONFIG_FILE_PREFIX + dstPort, 
-                              DEFAULT_INFO_FILE);
+                              PROT_SPECIFIC_USER_PREFS_FILE_PREFIX + dstPort, 
+                              DEFAULT_USER_PREFS_FILE);
 
       try {
          pi.copyInfo(propsLoader.getProps(filename));
       } catch (IOException e) {
          Debug.println(Debug.WARNING, "Failed to load '" + filename + 
                                       "', using previously loaded defaults.");
-         pi.copyInfo(defaultProps);
+         pi.copyInfo(defaultUserPrefs);
+      }
+   }
+
+   protected void addNodeInfo(PlanningInfo pi) {
+      pi.copyInfo(nodeInfo);
+   }
+
+   protected void addLinkInfo(PlanningInfo pi, 
+                              NodeID prevNode, NodeID interfaceToPrev,
+                              NodeID nextNode, NodeID interfaceToNext) {
+      LinkInfo ni;
+
+      ni = findLinkInfo(prevNode, interfaceToPrev);
+      if (ni != null) {
+         ni.addInfo(pi, "PrevLinkProps");
       }
 
-      return pi;
+      ni = findLinkInfo(nextNode, interfaceToNext);
+      if (ni != null) {
+         ni.addInfo(pi, "NextLinkProps");
+      }
+   }
+
+   protected LinkInfo findLinkInfo(NodeID node, NodeID interfaceToNode) {
+      for (int i=0; i<linkInfo.length; i++) {
+         if (linkInfo[i].isMatch(node, interfaceToNode)) {
+            return linkInfo[i];
+         }
+      }
+
+      return null;
    }
 
    /**
