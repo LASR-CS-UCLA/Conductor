@@ -18,18 +18,10 @@ INSTALL_DIR=
 
 if [ -z "$INSTALL_DIR" ]; then
 
-   # Conductor is not installed.  Home is wherever we run from.
+   # Conductor is not installed.  Home is wherever we ran from.
 
-   if [ ! -z "`echo $0 | grep /`" ]; then
-      PROG=$0
-   else
-      # use "which" only if there aren't slashes (otherwise ./ is broken)
-      PROG=`which $0`
-      if [ $? -ne 0 ]; then
-         PROG=$0
-      fi
-   fi
-   CONDUCTOR_HOME=`dirname $PROG`
+   CMD=`type -p $0` > /dev/null 2>&1
+   CONDUCTOR_HOME=${CMD%/*}
 
    CONDUCTOR_CLASSES=Classes
 
@@ -40,9 +32,9 @@ else
 
    CONDUCTOR_CLASSES=lib/Conductor.jar
 
-   cd ${CONDUCTOR_HOME}
-
 fi
+
+cd ${CONDUCTOR_HOME}
 
 PROP_FILE=./Conductor.properties
 INTERCEPT=${CONDUCTOR_HOME}/bin/intercept
@@ -52,10 +44,12 @@ if [ -r ${IPCEPT_PATH} ]; then
 fi
 
 if [ -r ${IPCEPT_LIB} ]; then
-   export LD_LIBRARY_PATH=`dirname ${IPCEPT_LIB}`:$LD_LIBRARY_PATH
+   # add dirname of IPCEPT_LIB
+   export LD_LIBRARY_PATH=${IPCEPT_LIB%/*}:$LD_LIBRARY_PATH
 fi
 
-if [ -r "`echo ${CRYPTIX_PATH} | awk -F: '{print $1}'`" ]; then \
+# look for the first element in the cryptix path
+if [ -r "${CRYPTIX_PATH/:*/}" ]; then \
    export CLASSPATH=${CRYPTIX_PATH}:${CLASSPATH}
 fi
 
@@ -116,8 +110,8 @@ while [ $# -gt 0 ]; do
          shift
          ;;
       --*)
-         NEW_OPT=`echo $1 | awk '{print substr($0, 2)}'`
-         OPTS="$OPTS $NEW_OPT"
+         # take off first - and make it a JDK option
+         OPTS="$OPTS ${1/-/}"
          shift
          ;;
       *)
