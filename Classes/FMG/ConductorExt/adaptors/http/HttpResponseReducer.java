@@ -7,6 +7,8 @@ import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.Debug;
 import FMG.Conductor.util.Direction;
 
+import FMG.ConductorExt.adaptors.tools.*;
+
 public class HttpResponseReducer extends HttpResponseAdaptor {
 
    public HttpResponseReducer(AdaptorWindow window) {
@@ -18,7 +20,8 @@ public class HttpResponseReducer extends HttpResponseAdaptor {
          try {
             if (Debug.on) {
                Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                             instanceNum + ": HttpGifReducer: reading headers");
+                             instanceNum + 
+                             ": HttpResponseReducer: reading headers");
             }
 
             readHeaders();
@@ -33,10 +36,11 @@ public class HttpResponseReducer extends HttpResponseAdaptor {
                }
 
                Debug.println(Debug.ADAPTOR, Debug.INFO, instanceNum + 
-                             ": HttpGifReducer: handling content");
+                             ": HttpResponseReducer: handling content");
             }
 
             String contentType = getHeaderValue("Content-Type");
+            String contentEncoding = getHeaderValue("Content-Encoding");
 System.out.println(instanceNum + ": Content type is " + contentType);
 
             if (contentType == null) {
@@ -45,21 +49,53 @@ System.out.println(instanceNum + ": No content");
             }
 
             String contentLengthStr = getHeaderValue("Content-Length");
+            int contentLength = (contentLengthStr == null ? 
+                                      Integer.MAX_VALUE :
+                                      Integer.parseInt(contentLengthStr));
 
-            if (contentLengthStr == null) {
-               writeHeaders();
-               if (contentType.toLowerCase().startsWith("text/html")) {
+            if (contentType.toLowerCase().startsWith("text/html") &&
+                contentEncoding == null) {
+System.out.println("Handling HTML");
+
+               if (contentLengthStr == null) {
+                  writeHeaders();
                   markHtmlTitle();
-               }
-               forwardContent();
-            } else {
-               int contentLength = Integer.parseInt(contentLengthStr);
-
-               if (contentType.toLowerCase().startsWith("text/html")) {
+               } else {
                   contentLength += markHtmlTitle();
                   replaceHeaderValue("Content-Length", "" + contentLength);
+                  writeHeaders();
                }
 
+               forwardContent(contentLength);
+
+            } else if (contentType.toLowerCase().startsWith("image/gif")) {
+System.out.println("Handling GIF");
+               writeHeaders();
+
+               WindowInputStream is = new WindowInputStream(window, 
+                                                    currentPos, contentLength);
+               WindowOutputStream os = new WindowOutputStream(is);
+
+// Eventually, we want to put code here to interpret the image and
+// reduce it
+               int len;
+               byte[] buf = new byte[500];
+
+               try {
+
+                  while ((len = is.read(buf, 0, 500)) >= 0) {
+                     os.write(buf, 0, len);
+                     os.flush();
+                  }
+
+                  os.close();
+
+               } catch (IOException e) {
+                  throw new RuntimeException("Case not handled.");
+               }
+
+            } else {  // I don't know what it is, just forward it
+System.out.println("Handling unknown data");
                writeHeaders();
                forwardContent(contentLength);
             }
@@ -75,7 +111,8 @@ System.out.println(instanceNum + ": Done with content");
             }
             window.contract();
             window.closeOutput();
-            Debug.println(Debug.ADAPTOR, Debug.INFO, "HttpGifReducer: closed");
+            Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                          "HttpResponseReducer: closed");
             return;
          } catch (PlanChangedException e) {
             throw new RuntimeException("Case not handled.");
@@ -87,22 +124,9 @@ System.out.println(instanceNum + ": Done with content");
       }
    }
 
-   protected void forwardContent() throws AsyncEventException {
-System.out.println(instanceNum + ": Forwarding content of unknown length");
-
-      int availableBytes = window.countRemaining(currentPos);
-      currentPos.advance(availableBytes);
-      window.contract(currentPos);
-
-      while (true) {
-         window.expand();
-         currentPos.advance();
-         window.contract(currentPos);
-      }
-   }
-
    protected void forwardContent(int contentLen) throws AsyncEventException {
-System.out.println("Forwarding " + contentLen + " bytes of content");
+System.out.println("Forwarding no more than " + contentLen + 
+                   " bytes of content");
       int availableBytes = window.countRemaining(currentPos);
 
       while (contentLen > 0) {
@@ -201,6 +225,7 @@ System.out.println("Original title len is " + titleLen);
          window.expand('>');
          tagLen = p.distanceTo((byte) '>');
          if (tagLen == -1) {
+IOManager.dumpAllDatapaths();
             throw new RuntimeException("This shouldn't happen");
          }
       }
