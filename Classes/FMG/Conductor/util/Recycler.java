@@ -6,9 +6,13 @@ public class Recycler {
    protected Vector cache = new Vector();
    protected Class objectClass;
 
+   protected boolean hasLimit = false;
+   protected int instanceLimit;
+   protected int instanceCount = 0;
+
    // for debugging only
-   private int instanceCount = 0;
-   private int instance100s = 0;
+   private int debugCount = 0;
+   private int debug100s = 0;
 
    public Recycler(Class objectClass) {
       if (Debug.level > Debug.SANITY_CHECK) {
@@ -24,38 +28,76 @@ public class Recycler {
       this.objectClass = objectClass;
    }
 
-   public Recyclable getOne() {
-      if (cache.isEmpty()) {
-         try {
+   public Recycler(Class objectClass, int instanceLimit) {
+      this(objectClass);
+      hasLimit = true;
+      this.instanceLimit = instanceLimit;
+   }
 
-            // for debugging only
-            if (Debug.level >= Debug.RECYCLING) {
-               if (++instanceCount >= 100) {
-                  instanceCount=0;
-                  instance100s++;
-                  Debug.println("" + instance100s + "00 instances of " +
-                                     objectClass + " created");
+   private Recyclable createOne() {
+      try {
+
+         // for debugging only
+         if (Debug.level >= Debug.RECYCLING) {
+            if (++debugCount >= 100) {
+               debugCount=0;
+               debug100s++;
+               Debug.println("" + debug100s + "00 instances of " +
+                                  objectClass + " created");
+            }
+         }
+
+         Recyclable r = (Recyclable) objectClass.newInstance();
+         r.setRecycler(this);
+         return r;
+      } catch (InstantiationException e) {
+         throw new RuntimeException("Could not instantiate class " + 
+                                    objectClass + ": " + e);
+      } catch (IllegalAccessException e) {
+         throw new RuntimeException("Could not instantiate class " + 
+                                    objectClass + ": " + e);
+      }
+   }
+
+   public Recyclable getOne() {
+      if (hasLimit) {
+         synchronized (this) {
+            while (true) {
+               if (cache.isEmpty()) {
+                  if (instanceCount < instanceLimit) {
+                     instanceCount++;
+                     return createOne();
+                  } else {
+                     try {
+                        wait();
+                     } catch (InterruptedException e) {}
+                  }
+               } else {
+                  Recyclable o = (Recyclable) cache.firstElement();
+                  cache.removeElementAt(0);
+                  return o;
                }
             }
-
-            Recyclable r = (Recyclable) objectClass.newInstance();
-            r.setRecycler(this);
-            return r;
-         } catch (InstantiationException e) {
-            throw new RuntimeException("Could not instantiate class " + 
-                                       objectClass + ": " + e);
-         } catch (IllegalAccessException e) {
-            throw new RuntimeException("Could not instantiate class " + 
-                                       objectClass + ": " + e);
          }
       } else {
-         Recyclable o = (Recyclable) cache.firstElement();
-         cache.removeElementAt(0);
-         return o;
+         if (cache.isEmpty()) {
+            return createOne();
+         } else {
+            Recyclable o = (Recyclable) cache.firstElement();
+            cache.removeElementAt(0);
+            return o;
+         }
       }
    }
 
    public void reclaim(Recyclable o) {
-      cache.addElement(o);
+      if (hasLimit) {
+         synchronized (this) {
+            cache.addElement(o);
+            notify();
+         }
+      } else {
+         cache.addElement(o);
+      }
    }
 }
