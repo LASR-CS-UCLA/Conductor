@@ -1,4 +1,4 @@
-package FMG.Conductor.sosp;
+package FMG.Conductor.extensions.sosp.planner;
 
 import java.io.*;
 import java.util.*;

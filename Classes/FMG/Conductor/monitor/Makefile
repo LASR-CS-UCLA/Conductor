@@ -1,4 +1,4 @@
-SUBDIRS = basic
+SUBDIRS = 
 
 TARGETS = LinkParams.class \
           EnvMonitor.class \

@@ -1,11 +1,11 @@
-package FMG.Conductor.sosp;
+package FMG.Conductor.extensions.sosp.planner;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.messages.PlanningInfo;
-import FMG.Conductor.planning.EnvMonitor;
+import FMG.Conductor.monitor.*;
 import FMG.Conductor.planning.comm.PlanningOutputStream;
 
-public class EnvMonitorExt extends EnvMonitor {
+public class EnvMonitorExt extends DefaultMonitor {
 
     public ProblemVectorNode PVN;
 
