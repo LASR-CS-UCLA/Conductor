@@ -17,7 +17,7 @@ import FMG.Conductor.net.*;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  * @see FMG.Conductor.dataflow.messages.EOF
  */
 
@@ -208,7 +208,11 @@ public class Shutdown extends StreamElem implements Message {
    public String toString() {
       StringBuffer sb = new StringBuffer();
       sb.append("Shutdown(");
-      sb.append(dir.toString());
+      if (dir != null) {
+         sb.append(dir.toString());
+      } else {
+         sb.append("???");
+      }
       sb.append(")");
       return sb.toString();
    }

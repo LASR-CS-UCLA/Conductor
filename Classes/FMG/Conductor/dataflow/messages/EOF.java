@@ -17,7 +17,7 @@ import FMG.Conductor.net.*;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  */
 
 public class EOF extends StreamElem implements Message {
@@ -232,7 +232,11 @@ public class EOF extends StreamElem implements Message {
    public String toString() {
       StringBuffer sb = new StringBuffer();
       sb.append("EOF(");
-      sb.append(dir.toString());
+      if (dir != null) {
+         sb.append(dir.toString());
+      } else {
+         sb.append("???");
+      }
       sb.append(")");
       return sb.toString();
    }
