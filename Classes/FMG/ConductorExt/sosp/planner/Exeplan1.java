@@ -21,6 +21,7 @@ public class Exeplan1 {
 		Resolve(AE,PV,i);
 	    }
 	}
+	ResolveExtend(PV);
 	//System.out.println(":::::::::::::::::::");VOS.Print();
 	VAS=ConvertEntityToAdapter(PV.size());
 	
@@ -176,6 +177,29 @@ public class Exeplan1 {
 	    }
 	}
     }//EoF
+
+    private void ResolveExtend(ProblemVector PV) {
+	    for(int i=0;i<VOS.size();i++) {
+		
+		AdapterEntityStack aes=(AdapterEntityStack)VOS.elementAt(i);
+		AdaptationEntity ae=(AdaptationEntity)aes.lastElement();
+		AdaptationEntity Ae=new AdaptationEntity(ae);
+		if(Ae.EndNode<PV.size()-1 && Ae.Extensible()==1) {
+		    for(int j=PV.size()-1;j>Ae.EndNode;j--) {
+			if(CheckResource(Ae,PV,j)==1) {
+			    Ae.ChangeEnd(j);
+			    PV.FixResource(Ae,j);
+			    aes.removeElementAt(aes.size()-1);
+			    aes.addElement(Ae);
+			    VOS.removeElementAt(i);
+			    VOS.insertElementAt(aes,i);
+			    break;
+			}
+		    }
+		}
+	    }
+    }//EoF
+
 
     public VectorAdaptationStack get() {
     	return VAS;

@@ -22,7 +22,7 @@ NodeIDN:131.179.192.72
 NextNeighbor:
 PrevNeighbor:
 Source:0
-Destination:1
+Destination:0
 Throughput:1900
 LinkUnsafety:1.0
 ErrorLink:0.01
@@ -43,7 +43,7 @@ PrevNeighbor:
 Source:0
 Destination:0
 Throughput:2000
-LinkUnsafety:0.01
+LinkUnsafety:1.0
 ErrorLink:0.01
 Authentication:0
 AddressAuthentication:
