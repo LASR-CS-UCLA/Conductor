@@ -12,7 +12,7 @@ import FMG.Conductor.util.*;
  * the content; override this method to write a useful adaptor.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.23 $      
+ * @version $Revision: 1.24 $      
  */
 
 public class HttpResponseAdaptor extends HttpAdaptor {
@@ -216,7 +216,7 @@ public class HttpResponseAdaptor extends HttpAdaptor {
          int hPos = currentPos.distanceTo((byte) 'H');
          if (hPos == -1) {
             window.contract();
-            window.expand('H');
+            window.expand();
          } else {
             currentPos.advance(hPos);
             window.contract(currentPos);
