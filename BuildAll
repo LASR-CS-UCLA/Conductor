@@ -22,16 +22,6 @@ if [ $? -ne 0 ]; then
    exit 1
 fi
 
-# Build IPcept from scratch
-echo ""
-echo "Building IPcept module."
-(cd IPcept; make clean IPcept.o)
-
-if [ $? -ne 0 ]; then
-   echo "Failed!"
-   exit 1
-fi
-
 # Build libs from scratch
 echo ""
 echo "Building native libs."
