@@ -19,7 +19,7 @@ import FMG.Conductor.util.*;
  * The adaptor need not participate in segmentation at this level.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.15 $
+ * @version $Revision: 1.16 $
  *
  * @see FMG.Conductor.dataflow.AdaptorWindow#insertPointer
  */
@@ -198,7 +198,7 @@ public class DataAccessPointer extends Pointer {
             DataFragment df = (DataFragment) se;
             int segLen = df.length();
 
-            if (segLen < targetStart) {
+            if (segLen <= targetStart) {
                /* not there yet */
                targetStart -= segLen;
             } else {
