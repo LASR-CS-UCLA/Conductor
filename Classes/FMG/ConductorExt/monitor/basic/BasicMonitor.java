@@ -35,6 +35,8 @@ public class BasicMonitor extends EnvMonitor implements Runnable {
 
    public PlanningInfo getLocalInfo(ConnID connID, NodeID nodeID, 
                                     NodeID prevNode, NodeID nextNode, 
+                                    NodeID srcNode, int srcPort,
+                                    NodeID dstNode, int dstPort,
                                     boolean isPlanner, boolean isRoot) {
       if (nextNode != null) {
          CommStats nodeStats = (CommStats) nextNodes.get(nextNode);

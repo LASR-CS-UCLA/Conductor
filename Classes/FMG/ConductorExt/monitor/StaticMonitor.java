@@ -15,7 +15,7 @@ import FMG.Conductor.planning.messages.PlanningInfo;
  * properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 
 public class StaticMonitor extends EnvMonitor {
@@ -47,6 +47,10 @@ public class StaticMonitor extends EnvMonitor {
     * @param nodeID The local nodeID.
     * @param prevNode The id of the previous node in the planning path.
     * @param nextNode The id of the next node in the planning path. 
+    * @param srcNode The id of the ultimate connection source.
+    * @param srcPort The port number of the ultimate connection source.
+    * @param dstNode The id of the ultimate connection destination.
+    * @param dstPort The port number of the ultimate connection destination.
     * @param isPlanner A boolean indicating whether this is the last node
     *                  in the planning path.  If so, nextNode is probably 
     *                  null or invalid.
@@ -58,6 +62,8 @@ public class StaticMonitor extends EnvMonitor {
     */
    public PlanningInfo getLocalInfo(ConnID connID, NodeID nodeID, 
                                     NodeID prevNode, NodeID nextNode, 
+                                    NodeID srcNode, int srcPort,
+                                    NodeID dstNode, int dstPort,
                                     boolean isPlanner, boolean isRoot) {
       PlanningInfo pi = PlanningInfo.getNewMessage(connID, nodeID, 
                                                    prevNode, nextNode, 
