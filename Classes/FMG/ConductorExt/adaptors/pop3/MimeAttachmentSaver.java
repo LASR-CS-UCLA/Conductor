@@ -19,11 +19,22 @@ import FMG.ConductorExt.adaptors.tools.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.15 $      
+ * @version $Revision: 1.16 $      
  */
 public class MimeAttachmentSaver extends Pop3MimeFilter {
 
+   /** 
+    * The threshold size beyond which an attachment will be removed and 
+    * stored rather than transmitted. 
+    */
    protected static final int SAVE_SIZE_THRESHOLD = 10240;
+
+   /** 
+    * The number of bytes to keep in a text attachment after it has been 
+    * saved.  This gives the reader some context in which to judge whether
+    * or not to check out the attachment.
+    */
+   protected static final int NUM_TEXT_INTRO_BYTES = 1024;
 
    protected static final String STORAGE_MODULE_NAME = "MailAttachments";
 
@@ -65,6 +76,8 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
       // determine content handling
       WindowInputStream wis;
       InputStream is;
+      byte[] bytesToSave = null;
+
       String contentEncoding = 
                 header.getHeaderValue("Content-Transfer-Encoding");
       if ((contentEncoding == null) || 
@@ -74,6 +87,11 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
          // save as is
          wis = new WindowInputStream(window, header.getPostPointer(), length);
          is = wis;
+         if (contentEncoding == null) {
+            // For known text messages, keep the first part of the message
+            // to give the user an idea of what was saved.
+            bytesToSave = new byte[NUM_TEXT_INTRO_BYTES];
+         }
       } else if (contentEncoding.equalsIgnoreCase("base64")) {
          // decode and save
          wis = new WindowInputStream(window, header.getPostPointer(), length);
@@ -104,7 +122,7 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
                           " to file " + saveAccess.filename);
          }
 
-         saveAttachment(is, saveAccess);
+         saveAttachment(is, saveAccess, bytesToSave);
       } catch (IOException e) {
 // TODO: we should put the data back if we fail writing the file
          throw new RuntimeException("Case not handled");
@@ -115,7 +133,7 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
       wos.setSupressFlush(true);
       // replace attachment with one of type message/external?
       try {
-         replaceAttachment(header, wos, saveAccess.filename);
+         replaceAttachment(header, wos, saveAccess.filename, bytesToSave);
          wos.close();
       } catch (IOException e) {
          throw new RuntimeException("This shouldn't happen");
@@ -174,10 +192,11 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
    }
 
    protected void saveAttachment(InputStream is, 
-                                 StorageAccess.WriteAccess saveAccess) 
-                                                     throws IOException {
+                                 StorageAccess.WriteAccess saveAccess,
+                                 byte[] bytesToSave) throws IOException {
       OutputStream os = saveAccess.os;
       byte[] buf = new byte[10240];
+      int bytesSaved = 0;
 
       while (true) {
          int len = is.read(buf);
@@ -186,11 +205,20 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
             return;
          }
          os.write(buf, 0, len);
+
+         // if requested, save the top part of the message
+         if ((bytesToSave != null) && (bytesSaved < bytesToSave.length)) {
+            if (len > (bytesToSave.length - bytesSaved)) {
+               len = bytesToSave.length - bytesSaved;
+            }
+            System.arraycopy(buf, 0, bytesToSave, bytesSaved, len);
+            bytesSaved += len;
+         }
       }
    }
 
    protected void replaceAttachment(Header header, WindowOutputStream wos, 
-                                    String filename) {
+                                    String filename, byte[] topOfMessage) {
       // get the local host name
       if (servername == null) {
          try {
@@ -208,7 +236,19 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
       header.deleteHeader("content-disposition");
 
       // write out new contents
+      if (topOfMessage != null) {
+         try {
+            wos.write(topOfMessage);
+            wos.write(' ');
+            wos.write('.'); wos.write('.'); wos.write('.');
+            wos.write('\n'); wos.write('\n');
+         } catch (IOException e) {
+            throw new RuntimeException("This shouldn't happen");
+         }
+      }
+
       PrintWriter pw = new PrintWriter(wos);
+
       pw.println("This attachment has been removed by Conductor and " + 
                  "stored to a server.");
       pw.println("You can retrieve this file from \n  " + 
