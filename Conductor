@@ -12,9 +12,9 @@ PROP_FILE=${CONDUCTOR_HOME}/Conductor.properties
 JAVA_HOME=/usr/local/java
 JAVA_BIN=$JAVA_HOME/bin
 
-export CLASSPATH=$JAVA_HOME/lib/classes.zip:${CONDUCTOR_HOME}/JavaClasses:${CLASSPATH}
+export CLASSPATH=$JAVA_HOME/lib/classes.zip:${CONDUCTOR_HOME}/JavaClasses:/usr/local/JavaClasses:${CLASSPATH}
 export PATH=${PATH}:$JAVA_BIN
-export LD_LIBRARY_PATH=${CONDUCTOR_HOME}/lib:${LD_LIBRARY_PATH}
+export LD_LIBRARY_PATH=${CONDUCTOR_HOME}/lib:/usr/local/lib:${LD_LIBRARY_PATH}
 
 function usage() {
    echo ""
