@@ -33,12 +33,13 @@ public class PLAN extends Planner{
 	//GV=new GroupVector();
 	//GV.Print();
 	ADB=new AdapterDB("AdapterDB");
-	ADB.Print();
+	//ADB.Print();
+	PD=new PlanDistro();
     }
 
     public void addInfo(PlanningInfo pi) {
-
-	ProblemVectorNode PVN=((PlanInfo) pi).PVN;
+	//System.out.println("PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP");
+	ProblemVectorNode PVN=((PlanInfo) pi).PVN;//PVN.Print();
 	PVN.addAddresses(pi.prevNode,pi.node,pi.nextNode);
 	int flag=0;
 	int PVBuilt=0;
@@ -48,7 +49,7 @@ public class PLAN extends Planner{
 	    // Otherwise it goes to Vector only if it is next neighbor
 	    // for the last element in Vector
 	    // Otherwise it goes to Hastable HT to be stored there
-	    
+	    //PVN.Print();
 	    if (PVN.Source==1) {
 		// PVN is problem at node 0(SOurce)
 		PV.addElement(PVN);
@@ -104,10 +105,10 @@ public class PLAN extends Planner{
 	    P=new Planning(PV,GV,ADB);
 	    StackVLR=P.GetResultLR();
 	    System.out.println("RESULT OF PLANNING LeftRight");
-	    StackVLR.Print();
+	    //StackVLR.Print();
 	    StackVRL=P.GetResultRL();
-	    System.out.println("RESULT OF PLANNING RightLeft");
-	    StackVRL.Print();
+	    //System.out.println("RESULT OF PLANNING RightLeft");
+	    //StackVRL.Print();
 	    StackToPlanDistro();
 	}
     }
@@ -124,7 +125,7 @@ public class PLAN extends Planner{
 	    String[] adapters=new String[AVLR.size()];
 	    for(int j=0;j<AVLR.size();j++) {
 		Adaptation A=(Adaptation)AVLR.elementAt(j);
-		adapters[j]=A.AdapterID;
+		adapters[j]=A.AdapterName;
 	    }
 	    PD.addNode(ND,adapters,Direction.up);
 	}
@@ -132,13 +133,16 @@ public class PLAN extends Planner{
 	VLength=StackVRL.size();
 	for(int i=0;i<VLength;i++) {
 	    NodeID ND=((ProblemVectorNode)PV.elementAt(i)).NodeIdentification;
-	    AdaptationVector AVRL=(AdaptationVector)StackVLR.elementAt(VLength-i-1);
+	    AdaptationVector AVRL=
+		(AdaptationVector)StackVRL.elementAt(VLength-i-1);
+	    //AVRL.Print();
 	    String[] adapters=new String[AVRL.size()];
 	    for(int j=0;j<AVRL.size();j++) {
 		Adaptation A=(Adaptation)AVRL.elementAt(j);
-		adapters[j]=A.AdapterID;
+		adapters[j]=A.AdapterName;
 	    }
-	    PD.addNode(ND,adapters,Direction.down);
+	    //	    StackVRL.Print();
+	    PD.insertNode(ND,adapters,Direction.down);
 	}
     }
 

@@ -258,7 +258,7 @@ class ProblemVectorNode {
 	System.out.println("ErrorLink:"+ErrorLink);
 	System.out.println("Authentication:"+Authentication);
 	System.out.println("AddressAuthentication:"+
-			   Authentication);
+			   AddressAuthentication);
 	System.out.print("Available ");
 	RNode.Print();
 	System.out.print("Calculation Resources ");
@@ -301,6 +301,7 @@ class ProblemVectorNode {
 	str=AddressAuthentication;
 	buf=new byte[str.length()];
 	str.getBytes(0,str.length(),buf,0);
+	is.writeInt(str.length());
 	is.write(buf);
 	//public ResourceNode RNode;
 	RNode.sendSelf(is);
@@ -313,21 +314,28 @@ class ProblemVectorNode {
 	str=FormatDesired;
 	buf=new byte[str.length()];
 	str.getBytes(0,str.length(),buf,0);
+	is.writeInt(str.length());
 	is.write(buf);
 	//public String FormatIncome;
 	str=FormatIncome;
 	buf=new byte[str.length()];
 	str.getBytes(0,str.length(),buf,0);
+	is.writeInt(str.length());
 	is.write(buf);
 	//public String AdaptationDesired;
 	str=AdaptationDesired;
-	buf=new byte[str.length()];
-	str.getBytes(0,str.length(),buf,0);
-	is.write(buf);
+	if(str.length()>0) {
+	    buf=new byte[str.length()];
+	    str.getBytes(0,str.length(),buf,0);
+	    is.writeInt(str.length());
+	    is.write(buf);
+	}
+	//this.Print();
     }
 
     public void receiveSelf(DataInputStream os) throws IOException {
-	byte[] buf=new byte[1];
+	int n_bytes=0;
+	byte[] buf=new byte[1000];
 	Source=os.readInt();
 	//public int Destination;
 	Destination=os.readInt();
@@ -340,8 +348,9 @@ class ProblemVectorNode {
 	//int Authentication;
 	Authentication=os.readInt();
 	//public String AddressAuthentication;
-	os.read(buf);
-	AddressAuthentication=new String(buf,0);
+	n_bytes=os.readInt();
+	os.readFully(buf,0,n_bytes);
+	AddressAuthentication=new String(buf,0,0,n_bytes);
 	//public ResourceNode RNode;
 	RNode.receiveSelf(os);
 	//public ResourceNode RestRNode;
@@ -351,13 +360,16 @@ class ProblemVectorNode {
 	//public int ThroughputDesired;
 	ThroughputDesired=os.readInt();
 	//public String FormatDesired;
-	os.read(buf);
-	FormatDesired=new String(buf,0);
+	n_bytes=os.readInt();
+	os.readFully(buf,0,n_bytes);
+	FormatDesired=new String(buf,0,0,n_bytes);
 	//public String FormatIncome;
-	os.read(buf);
-	FormatIncome=new String(buf,0);
+	n_bytes=os.readInt();
+	os.readFully(buf,0,n_bytes);
+	FormatIncome=new String(buf,0,0,n_bytes);
 	//public String AdaptationDesired;
-	os.read(buf);
-	AdaptationDesired=new String(buf,0);
+	n_bytes=os.readInt();
+	os.readFully(buf,0,n_bytes);
+	AdaptationDesired=new String(buf,0,0,n_bytes);
     }
 }

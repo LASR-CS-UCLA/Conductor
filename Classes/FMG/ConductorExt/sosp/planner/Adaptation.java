@@ -13,6 +13,8 @@ class Adaptation {
     public String Problem;
     // Adapter ID
     public String AdapterID;
+    // Name of Particular part of the adapter 
+    public String AdapterName;
     // Characteristics of data conversion adapters:
     // 0 - no, 1 - yes, 2 N/A
     // Unary/binary (binary presumes DO-UNDO operation)
@@ -110,6 +112,7 @@ class Adaptation {
     public Adaptation() {
 	Problem=new String("");
 	AdapterID=new String("");
+	AdapterName=new String("");
 	Unary=2;
 	Modifies=2;
 	ReduceEnlargeData=(float)2.0;
@@ -209,6 +212,7 @@ class Adaptation {
 
 	Problem=new String(A.Problem);
 	AdapterID=new String(A.AdapterID);
+	AdapterName=new String(A.AdapterName);
 	Unary=A.Unary;
 	Modifies=A.Modifies;
 	ReduceEnlargeData=A.ReduceEnlargeData;
@@ -290,6 +294,7 @@ class Adaptation {
 		AdapterID=
 		    line.substring(line.indexOf(":")+1,line.length());
 	    }
+	    AdapterName=new String("");
 	      
 	    line=inFile.readLine();
 	    if(line.indexOf("Unary:")==0) {
@@ -518,6 +523,7 @@ class Adaptation {
 	  System.out.println("Adaptation************* ");
 	  System.out.println("Problem:"+Problem);
 	  System.out.println("AdapterID:"+AdapterID);
+	  System.out.println("AdapterName:"+AdapterName);
 	  System.out.println("Unary:"+Unary);
 	  System.out.println("Modifies:"+Modifies);
 	  System.out.println("ReduceEnlargeData:"+
@@ -574,9 +580,25 @@ class Adaptation {
 	return AdapterSpatiallyExtended;
     }
     public void Name(String Name) {
-	AdapterID=Name;
+	AdapterName=Name;
     }
-    public void Unary(int i) {
-	Unary=i;
+
+    // public void Unary(int i) {
+    //Unary=i;
+    //}
+
+    public String Part(int i) {
+	String s=new String();
+	StringTokenizer ST=new StringTokenizer(AdapterID);
+	try {
+	    for(int j=0;j<i;j++) {
+		if(ST.hasMoreTokens()) {
+		    s=new String(ST.nextToken());
+		}
+	    }
+	} catch(NoSuchElementException e) {
+	    System.out.println(e);
+	}
+	return s;
     }
 }

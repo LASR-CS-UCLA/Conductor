@@ -55,10 +55,12 @@ class  SetOfAdaptations {
 		//System.out.println("LLLLLLLLLLLLLLLLLLL");
 		//AELR.Print();
 		//AERL.Print();
-		//		System.out.println("KKKKKKKKKKKKKKKKKKK");
+		//System.out.println("KKKKKKKKKKKKKKKKKKK");
 		// Put AdapterEntities into Stacks
 		AESLR.addElement(AELR);
+		//System.out.println("KKKKKKKKKKKKKKKKKKK");
 		AESRL.addElement(AERL);
+		//System.out.println("KKKKKKKKKKKKKKKKKKK");
 	    }
 	    // Put Stacks into VectorStacks
 	    VectorOfStacksLR.addElement(AESLR);

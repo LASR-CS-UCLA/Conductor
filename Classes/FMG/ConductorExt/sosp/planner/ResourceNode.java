@@ -57,8 +57,8 @@ class ResourceNode {
     }
 
     public void receiveSelf(DataInputStream os) throws IOException {
-	CPUPower=os.read();
-	Memory=os.read();
-	HD=os.read();
+	CPUPower=os.readInt();
+	Memory=os.readInt();
+	HD=os.readInt();
     }
 }

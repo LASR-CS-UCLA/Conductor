@@ -24,6 +24,8 @@ class Schedule {
 		    (AdaptationVector)AFT.get(((Rule)RulesA.elementAt(i)).Key);
 		// Scan Vector to find out what Adapter is the more 
 		// sufficient to fix the problem
+		System.out.println("AAAAAAA");
+		AVector.Print();
 		for(int j=0;j<AVector.size();j++) {
 		    Adaptation A=(Adaptation)AVector.elementAt(j);
 		    if((PVN.Source==1 || PVN.Destination==1)&&

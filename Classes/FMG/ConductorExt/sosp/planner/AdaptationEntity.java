@@ -62,16 +62,8 @@ class AdaptationEntity {
 	    if(((String)Adapter.Instruction).indexOf("Left")==0 && i==1) {
 		//Left node is wireless ;) i=1 means data here goes right to left
 		// then trigger is here
-		String s=Adapter.AdapterID;
-		if(s.indexOf(".")>-1) {
-		    s=s.substring(0,s.lastIndexOf("."))+"Trigger_"+
-			s.substring(s.lastIndexOf("."),s.length());
-		} else {
-		    s="Trigger_"+s;
-		}
+		String s=Adapter.Part(4);
 		Adapter.Name(s);
-		//Adapter.Unary(1);
-		//EndNode=StartNode;
 	    }
 	}
     }

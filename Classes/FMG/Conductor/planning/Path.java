@@ -178,7 +178,7 @@ public class Path extends Job implements Timeable {
       if (Debug.level > Debug.PATH_DATA) {
          Debug.println("Path: handling " + m);
       }
-
+      
       if (m instanceof TriggerPlanning) {
 
          if (isRootNode) {
@@ -241,6 +241,7 @@ public class Path extends Job implements Timeable {
             throw new RuntimeException("This shouldn't happen");
          }
       } else if (m instanceof PlanningInfo) {
+
          if (isPlannerNode) {
 
             // TODO: expand planning info beyond node id
@@ -253,6 +254,7 @@ public class Path extends Job implements Timeable {
             }
          }
       } else if (m instanceof PlanningDone) {
+
          PlanningInfo localInfo = 
                          envMonitor.getLocalInfo(connID, localhost, 
                                                  prevNode, nextNode, 

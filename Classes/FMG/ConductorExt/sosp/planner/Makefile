@@ -21,7 +21,15 @@ TARGETS = Adaptation.class \
           Schedule.class \
           SetOfAdaptations.class \
           VectorAdaptationStack.class \
-          VectorOfStacks.class
+          VectorOfStacks.class \
+	  Compressor1.class \
+	  Encryptor1.class \
+	  Scheduler1.class \
+	  Un_Compressor1.class \
+	  Un_Encryptor1.class \
+	  Un_Scheduler1.class \
+	  Trigger_Scheduler1.class \
+	  Extension_Scheduler1.class
 
 
 .SUFFIXES: .java .class

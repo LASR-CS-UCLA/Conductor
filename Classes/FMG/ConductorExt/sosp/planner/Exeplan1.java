@@ -29,7 +29,8 @@ public class Exeplan1 {
     private void Resolve(AdaptationEntity AE, 
 			 ProblemVector PV, 
 			 int nlink) {
-
+	//AE.Print();
+	//PV.Print();
 	if(VOS.size()==0) {
 
 	    AdaptationEntity Ae=new AdaptationEntity(AE);
@@ -221,7 +222,7 @@ public class Exeplan1 {
 	    return 0;
     }
     private VectorAdaptationStack ConvertEntityToAdapter(int NumberOfNodes) {
-
+	String s=new String();
 	for(int i=0;i<NumberOfNodes;i++) VAS.addElement(new AdaptationVector());
 	for(int i=0;i<VOS.size();i++) {
 	    AdapterEntityStack aes=(AdapterEntityStack)VOS.elementAt(i);
@@ -229,17 +230,21 @@ public class Exeplan1 {
 		AdaptationEntity ae=(AdaptationEntity)aes.elementAt(j);
 		AdaptationVector AV1=(AdaptationVector)VAS.elementAt(ae.StartNode);
 		AdaptationVector AV2=(AdaptationVector)VAS.elementAt(ae.EndNode);
+		//System.out.println("JJJJJJJJJJJ");ae.Print();
+		//System.out.println("KKKKKKKKKKK");
 		Adaptation A1=new Adaptation(ae.Adapter);
+		if(A1.AdapterName.length()==0) {
+		    s=new String(A1.Part(1));
+		    A1.Name(s);
+		}
+		//System.out.println("LLLLL "+A1.AdapterName);A1.Print();
 		AV1.addElement(A1);
-		if(ae.Adapter.Unary==0 && 
-		   ae.Adapter.AdapterID.indexOf("Trigger_")==-1) {
+		if(ae.Adapter.Unary>1) { 
 		    Adaptation A2=new Adaptation(ae.Adapter);
-		    String s=A2.AdapterID;
-		    if(s.indexOf(".")>-1) {
-			s=s.substring(0,s.lastIndexOf("."))+"Un_"+
-			    s.substring(s.lastIndexOf("."),s.length());
+		    if(ae.Adapter.AdapterName.indexOf("Trigger_")>-1) {
+			s=new String(A2.Part(3));
 		    } else {
-			s="Un_"+s;
+			s=new String(A2.Part(2));
 		    }
 		    A2.Name(s);
 		    AV2.insertElementAt(A2,0);
