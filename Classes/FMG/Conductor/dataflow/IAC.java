@@ -33,8 +33,19 @@ public class IAC {
       return entries.get(key);
    }
 
-   public void store(String key, Object o) {
+   public synchronized Object waitFor(String key) throws InterruptedException {
+      while (true) {
+         Object entry = entries.get(key);
+         if (entry != null) {
+            return entry;
+         }
+         wait();
+      }
+   }
+
+   public synchronized void store(String key, Object o) {
       entries.put(key, o);
+      notifyAll();
    }
 
    public void remove(String key) {
