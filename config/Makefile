@@ -15,3 +15,9 @@ installlocal::
            echo    "$(HOME_INSTALL_DIR)/config"; \
 	   echo "0.0.0.0/0" > $(HOME_INSTALL_DIR)/config/ConductorNet; \
 	fi
+	@# add workable command line options
+	@if [ ! -f $(HOME_INSTALL_DIR)/config/command_line_options ]; then \
+	   echo -n "Installing a default command_line_options file in "; \
+           echo    "$(HOME_INSTALL_DIR)/config"; \
+	   echo "-vv -E" > $(HOME_INSTALL_DIR)/config/command_line_options; \
+	fi
