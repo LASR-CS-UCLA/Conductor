@@ -44,7 +44,7 @@ public class WebPrioritizer extends Adaptor implements PriorityWriter {
 
       // if a newline is not in the window, wait for one
       while (len == -1) {
-         window.expand('\n');
+         window.expand((byte) '\n');
          len = p.distanceTo((byte) '\n');
       }
 
