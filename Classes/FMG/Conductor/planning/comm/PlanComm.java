@@ -31,7 +31,7 @@ import FMG.Conductor.dataflow.Session;
  * node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.22 $
+ * @version $Revision: 1.23 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PlanningMessage
@@ -56,7 +56,7 @@ public class PlanComm extends Job {
                                          INACTIVITY_TIMEOUT * 1000;
 
    /** The ID of the node on the remote end of this connection. */
-   protected NodeID node = new NodeID();
+   public NodeID node = new NodeID();
 
    /** The address of the node we're connected to (may be != node) */
    protected NodeID address = new NodeID();
@@ -67,11 +67,16 @@ public class PlanComm extends Job {
    /** The output stream for sending messages */
    protected PlanningOutputStream output;
 
+   /** The input stream for receiving messages */
+   protected PlanningInputStream input;
+
    /** The object which keeps track of currently active connections */
    protected PlanCommMgr commMgr;
 
    /** The object which keeps track of session objects */
    protected SessionTable sessionTable;
+
+   private static NodeID localhost = NodeID.getNewLocalID();
 
    /**
     * Create a new PlanComm object and a new connection to an adjacent
@@ -106,7 +111,13 @@ public class PlanComm extends Job {
 
       s.setKeepAlive(true);
 
-      output = new PlanningOutputStream(s.getOutputStream());
+      /* on active startup side, write local host id as first data */
+      OutputStream rawOut = s.getOutputStream();
+      localhost.writeSelf(rawOut);
+
+      output = new PlanningOutputStream(rawOut);
+
+      input = new PlanningInputStream(s.getInputStream());
 
       /* start input job */
       ThreadRecycler.startNewJob(this, Thread.MIN_PRIORITY + 1);
@@ -124,11 +135,9 @@ public class PlanComm extends Job {
     *            ofthe socket or an output stream for the socket.
     * @see FMG.Conductor.util.ThreadRecycler
     */
-   public PlanComm(Socket s, NodeID node, PlanCommMgr commMgr, 
-                                     SessionTable sessionTable) 
+   public PlanComm(Socket s, PlanCommMgr commMgr, SessionTable sessionTable) 
                                                         throws IOException {
       this.s = s;
-      this.node = node;
       this.commMgr = commMgr;
       this.sessionTable = sessionTable;
 
@@ -142,6 +151,12 @@ public class PlanComm extends Job {
                        "PlanComm: Accepted a new planning comm channel " + 
                        "from node " + node + "(" + address + ")");
       }
+
+      /* on passive startup side, read local host id as first data */
+      InputStream rawInput = s.getInputStream();
+      node = new NodeID(rawInput);
+
+      input = new PlanningInputStream(rawInput);
 
 
       output = new PlanningOutputStream(s.getOutputStream());
@@ -176,11 +191,7 @@ public class PlanComm extends Job {
     *         an error occurs.
     */
    protected void handleInput() {
-      PlanningInputStream input;
-
       try {
-         input = new PlanningInputStream(s.getInputStream());
-
          while (true) {
             PlanningMessage m = (PlanningMessage) input.readMessage();
             if (Debug.on) {
@@ -278,4 +289,5 @@ public class PlanComm extends Job {
          } catch (IOException ignore) {}
       }
    }
+
 }
