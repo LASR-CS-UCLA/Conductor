@@ -201,7 +201,7 @@ System.out.println(this + ": No content");
 
          } catch (OutputClosedException e) {
             Debug.println(Debug.ADAPTOR, Debug.INFO,
-                          "HttpResponseAdaptor: output closed unexpectedly");
+                          this + ": output closed unexpectedly");
             return;
          } catch (InputClosedException e) {
             if (Debug.on) {
@@ -210,7 +210,7 @@ System.out.println(this + ": No content");
             window.contract();
             window.closeOutput();
             Debug.println(Debug.ADAPTOR, Debug.INFO,
-                          "HttpResponseAdaptor: closed");
+                          this +": closed");
             return;
          } catch (PlanChangedException e) {
             throw new RuntimeException("Case not handled.");
