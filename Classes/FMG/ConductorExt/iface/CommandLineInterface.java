@@ -3,7 +3,7 @@ package FMG.ConductorExt.iface;
 import java.io.*;
 
 import FMG.Conductor.util.*;
-import FMG.Conductor.Interface;
+import FMG.Conductor.iface.Interface;
 import FMG.Conductor.dataflow.IOManager;
 
 public class CommandLineInterface extends Interface {

@@ -138,11 +138,25 @@ if [ "`whoami`" = "root" ]; then
 fi
 
 if [ "$SAVE_PID" = y ]; then
+   rm -f /var/run/conductor.pid
+
    $PRE_PROG $PROG $OPTS FMG.Conductor.Conductor $APP_OPTS &
-   EXIT_VALUE=$?
    PID=$!
-   echo $PID > /var/run/conductor.pid
-   wait $PID
+
+   # as long as the process is still alive ...
+   while kill -0 $PID 2>/dev/null; do
+      # did startup complete?
+      if [ -f /var/run/conductor.pid ]; then
+         echo $PID > /var/run/conductor.pid
+         break
+      fi
+
+      # wait a half a second
+      usleep 500000
+   done
+
+   wait $PID 2> /dev/null
+   EXIT_VALUE=$?
 else
    $PRE_PROG $PROG $OPTS FMG.Conductor.Conductor $APP_OPTS
    EXIT_VALUE=$?

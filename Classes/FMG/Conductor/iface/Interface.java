@@ -1,4 +1,6 @@
-package FMG.Conductor;
+package FMG.Conductor.iface;
+
+import FMG.Conductor.Conductor;
 
 /**
  * The Interface class allows an extension module to provide an interface for 
@@ -9,7 +11,7 @@ package FMG.Conductor;
  * Interface class and over-riding the <code>runInterface</code> method.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.1 $
  */
 
 public class Interface {
@@ -22,7 +24,7 @@ public class Interface {
     * in the Conductor startup sequence.
     * @return No return value.  May not return.
     */
-   static void createAndStart() {
+   public static void createAndStart() {
       String interfaceName = Conductor.getProperty("InterfaceClass");
       Interface iface = null;
 

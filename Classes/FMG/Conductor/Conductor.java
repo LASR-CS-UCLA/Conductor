@@ -12,6 +12,7 @@ import FMG.Conductor.dataflow.SessionTable;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.*;
 import FMG.Conductor.dataflow.comm.*;
+import FMG.Conductor.iface.Interface;
 
 /**
  * The Conductor class is the main class for the Conductor system.
@@ -27,7 +28,7 @@ import FMG.Conductor.dataflow.comm.*;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.42 $
+ * @version $Revision: 1.43 $
  */
 
 public class Conductor {
@@ -402,7 +403,7 @@ public class Conductor {
     * command-line or graphics interface that might have been requested.
     * @param args The command line arguments given to Conductor.
     * @return No return value.
-    * @see FMG.Conductor.Interface#createAndStart
+    * @see FMG.Conductor.iface.Interface#createAndStart
     */
    void go(String[] args) {
       try {

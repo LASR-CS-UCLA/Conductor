@@ -65,3 +65,8 @@
 #
 #KeyDistroSecurityBox.PublicKeyFile=./config/PublicKeys
 #KeyDistroSecurityBox.PrivateKeyFile=./config/PrivateKey
+
+#
+# Properties for subclasses of TimestampInterface
+#
+#Timestampinterface.Interval=3600

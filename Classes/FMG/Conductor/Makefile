@@ -1,4 +1,5 @@
-SUBDIRS = comm \
+SUBDIRS = iface \
+          comm \
           net \
           util \
           monitor \
@@ -7,7 +8,6 @@ SUBDIRS = comm \
           security \
 
 TARGETS = Conductor.class \
-          Interface.class \
 
 PROJECT_DIR = ../../..
 

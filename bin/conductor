@@ -41,6 +41,8 @@ case "$1" in
 
       else
 
+         rm -f /var/run/conductor.pid
+
          if [ -n "$IPCEPT_MODULE" -a -z "`lsmod | grep IPcept`" \
               -a -f "$IPCEPT_MODULE" ]; then
             echo -n "Loading IPcept module: "
@@ -66,25 +68,27 @@ case "$1" in
          fi
 
          echo "`date`: Starting Conductor" >> $LOG_FILE
-         $CONDUCTOR -pid -DInterfaceClass=FMG.Conductor.Interface \
+         $CONDUCTOR -pid -DInterfaceClass=FMG.Conductor.iface.RCInterface \
+                    -DRCInterface.PidFile=/var/run/conductor.pid \
                     -vv -E $CAPTURE_PORTS >> $LOG_FILE 2>&1 &
 
-         if [ $? -ne 0 ]; then
-            echo_failure; echo
-            EXIT_VALUE=1
-         else
-            sleep 2
-            if test -r /var/run/conductor.pid && \
-               kill -0 `cat /var/run/conductor.pid` 2> /dev/null; then
+         SCRIPT_PID=$!
+
+         while : ; do
+            if [ -f /var/run/conductor.pid ]; then
                echo_success; echo
                touch $LOCK_FILE
                EXIT_VALUE=0
-            else
-               echo_failure
-               echo
-               EXIT_VALUE=1
+               break
             fi
-         fi
+            if kill -0 $SCRIPT_PID 2> /dev/null; then : ; else
+               echo_failure; echo
+               EXIT_VALUE=1
+               break
+            fi
+            usleep 500
+         done
+
       fi
       ;;
    stop)
