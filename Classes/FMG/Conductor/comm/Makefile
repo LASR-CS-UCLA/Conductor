@@ -11,7 +11,12 @@ TARGETS = NodeID.class \
 
 .SUFFIXES: .java .class
 
-all: $(TARGETS)
+local: $(TARGETS)
+
+all: local
+	@for dir in $(SUBDIRS); do \
+	   (cd $$dir; make all) \
+	done
 
 clean:
 	rm -f $(TARGETS)

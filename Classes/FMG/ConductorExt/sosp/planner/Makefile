@@ -34,7 +34,9 @@ TARGETS = Adaptation.class \
 
 .SUFFIXES: .java .class
 
-all: $(TARGETS)
+local: $(TARGETS)
+
+all: local
 
 clean:
 	rm -f $(TARGETS)
