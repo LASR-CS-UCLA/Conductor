@@ -1,6 +1,7 @@
 #include <netdb.h>
 #include <netinet/in.h>
 #include <pwd.h>
+#include <string.h>
 #define __USE_XOPEN
 #include <unistd.h>
 #include "FMG_Conductor_util_ExternalInfo.h"
