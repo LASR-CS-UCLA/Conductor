@@ -44,13 +44,11 @@ Make appropriate adjustments if needed.
 
 1.5  Setting up your environment
 
-You can build Conductor using the BuildAll script and run it without any
-changes in your environment.  However, if you want to be able to build
-individual code files using "make", you should set up your environment
-as described below.
-
-Make sure that javac and java are in your path.  Typically, they live
-in /usr/local/java/bin, so add this to your PATH.
+You can build Conductor using the BuildAll script and run it without
+any changes in your environment.  However, if you want to be able to
+build individual code files using "make", you should ensure that javac
+and java are in your path.  Typically, they live in /usr/local/java/bin,
+so add this to your PATH.
 
 2.  The file hierarchy
 
@@ -75,15 +73,22 @@ Conductor/lib
 
 Conductor/IPcept
 
-	This directory contains the IPcept loadable kernel module used for
-	local connection interception and masquerading.
+	The code in this directory is designed for use with Linux kernel
+	version 2.0 ONLY!!!  It's presence is for historical purposes only.
+	A new version of IPcept that is compatible with Linux kernel
+	version 2.2 is packaged separately.
 
 Conductor/JavaClasses
 
 	This directory tree contains the directory structure needed to make
 	java believe that the Conductor source classes are part of the
-	FMG.Conductor package hierarchy.  This directory structure is build
+	FMG.Conductor package hierarchy.  This directory structure is built
 	by BuildAll.
+
+Conductor/Documentation
+
+	This directory contains additional documentation for Conductor
+	including javadoc generated class documentation.
 
 
 3.  Building Conductor
@@ -104,7 +109,7 @@ Conductor.
 
 When you use Conductor, you will normally have at least two
 Conductor-enabled nodes: the client and the server.  You can also have
-intermediate nodes.  See section 3.5 for dealing with more than two nodes.
+intermediate nodes.  See section 4.5 for dealing with more than two nodes.
 Each Conductor-enabled node will run a copy of the Conductor software.
 
 It will be easiest to run Conductor at each node if all of the nodes mount
@@ -146,7 +151,9 @@ checked into CVS.  For starters, use no adaptors by typing
 
 	ln -s adaptors.cfg.none adaptors.cfg
 
-More information about adaptors.cfg is provided in section 4.1.
+More information about these configuration files can be
+found in Conductor/Documentation/ConductorProperties and
+Conductor/Documentation/StaticPlanner.
 
 4.4  Starting Conductor
 
@@ -154,11 +161,12 @@ Conductor is invoked as follows
 
 	[sudo] ./Conductor [-v] [port]
 
-Sudo is required at all nodes other than the server node (though it can
-also be used there, if you wish).  The -v option provides debugging
-output.  Additional v's mean more verbosity.  The port number, when
-specified indicates the port number of connections that Conductor will
-capture.  It is only required on the client node.
+Conductor must run as root (sudo is acceptable) at all nodes other than
+the server node (though it can also be used there, if you wish).  The -v
+option provides debugging output.  Additional v's mean more verbosity.
+The port number, when specified indicates the port number of locally
+initiated connections that Conductor will capture.  It is only required
+on the client node.
 
 So, for example, if the client is yeager and the server is hinge, the
 following two commands start up conductor on the respective machines to
@@ -193,193 +201,13 @@ Note that sudo is required on all nodes, but the server.  Also note that
 the port number is only required on the client.
 
 
-5.  Advanced Configuration
+5. Additional Documentation
 
-5.1  Overriding the properties file
+The following additional documentation is located in Conductor/Documentation:
 
-A different properites file can be specified using the -P option.  For
-instance, to use the file myproperties, invoke
-
-	Conductor -Pmyproperties
-
-To avoid using any properties file, use -P alone.
-
-To override a property in the properties file, use the -D option.  For
-instance, to set the SecurityConfig property, invoke
-
-	Conductor -DSecurityConfig=./security.cfg
-
-If a property name is given alone, the default value of "true" is assigned
-to that property.
-
-5.2  More command line args
-
-The following options control Conductor invocation and are not passed
-to the Conductor java code.
-
-To pass arguments to the java runtime, add an addition "-" to the begining
-of the option.  For example, to get verbose garbage collection messages,
-invoke
-
-	Conductor --verbosegc -vvv
-
-To run Conductor in jdb, use -jdb.
-
-To run Conductor with maximum "niceness," use -nice.
-
-To trace system calls, use -strace.  Note that this option does not
-typcially work with native threads.
-
-Only one if -jdb, -nice, or -strace can be used at a time.
-
-5.2  Configuring StaticPlanner
-
-The configuration file adaptors.cfg specifies which adaptors should
-be deployed on each node.  The file consists of two parts, upstream
-and downstream.  The upstream part specifies which adaptors should be
-deployed for the stream from the client to the server.  The downstream
-part specifies which adaptors should be deployed for the stream from
-the server to the client.
-
-The upstream part of adaptors.cfg consists of one line per node.  Each
-line is preceded by the "+" character, followed by a space-delimited list
-of zero or more adaptors.  An adaptor is specified using a fully-qualified
-Java class name.  There should be at least as many lines as there are
-nodes in the real system (more is ok).
-
-The downstream part of adaptors.cfg immediately follows the upstream part.
-it is the same, except that each line is preceded by a "-" character.
-There should be exactly the same number of lines in the downstream
-section as there are in the upstream section.
-
-Experimentation will help you determine how the ordering of nodes and
-adaptors in the configuration file is reflected during deployment.
-
-5.3  Configuring Conductor
-
-The following properites can be configured in the Conductor.properties file:
-
-Module configuration:
-
-	* PlannerClass
-	The class of the planner module to use.  Must be a sub-class of
-	FMG.Conductor.planning.Planner.
-	Default: FMG.Conductor.planning.StaticPlanner
-
-	* MonitorClass
-	The class of the environment monitor to use.  Must be a sub-class of
-	FMG.Conductor.monitor.EnvMonitor.
-	Default: FMG.Conductor.monitor.DefaultMonitor
-
-	* InterfaceClass
-	The class of the object that runs the interface.  Must be a sub-class
-	of FMG.Conductor.Interface.
-	Default: FMG.Conductor.Interface
-
-Conductor parameter configuration:
-
-	* AcceptorPort
-	The UDP port number used for path finding.
-	Default: 4444
-
-	* PlanningPort
-	The TCP port number used for planning path connections.
-	Default: 4445
-
-	* DataPort
-	The TCP port number used for datapath connections.
-	Default: 4446
-
-	* DataQueuingLimit
-	The number of data messages that are allowed to queue between
-	threads in the data path.
-	Default: Integer.MAX_VALUE
-
-	* ThreadCacheLimit
-	The maximum number of running threads that will be cached for
-	future use.
-	Default: Integer.MAX_VALUE
-
-        * ReliabilityEnabled
-	Controls whether the reliability features are turned on.
-	Default: true
-
-	* UseSecurePlanning
-	Controls whether a security module will be used to protect
-	planning messages.
-	Default: false
-
-	* SecurityConfig
-	The name of the configuration file for secure planning.
-	Default: ./security.cfg
-
-Module configuration parameters:
-
-	* StaticPlanner.ConfigFile
-	The name of the configuration file that contains the static plan.
-	Default: ./adaptors.cfg
-
-	* BasicMonitor.MonitorPort
-	The UDP port number used for probes.
-	Default: 4447
-
-	* BasicMonitor.ProbeFreq
-	The frequency (in milliseconds) with which proves are sent.
-	Default: 20000
-
-	* BasicMonitor.SampleFreq
-	The frequency (in milliseconds) with which throughput is updated.
-	Default: 5000
-
-5.4  Configuring secure planning
-
-Secure planning is enabled using the property UseSecurePlanning (see
-above).  When enabled, a configuration file determines the default
-security module and which security modules are acceptable to the user.
-
-The name of the security configuration file is controlled by the
-SecurityConfig property (see above).
-
-The security configuration file contains a list of the security
-models that are allowed on the local node, one per line.  The first
-line specifies the default model, which is used for all connections
-originating from this node.  Other nodes along this path will also use
-this model if it is listed in their configuration file.  Each model
-specification consists of a class name that implements the model and
-an optional argument used when instantiating that class (separated
-by a space).
-
-
-6. Writing extensions
-
-6.1  Writing Adaptors
-
-TBD
-
-6.2  Writing Planner and EnvMonitor modules
-
-The StaticPlanner can be replaced with a custom planner.  The custom
-planner should be a subclass of Planner.  Your planner will probably also
-require additional planning information to be passed to the planner.
-In this case you will probably also want to subclass PlanningInfo and
-EnvMonitor.
-
-You can cause Conductor to use your custom planner and custom environment
-monitor using the Conductor.properties file.  A sample of this file is
-included in CVS.
-
-Finally, if you subclass the PlanningInfo object, you must call
-BasicMessageInputStream.registerMessagePrototype() to register a
-prototype of your message class.  This should normally be done from
-a static registerSelf() method in the message class which is called
-when your EnvMonitor subclass is loaded.
-
-TBD: revise and expand
-
-6.3 Extending the interface
-
-TBD
-
-6.4 Writing security modules
-
-TBD
+CommandLineOptions	A description of Conductor's command-line options
+ConductorProperties	How to configure Conductor
+StaticPlanner		How to configure the static planner
+SecurePlanning		How to enable security for planning
+AdaptorWriting		How to write adaptors
+PlannerWriting		How to write planners
