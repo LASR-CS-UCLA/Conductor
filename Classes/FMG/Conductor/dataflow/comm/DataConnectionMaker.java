@@ -2,64 +2,43 @@ package FMG.Conductor.dataflow.comm;
 
 import java.io.*;
 import java.net.*;
-import java.util.Vector;
 
+import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.messages.*;
 
-public class DataConnectionMaker extends Thread {
-   protected static Vector makers = new Vector();
-
+public class DataConnectionMaker implements Runnable {
    protected InetAddress dest;
    protected int port;
    protected ConnID connID = new ConnID();
    protected boolean raw;
 
-   protected DataConnectionMaker() {
-      super();
-   }
-
-   protected static synchronized DataConnectionMaker getAvailableMaker() {
-      DataConnectionMaker dcm;
-
-      int num = makers.size();
-      for (int i=0; i<num; i++) {
-         dcm = (DataConnectionMaker) makers.elementAt(i);
-         if (!dcm.isAlive()) {
-            return dcm;
-         }
-      }
-
-      dcm = new DataConnectionMaker();
-      makers.addElement(dcm);
-      return dcm;
-   }
-
    public static void connectToNext(ConnID connID, InetAddress addr) {
-      DataConnectionMaker dcm = getAvailableMaker();
+      DataConnectionMaker dcm = new DataConnectionMaker();
 
 System.out.println("creating data connection to " + addr);
       dcm.connID.copy(connID);
       dcm.dest = addr;
       dcm.port = DataConnectionAcceptor.DATA_CONNECTION_PORT;
       dcm.raw = false;
-      dcm.start();
+      ThreadRecycler.startNewJob(dcm);
    }
 
    public static void connectToRaw(ConnID connID, InetAddress addr, 
                                         int port) {
-      DataConnectionMaker dcm = getAvailableMaker();
+      DataConnectionMaker dcm = new DataConnectionMaker();
 System.out.println("creating raw data connection to port " + port);
 
       dcm.connID.copy(connID);
       dcm.dest = addr;
       dcm.port = port;
       dcm.raw = true;
-      dcm.start();
+      ThreadRecycler.startNewJob(dcm);
    }
 
    public void run() {
+System.out.println("DataConnectionMaker starting");
       try {
          Socket s = new Socket(dest, port);
 
@@ -79,6 +58,7 @@ System.out.println("creating raw data connection to port " + port);
       } catch (IOException e) {
          System.out.println("Error forming connection: " + e);
       }
+System.out.println("DataConnectionMaker done");
    }
 
 }
