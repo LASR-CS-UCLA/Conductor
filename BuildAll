@@ -1,5 +1,7 @@
 #!/bin/sh
 
+cd `dirname $0`
+
 export CLASSPATH=/usr/local/java/lib/classes.zip:`/bin/pwd`/JavaClasses:${CLASSPATH}
 export PATH=${PATH}:/usr/local/java/bin
 
@@ -35,7 +37,7 @@ fi
 # Build classes
 echo ""
 echo "Building Conductor classes."
-(cd Classes; make allclean all)
+(cd Classes; make clean all)
 
 if [ $? -ne 0 ]; then
    echo "Failed!"
@@ -54,7 +56,7 @@ fi
 # Build extensions
 echo ""
 echo "Building Conductor extensions."
-(cd Classes/extensions; make allclean all)
+(cd Classes/extensions; make clean all)
 
 if [ $? -ne 0 ]; then
    echo "Failed!"

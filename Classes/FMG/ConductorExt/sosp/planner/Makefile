@@ -32,16 +32,4 @@ TARGETS = Adaptation.class \
 	  Extension_Scheduler1.class
 
 
-.SUFFIXES: .java .class
-
-local: $(TARGETS)
-
-all: local
-
-clean:
-	rm -f $(TARGETS)
-
-allclean: clean
-
-.java.class:
-	javac -g $<
+include ../../../Makefile.in
