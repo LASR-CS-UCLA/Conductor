@@ -5,6 +5,8 @@
 	client%  ln -sf /opt/IBMJava2-13 /usr/local/java
 
 2. Optional: set up a key for this user (for KeyDistroSecurityBox)
+	lever%  cd /usr/local/Conductor/config
+	lever%  export PATH=/usr/local/java/bin:$PATH
 	lever%  export CLASSPATH=/usr/local/Conductor/lib/Conductor.jar:\
                                   /usr/local/JavaClasses/cryptix-3.2.0.jar
         lever%  java FMG.ConductorExt.security.keydistro.MakeKeys 
