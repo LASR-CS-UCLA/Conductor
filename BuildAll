@@ -1,6 +1,6 @@
 #!/bin/sh
 
-CRYPTIX_DIR=/usr/local/FMG/Java/Classes/Cryptix
+CRYPTIX_JAR=/usr/local/FMG/Java/Classes/cryptix-3.2.0.jar
 
 cd `dirname $0`
 
@@ -58,18 +58,9 @@ fi
 echo ""
 echo "** Step 4: Building Conductor security extensions."
 
-if [ -d $CRYPTIX_DIR ]; then
+if [ -r $CRYPTIX_JAR ]; then
 
-   CRYPT_LIBS="${CRYPTIX_DIR}:${CRYPTIX_DIR}/ALG_0-1-1.jar"
-   CRYPT_LIBS="${CRYPT_LIBS}:${CRYPTIX_DIR}/ELGAMAL_0-1-1.jar"
-   CRYPT_LIBS="${CRYPT_LIBS}:${CRYPTIX_DIR}/IJCE_0-1-1.jar"
-   CRYPT_LIBS="${CRYPT_LIBS}:${CRYPTIX_DIR}/PGP26_0-1-1.jar"
-   CRYPT_LIBS="${CRYPT_LIBS}:${CRYPTIX_DIR}/RSA_0-1-1.jar"
-   CRYPT_LIBS="${CRYPT_LIBS}:${CRYPTIX_DIR}/SPT_0-1-1.jar"
-   CRYPT_LIBS="${CRYPT_LIBS}:${CRYPTIX_DIR}/TOOLS_0-1-1.jar"
-   CRYPT_LIBS="${CRYPT_LIBS}:${CRYPTIX_DIR}/OLD_0-2-0.jar"
-
-   (export CLASSPATH=${CRYPT_LIBS}:${CLASSPATH} ;\
+   (export CLASSPATH=${CRYPTIX_JAR}:${CLASSPATH} ;\
     cd Classes/FMG/ConductorExt/security ; \
     make clean all )
 
@@ -79,7 +70,7 @@ if [ -d $CRYPTIX_DIR ]; then
    fi
 
 else
-   echo "Crytix not found in $CRYPTIX_DIR"
+   echo "Crytix not found in $CRYPTIX_JAR"
    echo "Skipping build of security extensions."
 fi
 
