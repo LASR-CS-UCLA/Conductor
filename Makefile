@@ -12,7 +12,7 @@ PROJECT_DIR = .
 include Makefile.in
 
 extensions:
-	@(cd Classes/FMG/ConductorExt && make all)
+	@(cd Classes && make extensions)
 
 installlocal:: $(TARGETS) $(PROJECT_DIR)/java_home
 	@echo ""
