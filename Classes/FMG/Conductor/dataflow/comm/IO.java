@@ -174,6 +174,7 @@ System.out.println("IO got EOF (" + nextElem + ") at output");
          if (outputEndpoint == null) {
 // TODO: figure out what to do here
               newElem.recycle();
+System.out.println("WARNING: Strange case hit!!!!");
               return;
 //            throw new RuntimeException("Case not handled");
          }
@@ -182,6 +183,7 @@ System.out.println("IO got EOF (" + nextElem + ") at output");
          newElem.proceed();
 
          if (newElem instanceof EOF) {
+System.out.println("IO handling EOF (" + newElem + ") put to output");
             outputEndpoint = null;
          }
 
@@ -210,6 +212,7 @@ System.out.println("IO got EOF (" + nextElem + ") at output");
          newElem.proceed();
 
          if (m instanceof EOF) {
+System.out.println("IO handling EOF (" + newElem + ") put to output");
             inputEndpoint = null;
          }
 

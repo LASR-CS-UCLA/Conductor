@@ -24,7 +24,7 @@ public class IOManager {
    protected IO outputIO;
 
    protected Direction dir;
-   protected ConnID connID = new ConnID();
+   protected ConnID connID;
 
    public static IOManager findIOManager(ConnID connID, Direction dir) {
       if (dir.isUp()) {
@@ -130,7 +130,8 @@ public class IOManager {
 
       addToList(this, id, dir);
 
-      outputIO = new ConductorIO(outputEndpoint, outputLock, dir, this);
+      outputIO = new ConductorIO(connID, outputEndpoint, outputLock, 
+                                 dir, this);
    }
 
    /* create second internal (mid connection) IOManager */
@@ -146,7 +147,8 @@ public class IOManager {
 
       addToList(this, id, dir);
 
-      outputIO = new ConductorIO(outputEndpoint, outputLock, dir, this);
+      outputIO = new ConductorIO(connID, outputEndpoint, outputLock, 
+                                 dir, this);
    }
 
    private void setupNewDatapath() {
@@ -175,7 +177,8 @@ public class IOManager {
          makeInputIO(outputIO);
       } else if (((ConductorIO) inputIO).isConnected()) {
 Debug.println("###########################################");
-         makeInputIO(new ConductorIO(inputEndpoint, inputLock, dir, this));
+         makeInputIO(new ConductorIO(connID, inputEndpoint, inputLock, 
+                                     dir, this));
       }
       ((ConductorIO)inputIO).setSocket(s);
    }
@@ -198,11 +201,11 @@ Debug.println("###########################################");
          throw new RuntimeException("Case not handled");
       }
       inputEndpoint.insert(m, Direction.down);
-      inputLock.notifyMonitors();
-      inputLock.unlock();
       if (inputIO == null) {
          makeInputIO(outputIO);
       }
+      inputLock.notifyMonitors();
+      inputLock.unlock();
    }
 
    public void connectionFailed() {
