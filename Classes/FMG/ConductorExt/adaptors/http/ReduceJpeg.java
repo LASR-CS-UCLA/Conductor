@@ -17,12 +17,27 @@ import FMG.ConductorExt.adaptors.tools.*;
  * images (with a lower quality level).
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $      
+ * @version $Revision: 1.8 $      
  */
 public class ReduceJpeg extends HttpResponseAdaptor {
 
+   protected float qualityLevel = (float) 0.1;
+
    public ReduceJpeg(AdaptorWindow window, String parameter) {
       super(window, parameter);
+
+      if (parameter != null) {
+         try {
+            qualityLevel = Float.parseFloat(parameter);
+         } catch (NumberFormatException e) {
+            // just use the default value
+            if (Debug.on) {
+               Debug.println(Debug.ADAPTOR, Debug.WARNING, 
+                             "WARNING: ReduceJpeg failed to parse " + 
+                             "float parameter '" + parameter + "'");
+            }
+         }
+      }
    }
 
    protected void handleContent(int contentLength, String contentType,
@@ -44,7 +59,7 @@ System.out.println(this + ": Done with content");
 
    protected void handleJpeg(int contentLength) throws AsyncEventException {
       contentLength = reduceJpegQuality(window, currentPos, contentLength, 
-                                                               (float) 0.1);
+                                                               qualityLevel);
 
       header.replaceHeaderValue("Content-Length", "" + contentLength);
 
