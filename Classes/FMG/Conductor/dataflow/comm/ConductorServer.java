@@ -38,9 +38,7 @@ public class ConductorServer extends Thread {
             Socket s = ss.accept();
 
             if (Measure.on) {
-               long acceptTime = Measure.getTime();
-               Measure.println("ConductorServer received new connection " + 
-                               acceptTime + " msec");
+               Measure.println("ConductorServer received new connection");
             }
 
             if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {

@@ -5,10 +5,33 @@ import FMG.Conductor.util.Debug;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.messages.PlanningInfo;
 
+/**
+ * The EnvMonitor is an abstract class which can be sub-classed to create
+ * an environment monitor for Conductor.  There is one environment monitor
+ * in the system at a time.  The user can select the class of the desired 
+ * environment monitor class using the MonitorClass property.  If no 
+ * environment monitor class is specified, DefaultMonitor is used.
+ * <p>
+ * An environment monitor is expected to provide information to the planner
+ * about the local node and adjacent links.  It can get this information 
+ * either from external sources or by monitoring local activities, such as
+ * the number of bytes transmitted along a particular link over some time
+ * period.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ *
+ * @see FMG.Conductor.monitor.DefaultMonitor
+ */
+
 public abstract class EnvMonitor {
 
+   /** The current environment monitor */
    private static EnvMonitor monitor;
 
+   /**
+    * Determine and create the desired environment monitor.
+    * The default monitor class is DefaultMonitor.
+    */
    static {
       String monitorName = Conductor.getProperty("MonitorClass");
 
@@ -29,24 +52,77 @@ public abstract class EnvMonitor {
       }
    }
 
+   /**
+    * The accessor function ot the current environment monitor.
+    * @return The current environment monitor.
+    */
    public static EnvMonitor getMonitor() {
       return monitor;
    }
 
+   /**
+    * This method is called by the planner to obtain the current conditions
+    * for the local node and the links to the previous and next nodes.  This
+    * class must be overriden to provide appropriate information and may
+    * return a subclass of PlanningInfo to allow planner-specific information
+    * to be delivered.
+    * @param connID The id of the connection for which planning is occurring.
+    * @param nodeID The local nodeID.
+    * @param prevNode The id of the previous node in the planning path.
+    * @param nextNode The id of the next node in the planning path.
+    * @param isPlanner A boolean indicating whether this is the last node 
+    *                  in the planning path.  If so, nextNode is probably 
+    *                  null or invalid.
+    * @param isRoot A boolean indicating whether this is the first node 
+    *               in the planning path.  If so, nextNode is probably null 
+    *               or invalid.
+    * @return A message object containing the planning data.
+    */
    public abstract PlanningInfo getLocalInfo(ConnID connID, NodeID nodeID, 
                                              NodeID prevNode, NodeID nextNode, 
                                              boolean isPlanner, 
                                              boolean isRoot);
 
+   /**
+    * This method is called by the datapath code whenever a new output stream
+    * is created.  This allows the monitor data being transferred.
+    * @param nextNode The id of the node to which this output stream flows.
+    * @param outputStream The output stream that was created.
+    * @return No return value.
+    */
    public abstract void registerOutputStream(NodeID nextNode, 
                                     BasicMessageOutputStream outputStream);
 
+   /**
+    * This method is called by the datapath code whenever an output stream
+    * is closing.  Any monitoring of this output stream should be
+    * discontinued.
+    * @param outputStream The output stream that has closed.
+    * @return No return value.
+    */
    public abstract void unregisterOutputStream(
                                     BasicMessageOutputStream outputStream);
 
+   /**
+    * This method is called by the datapath code whenever a new datapath
+    * is starting up.  The call informs the monitor of the expected 
+    * characteristics of the data stream.
+    * @param connID The id of the connection this datapath is associated with.
+    * @param nextNode The next node along the path.
+    * @param request The expected data parameters for this connection.
+    * @return No return value.
+    */
    public abstract void registerDatapath(ConnID connID, NodeID nextNode, 
                                                       LinkParams request);
 
+   /**
+    * This method is called by the datapath code whenever an existing
+    * datapath is shutting down.  The monitor can clean up any state 
+    * associated with this connection.
+    * @param connID The id of the connection this datapath is associated with.
+    * @param nextNode The next node along the path.
+    * @return No return value.
+    */
    public abstract void unregisterDatapath(ConnID connID,  NodeID nextNode);
 
 }

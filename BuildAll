@@ -42,6 +42,15 @@ if [ $? -ne 0 ]; then
    exit 1
 fi
 
+# Building the documentation
+echo ""
+echo "Building Conductor class documentation."
+(cd Documentation/Classes ; make all)
+if [ $? -ne 0 ]; then
+   echo "Failed!"
+   exit 1
+fi
+
 # Build extensions
 echo ""
 echo "Building Conductor extensions."

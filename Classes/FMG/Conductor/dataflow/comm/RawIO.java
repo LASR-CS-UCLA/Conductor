@@ -83,8 +83,7 @@ public class RawIO extends IO {
       waitForStartInput();
 
       if (Measure.on) {
-         long inputStartTime = Measure.getTime();
-         Measure.println("RawIO data flow begins " + inputStartTime + " msec");
+         Measure.println("RawIO data flow begins ");
       }
 
       if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {

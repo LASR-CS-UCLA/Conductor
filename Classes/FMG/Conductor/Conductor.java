@@ -10,15 +10,54 @@ import FMG.Conductor.dataflow.IOManager;
 import FMG.Conductor.util.Debug;
 import FMG.Conductor.util.Measure;
 
+/**
+ * The Conductor class is the main class for the Conductor system.
+ * It contains code for
+ * <ul>
+ *    <li>the main() function
+ *    <li>argument handling
+ *    <li>property handling
+ *    <li>initialization and startup
+ * </ul>
+ * Much of the initialization and startup occurs in the main thread.  Once
+ * this is accomplished, the interface is started up.  The interface module
+ * may or may not continue to execute in that thread.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ *
+ */
+
 public class Conductor {
+   /** The list of properties read from the properties file */
    private static Properties props = new Properties();
 
+   /**
+    * Is reliability enabled?  This is determined by a property, but since
+    * it's a very commonly used property, the main code reads the property
+    * and sets the variable.  It is assessible through an accessor method.
+    */
    private static boolean reliabilityEnabled;
 
+   /**
+    * This is the first function executed when Conductor is started.
+    * <p>
+    * TODO: is there any real reason to create an instance of Conductor?
+    */
    public static void main(String[] args) {
       (new Conductor()).go(args);
    }
 
+   /**
+    * Returns the boolean value of a property from the Conductor property
+    * file.
+    * @param name The name of the property to test.
+    * @param defaultValue The default value to return if the property is 
+    *                     not defined.
+    * @return If the property is defined, returns <code>true</code> iff the 
+    *         property value is "true", "1", or "yes" (case insensitive).
+    *         If the property is not defined, returns the value passed
+    *         as defaultValue.
+    */
    public static boolean getBooleanProperty(String name, 
                                             boolean defaultValue) {
       String value = props.getProperty(name);
@@ -31,6 +70,16 @@ public class Conductor {
       }
    }
 
+   /**
+    * Returns the integer value of a property from the Conductor property
+    * file.
+    * @param name The name of the property to fetch.
+    * @param defaultValue The default value to return if the property is 
+    *                     not defined.
+    * @return If the property is defined, it's integer value is returned.
+    *         If the property is not defined, the value passed
+    *         as defaultValue is returned.
+    */
    public static int getIntProperty(String name, int defaultValue) {
       String value = props.getProperty(name);
       if (value == null) {
@@ -40,15 +89,50 @@ public class Conductor {
       }
    }
 
+   /**
+    * Returns the string value of a property from the Conductor property
+    * file.
+    * @param name The name of the property to fetch.
+    * @return If the property is defined, it's value is returned.  If the
+    *         property is not defined, null is returned.
+    */
    public static String getProperty(String name) {
       return props.getProperty(name);
    }
 
+   /**
+    * Returns the string value of a property from the Conductor property
+    * file.
+    * @param name The name of the property to fetch.
+    * @param defaultValue The default value to return if the property is 
+    *                     not defined.
+    * @return If the property is defined, it's value is returned.
+    *         If the property is not defined, the value passed
+    *         as defaultValue is returned.
+    */
    public static String getProperty(String name, String defaultValue) {
       return props.getProperty(name, defaultValue);
    }
 
-   public static void readPropertiesFile() {
+   /**
+    * Indicates whether the boolean property "ReliabilityEnabled" was set.
+    * Since so many different parts of the code depend on this property,
+    * it is checked once in this class and is then accessible using this 
+    * method.
+    * @return True iff the property "ReliabilityEnabled" was true according
+    *              to the <code>getBooleanProperty()</code> method.
+    */
+   public static boolean reliabilityEnabled() {
+      return reliabilityEnabled;
+   }
+
+   /**
+    * Reads the properties file into the <code>props</code> variable.
+    * If the file is not found or is inaccessible, no properties are loaded
+    * and no warning occurs.
+    * @return No return value.
+    */
+   private static void readPropertiesFile() {
       /* read the properties file */
       try {
          File propFile = new File("Conductor.properties");
@@ -57,10 +141,11 @@ public class Conductor {
       } catch (IOException e) { }
    }
 
-   public static boolean reliabilityEnabled() {
-      return reliabilityEnabled;
-   }
-
+   /**
+    * Print out the command-line usage for Conductor.  Additional options
+    * may be available through the script that launches Conductor.
+    * @return No return value.
+    */
    private void usage() {
       System.out.println("Usage:  Conductor [-v] [-m] [<port>]");
       System.out.println("");
@@ -74,6 +159,15 @@ public class Conductor {
       System.out.println("     -m: measurement mode");
    }
 
+   /**
+    * Given the command line arguments, initialize the global data 
+    * structures, and start the required daemon threads.  In particular,
+    * the properites file is read, the verbosity and measurement levels
+    * are set, and threads are started to handle interception and planning
+    * services.
+    * @param args The command line arguments given to Conductor.
+    * @return No return value.
+    */
    private void initialize(String[] args) {
       int i = 0;
       int debugLevel = 0;
@@ -138,6 +232,14 @@ public class Conductor {
       }
    }
 
+   /**
+    * Start conductor running.  Calls <code>initialize()</code> to get
+    * everything ready and then calls the Interface code to handle any
+    * command-line or graphics interface that might have been requested.
+    * @param args The command line arguments given to Conductor.
+    * @return No return value.
+    * @see FMG.Conductor.Interface#createAndStart
+    */
    void go(String[] args) {
       try {
          initialize(args);

@@ -1,0 +1,13 @@
+all: clean
+	javadoc -author -private \
+		-sourcepath ../../JavaClasses:/usr/local/java/lib/classes.zip \
+		FMG.Conductor FMG.Conductor.util\
+		FMG.Conductor.comm FMG.Conductor.net \
+		FMG.Conductor.planning FMG.Conductor.planning.comm \
+		FMG.Conductor.planning.messages \
+		FMG.Conductor.dataflow FMG.Conductor.dataflow.comm \
+		FMG.Conductor.dataflow.messages \
+		FMG.Conductor.monitor
+
+clean:
+	rm *.html

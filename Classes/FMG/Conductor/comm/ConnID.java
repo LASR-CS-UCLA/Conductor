@@ -3,42 +3,102 @@ package FMG.Conductor.comm;
 import java.io.*;
 import java.net.*;
 
+/**
+ * The ConnID class is a unique identifier for a connection in Conductor.
+ * Users of this class should not depend on the member datastructures of 
+ * this object (that which makes the identifier unique), as they may change 
+ * in the future.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ */
+
 public class ConnID implements Serializable {
+
+   /** A cached copy of the id of the local host. */
    private static NodeID localID = NodeID.getNewLocalID();
 
+
+   /** The node id of the source of this connection */
    private NodeID node = new NodeID();
+
+   /**
+     * The time (in milliseconds) of connection startup, as measured on 
+     * the source node 
+     */
    private long time;
 
+   /**
+    * Make this NodeID a unique identifier for a connection requested 
+    * by this node.
+    * @return No return value.
+    */
    public void makeNewUnique() {
       node.copy(localID);
       time = System.currentTimeMillis();
    }
 
+   /**
+    * Copy to this object the id from another ConnID object.
+    * @param other The object to copy from.
+    * @return No return value.
+    */
    public void copy(ConnID other) {
       node.copy(other.node);
       time = other.time;
    }
 
+   /**
+    * Duplicate this connection id into a new object.
+    * @return A new object with the same id as this one.
+    */
    public ConnID duplicate() {
       ConnID cid = new ConnID();
       cid.copy(this);
       return cid;
    }
 
+   /**
+    * Reinitialize this connection id object with data read from a 
+    * DataInputStream.  Presumably the data was written using 
+    * <code>writeSelf()</code>.
+    * @param is The input stream to read from.
+    * @exception java.io.IOException is thrown if there is an error
+    *                                reading from the stream.
+    */
    public void readSelf(DataInputStream is) throws IOException {
       node.readSelf(is);
       time = is.readLong();
    }
 
+   /**
+    * Write this connection id to a DataOutputStream.  Presumably the data 
+    * will later be read using <code>readSelf()</code>.
+    * @param os The output stream to write to.
+    * @exception java.io.IOException is thrown if there is an error
+    *                                writing to the stream.
+    */
    public void writeSelf(DataOutputStream os) throws IOException{
       node.writeSelf(os);
       os.writeLong(time);
    }
 
+   /**
+    * Generate a hashcode for this address suitable for use with the Hashtable
+    * and other Java container classes.
+    * A number suitable for hashing.
+    * @see java.util.Hashtable
+    */
    public int hashCode() {
       return (node.hashCode() ^ (int) time);
    }
 
+   /**
+    * Determine if this ConnID object contains the same id another ConnID 
+    * object.
+    * @param o An object to compare with.
+    * @return True iff the object is a ConnID object that contains the same
+    *         id as this one.
+    */
    public boolean equals(Object o) {
       if ((o!=null) && (o instanceof ConnID)) {
          ConnID other = (ConnID) o;
@@ -48,6 +108,10 @@ public class ConnID implements Serializable {
       }
    }
 
+   /**
+    * Generate a string representation of this id.  This function is for
+    * debugging use only.
+    */
    public String toString() {
       return ("[" + node + "," + time + "]");
    }

@@ -70,13 +70,10 @@ public class InterfaceControl extends StreamElem implements Message {
    public boolean handleEntry(StreamAccessor sa) {
       if (sa instanceof IO) {
          if (Measure.on) {
-            long now = Measure.getTime();
             if (turnOn == true) {
-               Measure.println("InterfaceControl Turning interface on at: " + 
-                               now + " ms");
+               Measure.println("InterfaceControl Turning interface ON");
             } else {
-               Measure.println("InterfaceControl Turning interface off at: " + 
-                               now + " ms");
+               Measure.println("InterfaceControl Turning interface OFF");
             }
          }
          removeSelf();

@@ -1,4 +1,4 @@
-package FMG.Conductor;
+package FMG.Conductor.net;
 
 import java.io.*;
 import java.util.zip.DataFormatException;
