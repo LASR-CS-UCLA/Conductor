@@ -58,3 +58,9 @@ StaticMonitor.ConfigFile.22=./config/NodeInfo.ssh
 # Properties for Adaptors
 #
 #Pop3.MailSpoolDir=/var/spool/mail
+
+#
+# Properties for the KeyDistroSecurityBox
+#
+#KeyDistroSecurityBox.PublicKeyFile=./config/PublicKeys
+#KeyDistroSecurityBox.PrivateKeyFile=./config/PrivateKey
