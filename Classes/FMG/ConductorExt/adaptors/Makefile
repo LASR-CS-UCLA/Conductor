@@ -1,4 +1,4 @@
-SUBDIRS = basic
+SUBDIRS = tools basic http
 
 TARGETS = 
 
