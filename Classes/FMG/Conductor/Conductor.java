@@ -39,7 +39,7 @@ public class Conductor {
       try {
          File propFile = new File("Conductor.properties");
          FileInputStream fis = new FileInputStream(propFile);
-//         props.load(fis);
+         props.load(fis);
       } catch (IOException e) { }
    }
 
