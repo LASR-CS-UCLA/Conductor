@@ -231,7 +231,7 @@ public class HtmlAdaptor extends HttpResponseAdaptor {
       // get the end marker in the window
       // HACK: assume it's within the length of the document
       if (p.distanceTo((byte) '>') == -1) {
-         window.expand('>');
+         window.expand((byte) '>');
       }
 
       return distanceTraveled;
