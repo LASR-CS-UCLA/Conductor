@@ -9,6 +9,7 @@ TARGETS = KeySerializer.class \
           Signer.class \
           BytesReader.class \
           MakeKeys.class \
+          MessageBuffer.class \
 
 
 PROJECT_DIR=../../../..
