@@ -14,7 +14,7 @@ import FMG.Conductor.util.Debug;
  * the stream, the data produced will be one big segment.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $      
+ * @version $Revision: 1.10 $      
  */
 
 public class WindowInputStream extends InputStream {
@@ -227,7 +227,7 @@ public class WindowInputStream extends InputStream {
    private final void getAvailableData() throws IOException {
       if (window.dataAvailable()) {
          try {
-            window.expand();
+            window.expand(-1);
          } catch (AsyncEventException e) {
             if (window.switchPlanInWindow()) {
                throw new IOException();
