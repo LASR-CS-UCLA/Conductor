@@ -17,6 +17,6 @@ extensions:
 installlocal:: all $(PROJECT_DIR)/java_home
 	@echo "Installing Conductor.jar in $(HOME_INSTALL_DIR)/lib ..."
 	install -d $(HOME_INSTALL_DIR)/lib
-	($(PROJECT_DIR)/java_home/bin/jar -c0f \
+	($(PROJECT_DIR)/java_home/bin/jar -c0f        \
 	        $(HOME_INSTALL_DIR)/lib/Conductor.jar \
 		`find FMG/Conductor/ FMG/ConductorExt/ -name '*.class' -print`)
