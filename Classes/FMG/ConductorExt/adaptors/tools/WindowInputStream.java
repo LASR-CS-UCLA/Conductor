@@ -14,7 +14,7 @@ import FMG.Conductor.util.Debug;
  * the stream, the data produced will be one big segment.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $      
+ * @version $Revision: 1.8 $      
  */
 
 public class WindowInputStream extends InputStream {
@@ -103,7 +103,7 @@ public class WindowInputStream extends InputStream {
          }
       }
 
-      return ret;
+      return (ret & 0xff);
    }
 
    public int read(byte buf[], int bufOff, int bufLen) throws IOException {
