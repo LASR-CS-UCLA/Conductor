@@ -1,5 +1,5 @@
-#SUBDIRS = cert messages util chain hier tree
-SUBDIRS = cert messages util chain tree
+#SUBDIRS = cert messages util chain hier tree adaptors
+SUBDIRS = cert messages util chain tree adaptors
 
 TARGETS = 
 

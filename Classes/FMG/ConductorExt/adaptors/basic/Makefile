@@ -6,8 +6,6 @@ TARGETS = \
           Dec.class \
           BlockInc.class \
           BlockDec.class \
-          EncryptAdaptor.class \
-          DecryptAdaptor.class \
 
 PROJECT_DIR=../../../..
 
