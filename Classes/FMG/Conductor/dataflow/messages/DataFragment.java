@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.comm.IO;
  * This object is fully recyclable to prevent frequent re-allocation.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.27 $
+ * @version $Revision: 1.28 $
  * @see FMG.Conductor.dataflow.messages.DataBlock
  */
 
@@ -226,7 +226,11 @@ public class DataFragment extends StreamElem implements Message {
       if (blockSegment) {
          endOfSegment = false;
       } else {
-         segmentID = segmentID + last - df.last;
+         segmentID = segmentID - (df.last - last);
+         if (Debug.on && (segmentID < 0)) {
+            Debug.println("WARNING: In DataFragment.split(), segmentID = " + 
+                           segmentID);
+         }
       }
 
       insert(df, Direction.up);
@@ -539,9 +543,19 @@ public class DataFragment extends StreamElem implements Message {
          return true;
       }
 
-      if (Debug.on && ((last < first) || (targetFrag.first<0) || 
-                                         (targetFrag.segmentID<0))) {
-         throw new RuntimeException("This shouldn't happen");
+      if (Debug.on && (last < first)) {
+         Debug.println("WARNING: In DataFragment.migrateBytesTo(), " + 
+                       "last = " + last + ", first = " + first + 
+                       "(should have last>=first)");
+      }
+      if (Debug.on && (targetFrag.first<0)) {
+         Debug.println("WARNING: In DataFragment.migrateBytesTo(), " + 
+                       "first = " + first + "(should be >=0)");
+      }
+      if (Debug.on && (targetFrag.segmentID<0)) {
+         Debug.println("WARNING: In DataFragment.migrateBytesTo(), " + 
+                       "targetFrag.segmentID = " + targetFrag.segmentID +
+                       "(should be >=0)");
       }
 
       return true;
