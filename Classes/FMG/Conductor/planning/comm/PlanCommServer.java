@@ -4,11 +4,13 @@ import java.net.Socket;
 import java.net.ServerSocket;
 import java.io.IOException;
 
+import FMG.Conductor.Conductor;
 import FMG.Conductor.planning.*;
 
 public class PlanCommServer extends Thread {
 
-   final static int PLAN_COMM_SERVER_PORT=4445;
+   final static int PLAN_COMM_SERVER_PORT = 
+                             Conductor.getIntProperty("PlanningPort", 4445);
 
    ServerSocket s;
    PlanCommMgr commMgr;

@@ -3,11 +3,13 @@ package FMG.Conductor.dataflow.comm;
 import java.io.*;
 import java.net.*;
 
+import FMG.Conductor.Conductor;
 import FMG.Conductor.util.Debug;
 import FMG.Conductor.dataflow.*;
 
 public class ConductorServer extends Thread {
-   public static final int CONDUCTOR_PORT = 4446;
+   public static final int CONDUCTOR_PORT = 
+                             Conductor.getIntProperty("DataPort", 4446);
 
    public static void createAndStart() {
       (new ConductorServer()).start();

@@ -9,44 +9,79 @@ import FMG.Conductor.dataflow.comm.*;
 import FMG.Conductor.util.Debug;
 
 public class Conductor {
-   public static int debugLevel = 0;
+   private static Properties props = new Properties();
 
    public static void main(String[] args) {
       (new Conductor()).go(args);
    }
 
-   void handleConfigFile() {
+   static {
+      readPropertiesFile();
+   }
+
+   public static int getIntProperty(String name, int defaultValue) {
+      String value = props.getProperty(name);
+      if (value == null) {
+         return defaultValue;
+      } else {
+         return Integer.parseInt(value);
+      }
+   }
+
+   public static String getProperty(String name) {
+      return props.getProperty(name);
+   }
+
+   public static String getProperty(String name, String defaultValue) {
+      return props.getProperty(name, defaultValue);
+   }
+
+   public static void readPropertiesFile() {
       /* read the properties file */
-      Properties props = new Properties();
       try {
          File propFile = new File("Conductor.properties");
          FileInputStream fis = new FileInputStream(propFile);
          props.load(fis);
-      } catch (IOException e) {
+      } catch (IOException e) { }
+   }
+
+   public void setupPlanner() {
+      String plannerName = props.getProperty("PlannerClass");
+      if (plannerName == null) {
          if (Debug.level > Debug.WARNING) {
-            Debug.println("No config file?  Using default " + 
-                          "environment monitor and planner");
-            Path.setEnvMonitor(new EnvMonitor());
-            Planner.setPlannerClass(StaticPlanner.class);
+            Debug.println("Using default planner");
          }
-         return;
+         Planner.setPlannerClass(StaticPlanner.class);
+      } else {
+         try {
+            Class plannerClass = Class.forName(plannerName);
+            Planner.setPlannerClass(plannerClass);
+         } catch (Exception e) {
+            System.out.println("Failure loading planner");
+            e.printStackTrace();
+            System.exit(1);
+         }
       }
+   }
 
-      /* Set up the current monitor and planner */
-      try {
-         Class plannerClass = 
-                Class.forName(props.getProperty("PlannerClass"));
-         Class monitorClass = 
-                Class.forName(props.getProperty("MonitorClass"));
-         EnvMonitor monitor = (EnvMonitor) monitorClass.newInstance();
+   public void setupMonitor() {
+      String monitorName = props.getProperty("MonitorClass");
 
-         Path.setEnvMonitor(monitor);
-         Planner.setPlannerClass(plannerClass);
-      } catch (Exception e) {
-         System.out.println("Failure loading environment monitor " + 
-                            "and planner ...");
-         e.printStackTrace();
-         System.exit(1);
+      if (monitorName == null) {
+         Path.setEnvMonitor(new EnvMonitor());
+         if (Debug.level > Debug.WARNING) {
+            Debug.println("Using default environment monitor");
+         }
+      } else {
+         try {
+            Class monitorClass = Class.forName(monitorName);
+            EnvMonitor monitor = (EnvMonitor) monitorClass.newInstance();
+            Path.setEnvMonitor(monitor);
+         } catch (Exception e) {
+            System.out.println("Failure loading environment monitor");
+            e.printStackTrace();
+            System.exit(1);
+         }
       }
    }
 
@@ -59,7 +94,8 @@ public class Conductor {
          i++;
       }
 
-      handleConfigFile();
+      setupPlanner();
+      setupMonitor();
 
       /* Get ready to handle planning paths */
       PlanCommMgr pcm = new PlanCommMgr();

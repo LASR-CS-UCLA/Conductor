@@ -5,10 +5,12 @@ import java.io.*;
 
 import FMG.Conductor.planning.messages.PathRequest;
 import FMG.Conductor.planning.Path;
+import FMG.Conductor.Conductor;
 
 public class PathAcceptor extends Thread {
    DatagramSocket in;
-   static final int ACCEPTOR_PORT = 4444;
+   public static final int ACCEPTOR_PORT = 
+                             Conductor.getIntProperty("AcceptorPort", 4444);
    InetAddress localAddress;
 
    static final int BUFSIZE = 1000;
