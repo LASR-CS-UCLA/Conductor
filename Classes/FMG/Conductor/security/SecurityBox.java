@@ -57,7 +57,7 @@ import FMG.Conductor.util.*;
  * in the IAC object for that stream using the key label as the identifier.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  *
  * @see FMG.Conductor.security.SecurityCoordinator
  * @see FMG.Conductor.security.SessionKey
@@ -189,6 +189,12 @@ public abstract class SecurityBox {
             Enumeration adaptors = m.getAdaptors(thisNode,dir);
             while (adaptors.hasMoreElements()) {
                String adaptorName = (String) adaptors.nextElement();
+
+               // strip off any parameter from the "adaptor name"
+               int endOfClassName = adaptorName.indexOf(' ');
+               if (endOfClassName != -1) {
+                  adaptorName = adaptorName.substring(0, endOfClassName);
+               }
 
                // what kind of key does this adaptor need?
                String keyLabel = getKeyLabelForAdaptor(adaptorName);

@@ -5,8 +5,8 @@ import FMG.Conductor.util.Measure;
 
 public abstract class SOSPAdaptor extends Adaptor {
 
-   public SOSPAdaptor(AdaptorWindow window) {
-      super(window);
+   public SOSPAdaptor(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 
    protected int min(int i, int j) {

@@ -23,7 +23,7 @@ import FMG.Conductor.util.Bytes;
  * of the attributes is requested.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $      
+ * @version $Revision: 1.10 $      
  */
 
 public class HtmlAdaptor extends HttpResponseAdaptor {
@@ -215,8 +215,8 @@ public class HtmlAdaptor extends HttpResponseAdaptor {
 
    }
 
-   public HtmlAdaptor(AdaptorWindow window) {
-      super(window);
+   public HtmlAdaptor(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 
    /*

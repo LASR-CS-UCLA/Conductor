@@ -8,13 +8,13 @@ import FMG.Conductor.dataflow.*;
  * This adaptor does nothing.  It simply passes the stream along.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 
 public class NullAdaptor extends Adaptor {
 
-   public NullAdaptor(AdaptorWindow window) {
-      super(window);
+   public NullAdaptor(AdaptorWindow window, String parameter) {
+      super(window, parameter);
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
                        this + " instantiated");

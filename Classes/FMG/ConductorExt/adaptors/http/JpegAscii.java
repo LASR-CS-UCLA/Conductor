@@ -17,7 +17,7 @@ import FMG.ConductorExt.adaptors.tools.image.*;
  * text image, using aalib.
  * <p>
  * @author Kevin Eustice (kfe@cs.ucla.edu)
- * @version $Revision: 1.7 $      
+ * @version $Revision: 1.8 $      
  */
 public class JpegAscii extends HttpResponseAdaptor {
    public static final String ORIG_ENCODING_HEADER = "AA-Orig-Encoding";
@@ -25,8 +25,8 @@ public class JpegAscii extends HttpResponseAdaptor {
 
 
 
-   public JpegAscii(AdaptorWindow window) {
-      super(window);
+   public JpegAscii(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 
    protected void handleContent(int contentLength, String contentType,

@@ -8,8 +8,8 @@ public class BlockInc extends Adaptor {
 
    DataAccessPointer pointer = new DataAccessPointer();
 
-   public BlockInc(AdaptorWindow window) {
-      super(window);
+   public BlockInc(AdaptorWindow window, String parameter) {
+      super(window, parameter);
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, this + " instantiated");
       }

@@ -16,7 +16,7 @@ import FMG.Conductor.util.Debug;
  * This adaptor is typically run on the same node oas a LowsrcDetector.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $      
+ * @version $Revision: 1.8 $      
  */
 
 public class LowsrcEnabler extends HtmlAdaptor {
@@ -27,8 +27,8 @@ public class LowsrcEnabler extends HtmlAdaptor {
 
    protected IAC iac;
 
-   public LowsrcEnabler(AdaptorWindow window) {
-      super(window);
+   public LowsrcEnabler(AdaptorWindow window, String parameter) {
+      super(window, parameter);
 
       iac = getStreamIAC();
    }

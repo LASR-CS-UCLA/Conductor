@@ -18,14 +18,14 @@ import FMG.ConductorExt.adaptors.tools.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $      
+ * @version $Revision: 1.7 $      
  */
 public class Prioritizer extends Pop3ResponseAdaptor {
 
    public static final int DEFAULT_PRIORITY = 0;
 
-   public Prioritizer(AdaptorWindow window) {
-      super(window);
+   public Prioritizer(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 
    protected boolean handleResponse(ReadOnlyRequest request,

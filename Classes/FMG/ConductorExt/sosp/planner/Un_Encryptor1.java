@@ -7,7 +7,7 @@ import FMG.ConductorExt.adaptors.NullAdaptor;
 
 
 public class Un_Encryptor1 extends NullAdaptor{
-    public Un_Encryptor1(AdaptorWindow window) {
-	super(window);
+    public Un_Encryptor1(AdaptorWindow window, String parameter) {
+	super(window, parameter);
     }
 }

@@ -22,8 +22,8 @@ public class SOSPDecompress extends SOSPAdaptor {
    byte[] inbuf = new byte[buflen];
    byte[] outbuf = new byte[buflen];
 
-   public SOSPDecompress(AdaptorWindow window) {
-      super(window);
+   public SOSPDecompress(AdaptorWindow window, String parameter) {
+      super(window, parameter);
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO,
                        "New SOSPDecompress instantiated");

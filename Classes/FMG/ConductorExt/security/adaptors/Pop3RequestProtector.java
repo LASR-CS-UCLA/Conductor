@@ -14,7 +14,7 @@ import cryptix.provider.key.RawKey;
 /**
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 public abstract class Pop3RequestProtector extends Pop3RequestAdaptor {
 
@@ -24,8 +24,8 @@ public abstract class Pop3RequestProtector extends Pop3RequestAdaptor {
 
    protected Cipher cipher;
 
-   public Pop3RequestProtector(AdaptorWindow window) {
-      super(window);
+   public Pop3RequestProtector(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 
    protected Key getKey() {

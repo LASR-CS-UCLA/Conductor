@@ -19,7 +19,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.21 $      
+ * @version $Revision: 1.22 $      
  */
 public class MimeAttachmentSaver extends Pop3MimeFilter {
 
@@ -46,8 +46,8 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
 
    protected int commandsSinceAuth = -1;
 
-   public MimeAttachmentSaver(AdaptorWindow window) {
-      super(window);
+   public MimeAttachmentSaver(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 
    protected void handleMessagePart(Header header, DataAccessPointer endP)

@@ -5,7 +5,7 @@ import FMG.Conductor.dataflow.*;
 import FMG.ConductorExt.adaptors.NullAdaptor;
 
 public class Un_Compressor1 extends NullAdaptor{
-    public Un_Compressor1(AdaptorWindow window) {
-	super(window);
+    public Un_Compressor1(AdaptorWindow window, String parameter) {
+	super(window, parameter);
     }
 }

@@ -18,8 +18,8 @@ public class WebPrioritizer extends Adaptor implements PriorityWriter {
 
    protected int contentBytesWritten;
 
-   public WebPrioritizer(AdaptorWindow window) {
-      super(window);
+   public WebPrioritizer(AdaptorWindow window, String parameter) {
+      super(window, parameter);
 
       IAC iac = getNodeIAC();
       prioritySync = (PriorityWriteSync) iac.lookup(SYNC_KEY);

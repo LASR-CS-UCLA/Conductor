@@ -11,7 +11,7 @@ import FMG.ConductorExt.adaptors.ProtocolAdaptor;
  * upstream and downstream flow.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.14 $      
+ * @version $Revision: 1.15 $      
  */
 
 public abstract class HttpAdaptor extends ProtocolAdaptor {
@@ -20,8 +20,8 @@ public abstract class HttpAdaptor extends ProtocolAdaptor {
 
    protected Header header = new Header();
 
-   public HttpAdaptor(AdaptorWindow window) {
-      super(window);
+   public HttpAdaptor(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 
    protected abstract DataAccessPointer readFirstLine(

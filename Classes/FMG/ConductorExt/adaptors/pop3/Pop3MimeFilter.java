@@ -18,7 +18,7 @@ import FMG.Conductor.util.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.17 $      
+ * @version $Revision: 1.18 $      
  */
 public class Pop3MimeFilter extends Pop3ResponseAdaptor {
 
@@ -87,8 +87,8 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
       }
    }
 
-   public Pop3MimeFilter(AdaptorWindow window) {
-      super(window);
+   public Pop3MimeFilter(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 
    protected boolean handleResponse(ReadOnlyRequest request,

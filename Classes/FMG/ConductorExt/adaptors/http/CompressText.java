@@ -12,7 +12,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * This adaptor converts text data to gzip encoded text data.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version  $Revision: 1.2 $
+ * @version  $Revision: 1.3 $
  */
 
 public class CompressText extends HttpResponseAdaptor {
@@ -20,8 +20,8 @@ public class CompressText extends HttpResponseAdaptor {
    public static final String ORIG_ENCODING_HEADER = "Orig-Encoding";
    public static final String ASCII_ART_ENCODING = "asciiart";
 
-   public CompressText(AdaptorWindow window) {
-      super(window);
+   public CompressText(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 
    protected void handleContent(int contentLength, String contentType,

@@ -12,7 +12,7 @@ import FMG.Conductor.dataflow.*;
  * unique.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $      
+ * @version $Revision: 1.4 $      
  */
 
 public class StreamSaver extends Adaptor {
@@ -21,8 +21,8 @@ public class StreamSaver extends Adaptor {
 
    protected FileOutputStream out;
 
-   public StreamSaver(AdaptorWindow window) {
-      super(window);
+   public StreamSaver(AdaptorWindow window, String parameter) {
+      super(window, parameter);
       File outFile = pickNewFile();
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 

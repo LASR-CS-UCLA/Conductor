@@ -11,15 +11,15 @@ import FMG.Conductor.util.Debug;
  * should be the last adaptor on a given node.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $      
+ * @version $Revision: 1.3 $      
  */
 
 public class UnPrioritizer extends Adaptor {
 
    PriorityWriter priorityWriter;
 
-   public UnPrioritizer(AdaptorWindow window) {
-      super(window);
+   public UnPrioritizer(AdaptorWindow window, String parameter) {
+      super(window, parameter);
 
       priorityWriter = new PriorityWriter(window, Integer.MIN_VALUE, 
                                           getNodeIAC());

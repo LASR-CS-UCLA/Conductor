@@ -25,7 +25,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $      
+ * @version $Revision: 1.6 $      
  */
 public class PriorityDetector extends Pop3ResponseAdaptor {
 
@@ -48,8 +48,8 @@ public class PriorityDetector extends Pop3ResponseAdaptor {
 
    protected String username;
 
-   public PriorityDetector(AdaptorWindow window) {
-      super(window);
+   public PriorityDetector(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 
    protected boolean handleResponse(ReadOnlyRequest request,

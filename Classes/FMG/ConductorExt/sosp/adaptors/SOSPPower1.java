@@ -21,8 +21,8 @@ public class SOSPPower1 extends SOSPAdaptor {
    IAC iac;
    int responseTimeEstimate;
 
-   public SOSPPower1(AdaptorWindow window) {
-      super(window);
+   public SOSPPower1(AdaptorWindow window, String parameter) {
+      super(window, parameter);
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO,
                        "New SOSPPower1 instantiated");

@@ -20,8 +20,8 @@ public class SOSPPower4 extends SOSPAdaptor {
    byte[] outbuf = new byte[buflen];
    IAC iac;
 
-   public SOSPPower4(AdaptorWindow window) {
-      super(window);
+   public SOSPPower4(AdaptorWindow window, String parameter) {
+      super(window, parameter);
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
                        "New SOSPPower4 instantiated");

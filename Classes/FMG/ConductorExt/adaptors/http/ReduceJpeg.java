@@ -17,12 +17,12 @@ import FMG.ConductorExt.adaptors.tools.*;
  * images (with a lower quality level).
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $      
+ * @version $Revision: 1.7 $      
  */
 public class ReduceJpeg extends HttpResponseAdaptor {
 
-   public ReduceJpeg(AdaptorWindow window) {
-      super(window);
+   public ReduceJpeg(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 
    protected void handleContent(int contentLength, String contentType,

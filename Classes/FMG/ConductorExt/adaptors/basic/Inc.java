@@ -8,8 +8,8 @@ public class Inc extends Adaptor {
 
    DataAccessPointer pointer = new DataAccessPointer();
 
-   public Inc(AdaptorWindow window) {
-      super(window);
+   public Inc(AdaptorWindow window, String parameter) {
+      super(window, parameter);
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, this + " instantiated");
       }

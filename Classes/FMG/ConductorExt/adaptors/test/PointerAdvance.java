@@ -6,8 +6,8 @@ import FMG.Conductor.dataflow.*;
 
 public class PointerAdvance extends Adaptor {
 
-   public PointerAdvance(AdaptorWindow window) {
-      super(window);
+   public PointerAdvance(AdaptorWindow window, String parameter) {
+      super(window, parameter);
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, this + " instantiated");
       }

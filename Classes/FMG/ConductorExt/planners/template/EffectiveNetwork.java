@@ -64,6 +64,31 @@ class EffectiveNetwork {
       template = t;
    }
 
+   /*
+    * Verify that the list of adaptors present contains all adaptors in the
+    * list of required adaptors, taking into account the fact that items in 
+    * the required list may include both an adaptor name and a parameter 
+    * (separated by a space).
+    */
+   protected static boolean verifyRequiredAdaptors(ItemList present, 
+                                                   ItemList required) {
+      int numRequired = required.size();
+
+      for (int i=0; i < numRequired; i++) {
+         String adaptor = required.item(i);
+         int endOfClassName = adaptor.indexOf(' ');
+         if (endOfClassName != -1) {
+            adaptor = adaptor.substring(0, endOfClassName);
+         }
+
+         if (! present.contains(adaptor)) {
+            return false;
+         }
+      }
+
+      return true;
+   }
+
    protected boolean hasSufficientNodeResources() {
       // for each node in the template
       for (int i = 0; i<numTemplateNodes; i++) {
@@ -72,9 +97,11 @@ class EffectiveNetwork {
             // verify required adaptors are present on this node
             ItemList adaptors = 
                          network.getAvailableAdaptors(templateNodeToNode[i]);
-            if (! (adaptors.containsAll(template.getUpAdaptorsForNode(i)) &&
-                   adaptors.containsAll(template.getDownAdaptorsForNode(i)))
-               ) {
+            if (! (verifyRequiredAdaptors(adaptors, 
+                                          template.getUpAdaptorsForNode(i)) &&
+                   verifyRequiredAdaptors(adaptors,
+                                          template.getDownAdaptorsForNode(i))
+               )  ) {
                   return false;
             }
          }

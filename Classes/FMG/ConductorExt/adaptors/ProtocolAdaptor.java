@@ -11,7 +11,7 @@ import java.util.*;
  * some inner classes that are useful for delineating portions of the stream.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $      
+ * @version $Revision: 1.11 $      
  */
 
 public abstract class ProtocolAdaptor extends Adaptor {
@@ -563,8 +563,8 @@ public abstract class ProtocolAdaptor extends Adaptor {
 
    }
 
-   public ProtocolAdaptor(AdaptorWindow window) {
-      super(window);
+   public ProtocolAdaptor(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 
    // This is a kludge!  Due to a bug, subclasses, can't refer to "window".

@@ -12,7 +12,7 @@ import FMG.Conductor.util.*;
  * the content; override this method to write a useful adaptor.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.22 $      
+ * @version $Revision: 1.23 $      
  */
 
 public class HttpResponseAdaptor extends HttpAdaptor {
@@ -147,8 +147,8 @@ public class HttpResponseAdaptor extends HttpAdaptor {
       }
    }
 
-   public HttpResponseAdaptor(AdaptorWindow window) {
-      super(window);
+   public HttpResponseAdaptor(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 
    // currentPos now points the the spot after the last \n or \r\n

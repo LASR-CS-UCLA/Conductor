@@ -10,7 +10,7 @@ import FMG.ConductorExt.adaptors.ProtocolAdaptor;
  * stream and communicating between request and response adpators.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $      
+ * @version $Revision: 1.8 $      
  */
 public abstract class Pop3Adaptor extends ProtocolAdaptor {
 
@@ -49,8 +49,8 @@ public abstract class Pop3Adaptor extends ProtocolAdaptor {
 
    }
 
-   public Pop3Adaptor(AdaptorWindow window) {
-      super(window);
+   public Pop3Adaptor(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 
    // change this function if you want more than one adaptor for the same 

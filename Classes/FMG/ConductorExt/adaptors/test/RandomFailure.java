@@ -11,15 +11,15 @@ import java.util.Random;
  * a random probability.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public class RandomFailure extends Adaptor {
 
    private Random rand = new Random(System.currentTimeMillis());
 
-   public RandomFailure(AdaptorWindow window) {
-      super(window);
+   public RandomFailure(AdaptorWindow window, String parameter) {
+      super(window, parameter);
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
                        this + " instantiated");

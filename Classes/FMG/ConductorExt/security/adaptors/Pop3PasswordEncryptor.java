@@ -13,14 +13,14 @@ import cryptix.provider.key.RawKey;
 /**
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 public class Pop3PasswordEncryptor extends Pop3RequestProtector {
 
    protected int commandsSinceAuth = -1;
 
-   public Pop3PasswordEncryptor(AdaptorWindow window) {
-      super(window);
+   public Pop3PasswordEncryptor(AdaptorWindow window, String parameter) {
+      super(window, parameter);
 
       try {
           cipher = Cipher.getInstance(ENCRYPTION_ALG + "/" + DEFAULT_MODE);

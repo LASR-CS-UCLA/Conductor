@@ -22,14 +22,14 @@ import java.util.zip.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $      
+ * @version $Revision: 1.8 $      
  */
 public class MessageCompressor extends Pop3ResponseAdaptor {
 
    static final String COMPRESSED_RESULT = "*COMP";
 
-   public MessageCompressor(AdaptorWindow window) {
-      super(window);
+   public MessageCompressor(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 
    protected void compressMessage() throws AsyncEventException {

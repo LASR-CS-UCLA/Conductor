@@ -21,8 +21,8 @@ public class DecryptAdaptor extends Adaptor {
 
    Key    key;
 
-   public DecryptAdaptor(AdaptorWindow window) {
-      super(window);
+   public DecryptAdaptor(AdaptorWindow window, String parameter) {
+      super(window, parameter);
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO,
                        "[Decryptor] New DecryptAdaptor instantiated");

@@ -19,13 +19,13 @@ import FMG.ConductorExt.adaptors.tools.image.*;
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
  * @author Kevin Eustice (kfe@fmg.cs.ucla.edu)
- * @version  $Revision: 1.5 $
+ * @version  $Revision: 1.6 $
  */
 
 public class ReduceGif extends HttpResponseAdaptor {
 
-   public ReduceGif(AdaptorWindow window) {
-      super(window);
+   public ReduceGif(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 
    protected void handleContent(int contentLength, String contentType,

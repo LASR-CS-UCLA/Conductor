@@ -12,7 +12,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * This adaptor takes data that gzip encoded and uncompresses it.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version  $Revision: 1.2 $
+ * @version  $Revision: 1.3 $
  */
 
 public class DecompressData extends HttpResponseAdaptor {
@@ -20,8 +20,8 @@ public class DecompressData extends HttpResponseAdaptor {
    private static final String ORIG_ENCODING_HEADER = 
                                      CompressText.ORIG_ENCODING_HEADER;
 
-   public DecompressData(AdaptorWindow window) {
-      super(window);
+   public DecompressData(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 
    protected void handleContent(int contentLength, String contentType,

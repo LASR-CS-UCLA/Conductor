@@ -18,15 +18,15 @@ import FMG.ConductorExt.adaptors.tools.*;
  * This adaptor takes in an ascii text feed and re-encodes it as a
  * jpeg image.
  * @author Kevin Eustice (kfe@cs.ucla.edu)
- * @version $Revision: 1.3 $      
+ * @version $Revision: 1.4 $      
  */
 public class AsciiJpeg extends HttpResponseAdaptor {
 
   public static final String ORIG_ENCODING_HEADER = JpegAscii.ORIG_ENCODING_HEADER;
   public static final String ASCII_ART_ENCODING = "asciiart";
   
-  public AsciiJpeg(AdaptorWindow window) {
-    super(window);
+  public AsciiJpeg(AdaptorWindow window, String parameter) {
+    super(window, parameter);
   }
   
 protected void handleContent(int contentLength, String contentType,

@@ -8,8 +8,8 @@ public class BlockDec extends Adaptor {
 
    DataAccessPointer pointer = new DataAccessPointer();
 
-   public BlockDec(AdaptorWindow window) {
-      super(window);
+   public BlockDec(AdaptorWindow window, String parameter) {
+      super(window, parameter);
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, this + " instantiated");
       }

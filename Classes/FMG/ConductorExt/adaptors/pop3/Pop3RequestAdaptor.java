@@ -15,7 +15,7 @@ import FMG.Conductor.util.*;
  * response to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $      
+ * @version $Revision: 1.7 $      
  */
 public class Pop3RequestAdaptor extends Pop3Adaptor {
 
@@ -47,8 +47,8 @@ public class Pop3RequestAdaptor extends Pop3Adaptor {
 
    }
 
-   public Pop3RequestAdaptor(AdaptorWindow window) {
-      super(window);
+   public Pop3RequestAdaptor(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 
    public boolean handleRequest(Request request) {

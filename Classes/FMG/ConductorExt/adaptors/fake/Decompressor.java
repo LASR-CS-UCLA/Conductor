@@ -4,7 +4,7 @@ import FMG.Conductor.dataflow.AdaptorWindow;
 import FMG.ConductorExt.adaptors.NullAdaptor;
 
 public class Decompressor extends NullAdaptor {
-   public Decompressor(AdaptorWindow window) {
-      super(window);
+   public Decompressor(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 }

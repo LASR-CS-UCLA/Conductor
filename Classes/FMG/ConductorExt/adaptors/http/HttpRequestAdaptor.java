@@ -12,7 +12,7 @@ import FMG.Conductor.util.*;
  * to make a useful adaptor.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $      
+ * @version $Revision: 1.11 $      
  */
 
 public class HttpRequestAdaptor extends HttpAdaptor {
@@ -145,8 +145,8 @@ public class HttpRequestAdaptor extends HttpAdaptor {
       }
    }
 
-   public HttpRequestAdaptor(AdaptorWindow window) {
-      super(window);
+   public HttpRequestAdaptor(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 
    protected DataAccessPointer readFirstLine(DataAccessPointer endOfPrevious)

@@ -7,7 +7,7 @@ import FMG.ConductorExt.adaptors.NullAdaptor;
 
 
 public class Scheduler1 extends NullAdaptor{
-    public Scheduler1(AdaptorWindow window) {
-	super(window);
+    public Scheduler1(AdaptorWindow window, String parameter) {
+	super(window, parameter);
     }
 }

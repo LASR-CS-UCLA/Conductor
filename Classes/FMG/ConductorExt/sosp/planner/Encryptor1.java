@@ -6,7 +6,7 @@ import FMG.Conductor.dataflow.*;
 import FMG.ConductorExt.adaptors.NullAdaptor;
 
 public class Encryptor1 extends NullAdaptor{ 
-    public Encryptor1(AdaptorWindow window) {
-	super(window);
+    public Encryptor1(AdaptorWindow window, String parameter) {
+	super(window, parameter);
     }
 }

@@ -12,7 +12,7 @@ import FMG.Conductor.util.*;
  * This adaptor should be used with a URLIdentifier adaptor on the same node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 
 public class ImageSizeCache extends HtmlAdaptor {
@@ -32,8 +32,8 @@ public class ImageSizeCache extends HtmlAdaptor {
       }
    }
 
-   public ImageSizeCache(AdaptorWindow window) {
-      super(window);
+   public ImageSizeCache(AdaptorWindow window, String parameter) {
+      super(window, parameter);
  
       iac = getStreamIAC();
 

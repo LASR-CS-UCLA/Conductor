@@ -35,8 +35,8 @@ public class EncryptAdaptor extends Adaptor {
       }
    }
 
-   public EncryptAdaptor(AdaptorWindow window) {
-      super(window);
+   public EncryptAdaptor(AdaptorWindow window, String parameter) {
+      super(window, parameter);
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
                        "[Encryptor] New EncryptAdaptor instantiated");

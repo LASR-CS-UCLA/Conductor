@@ -12,12 +12,12 @@ import FMG.Conductor.util.*;
  * Conductor is adapting the stream.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $      
+ * @version $Revision: 1.7 $      
  */
 public class MarkTitle extends HtmlAdaptor {
 
-   public MarkTitle(AdaptorWindow window) {
-      super(window);
+   public MarkTitle(AdaptorWindow window, String parameter) {
+      super(window, parameter);
    }
 
    protected void handleContent(int contentLength, String contentType,

@@ -23,7 +23,7 @@ import FMG.Conductor.util.*;
  *       happens when a connection is partitioned and planning continues.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.19 $
+ * @version $Revision: 1.20 $
  *
  * @see FMG.Conductor.comm.BasicMessageInputStream
  */
@@ -467,10 +467,12 @@ public class PlanDistro extends PlanningMessage {
    /**
     * Obtain a list of all adaptors called for in this plan for a particular
     * node in a particular direction of data flow.
+    * Note that each adaptor is represented by a string that consists
+    * of a class name and an optional parameter, separated by a space.
     * @param node The id of the node of interest.
     * @param dir The direction of data flow of interest.  Should be either
     *            <code>Direction.up</code> or <code>Direction.down</code>
-    * @return An Enumeration of adaptor class names.
+    * @return An Enumeration of adaptor class names (and optional parameters).
     */
    public Enumeration getAdaptors(NodeID node, Direction dir) {
       Vector nodePlans = (dir.isUp() ? upNodes : downNodes);
@@ -493,10 +495,12 @@ public class PlanDistro extends PlanningMessage {
 
    /**
     * Get the list of adaptors to deploy on this node for this direction of 
-    * flow.
+    * flow.  Note that each adaptor is represented by a string that consists
+    * of a class name and an optional parameter, separated by a space.
     * @param direction The direction of flow we care about.
-    * @return A list of fully qualified adaptor class names to deploy on 
-    *         this node as specified by the plan.
+    * @return A list of fully qualified adaptor class names (and optional 
+    *         parameters) to be deployed on this node as specified by the 
+    *         plan.
     */
    public String[] getLocalAdaptors(Direction direction) {
       Vector nodes = (direction.isUp() ? upNodes : downNodes);

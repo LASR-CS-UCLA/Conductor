@@ -22,7 +22,7 @@ import FMG.Conductor.util.*;
  * <code>handleFlow()</code> and ends when that method returns.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.14 $
+ * @version $Revision: 1.15 $
  */
 
 public abstract class Adaptor extends Job {
@@ -57,8 +57,9 @@ public abstract class Adaptor extends Job {
    /**
     * Create a new adaptor.
     * @param window The adaptor's window onto the data flow.
+    * @param parameter The parameter passed to the adaptor (if any).
     */
-   public Adaptor(AdaptorWindow window) {
+   public Adaptor(AdaptorWindow window, String parameter) {
       this.window = window;
       session = window.getSession();
    }
@@ -69,7 +70,7 @@ public abstract class Adaptor extends Job {
     * override <code>handleFlow()</code> instead.
     * @return No return value.
     */
-   public void run() {
+   public final void run() {
       if (Debug.on) {
          currentThread.setName(adaptorName);
       }
@@ -118,16 +119,30 @@ public abstract class Adaptor extends Job {
     * @param window The window object to pass to the constructor.
     * @return No return value.
     */
-   public static void createNewAdaptor(String name, AdaptorWindow window) {
+   public static void createNewAdaptor(String adaptorSpec, 
+                                       AdaptorWindow window) {
       try {
+         String name;
+         String parameter;
+         int endOfName = adaptorSpec.indexOf(' ');
+         if (endOfName == -1) {
+            name = adaptorSpec;
+            parameter = null;
+         } else {
+            name = adaptorSpec.substring(0, endOfName);
+            parameter = adaptorSpec.substring(endOfName + 1, 
+                                              adaptorSpec.length());
+         }
+
          /* get the appropriate constructor */
          Class adaptorClass = Class.forName(name);
-         Class[] constructorArgTypes = { AdaptorWindow.class };
+         Class[] constructorArgTypes = { AdaptorWindow.class, String.class };
          Constructor cons = adaptorClass.getConstructor(constructorArgTypes);
 
          /* call constructor */
-         Object[] constructorArgs = new Object[1];
+         Object[] constructorArgs = new Object[2];
          constructorArgs[0] = window;
+         constructorArgs[1] = parameter;
          Adaptor adaptor = (Adaptor) cons.newInstance(constructorArgs);
 
          adaptor.adaptorName = name;

@@ -8,8 +8,8 @@ public class Dec extends Adaptor {
 
    DataAccessPointer pointer = new DataAccessPointer();
 
-   public Dec(AdaptorWindow window) {
-      super(window);
+   public Dec(AdaptorWindow window, String parameter) {
+      super(window, parameter);
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, this + " instantiated");
       }

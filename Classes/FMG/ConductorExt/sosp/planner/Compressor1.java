@@ -6,7 +6,7 @@ import FMG.Conductor.dataflow.*;
 import FMG.ConductorExt.adaptors.NullAdaptor;
 
 public class Compressor1 extends NullAdaptor{
-    public Compressor1(AdaptorWindow window) {
-	super(window);
+    public Compressor1(AdaptorWindow window, String parameter) {
+	super(window, parameter);
     }
 }
