@@ -1,7 +1,6 @@
 package FMG.Conductor.dataflow.messages;
 
 import java.io.*;
-import java.util.Date;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
@@ -33,10 +32,15 @@ public class InterfaceControl extends StreamElem implements Message {
    }
 
    public void doIt() {
-      if (turnOn == true) {
-         System.out.println("Turning interface on at: " + new Date());
-      } else {
-         System.out.println("Turning interface off at: " + new Date());
+      if (Measure.on) {
+         long now = Measure.getTime();
+         if (turnOn == true) {
+            Measure.println("InterfaceControl Turning interface on at: " + 
+                            now + " ms");
+         } else {
+            Measure.println("InterfaceControl Turning interface off at: " + 
+                            now + " ms");
+         }
       }
    }
 

@@ -8,7 +8,6 @@ import FMG.Conductor.dataflow.messages.*;
 
 import java.net.*;
 import java.io.*;
-import java.util.Date;
 
 public class RawIO extends IO {
 
@@ -50,8 +49,10 @@ public class RawIO extends IO {
       waitForSocket();
       waitForInputEndpoint();
 
-      Date inputStartTime = new Date();
-      System.out.println("MEASUREMENT: RawIO data flow begins " + inputStartTime.getTime() + " msec");
+      if (Measure.on) {
+         long inputStartTime = Measure.getTime();
+         Measure.println("RawIO data flow begins " + inputStartTime + " msec");
+      }
 
       if (Debug.level > Debug.COMM_OPEN_CLOSE) {
          Debug.println("** RawIO: input starting up");
