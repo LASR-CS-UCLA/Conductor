@@ -45,12 +45,6 @@ public class SOSPPower2 extends SOSPAdaptor {
       }
    }
 
-   private Date futureDate(int sec) {
-      Date time = new Date();
-      time.setTime(time.getTime() + (sec * 100));
-      return time;
-   }
-
    public void handleFlow() {
 
       if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
@@ -70,7 +64,6 @@ public class SOSPPower2 extends SOSPAdaptor {
                getNextLine(pointer);               /* get sleep time */
                int sleepTime = readInt(pointer);
                iac.store("SendTime", futureDate(sleepTime));
-/* store a time + sleepTime from now */
                /* delete the line */
                pointer.replaceBytes(outbuf, 0, 0, 0, 
                                     pointer.distanceTo((byte)'\n') + 1);

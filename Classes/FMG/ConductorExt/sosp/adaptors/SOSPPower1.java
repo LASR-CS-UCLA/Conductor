@@ -1,5 +1,7 @@
 package FMG.Conductor.dataflow.adaptors;
 
+import java.util.Date;
+
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
@@ -19,6 +21,7 @@ public class SOSPPower1 extends SOSPAdaptor {
    byte[] inbuf = new byte[buflen];
    byte[] outbuf = new byte[buflen];
    IAC iac;
+   int responseTimeEstimate;
 
    public SOSPPower1(AdaptorWindow window) {
       super(window);
@@ -45,17 +48,14 @@ public class SOSPPower1 extends SOSPAdaptor {
       }
    }
 
-   protected Integer getEstimate() {
-      Integer estimate = iac.lookup("Estimate");
-      iac.remove("Estimate");
-      if (estimate == null) {
-         return new Integer(0);
-      } else {
-         return estimate;
+   protected Integer getSleepTime() {
+      Integer adjustment = (Integer) iac.lookup("Adjustment");
+      iac.remove("Adjustment");
+      if (adjustment != null) {
+         responseTimeEstimate += (adjustment.intValue() * 0.5);
       }
-   }
 
-   protected void establishTimer(estimate) {
+      return new Integer(responseTimeEstimate);
    }
 
    public void handleFlow() {
@@ -75,13 +75,13 @@ public class SOSPPower1 extends SOSPAdaptor {
                pointer.movePastByte((byte) '\n');
                window.contract(pointer);           /* push it out */
 
-               Integer estimate = getEstimate();
-               establishTimer(estimate);
-               byte[] estimateBuf = estimate.toString().getBytes();
-               pointer.insertBytes(estimateBuf, 0, estimateBuf.length);
-               pointer.advance(estimateBuf.length);
-               estimateBuf[0]=(byte)'\n';
-               pointer.insertBytes(estimateBuf, 0, 1);
+               Integer sleepTime = getSleepTime();
+               Date wakeTime = futureDate(sleepTime.intValue());
+               byte[] timeBuf = sleepTime.toString().getBytes();
+               pointer.insertBytes(timeBuf, 0, timeBuf.length);
+               pointer.advance(timeBuf.length);
+               timeBuf[0]=(byte)'\n';
+               pointer.insertBytes(timeBuf, 0, 1);
                pointer.advance(1);
                window.contract(pointer);
 
@@ -103,6 +103,13 @@ public class SOSPPower1 extends SOSPAdaptor {
                }
                pointer.interfaceOff();
                window.contract(pointer);
+
+               waitForTime(wakeTime);
+
+               pointer.interfaceOn();
+               window.contract(pointer);
+
+               iac.store("Wakeup", null);
             } catch (AsyncEventException e) {
                if (window.inputClosed()) {
                   pointer.removeSelf();

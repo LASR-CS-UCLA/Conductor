@@ -1,5 +1,7 @@
 package FMG.Conductor.dataflow.adaptors;
 
+import java.util.Date;
+
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
@@ -47,20 +49,6 @@ public class SOSPPower3 extends SOSPAdaptor {
       }
    }
 
-   protected boolean pastTime(Date time) {
-      Date current = new Date();
-      return current.after(time);
-   }
-
-   protected void waitForTime(Date time) {
-      Date current = new Date();
-      if (current.after(time)) {
-         return;
-      }
-
-      Thread.currentThread().sleep(time.getTime() - current.getTime(), 0);
-   }
-
    public void handleFlow() {
 
       if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
@@ -74,7 +62,7 @@ public class SOSPPower3 extends SOSPAdaptor {
          while (true) {
             try {
                getNextLine(pointer);               /* get query/result id */
-               Date sendTime = iac.lookup("SendTime");
+               Date sendTime = (Date) iac.lookup("SendTime");
                iac.remove("SendTime");
                pointer.movePastByte((byte) '\n');
                if (pastTime(sendTime)) {
@@ -106,10 +94,10 @@ public class SOSPPower3 extends SOSPAdaptor {
                Date finishTime = new Date();
                Integer difference = new Integer((int) (finishTime.getTime() - 
                                                        sendTime.getTime()));
-               byte[] difbytes = difference.toString().getBytes();
+               byte[] diffBytes = difference.toString().getBytes();
                pointer.insertBytes(diffBytes, 0, diffBytes.length);
                pointer.advance(diffBytes.length);
-               estimeate[0]=(byte)'\n';
+               diffBytes[0]=(byte)'\n';
                pointer.advance(1);
 
                // send everything once we're sure it's time

@@ -1,7 +1,7 @@
 package FMG.Conductor.dataflow.adaptors;
 
-//import FMG.Conductor.util.*;
-//import FMG.Conductor.comm.*;
+import java.util.Date;
+
 import FMG.Conductor.dataflow.*;
 
 public abstract class SOSPAdaptor extends Adaptor {
@@ -44,4 +44,25 @@ public abstract class SOSPAdaptor extends Adaptor {
 
       return (result * (isNeg ? -1 : 1));
    }
+
+   protected Date futureDate(int msec) {
+      Date time = new Date();
+      time.setTime(time.getTime() + msec);
+      return time;
+   }
+
+   protected boolean pastTime(Date time) {
+      Date current = new Date();
+      return current.after(time);
+   }  
+
+   protected void waitForTime(Date time) throws InterruptedException {
+      Date current = new Date();
+      if (current.after(time)) {
+         return;
+      }
+
+      Thread.currentThread().sleep(time.getTime() - current.getTime(), 0);
+   }
+
 }
