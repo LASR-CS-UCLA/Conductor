@@ -38,9 +38,11 @@ public class Interceptor extends Thread {
             Socket s = server.accept();
             id.makeNewUnique();
 
-            Debug.println(2,"Intercepted a connection for " +
-                            SocketControl.getLocalAddress(s) + " " +
-                            SocketControl.getLocalPort(s));
+            if (Debug.level > Debug.COMM_OPEN_CLOSE) {
+               Debug.println("Intercepted a connection for " +
+                               SocketControl.getLocalAddress(s) + " " +
+                               SocketControl.getLocalPort(s));
+            }
 
             /* setup endpoint */
             IOManager.createRawClient(s, id);

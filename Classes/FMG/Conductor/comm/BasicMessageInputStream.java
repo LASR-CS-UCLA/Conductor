@@ -86,7 +86,7 @@ public abstract class BasicMessageInputStream extends MessageInputStream {
 //       implement in sublcass
          SocketControl.shutdown(origIS);
       } catch (IOException e) {
-         System.out.println("Caught exception shutting down message " + 
+         System.err.println("Caught exception shutting down message " + 
                             "input stream: " + e);
       }
    }

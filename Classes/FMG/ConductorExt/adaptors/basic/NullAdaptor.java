@@ -13,26 +13,36 @@ public class NullAdaptor extends Adaptor {
 
    public NullAdaptor(AdaptorWindow window) {
       super(window);
-      e = echochars[(instances++) % echochars.length];
+      if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
+         Debug.println("New NullAdaptor instantiated");
+      }
+      if (Debug.level > Debug.ADAPTOR_DATA) {
+         e = echochars[(instances++) % echochars.length];
+      }
    }
 
    public void handleFlow() {
-      Debug.print(1, "(");
+      if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
+         Debug.print("(");
+      }
+
       try {
          while (true) {
             try {
                int len = window.expand();
-System.out.println("NullAdaptor: moving " + len + " bytes");
-//System.out.write(e);
-//System.out.flush();
+               if (Debug.level > Debug.ADAPTOR_DATA) {
+                  Debug.println("NullAdaptor: moving " + len + " bytes");
+                  //System.out.write(e);
+                  //System.out.flush();
+               }
                window.contract(len);
             } catch (InterruptedException e) { }
          }
       } catch (AsyncEventException e) {
-         Debug.print(1, ")");
-//         try {
-//            window.closeOutput();
-//         } catch (AsyncEventException ignore) {}
+         if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
+            Debug.print(")");
+         }
+         window.closeOutput();
       }
    }
 }

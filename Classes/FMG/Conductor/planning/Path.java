@@ -123,7 +123,9 @@ public class Path implements Timeable {
  * can just determine the right path and call a message method.
  */
 
-      Debug.println(2, "Path: handling " + m);
+      if (Debug.level > Debug.PATH_RECEIVED) {
+         Debug.println("Path: handling " + m);
+      }
 
       if (m instanceof RootStartup) {
          m.recycle();
@@ -132,7 +134,9 @@ public class Path implements Timeable {
             sendS(PlanningInfo.getNewMessage(connID, localhost));
             sendS(PlanningDone.getNewMessage(connID));
          } catch (MessageFlowClosed e) {
-            Debug.println(1, "Plan path to server is closed!!!");
+            if (Debug.level > Debug.PATH_CLOSED) {
+               Debug.println("Plan path to server is closed!!!");
+            }
             pendingFromC.enqueue(m);
          }
       } else if (m instanceof PathRequest) {
@@ -177,7 +181,9 @@ public class Path implements Timeable {
             try {
                sendS(m);
             } catch (MessageFlowClosed e) {
-               Debug.println(1, "Plan path to server is closed!!!");
+               if (Debug.level > Debug.PATH_CLOSED) {
+                  Debug.println("Plan path to server is closed!!!");
+               }
                pendingFromC.enqueue(m);
             }
          }
@@ -195,7 +201,9 @@ public class Path implements Timeable {
                sendS(m);
             } catch (MessageFlowClosed e) {
 // TODO: what if the first works, but the second fails?
-               Debug.println(1, "Plan path to server is closed!!!");
+               if (Debug.level > Debug.PATH_CLOSED) {
+                  Debug.println("Plan path to server is closed!!!");
+               }
                pendingFromC.enqueue(m);
             }
          }
@@ -220,7 +228,9 @@ public class Path implements Timeable {
             try {
                sendC(m);
             } catch (MessageFlowClosed e) {
-               Debug.println(1, "Plan path to client is closed!!");
+               if (Debug.level > Debug.PATH_CLOSED) {
+                  Debug.println("Plan path to server is closed!!!");
+               }
                pendingFromS.enqueue(m);
             }
          }

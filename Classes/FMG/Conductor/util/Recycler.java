@@ -11,13 +11,14 @@ public class Recycler {
    private int instance100s = 0;
 
    public Recycler(Class objectClass) {
-      // DEBUG
-      for (Class c = objectClass; 
-           (c != null) && !c.equals(Recyclable.class); 
-           c = c.getSuperclass());
-      if (objectClass == null) {
-         throw new RuntimeException("Recycler can only accept subclasses of " +
-                                    "Recyclable.");
+      if (Debug.level > Debug.SANITY_CHECK) {
+         for (Class c = objectClass; 
+              (c != null) && !c.equals(Recyclable.class); 
+              c = c.getSuperclass());
+         if (objectClass == null) {
+            throw new RuntimeException("Recycler can only accept " + 
+                                       "subclasses of Recyclable.");
+         }
       }
 
       this.objectClass = objectClass;
@@ -28,11 +29,13 @@ public class Recycler {
          try {
 
             // for debugging only
-            if (++instanceCount >= 100) {
-               instanceCount=0;
-               instance100s++;
-               Debug.println(3, "" + instance100s + "00 instances of " +
-                                  objectClass + " created");
+            if (Debug.level >= Debug.RECYCLING) {
+               if (++instanceCount >= 100) {
+                  instanceCount=0;
+                  instance100s++;
+                  Debug.println("" + instance100s + "00 instances of " +
+                                     objectClass + " created");
+               }
             }
 
             Recyclable r = (Recyclable) objectClass.newInstance();

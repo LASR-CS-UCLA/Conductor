@@ -29,7 +29,9 @@ public class ConductorServer extends Thread {
 
          try {
             Socket s = ss.accept();
-            Debug.println(2,"Got data connection from " + s.getInetAddress());
+            if (Debug.level > Debug.COMM_OPEN_CLOSE) {
+               Debug.println("Got data connection from " + s.getInetAddress());
+            }
 
             IOManager.handleIncoming(s);
          } catch (IOException e) {

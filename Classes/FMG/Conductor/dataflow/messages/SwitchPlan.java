@@ -26,6 +26,7 @@ public class SwitchPlan extends StreamElem implements Message {
       m.setConnID(connID);
       m.version = version;
       m.secondLeg = false;
+      m.plan = null;
       return m;
    }
    
@@ -44,6 +45,7 @@ public class SwitchPlan extends StreamElem implements Message {
       connID.readSelf(is);
       version = is.readInt();
       secondLeg = is.readBoolean();
+      plan = null;
    }
 
    public void sendSelf(DataOutputStream os) throws IOException {
@@ -55,6 +57,7 @@ public class SwitchPlan extends StreamElem implements Message {
    private PlanDistro getPlan() {
       if (plan == null) {
          plan = Path.findPath(connID).getPlan(version);
+         adaptors = null;
       }
       return plan;
    }
@@ -92,6 +95,9 @@ public class SwitchPlan extends StreamElem implements Message {
 
    public void installAdaptors(Lock origLock) {
       String adaptor = getNextAdaptor();
+      if (Debug.level < Debug.DATAFLOW_OPEN_CLOSE) {
+         Debug.println("In installAdaptors, next adaptor is " + adaptor);
+      }
 
       if (adaptor != null) {
          Lock l1 = new Lock(origLock);
@@ -124,5 +130,15 @@ public class SwitchPlan extends StreamElem implements Message {
 
    public boolean isBoundary() {
       return false;
+   }
+
+   public boolean nextLeg() {
+      if (secondLeg) {
+         return false;
+      } else {
+         secondLeg = true;
+         adaptors = null;
+         return true;
+      }
    }
 }

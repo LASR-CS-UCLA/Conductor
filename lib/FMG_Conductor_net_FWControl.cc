@@ -1,7 +1,7 @@
-#include <linux/if.h>
+#include <net/if.h>
 #include <sys/types.h>
 #include <sys/socket.h>
-#include <linux/ip_fw.h>
+#include <netinet/ip_fw.h>
 
 #include "FMG_Conductor_net_FWControl.h"
 

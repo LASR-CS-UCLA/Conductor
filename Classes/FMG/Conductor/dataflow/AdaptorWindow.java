@@ -13,6 +13,9 @@ public class AdaptorWindow {
    protected Lock upstreamLock;
    protected LockMonitor lockMonitor = new LockMonitor();
 
+   protected boolean inputClosed = false;
+   protected boolean outputClosed = false;
+
    public AdaptorWindow(String adaptor, Lock upstreamLock, 
                         Lock downstreamLock, StreamElem where) {
       this.upstreamLock = upstreamLock;
@@ -51,13 +54,20 @@ public class AdaptorWindow {
                /* move into window */
                head.swap(Direction.down);
 
-               /* TODO: deal with any local consequences here */
+               /* deal with any local consequences here */
+               if (se instanceof EOF) {
+                  outputClosed = true;
+               }
 
                /* allow it to proceed */
                head.next(Direction.up).proceed();
 
                /* did it get to the other side? */
                if (tail.next(Direction.down) == se) {
+                  if (se instanceof EOF) {
+                     inputClosed = true;
+                  }
+
                   tail.swap(Direction.down);
                   tail.next(Direction.up).proceed();
                   upstreamLock.notifyMonitors();
@@ -83,9 +93,14 @@ public class AdaptorWindow {
                }
 
                se.swap(Direction.down);
-               /* TODO: deal with any local consequences here */
+
+               /* deal with any local consequences here */
+               if (se instanceof EOF) {
+                  inputClosed = true;
+               }
+
                se.proceed();
-               if (head.next(Direction.up) == se) {
+               if ((head.next(Direction.up) == se) && (se.flowDir().isDown())) {
                   head.swap(Direction.up);
                   head.next(Direction.down).proceed();
                   downstreamLock.notifyMonitors();
@@ -93,10 +108,8 @@ public class AdaptorWindow {
                throw new AsyncEventException();
             }
 
-System.out.println("### AdaptorWindow: waiting for more data");
             /* wait for more events or data */
             lockMonitor.waitAll();
-System.out.println("### AdaptorWindow: notified of more data");
          }
       } finally {
          /* no matter how we leave, we must unlock all locks */
@@ -115,5 +128,51 @@ System.out.println("### AdaptorWindow: notified of more data");
 
    public int size() {
       return tail.distanceTo(head, Direction.down);
+   }
+
+   public void closeInput() {
+      /* create EOF and push it up */
+      inputClosed = true;
+      EOF eof = EOF.getNewMessage(Direction.up);
+
+      try {
+         upstreamLock.lock();
+      } catch (InterruptedException e) {
+         throw new RuntimeException("not implemented");
+      }
+
+      tail.insert(eof, Direction.up);
+      eof.proceed();
+
+      upstreamLock.notifyMonitors();
+      upstreamLock.unlock();
+   }
+
+   public void closeOutput() {
+      StreamElem eof;
+
+      try {
+         downstreamLock.lock();
+      } catch (InterruptedException e) {
+         throw new RuntimeException("not implemented");
+      }
+
+      if (inputClosed) {
+         eof = tail.next(Direction.down);
+         if (! (eof instanceof EOF)) {
+            throw new RuntimeException("Expected EOF message");
+         }
+         eof.removeSelf();
+         /* note, this may still leave some data in the window */
+      } else {
+         /* create an EOF and contract it out */
+         eof = EOF.getNewMessage(Direction.neutral);
+      }
+
+      head.insert(eof, Direction.down);
+      eof.proceed();
+
+      downstreamLock.notifyMonitors();
+      downstreamLock.unlock();
    }
 }

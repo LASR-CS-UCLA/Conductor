@@ -64,7 +64,7 @@ public class Planner {
 
          config.close();
       } catch (IOException e) {
-         System.out.println("Error reading config file (" +
+         System.err.println("Error reading config file (" +
                             CONFIG_FILE + "): " + e);
          System.exit(1);
       }

@@ -24,18 +24,30 @@ public class ConductorIO extends IO {
          throw new RuntimeException(e.toString());
       }
    }
+
+   protected void doActiveStartup(ConnID connID, Direction dir) 
+                                                        throws IOException {
+      ConnectionInit m = ConnectionInit.getNewMessage(connID,dir);
+      os.writeMessage(m);
+      m.recycle();
+   }
    
    public void handleOutputStream() {
       if (outputEndpoint == null) {
          return;
       }
-System.out.println("** Conductor output starting up");
+
+      if (Debug.level > Debug.COMM_OPEN_CLOSE) {
+         Debug.println("** Conductor output starting up");
+      }
 
       try {
          while ((inputEndpoint != null) || (outputEndpoint != null)) {
             try {
                Message m = getAMessage();
-System.out.println("ConductorIO: sending " + m);
+               if (Debug.level > Debug.COMM_MESSAGE_HANDLING) {
+                  Debug.println("ConductorIO: sending " + m);
+               }
                if (m instanceof SwitchPlan) {
                   if (s == null) {
                      SwitchPlan sp = (SwitchPlan) m;
@@ -46,8 +58,7 @@ System.out.println("ConductorIO: sending " + m);
                                     ConductorServer.CONDUCTOR_PORT));
 
                      /* do active startup */
-                     os.writeMessage(ConnectionInit.getNewMessage(sp.connID, 
-                                                           sp.direction()));
+                     doActiveStartup(sp.connID, sp.direction());
                   } else {
 /* 
  * TODO: see if we're already connected to the right place.  
@@ -57,33 +68,42 @@ System.out.println("ConductorIO: sending " + m);
                }
                if (m != null) {
                   os.writeMessage(m);
+                  ((Recyclable) m).recycle();
                }
             } catch (InterruptedException e) {}
          }
          s.close();
       } catch (IOException e) {
          if ((inputEndpoint != null) || (outputEndpoint != null)) {
-            System.out.println("ConductorIO(output): " + e);
+            System.err.println("ConductorIO(output): " + e);
          }
       }
-System.out.println("** ConductorIO: output handler ended");
+      if (Debug.level > Debug.COMM_OPEN_CLOSE) {
+         Debug.println("** ConductorIO: output handler ended");
+      }
    }
 
    public void handleInputStream() {
       waitForSocket();
 
-System.out.println("** Conductor input starting up");
+      if (Debug.level > Debug.COMM_OPEN_CLOSE) {
+         Debug.println("** Conductor input starting up");
+      }
       try {
          while ((inputEndpoint != null) || (outputEndpoint != null)) {
             Message m = is.readMessage();
-System.out.println("ConductorIO: receiving " + m);
+            if (Debug.level > Debug.COMM_MESSAGE_HANDLING) {
+               Debug.println("ConductorIO: receiving " + m);
+            }
             putAMessage(m);
          }
       } catch (IOException e) {
          if ((inputEndpoint != null) || (outputEndpoint != null)) {
-            System.out.println("ConductorIO(input): " + e);
+            System.err.println("ConductorIO(input): " + e);
          }
       }
-System.out.println("** ConductorIO: input handler ended");
+      if (Debug.level > Debug.COMM_OPEN_CLOSE) {
+         Debug.println("** ConductorIO: input handler ended");
+      }
    }
 }

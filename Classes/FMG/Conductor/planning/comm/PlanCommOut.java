@@ -56,9 +56,13 @@ public class PlanCommOut extends Job {
 
       } catch (IOException e) {
          mq.close();
-         Debug.println(2,"PlanCommOut going away");
+         if (Debug.level > Debug.PATH_CLOSED) {
+            Debug.println("PlanCommOut going away");
+         }
       } catch (MessageFlowClosed e) {
-         Debug.println(2,"PlanCommOut going away");
+         if (Debug.level > Debug.PATH_CLOSED) {
+            Debug.println("PlanCommOut going away");
+         }
       }
    }
 }

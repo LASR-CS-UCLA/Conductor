@@ -36,6 +36,6 @@ public class Conductor {
          e.printStackTrace();
       }
 
-      System.out.println("Ready for incoming connections");
+      System.err.println("Ready for incoming connections");
    }
 }

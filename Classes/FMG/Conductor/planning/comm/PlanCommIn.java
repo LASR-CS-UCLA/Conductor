@@ -26,7 +26,9 @@ public class PlanCommIn extends Job {
          }
       } catch (IOException e) {
          // TODO
-         Debug.println(2, "PlanCommIn stream going away");
+         if (Debug.level > Debug.PATH_CLOSED) {
+            Debug.println("PlanCommIn stream going away");
+         }
       }
    }
 }

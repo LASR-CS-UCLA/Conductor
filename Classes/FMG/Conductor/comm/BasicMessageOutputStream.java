@@ -45,7 +45,7 @@ public abstract class BasicMessageOutputStream extends MessageOutputStream {
          os.flush();
          SocketControl.shutdown(origOS);
       } catch (IOException e) {
-         System.out.println("Caught exception shutting down " + 
+         System.err.println("Caught exception shutting down " + 
                             "MessageOutputStream: " + e);
       }
    }

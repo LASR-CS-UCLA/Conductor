@@ -46,7 +46,11 @@ public class EOF extends StreamElem implements Message {
          for (StreamElem se = next(Direction.up); 
               !se.isBoundary(); 
               se = next(Direction.up)) {
+            if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
+               Debug.println("Reverse EOF, destroying " + se);
+            }
             se.removeSelf();
+            se.recycle();
          }
       }
    }

@@ -22,7 +22,9 @@ public class ThreadRecycler {
          if (++count > 9) {
             count = 0;
             tens++;
-            Debug.println(2, "ThreadRecycler created " + tens + "0 threads");
+            if (Debug.level > Debug.RECYCLING) {
+               Debug.println("ThreadRecycler created " + tens + "0 threads");
+            }
          }
          rthread = new RecyclableThread();
          rthread.start();

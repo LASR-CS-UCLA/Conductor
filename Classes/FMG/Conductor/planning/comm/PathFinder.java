@@ -30,7 +30,7 @@ public class PathFinder {
          pr.sendSelf(os);
          os.flush();
       } catch (IOException e) {
-         System.out.println("Error writing packetizing PathRequest: " + e);
+         System.err.println("Error writing packetizing PathRequest: " + e);
       }
       buf = baos.toByteArray();
 

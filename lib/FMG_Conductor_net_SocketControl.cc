@@ -102,7 +102,7 @@ JNIEXPORT jobject JNICALL Java_FMG_Conductor_net_SocketControl_getLocalAddress
   (JNIEnv *env, jclass thisclass, jobject socket) {
 
    struct sockaddr_in sa;
-   int len = sizeof(sa);
+   socklen_t len = sizeof(sa);
 
    int fd = getFDfromSocket(env, socket);
 
@@ -126,7 +126,7 @@ JNIEXPORT jint JNICALL Java_FMG_Conductor_net_SocketControl_getLocalPort
   (JNIEnv *env, jclass thisclass, jobject socket) {
 
    struct sockaddr_in sa;
-   int len = sizeof(sa);
+   socklen_t len = sizeof(sa);
 
    int fd = getFDfromSocket(env, socket);
 
@@ -143,7 +143,7 @@ JNIEXPORT jobject JNICALL Java_FMG_Conductor_net_SocketControl_getPeerAddress
   (JNIEnv *env, jclass thisclass, jobject socket) {
 
    struct sockaddr_in sa;
-   int len = sizeof(sa);
+   socklen_t len = sizeof(sa);
 
    int fd = getFDfromSocket(env, socket);
 
@@ -166,7 +166,7 @@ JNIEXPORT jint JNICALL Java_FMG_Conductor_net_SocketControl_getPeerPort
   (JNIEnv *env, jclass thisclass, jobject socket) {
 
    struct sockaddr_in sa;
-   int len = sizeof(sa);
+   socklen_t len = sizeof(sa);
 
    int fd = getFDfromSocket(env, socket);
 

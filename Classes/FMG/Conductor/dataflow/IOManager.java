@@ -177,7 +177,10 @@ public class IOManager {
    }
 
    public void forwardSwitchPlan(SwitchPlan m) {
-System.out.println("In IOManager:forwardSwitchPlan");
+      if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
+         Debug.println("In IOManager:forwardSwitchPlan");
+      }
+
       try {
          inputLock.lock();
       } catch (InterruptedException e) {
