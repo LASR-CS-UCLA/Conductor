@@ -32,19 +32,24 @@ import FMG.Conductor.util.IntP;
  * higher-level operations should be used.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  */
 
 public class Boundary extends Pointer {
 
    /** 
-    * The maximum number of data objects that may be queued between a 
-    * pair of boundaries.  The limit may be set using the 
+    * The initial value for queuingLimit.  This value may be set using the 
     * <i>DataQueuingLimit</i> property.  The default value is 
     * <code>Integer.MAX_VALUE</code>
     */
-   protected static int queuingLimit = 
+   protected static int initialQueuingLimit = 
              Conductor.getIntProperty("DataQueuingLimit", Integer.MAX_VALUE);
+
+   /*
+    * The maximum number of data objects that may be queued between a 
+    * pair of boundaries.
+    */
+   protected int queuingLimit = initialQueuingLimit;
 
    /** The boundary object paired with this one.  */
    protected Boundary pair;
@@ -91,6 +96,19 @@ public class Boundary extends Pointer {
     */
    void setAccessor(StreamAccessor sa) {
       accessor = sa;
+   }
+
+   /**
+    * Adjust the queuing limit.  This method will also adjust the 
+    * spaceRemaining by the difference between the old and new limits.
+    * @param newLimit The new limit, replacing the old one.
+    * @return No return value.
+    */
+   void setNewQueuingLimit(int newLimit) {
+      synchronized (lock) {
+         spaceRemaining.val += (newLimit - queuingLimit);
+         queuingLimit = newLimit;
+      }
    }
 
    /**

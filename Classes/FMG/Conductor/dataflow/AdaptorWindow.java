@@ -36,10 +36,20 @@ import FMG.Conductor.dataflow.messages.Shutdown;
  * that it falls on segment boundaries.  How transparent is this?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.33 $
+ * @version $Revision: 1.34 $
  */
 
 public class AdaptorWindow extends StreamAccessor {
+
+   /** Specifies the maxumum level of buffering. */
+   public static final int MAX_BUFFERING = BufferingControl.MAX_BUFFERING;
+
+   /** Specifies the minimum level of buffering. */
+   public static final int MIN_BUFFERING = BufferingControl.MIN_BUFFERING;
+
+   /** Specifies the default level of buffering. */
+   public static final int DEFAULT_BUFFERING = 
+                                           BufferingControl.DEFAULT_BUFFERING;
 
    /** The session object for this connection */
    protected Session session;
@@ -182,6 +192,21 @@ public class AdaptorWindow extends StreamAccessor {
    }
 
    /**
+    * Handle the case in which a BufferingControl message enters the window.  
+    * <p>
+    * TODO: Someday we should have a callback to the adaptor.  For now,
+    *       just pass it along
+    * @param sd The Shutdown message that was received.
+    * @return Always false indicating that no further handling is required.
+    */
+   public boolean handleEventEntry(BufferingControl bc) {
+      bc.unlink();
+      bc.handleExit(this);
+      downstreamBoundary.putOneOut(bc);
+      return false;
+   }
+
+   /**
     * Check to see if there is an event upstream of the window that is 
     * trying to flow into the window.  If so, move it in and handle it.
     * @exception FMG.Conductor.dataflow.AsyncEventException is thrown
@@ -195,6 +220,19 @@ public class AdaptorWindow extends StreamAccessor {
       if (se != null) {
          se.handleEntry(this);
       }
+   }
+
+   /**
+    * Set the amount of buffering allowed downstream of this adaptor.
+    * Normally this should only be called by the last adaptor on a node.
+    * @param level The requested level of buffering.  This should be 
+    *              MAX_BUFFERING, MIN_BUFFERING, or DEFAULT_BUFFERING.
+    * @return No return value.
+    */
+   public void requestDownstreamBuffering(int level) {
+      BufferingControl bc = BufferingControl.getNewMessage(level);
+      bc.handleExit(this);
+      downstreamBoundary.putOneOut(bc);
    }
 
    public boolean dataAvailable() {

@@ -5,6 +5,7 @@ TARGETS = \
           EOF.class \
           SwitchPlan.class \
           InterfaceControl.class \
+          BufferingControl.class \
           SegmentAck.class \
           Shutdown.class \
 

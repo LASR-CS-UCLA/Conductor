@@ -17,7 +17,7 @@ import FMG.Conductor.dataflow.messages.Shutdown;
  * the StreamAccessor is notified.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  *
  * @see FMG.Conductor.dataflow.Boundary
  */
@@ -278,6 +278,24 @@ public class StreamAccessor {
    }
 
    /**
+    * Handle the case in which a BufferingControl message has just been
+    * swapped into this StreamAccessor's portion of the stream.  Note
+    * that this must be defined here in order for the correct method
+    * to be called in a subclass.
+    * @param se The BufferingControl message in question.
+    * @return True iff the event is still present in the stream upon return.
+    *         In this base class, true is always returned.
+    * @exception FMG.Conductor.dataflow.AsyncEventException 
+    *                 Can be thrown by a subclass to alert the consumer 
+    *                 of the plan change.  Never thrown in this 
+    *                 implementation.
+    */
+   public boolean handleEventEntry(BufferingControl se) 
+                                               throws AsyncEventException {
+      return true;
+   }
+
+   /**
     * Handle the case in which a DataFragment message is about to be
     * swapped out of the window.  Note that this method must be defined
     * here in order for the correct method to be called in a subclass.
@@ -349,6 +367,19 @@ public class StreamAccessor {
     *         flow is not closed before swappin the message past the boundary.
     */
    public boolean handleEventExit(SwitchPlan se) {
+      return true;
+   }
+
+   /**
+    * Handle the case in which a BufferingControl message is about to be
+    * swapped out of the window.  Note that this method must be defined
+    * here in order for the correct method to be called in a subclass.
+    * @param se The BufferingControl message in question.
+    * @return True iff the caller should check that the direction of
+    *         flow is not closed before swappin the message past the boundary.
+    */
+   public boolean handleEventExit(BufferingControl se) {
+      downstreamBoundary.setNewQueuingLimit(se.getQueuingLimit());
       return true;
    }
 }

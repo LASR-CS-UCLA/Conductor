@@ -35,7 +35,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.40 $
+ * @version $Revision: 1.41 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -49,7 +49,7 @@ public class ConductorIO extends IO {
     * The size to set the sockets send buffer.  The default, -1, means 
     * don't set it. 
     */
-   protected static int outputBufferLimit = 
+   protected static int initialOutputBufferLimit = 
                     Conductor.getIntProperty("SocketSendBufferLimit", -1);
 
    /** The input stream used to read messages from the socket */
@@ -116,6 +116,17 @@ public class ConductorIO extends IO {
       Shutdown.registerSelf();
    }
 
+   protected void setOutputBufferingLimit(int newLimit) {
+      try {
+         SocketOps.setOutputBuffer(s, newLimit);
+      } catch (IOException e) {
+         if (Debug.on) {
+            Debug.println(Debug.DATAFLOW, Debug.WARNING,
+                          "ConductorIO: failed to set ouput buffering limit");
+         }
+      }
+   }           
+
    /**
     * Create the input and output streams required to communicate through
     * the socket.  This method is called by the IO superclass shortly after
@@ -124,8 +135,8 @@ public class ConductorIO extends IO {
     */
    protected void createStreams() {
       try {
-         if (outputBufferLimit != -1) {
-            SocketOps.setOutputBuffer(s, outputBufferLimit);
+         if (initialOutputBufferLimit != -1) {
+            setOutputBufferingLimit(initialOutputBufferLimit);
          }
 
          nextNode = new NodeID(s.getInetAddress());
@@ -404,6 +415,20 @@ public class ConductorIO extends IO {
       return true;
    }
 
+   /**
+    * Handle the case in which an BufferingControl message has been 
+    * received locally.  Set the output buffering for the socket.
+    * @param bc The BufferingControl message to be handled.
+    * @return Always returns false, indicating that this message has
+    *         been handled and should not be forwarded across the socket.
+    */
+   public boolean handleEventEntry(BufferingControl bc) {
+      setOutputBufferingLimit(bc.getSocketBufferingLimit());
+      bc.unlink();
+      bc.recycle();
+      return false;
+   }           
+   
    /**
     * Handle the case in which an Shutdown object is leaving this object and
     * entering the local data stream.  Close the appropriate boundary
