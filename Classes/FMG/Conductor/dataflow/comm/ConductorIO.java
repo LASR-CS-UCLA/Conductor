@@ -35,7 +35,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.43 $
+ * @version $Revision: 1.44 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -376,6 +376,8 @@ public class ConductorIO extends IO {
             /* do active startup */
             doActiveStartup(sp.connID, sp.direction());
          } else {
+// BUG: nextNode should be the nodeID, not the interface!
+//      also need a newNextNode and a newNextInterface
             /* are we already connected to the right place? */
             if (! nextNode.equals(newNextNode)) {
                /* nope! */
