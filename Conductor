@@ -31,7 +31,8 @@ function getProp() {
    result=""
 
    if [ -r $PROP_FILE ]; then
-      result=`grep "^${param}=" $PROP_FILE | awk -F= '{print $2}'`
+      result=`egrep "^${param}\W*=" $PROP_FILE | \
+              perl -lne '/\w+\s*=\s*(.*)/; print $1'`
    fi
 
    echo ${result:-$default}
