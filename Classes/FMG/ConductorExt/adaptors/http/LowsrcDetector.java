@@ -1,6 +1,7 @@
 package FMG.ConductorExt.adaptors.http;
 
 import FMG.Conductor.dataflow.*;
+import FMG.Conductor.util.Debug;
 
 public class LowsrcDetector extends HttpRequestAdaptor {
 
@@ -18,10 +19,18 @@ public class LowsrcDetector extends HttpRequestAdaptor {
    }
 
    public void handleRequest(String url) {
-System.out.println("Got URL request: " + url);
+      if (Debug.on) {
+         Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                       this + "Got URL request: " + url);
+      }
+
       if (url.endsWith(LOW_SRC_SUFFIX)) {
          url = url.substring(0, url.length() - LOW_SRC_SUFFIX.length());
-System.out.println("Switched to: " + url);
+         if (Debug.on) {
+            Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                          this + "Switched URL to: " + url);
+         }
+
          requestLine.replaceTarget(url);
 
          iac.store(COMM_TAG, TRUE, true);

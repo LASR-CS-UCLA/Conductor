@@ -95,7 +95,6 @@ public class HtmlAdaptor extends HttpResponseAdaptor {
          while (true) {
             start = Bytes.findNonWhitespace(bytes, 
                        Bytes.findWhitespace(bytes, start));
-System.out.println("Start of new attribute is " + start);
             if (start == -1) {          // no more attributes
                return null;
             }
@@ -161,8 +160,6 @@ System.out.println("Start of new attribute is " + start);
          // add a final quote
          newBytes[pos] = (byte) '"';
 
-System.out.println("Replacing: " + Bytes.toString(bytes));
-System.out.println("with: " + Bytes.toString(newBytes));
          p.replaceBytes(newBytes, 0, newBytes.length, 1, bytes.length);
          bytes = newBytes;
          return sizeChange;
@@ -188,8 +185,6 @@ System.out.println("with: " + Bytes.toString(newBytes));
          System.arraycopy(bytes, endPos+1, newBytes, startPos, 
                           bytes.length-endPos-1);
 
-System.out.println("Replacing: " + Bytes.toString(bytes));
-System.out.println("with: " + Bytes.toString(newBytes));
          p.replaceBytes(newBytes, 0, newBytes.length, 1, bytes.length);
          bytes = newBytes;
          return sizeChange;

@@ -145,8 +145,11 @@ public class HttpResponseAdaptor extends HttpAdaptor {
       // get status line
       statusLine = new StatusLine(endOfPrevious);
 
-byte[] code = statusLine.getCode();
-Debug.println(this + ": Status is " + (char) code[0] + (char) code[1] + (char) code[2]);
+      if (Debug.on && (Debug.getLevel(Debug.ADAPTOR) > Debug.MOREINFO)) {
+         byte[] code = statusLine.getCode();
+         Debug.println(this + ": Status is " + 
+                       (char) code[0] + (char) code[1] + (char) code[2]);
+      }
 
       firstLine = statusLine;
 
@@ -178,10 +181,12 @@ Debug.println(this + ": Status is " + (char) code[0] + (char) code[1] + (char) c
 
             String contentType = getHeaderValue("Content-Type");
             String contentEncoding = getHeaderValue("Content-Encoding");
-System.out.println(this + ": Content type is " + contentType);
+            if (Debug.on) {
+               Debug.println(Debug.ADAPTOR, Debug.MOREINFO, 
+                             this + ": Content type is " + contentType);
+            }
 
             if (contentType == null) {
-System.out.println(this + ": No content");
                writeHeaders();
                continue;
             }

@@ -33,7 +33,11 @@ public class LowsrcEnabler extends HtmlAdaptor {
 
          if (contentType.startsWith("text/html") &&
              contentEncoding == null) {
-System.out.println(this + ": Handling HTML");
+            if (Debug.on) {
+               Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                             this + "Modifying HTML content");
+            }
+
             String contentLengthStr = getHeaderValue("Content-Length");
 
             if (contentLengthStr == null) {
@@ -44,19 +48,30 @@ System.out.println(this + ": Handling HTML");
                replaceHeaderValue("Content-Length", "" + contentLength);
                writeHeaders();
             }
-System.out.println(this + ": Forwarding modified content");
+
             forwardContent(contentLength);
          } else if (reductionRequested && 
                     contentType.startsWith("image/jpeg")) {
-System.out.println(this + ": Reducing Jpeg");
+            if (Debug.on) {
+               Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                             this + "Reducing Jpeg");
+            }
+
             handleJpeg(contentLength);
          } else {
-System.out.println(this + ": Forwarding content");
+            if (Debug.on) {
+               Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                             this + "Forwarding unchanged content");
+            }
+
             writeHeaders();
             forwardContent(contentLength);
          }
       } finally {
-System.out.println(this + ": Done with content");
+         if (Debug.on) {
+            Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                          this + "Done with content.");
+         }
       }
    }
 
@@ -69,11 +84,9 @@ System.out.println(this + ": Done with content");
 
       try {
          while (true) {
-System.out.println(this + " advancing to next tag");
             try {
                contentLength -= advanceToTag(p, contentLength);
             } catch (ClosureException e) {
-System.out.println(this + " got EOF");
                return sizeChange;
             }
 
@@ -83,14 +96,18 @@ System.out.println(this + " got EOF");
 
             tag.setTagStart(p);
             if (tag.getName().equalsIgnoreCase("img")) {
-System.out.println(this + " found image tag");
                String src = tag.getAttrValue("src");
-System.out.println(this + " src is " + src);
                String lowsrc = tag.getAttrValue("lowsrc");
-System.out.println(this + " lowsrc is " + lowsrc);
+
                if ((src != null) && (lowsrc == null)) {
                   lowsrc = src + LOW_SRC_SUFFIX;
-System.out.println(this + " adding lowsrc value of " + lowsrc);
+
+                  if (Debug.on) {
+                     Debug.println(Debug.ADAPTOR, Debug.EXTRAINFO, this + 
+                                   " adding lowsrc attribute to image tag: " + 
+                                   lowsrc);
+                  }
+
                   int mod = tag.addAttr("lowsrc", lowsrc);
                   contentLength += mod;
                   sizeChange += mod;
@@ -113,11 +130,18 @@ System.out.println(this + " adding lowsrc value of " + lowsrc);
       os.setAutoFlush(false);
 
       try {
-System.out.println("Decoding image");
+         if (Debug.on) {
+            Debug.println(Debug.ADAPTOR, Debug.MOREINFO, "Decoding image");
+         }
+
          JPEGImageDecoder decoder = JPEGCodec.createJPEGDecoder(is);
          BufferedImage image = decoder.decodeAsBufferedImage();
 
-System.out.println("Encoding image (at low quality)");
+         if (Debug.on) {
+            Debug.println(Debug.ADAPTOR, Debug.MOREINFO, 
+                          "Encoding image (at low quality)");
+         }
+
          JPEGEncodeParam param = JPEGCodec.getDefaultJPEGEncodeParam(image);
          param.setQuality((float) .1, false);
          JPEGImageEncoder encoder = JPEGCodec.createJPEGEncoder(os, param);
