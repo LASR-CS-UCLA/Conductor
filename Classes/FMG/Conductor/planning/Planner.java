@@ -2,6 +2,8 @@ package FMG.Conductor.planning;
 
 import java.lang.reflect.*;
 
+import FMG.Conductor.util.Debug;
+import FMG.Conductor.Conductor;
 import FMG.Conductor.planning.messages.*;
 import FMG.Conductor.comm.ConnID;
 
@@ -9,6 +11,24 @@ public abstract class Planner {
 
    ConnID connID = new ConnID();
    private static Constructor plannerConstructor;
+
+   static {
+      String plannerName = Conductor.getProperty("PlannerClass");
+      if (plannerName == null) {
+         if (Debug.level > Debug.WARNING) {
+            Debug.println("Using default planner");
+         }
+         setPlannerClass(StaticPlanner.class);
+      } else {
+         try {
+            setPlannerClass(Class.forName(plannerName)); 
+         } catch (Exception e) {
+            System.out.println("Failure loading planner");
+            e.printStackTrace();
+            System.exit(1);
+         }
+      }
+   }
 
    protected Planner(ConnID connID) {
       this.connID.copy(connID);
@@ -29,7 +49,7 @@ public abstract class Planner {
       }
    }
 
-   public static void setPlannerClass(Class plannerClass) {
+   private static void setPlannerClass(Class plannerClass) {
       try {
          Class[] args = new Class[1];
          args[0] = ConnID.class;
