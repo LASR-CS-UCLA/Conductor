@@ -1,8 +1,8 @@
-+ FMG.Conductor.dataflow.adaptors.Inc
-+ FMG.Conductor.dataflow.adaptors.Dec
++ FMG.Conductor.extensions.adaptors.basic.Inc
++ FMG.Conductor.extensions.adaptors.basic.Dec
 +
 +
-- FMG.Conductor.dataflow.adaptors.Inc
-- FMG.Conductor.dataflow.adaptors.Dec
+- FMG.Conductor.extensions.adaptors.basic.Inc
+- FMG.Conductor.extensions.adaptors.basic.Dec
 -
 -
