@@ -1,5 +1,5 @@
 JAVAC_OPTS = -g
-CLASS_PATH=$(PROJECT_DIR)/JavaClasses:/usr/local/JavaClasses:$(CLASSPATH)
+CLASS_PATH=$(PROJECT_DIR)/JavaClasses:/usr/local/JavaClasses:$$CLASSPATH
 
 .SUFFIXES: .java .class
 
