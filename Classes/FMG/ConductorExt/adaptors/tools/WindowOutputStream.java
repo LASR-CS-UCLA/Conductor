@@ -14,6 +14,8 @@ public class WindowOutputStream extends OutputStream {
 
    protected boolean supressFlush = false;
 
+   protected boolean autoFlush = true;
+
    protected int bytesWritten = 0;
 
    public WindowOutputStream(WindowInputStream is) {
@@ -26,6 +28,9 @@ public class WindowOutputStream extends OutputStream {
       oneByte[0]=(byte) b;
       writePos.insertBytes(oneByte, 0, 1);
       bytesWritten++;
+      if (autoFlush) {
+         flush();
+      }
    }
 
    public void write(byte b[],
@@ -33,6 +38,9 @@ public class WindowOutputStream extends OutputStream {
                      int len) throws IOException {
       writePos.insertBytes(b, off, len);
       bytesWritten+=len;
+      if (autoFlush) {
+         flush();
+      }
    }
 
    public void flush() throws IOException {
@@ -41,8 +49,12 @@ public class WindowOutputStream extends OutputStream {
       }
    }
 
-   public void supressFlush(boolean ToF) {
+   public void setSupressFlush(boolean ToF) {
       supressFlush = ToF;
+   }
+
+   public void setAutoFlush(boolean ToF) {
+      autoFlush = ToF;
    }
 
    public void close() throws IOException {

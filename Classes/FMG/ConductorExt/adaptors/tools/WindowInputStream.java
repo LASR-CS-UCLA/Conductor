@@ -106,7 +106,7 @@ public class WindowInputStream extends InputStream {
 
       int dataLen = window.countRemaining(readPos);
 
-      if (dataLen == 0) {
+      while (dataLen == 0) {
          if (window.inputClosed()) {
             return -1;
          }
@@ -119,6 +119,7 @@ public class WindowInputStream extends InputStream {
             if (window.inputClosed()) {
                return -1;
             }
+            // if output closed, just go around again
          }
 
          dataLen = window.countRemaining(readPos);
@@ -237,7 +238,7 @@ public class WindowInputStream extends InputStream {
    }
 
    public int bytesRead() {
-      return bytesRead();
+      return bytesRead;
    }
 
 }
