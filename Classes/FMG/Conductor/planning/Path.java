@@ -2,6 +2,8 @@ package FMG.Conductor.planning;
 
 import java.net.*;
 import java.io.*;
+import java.util.Timer;
+import java.util.TimerTask;
 
 import FMG.Conductor.Conductor;
 import FMG.Conductor.net.AddressList;
@@ -106,10 +108,16 @@ import FMG.Conductor.dataflow.comm.FastPathIO;
  * again.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.71 $
+ * @version $Revision: 1.72 $
  */
 
-public class Path extends Job implements Timeable {
+public class Path extends Job {
+
+   protected class TimeoutHandler extends TimerTask {
+      public void run() {
+         timeExpired();
+      }
+   }
 
    /*
     * static info for Path class
@@ -127,7 +135,7 @@ public class Path extends Job implements Timeable {
                    Conductor.getBooleanProperty("NATinUse", true);
 
    /** The timer object used to implement a timeout */
-   private static Timer timer = Timer.createTimer();
+   private static Timer timer = new Timer();
 
    /** The commMgr used to communicate with the comm objects */
    protected static PlanCommMgr commMgr = null;
@@ -503,6 +511,17 @@ public class Path extends Job implements Timeable {
       return lastUdpTimeoutLength;
    }
 
+   protected void scheduleTimeout(long delay) {
+      try {
+         timer.schedule(new TimeoutHandler(), delay);
+      } catch (IllegalStateException e) {
+         // handle the case in which the timer thread terminated
+         timer = new Timer();
+         timer.schedule(new TimeoutHandler(), delay);
+         // it shouldn't fail again, so if it does, let it thrown an exception
+      }
+   }
+
    /**
     * Send a PathRequest message to the next node along the path.
     * A timeout is set in case it's lost.  When the timeout occurs,
@@ -518,7 +537,7 @@ public class Path extends Job implements Timeable {
       if (force || !pathRequestOutstanding) {
          commMgr.seekPath(connID, sourceAddr, sourcePort, 
                                   targetAddr, targetPort);
-         timer.signalAfter(getUdpTimeout(), this);
+         scheduleTimeout(getUdpTimeout());
          pathRequestOutstanding = true;
       } else {
          if (Debug.on) {
@@ -533,11 +552,8 @@ public class Path extends Job implements Timeable {
     * This method implements the timeout functionality for the PathRequest
     * message.  It checks to see if a response ever came for the last 
     * PathRequest method.  If not, a new request is sent.  This method 
-    * implements the Timeable interface, allowing this class to be the 
-    * target of an alarm set in the Timer class.
+    * is called by the TimeoutHandler inner class.
     * @return No return value.
-    * @see FMG.Conductor.util.Timer
-    * @see FMG.Conductor.util.Timeable
     */
    public synchronized void timeExpired() {
       if (!pathRequestOutstanding) {

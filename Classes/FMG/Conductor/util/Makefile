@@ -2,8 +2,6 @@ TARGETS = IntP.class \
           Bytes.class \
           StringOps.class \
           Measure.class \
-          Timeable.class \
-          Timer.class \
           Recyclable.class \
           Recycler.class \
           Job.class \
