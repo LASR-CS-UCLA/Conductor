@@ -19,8 +19,9 @@ import FMG.Conductor.comm.*;
  *     the data path.
  * <li>The <code>formulatePlan()</code> method should generate a plan after
  *     all planning information has been received.
- * <li>A constructor should be provided that takes a connection id as an
- *     argument.
+ * <li>A constructor should be provided that takes five arguments: a 
+ *     connection id, a source address, a source port, a destination address, 
+ *     and a destination port.
  * </ul>
  * Note that a given planner may be asked to participate in several rounds
  * of re-planning for a given connection.
@@ -33,7 +34,7 @@ import FMG.Conductor.comm.*;
  * calling <code>createPlanner()</code>.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
  *
  * @see FMG.Conductor.planning.StaticPlanner
  */
