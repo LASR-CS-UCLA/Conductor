@@ -75,7 +75,7 @@ public class KeyMessage extends SignedEncryptedPlanningMessage {
       byte[] buf = new byte[4 + labelLen + key.length];
 
       // encode the label length into the first four bytes
-      for (int i = 3; i>=0; i++) {
+      for (int i = 3; i>=0; i--) {
          buf[i] = (byte) (labelLen & 0xff);
          labelLen >>= 8;
       }
@@ -85,6 +85,7 @@ public class KeyMessage extends SignedEncryptedPlanningMessage {
       if (Debug.on && (labelLen != 0)) {
          Debug.println("WARNING: The key label is too long!");
       }
+
 
       // copy the label
       for (int i=0; i<labelBytes.length; i++) {
