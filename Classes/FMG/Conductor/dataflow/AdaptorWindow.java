@@ -166,7 +166,7 @@ public class AdaptorWindow extends StreamAccessor {
    }
 
    public void contract() {
-      contract(size());
+      contract(upstreamBoundary);
    }
 
    public void contract(Pointer p) {
@@ -233,6 +233,7 @@ public class AdaptorWindow extends StreamAccessor {
 
    /* called only after an adaptor returns */
    void removeSelf() {
+System.out.println("Emptying window: " + this);
       /* empty the window */
       if (downstreamClosed) {
          if (! upstreamClosed) {
@@ -249,6 +250,10 @@ public class AdaptorWindow extends StreamAccessor {
          contract();
       }
 
+if (upstreamBoundary.safeNext(Direction.down) != downstreamBoundary) {
+   throw new RuntimeException("Window.removeSelf(): didn't make window empty");
+}
+
       /* now merge away the boundaries */
       upstreamBoundary.merge(downstreamBoundary);
    }
@@ -256,7 +261,9 @@ public class AdaptorWindow extends StreamAccessor {
    public String toString() {
       StringBuffer sb = new StringBuffer();
 
-      sb.append("AdaptorWindow{");
+      sb.append("AdaptorWindow[");
+      sb.append(adaptorName);
+      sb.append("]{");
       for (StreamElem se = downstreamBoundary; 
            (se != upstreamBoundary); 
            se = se.next(Direction.up)) {

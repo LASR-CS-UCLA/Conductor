@@ -165,6 +165,10 @@ public class Boundary extends Pointer {
       Object origLock = lock;
       Object otherOrigLock = other.lock;
 
+      if (! (isBoundary() && other.isBoundary())) {
+         throw new RuntimeException("merge performed on non-boundary");
+      }
+
 System.out.println("########## performing a merge!");
       synchronized (lock) {
          synchronized (other.lock) {
@@ -187,12 +191,15 @@ System.out.println("########## performing a merge!");
             /* figure out who is up and who is down */
             Boundary upBound;
             Boundary downBound;
-            if (safeNext(Direction.up) != other) {
+            if (safeNext(Direction.up) == other) {
+               downBound = this;
+               upBound = other;
+            } else if (safeNext(Direction.down) == other) {
                upBound = this;
                downBound = other;
             } else {
-               downBound = this;
-               upBound = other;
+               throw new RuntimeException("Attept to merge non-adjacent " + 
+                                          "boundaries");
             }
 
             /* give upstream elements a chance to flow down */

@@ -28,8 +28,8 @@ public class BlockModPointer extends DataAccessPointer {
          DataFragment newFragment = DataFragment.getNewMessage(null, 0, 0);
          newFragment.makeBlockEnd(segmentId);
          insert(newFragment, Direction.down);
-// TODO: fix this!
-//         newFragment.proceed();
+// TODO: is this always OK?
+         newFragment.proceed();
       }
 
       blockModMode = false;
@@ -109,5 +109,14 @@ public class BlockModPointer extends DataAccessPointer {
          super.advance(distance);
       }
    }
+
+// TODO: really should protect users from doing this in block mode
+//   public void removeSelf() {
+//      if (blockModMode) {
+//         throw new RuntimeException("Operation not permitted in block mode");
+//      }
+//
+//      super.removeSelf();
+//   }
 
 }

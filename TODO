@@ -1,16 +1,7 @@
-RSN:
+SN:
 	include developer info in README
 		- instructions on how to build adaptors
 		- instructions on how to build extensions
-	update SOSP planner, env-monitor, and adaptors
-		- particularly with respect to message registration
-
-performance
-	finalize more methods?
-	get rid of LLElem?
-	improve recycling speed
-	get rid of uses of getClass()
-		- only use in message identification?
 
 Testing
 	SOSP adaptors
@@ -18,11 +9,6 @@ Testing
 	re-connection protocolos
 
 Cleanup
-	Fix start and end conditions for stream handlers
-		everyone has both handles always
-			- is this true for unidirectional datapthas?
-		use closed booleans
-		use a start boolean in RawIO instead of a handle
 	Internal and external documentation!!!
 
 New functionality:
