@@ -142,6 +142,14 @@ public class LLElem extends Recyclable {
       next = target;
    }
 
+   public void recycling() {
+      if (Debug.level > Debug.SANITY_CHECK ) {
+         if ((next != null) || (prev != null)) {
+            throw new RuntimeException("This shouldn't happen");
+         }
+      }
+   }
+
    /**
     * Prints this list via the Debug object.  Elements are printed in 
     * reverse order.

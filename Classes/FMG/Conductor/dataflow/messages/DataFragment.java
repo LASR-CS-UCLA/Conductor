@@ -243,6 +243,7 @@ public class DataFragment extends StreamElem implements Message {
    }
 
    public void recycling() {
+      super.recycling();
       data.recycle();
       data = null;
    }
