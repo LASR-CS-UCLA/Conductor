@@ -1,6 +1,6 @@
-*******************0 no, 1 yes, 2 n/A***litke***********************
+*litke*Source*Wireless************************************
 NodeIDN:131.179.192.157
-NextNeighbor:131.179.192.72
+NextNeighbor:
 PrevNeighbor:
 Source:1
 Destination:0
@@ -17,10 +17,10 @@ ThroughputDesired:2000
 FormatDesired:
 FormatIncome:
 AdaptationDesired:
-*******************0 no, 1 yes, 2 n/A****york**********************
+*york*Compression: Throughput:1900*TroughputDesired:2000*************
 NodeIDN:131.179.192.72
-NextNeighbor:CCC
-PrevNeighbor:131.179.192.157
+NextNeighbor:
+PrevNeighbor:
 Source:0
 Destination:1
 Throughput:1900
@@ -36,10 +36,10 @@ ThroughputDesired:2000
 FormatDesired:
 FormatIncome:
 AdaptationDesired:
-*******************0 no, 1 yes, 2 n/A**ericthered************************
+*ericthered*Encryption: LinkUnsafety:0.01*************************
 NodeIDN:131.179.192.149
-NextNeighbor:DDD
-PrevNeighbor:BBB
+NextNeighbor:
+PrevNeighbor:
 Source:0
 Destination:0
 Throughput:2000
@@ -55,10 +55,10 @@ ThroughputDesired:2000
 FormatDesired:
 FormatIncome:
 AdaptationDesired:
-*******************0 no, 1 yes, 2 n/A***magellan***********************
+*magellan*Destination*****************************************
 NodeIDN:131.179.192.156
 NextNeighbor:
-PrevNeighbor:CCC
+PrevNeighbor:
 Source:0
 Destination:1
 Throughput:2000
