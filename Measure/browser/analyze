@@ -1,0 +1,20 @@
+#!/usr/bin/perl
+$_ = <STDIN>;
+/^(\d+)\(ms\):.*$/;
+$start = $1;
+
+$tot = 0;
+$i = 0;
+
+while (<STDIN>) {
+   if (/^(\d+)\(ms\): Ending.*$/) {
+      $latency = $_ - $start;
+      printf("%d: %d\n", $i++, $latency);
+      $tot += $latency;
+   }
+}
+
+$ave = $tot / $i;
+
+printf("average: %f\n", $ave);
+
