@@ -152,10 +152,13 @@ System.out.println(instanceNum + ": Done with content");
             startP.movePastByte((byte) '>');
             advanceToTag(startP);
          }
-         startP.movePastByte((byte) '>');
+
+         // at this point, startP is before <title>
 
          endP = new DataAccessPointer();
          startP.insertPointer(endP);
+
+         endP.movePastByte((byte) '>');
 
          advanceToTag(endP);
          while (! testTagName(endP, "/title")) {
@@ -166,7 +169,8 @@ System.out.println(instanceNum + ": Done with content");
             advanceToTag(endP);
          }
 
-         // at this point the title text is between startP and endP
+         // at this point endP follows the title text.
+
 // TODO: why did calling this method without a direction hang?
          int titleLen = startP.distanceTo(endP, Direction.up);
          byte[] buf = new byte[titleLen + 4];
