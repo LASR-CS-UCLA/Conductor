@@ -32,7 +32,7 @@ import FMG.Conductor.util.IntP;
  * higher-level operations should be used.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  */
 
 public class Boundary extends Pointer {
@@ -186,7 +186,7 @@ public class Boundary extends Pointer {
    protected void safeSwap(Direction dir) {
       StreamElem target = safeNext(dir);
 
-      if (! target.isEvent()) {
+      if (target.isData()) {
          /* adjust space remaining here for common case efficiency */
          if (dir.equals(lockDir)) {
             if (spaceRemaining.val == 0) {
@@ -199,7 +199,7 @@ public class Boundary extends Pointer {
       }
 
       target.removeSelf();
-      safeInsert(target,dir.opposite());
+      super.insert(target, dir.opposite());
    }
 
    /**
@@ -210,6 +210,16 @@ public class Boundary extends Pointer {
     * @return No return value.
     */
    protected void safeInsert(StreamElem se, Direction dir) {
+      if (se.isData()) {
+         /* adjust space remaining here for common case efficiency */
+         if (dir.equals(lockDir)) {
+            if (spaceRemaining.val == 0) {
+               lock.notifyAll();
+            }
+            spaceRemaining.val--;
+         }
+      }
+
       super.insert(se, dir);
    }
 
@@ -246,7 +256,7 @@ public class Boundary extends Pointer {
             return;
          }
          super.insert(se, lockDir);
-         adjustQueueSize(se.proceed() + (se.isEvent()? 0 : 1));
+         adjustQueueSize(se.proceed() + (se.isData()? 1 : 0));
       }
    }
 
@@ -332,6 +342,8 @@ public class Boundary extends Pointer {
             /* replace shared objects */
             other.pair.lock = lock;
             other.pair.spaceRemaining = spaceRemaining;
+            other.lock = lock;
+            other.spaceRemaining = spaceRemaining;
 
             /* revise the pairing */
             pair.pair = other.pair;
@@ -357,7 +369,11 @@ public class Boundary extends Pointer {
                  se = upBound.safeNext(Direction.up)) {
                se.removeSelf();
                downBound.safeInsert(se, Direction.down);
-               pair.adjustQueueSize(se.proceed());
+               /**
+                * Adjust for any changes resulting from proceed, AND undo
+                * any change made my safeInsert().
+                */
+               pair.adjustQueueSize(se.proceed() - (se.isData() ? 1 : 0));
             }
 
             /* give donwstream elements a chance to flow up */
@@ -366,7 +382,11 @@ public class Boundary extends Pointer {
                  se = downBound.safeNext(Direction.down)) {
                se.removeSelf();
                upBound.safeInsert(se, Direction.up);
-               pair.adjustQueueSize(se.proceed());
+               /**
+                * Adjust for any changes resulting from proceed, AND undo
+                * any change made my safeInsert().
+                */
+               pair.adjustQueueSize(se.proceed() - (se.isData() ? 1 : 0));
             }
 
             /* get out of the way */

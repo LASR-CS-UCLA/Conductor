@@ -25,22 +25,35 @@ import FMG.Conductor.util.*;
  * a stream element that contains user data.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  */
 
 public abstract class StreamElem extends LLElem {
+
+   /**
+    * Determine if this object is a section of the data stream.  At this
+    * time, only a DataFragment should return true.
+    * @return True iff this object contains a section of the data stream.
+    */
+   public boolean isData() {
+      return false;
+   }
 
    /** 
     * Deterine if this object is a boundary.
     * @return True iff this object is a boundary.
     */
-   public abstract boolean isBoundary();
+   public boolean isBoundary() {
+      return false;
+   }
 
    /** 
     * Deterine if this object is an event.
     * @return True iff this object is an event.
     */
-   public abstract boolean isEvent();
+   public boolean isEvent() {
+      return false;
+   }
 
    /** 
     * Deterine if this object is restricted to the user level.  If so, it

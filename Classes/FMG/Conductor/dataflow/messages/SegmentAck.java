@@ -15,7 +15,7 @@ import FMG.Conductor.dataflow.*;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  * @see FMG.Conductor.dataflow.messages.DataFragment
  */
 
@@ -135,14 +135,6 @@ public class SegmentAck extends StreamElem implements Message {
     */
    public Direction flowDir() {
       return Direction.up;
-   }
-
-   /**
-    * Is this object a boundary?
-    * @return Always returns false.
-    */
-   public boolean isBoundary() {
-      return false;
    }
 
    /**

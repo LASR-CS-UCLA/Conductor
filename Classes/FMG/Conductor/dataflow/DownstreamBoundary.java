@@ -11,7 +11,7 @@ import FMG.Conductor.dataflow.messages.DataFragment;
  * to each.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  *
  * @see FMG.Conductor.dataflow.UpstreamBoundary
  */
@@ -82,7 +82,7 @@ public class DownstreamBoundary extends Boundary {
                distance -= se.length();
                se.removeSelf();
                safeInsert(se, Direction.down);
-               downCount += se.proceed() + (se.isEvent() ? 0 : 1);
+               downCount += se.proceed();
             } else {
                // This must be a data fragment!!!
                DataFragment df = (DataFragment) se;
@@ -90,7 +90,7 @@ public class DownstreamBoundary extends Boundary {
                   df.split(distance);
                   df.removeSelf();
                   safeInsert(df, Direction.down);
-                  downCount += df.proceed() + 1;
+                  downCount += df.proceed();
                }
                distance = 0;
             }

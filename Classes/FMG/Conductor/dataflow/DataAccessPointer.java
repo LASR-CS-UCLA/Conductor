@@ -19,7 +19,7 @@ import FMG.Conductor.util.*;
  * The adaptor need not participate in segmentation at this level.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  *
  * @see FMG.Conductor.dataflow.AdaptorWindow#insertPointer
  */
@@ -298,14 +298,6 @@ public class DataAccessPointer extends Pointer {
     */
    public void interfaceOff() {
       insert(InterfaceControl.getNewMessage(false), Direction.down);
-   }
-
-   /**
-    * Determine if this is a boundary.
-    * @return Always returns false.
-    */
-   public boolean isBoundary() {
-      return false;
    }
 
    /**

@@ -12,10 +12,6 @@ public class Cache extends StreamElem {
       return true;
    }
 
-   public boolean isEvent() {
-      return false;
-   }
-
    public Direction flowDir() {
       return Direction.up;
    }

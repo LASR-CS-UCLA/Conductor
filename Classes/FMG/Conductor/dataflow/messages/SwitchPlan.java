@@ -25,7 +25,7 @@ import FMG.Conductor.planning.Path;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.16 $
+ * @version $Revision: 1.17 $
  * @see FMG.Conductor.dataflow.StreamAccessor
  * @see FMG.Conductor.planning.messages.PlanDistro
  */
@@ -324,14 +324,6 @@ public class SwitchPlan extends StreamElem implements Message {
     */
    public Direction flowDir() {
       return Direction.neutral;
-   }
-
-   /**
-    * Is this object a boundary?
-    * @return Always returns false.
-    */
-   public boolean isBoundary() {
-      return false;
    }
 
    /**

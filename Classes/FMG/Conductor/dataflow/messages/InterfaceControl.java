@@ -22,7 +22,7 @@ import FMG.Conductor.dataflow.comm.IO;
  *       this object to enter a window.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  */
 
 public class InterfaceControl extends StreamElem implements Message {
@@ -140,14 +140,6 @@ public class InterfaceControl extends StreamElem implements Message {
     */
    public Direction flowDir() {
       return Direction.neutral;
-   }
-
-   /**
-    * Is this object a boundary?
-    * @return Always returns false.
-    */
-   public boolean isBoundary() {
-      return false;
    }
 
    /**

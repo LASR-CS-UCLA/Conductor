@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.comm.IO;
  * This object is fully recyclable to prevent frequent re-allocation.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.18 $
+ * @version $Revision: 1.19 $
  * @see FMG.Conductor.dataflow.messages.DataBlock
  */
 
@@ -448,19 +448,12 @@ public class DataFragment extends StreamElem implements Message {
    }
 
    /**
-    * Is this a boundary in the data stream?
-    * @return Alwasy returns <code>false</code>.
+    * Determine if this object is a section of the data stream.  At this
+    * time, only a DataFragment should return true.
+    * @return True iff this object contains a section of the data stream.
     */
-   public boolean isBoundary() {
-      return false;
-   }
-
-   /**
-    * Is this an event in the data stream?
-    * @return Alwasy returns <code>false</code>.
-    */
-   public boolean isEvent() {
-      return false;
+   public boolean isData() {
+      return true;
    }
 
    /**

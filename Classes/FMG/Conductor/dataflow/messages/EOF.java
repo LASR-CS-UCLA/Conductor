@@ -17,7 +17,7 @@ import FMG.Conductor.net.*;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  */
 
 public class EOF extends StreamElem implements Message {
@@ -136,14 +136,6 @@ public class EOF extends StreamElem implements Message {
     */
    public Direction flowDir() {
       return dir;
-   }
-
-   /**
-    * Is this object a boundary?
-    * @return Always returns false.
-    */
-   public boolean isBoundary() {
-      return false;
    }
 
    /**

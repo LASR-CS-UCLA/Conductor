@@ -8,18 +8,10 @@ import FMG.Conductor.util.Direction;
  * that data flow in an upstream manner.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  */
 
 abstract class Pointer extends StreamElem {
-
-   /**
-    * Determine if this object is an event.  Pointers never are.
-    * @return Always returns false.
-    */
-   public boolean isEvent() {
-      return false;
-   }
 
    /**
     * Insert a pointer immediately upstream of this one.
