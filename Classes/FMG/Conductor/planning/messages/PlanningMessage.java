@@ -3,7 +3,7 @@ package FMG.Conductor.planning.messages;
 import java.io.*;
 
 import FMG.Conductor.comm.*;
-import FMG.Conductor.util.Recyclable;
+import FMG.Conductor.util.*;
 
 /**
  * The PlanningMessage class is the abstract base class for all messages 
@@ -22,7 +22,7 @@ import FMG.Conductor.util.Recyclable;
  * to handle input and output of these additional data items.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  */
 
 public abstract class PlanningMessage extends Recyclable implements Message {
@@ -69,5 +69,19 @@ public abstract class PlanningMessage extends Recyclable implements Message {
    public void writeToRaw(OutputStream os) throws IOException {
       throw new RuntimeException("This shouldn't happen!");
    }
+
+   /**
+    * Determine the direction of motion for this object.  Direction.up
+    * indicates that this object is flowing toward the server.  Direction.down
+    * indicates that this object is flowing toward the client.
+    * @return Either <code>Direction.up</code> or <code>Direction.down</code>.
+    */
+   public abstract Direction flowDir();
+
+   /**
+    * Determine whether this object is understood by the Path object.
+    * @return True iff the Path object understands messages of this type.
+    */
+   public abstract boolean handledByPath();
 
 }

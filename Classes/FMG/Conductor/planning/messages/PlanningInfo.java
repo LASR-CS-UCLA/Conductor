@@ -3,7 +3,7 @@ package FMG.Conductor.planning.messages;
 import java.io.*;
 
 import FMG.Conductor.comm.*;
-import FMG.Conductor.util.Recycler;
+import FMG.Conductor.util.*;
 
 /**
  * This message is sent from each node (and forwarded along the path) toward
@@ -21,7 +21,7 @@ import FMG.Conductor.util.Recycler;
  * The PlanningInfo object is fully recyclable.
  *  
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
  * 
  * @see FMG.Conductor.comm.BasicMessageInputStream
  * @see FMG.Conductor.monitor.EnvMonitor
@@ -175,6 +175,22 @@ public class PlanningInfo extends PlanningMessage {
       nextNode.writeSelf(os);
       os.writeBoolean(isRoot);
       os.writeBoolean(isPlanner);
+   }
+
+   /** 
+    * Determine the direction of motion for this object.
+    * @return Always returns <code>Direction.down</code>    
+    */
+   public Direction flowDir() { 
+      return Direction.up; 
+   }  
+   
+   /**
+    * Determine whether this object is understood by the Path object.
+    * @return Always returns true.
+    */
+   public boolean handledByPath() {
+      return true;
    }
 
    /**

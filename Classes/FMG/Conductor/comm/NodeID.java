@@ -15,12 +15,16 @@ import java.io.*;
  * by a call to readSelf() or copy()!
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  *
  * @see java.net.InetAddress
  */
 
 public class NodeID {
+
+   /** A cached object representing the local node's address */
+   private static NodeID localhost = getNewLocalID();
+
    /** The actual address stored as a byte-array */
    private byte[] address;
 
@@ -68,6 +72,14 @@ public class NodeID {
          address[i]= (byte) (addr & 0xFF);
          addr = addr / 256;
       }
+   }
+
+   /**
+    * Does this NodeID represent a local address for this host?
+    * @return True iff this node id represents the local node
+    */
+   public boolean isLocalNode() {
+      return equals(localhost);
    }
 
    /**

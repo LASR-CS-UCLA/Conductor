@@ -11,6 +11,7 @@ import FMG.Conductor.planning.messages.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.messages.SwitchPlan;
 import FMG.Conductor.monitor.EnvMonitor;
+import FMG.Conductor.security.SecurityCoordinator;
 
 
 /**
@@ -105,7 +106,7 @@ import FMG.Conductor.monitor.EnvMonitor;
  * TODO: when a path dies, cancel outstanding timer events.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.35 $
+ * @version $Revision: 1.36 $
  */
 
 public class Path extends Job implements Timeable {
@@ -171,6 +172,9 @@ public class Path extends Job implements Timeable {
    /** Messages which can't be processed until outS!=null */
    MessageQueue pendingOutS = new MessageQueue();
 
+   /** The security input and output filter for this path. */
+   SecurityCoordinator securityCoordinator;
+
    /*
     * Structures for path operations
     */
@@ -232,11 +236,9 @@ public class Path extends Job implements Timeable {
 
       addPath(this);
 
-      if (sourceAddr.equals(localhost)) {
-         isRootNode = true;
-      }
+      isRootNode = sourceAddr.isLocalNode();
 
-      if (targetAddr.equals(localhost)) {
+      if (targetAddr.isLocalNode()) {
          // i'm the planner
          isPlannerNode = true;
          planner = Planner.getPlanner(connID);
@@ -247,6 +249,10 @@ public class Path extends Job implements Timeable {
                                    this.connID);
          serverManager = IOManager.findIOManager(this.connID, Direction.up);
       }
+
+      securityCoordinator = new SecurityCoordinator(this, this.connID, 
+                                                    sourceAddr, sourcePort, 
+                                                    targetAddr, targetPort);
 
       // Start thread to process messages
       ThreadRecycler.startNewJob(this, Thread.MIN_PRIORITY + 1);
@@ -303,17 +309,41 @@ public class Path extends Job implements Timeable {
    }
 
    /**
-    * Try to send a message to the next Conductor node in the direction of
-    * the client node.  If a failure occurs, record the fact that we can no
-    * longer communicate in that direction and wait for my neighbor to 
-    * conatact me.
+    * Send a message, through the "security coordinator", and then across the
+    * network to the next Conductor node in the direction of the client.
+    * The "security coordinator" will eventually call <code>sendCToNet()</code>
+    * to accomplish the actual sending.
     * @param m The message to send.
     * @return True iff the message was successfully written (but that doesn't
     *         guarantee it will arrive), false if there is no connection in
     *         that direction or if an error occurs.
     */
    protected boolean sendC(PlanningMessage m) {
+      return securityCoordinator.handleOutgoingToClient(m);
+   }
+
+   /**
+    * Try to send a message to the next Conductor node in the direction of
+    * the client node.  If a failure occurs, record the fact that we can no
+    * longer communicate in that direction and wait for my neighbor to 
+    * conatact me.
+    * <p>
+    * Warning: Upon success, the message will be recycled.  If you want to
+    *          to maintain a handle to the message, you must call 
+    *          <code>retain()</code>
+    * <p>
+    * Warning: The path object should normally use sendC, which will pass
+    *          all messages to the security coordinator.  The security 
+    *          coordinator will call this method to do the actual sending.
+    *          
+    * @param m The message to send.
+    * @return True iff the message was successfully written (but that doesn't
+    *         guarantee it will arrive), false if there is no connection in
+    *         that direction or if an error occurs.
+    */
+   public boolean sendCToNet(PlanningMessage m) {
       if (outC == null) {
+// TODO: when this occurs, should recycle be called?
          return false;
       }
 
@@ -322,8 +352,23 @@ public class Path extends Job implements Timeable {
          return true;
       } catch (IOException e) {
          outC = null;
+// TODO: when this occurs, should recycle be called?
          return false;
       }
+   }
+
+   /**
+    * Send a message, through the "security coordinator", and then across the
+    * network to the next Conductor node in the direction of the server.
+    * The "security coordinator" will eventually call <code>sendSToNet()</code>
+    * to accomplish the actual sending.
+    * @param m The message to send.
+    * @return True iff the message was successfully written (but that doesn't
+    *         guarantee it will arrive), false if there is no connection in
+    *         that direction or if an error occurs.
+    */
+   protected boolean sendS(PlanningMessage m) {
+      return securityCoordinator.handleOutgoingToServer(m);
    }
 
    /**
@@ -331,12 +376,21 @@ public class Path extends Job implements Timeable {
     * the client node.  If a failure occurs, record that fact that we no longer
     * have a connection in that direction and send a PathRequest to try to
     * establish a new connection.
+    * <p>
+    * Warning: Upon success, the message will be recycled.  If you want to
+    *          to maintain a handle to the message, you must call 
+    *          <code>retain()</code>
+    * <p>
+    * Warning: The path object should normally use sendS, which will pass
+    *          all messages to the security coordinator.  The security 
+    *          coordinator will call this method to do the actual sending.
+    *          
     * @param m The message to send.
     * @return True iff the message was successfully written (but that doesn't
     *         guarantee it will arrive), false if there is no connection in
     *         that direction or if an error occurs.
     */
-   protected boolean sendS(PlanningMessage m) {
+   public boolean sendSToNet(PlanningMessage m) {
       try {
          if (outS!=null) {
             outS.sendMessage(m);
@@ -352,6 +406,7 @@ public class Path extends Job implements Timeable {
 
       requestPath(false);
 
+// TODO: when this occurs, should recycle be called?
       return false;
    }
 
@@ -415,6 +470,10 @@ public class Path extends Job implements Timeable {
     */
    public void shutdownPath() {
       handleMessage(PathClose.getNewMessage(connID));
+   }
+
+   public void handleIncomingFromNet(PlanningMessage m) {
+      securityCoordinator.handleIncoming(m);
    }
 
    /**

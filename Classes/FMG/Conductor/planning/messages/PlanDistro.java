@@ -23,7 +23,7 @@ import FMG.Conductor.util.*;
  *       happens when a connection is partitioned and planning continues.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.16 $
+ * @version $Revision: 1.17 $
  *
  * @see FMG.Conductor.comm.BasicMessageInputStream
  */
@@ -268,6 +268,22 @@ public class PlanDistro extends PlanningMessage {
       os.writeInt(version);
    }
 
+   /** 
+    * Determine the direction of motion for this object.
+    * @return Always returns <code>Direction.down</code>    
+    */
+   public Direction flowDir() { 
+      return Direction.down; 
+   }  
+   
+   /**
+    * Determine whether this object is understood by the Path object.
+    * @return Always returns true.
+    */
+   public boolean handledByPath() {
+      return true;
+   }
+
    /**
     * Add a new part to the plan.  This new part consists of a node that
     * will be participating and the complete list of adaptors that will be 
@@ -327,7 +343,7 @@ public class PlanDistro extends PlanningMessage {
 
       int num = nodes.size();
       for (int i=0; i<(num - 1); i++) {
-         if (((NodePlan) nodes.elementAt(i)).node.equals(localhost)) {
+         if (((NodePlan) nodes.elementAt(i)).node.isLocalNode()) {
             return ((NodePlan) nodes.elementAt(i+1)).node;
          }
       }
@@ -353,7 +369,7 @@ public class PlanDistro extends PlanningMessage {
 
       int num = nodes.size();
       for (int i=0; i<num; i++) {
-         if (((NodePlan) nodes.elementAt(i)).node.equals(localhost)) {
+         if (((NodePlan) nodes.elementAt(i)).node.isLocalNode()) {
             return ((NodePlan) nodes.elementAt(i)).adaptors;
          }
       }

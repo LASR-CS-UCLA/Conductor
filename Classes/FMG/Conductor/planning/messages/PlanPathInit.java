@@ -3,7 +3,7 @@ package FMG.Conductor.planning.messages;
 import java.io.*;
 
 import FMG.Conductor.comm.*;
-import FMG.Conductor.util.Recycler;
+import FMG.Conductor.util.*;
 
 /**
  * This message is sent in response to a PathRequest message.  Unlike
@@ -19,7 +19,7 @@ import FMG.Conductor.util.Recycler;
  * The PlanPathInit object is fully recyclable.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  *
  * @see FMG.Conductor.comm.BasicMessageInputStream
  */
@@ -140,4 +140,21 @@ public class PlanPathInit extends PlanningMessage {
       super.sendSelf(os);
       nextNode.writeSelf(os);
    }
+
+   /** 
+    * Determine the direction of motion for this object.
+    * @return Always returns <code>Direction.down</code>    
+    */
+   public Direction flowDir() { 
+      return Direction.down; 
+   }  
+   
+   /**
+    * Determine whether this object is understood by the Path object.
+    * @return Always returns true.
+    */
+   public boolean handledByPath() {
+      return true;
+   }
+
 }

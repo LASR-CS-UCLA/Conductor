@@ -9,6 +9,7 @@ import FMG.Conductor.dataflow.comm.*;
 import FMG.Conductor.dataflow.IOManager;
 import FMG.Conductor.util.Debug;
 import FMG.Conductor.util.Measure;
+import FMG.Conductor.security.SecurityCoordinator;
 
 /**
  * The Conductor class is the main class for the Conductor system.
@@ -24,7 +25,7 @@ import FMG.Conductor.util.Measure;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.23 $
+ * @version $Revision: 1.24 $
  */
 
 public class Conductor {
@@ -217,6 +218,7 @@ public class Conductor {
       /* Initialize main components */
       Path.initialize();
       IOManager.initialize();
+      SecurityCoordinator.initialize();
 
       /* Get ready to handle planning paths */
       PlanCommMgr pcm = new PlanCommMgr();

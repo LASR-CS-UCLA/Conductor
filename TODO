@@ -1,7 +1,12 @@
 RSN:
+	add -O to javac in Makefiles
+
 	include developer info in README
 		- instructions on how to build adaptors
 		- instructions on how to build extensions
+
+	clean up IOManager/IO code
+		- should probably have exactly 2 threads ... always
 
 Performance
 

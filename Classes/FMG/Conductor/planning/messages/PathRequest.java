@@ -3,7 +3,7 @@ package FMG.Conductor.planning.messages;
 import java.io.*;
 
 import FMG.Conductor.comm.*;
-import FMG.Conductor.util.Recycler;
+import FMG.Conductor.util.*;
 
 /**
  * The PathRequest message is sent during path initialization, in search of
@@ -20,7 +20,7 @@ import FMG.Conductor.util.Recycler;
  * nodes as well as the identity of the previous hop.  
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  *
  * @see FMG.Conductor.planning.comm.PathFinder
  * @see FMG.Conductor.comm.BasicMessageInputStream
@@ -160,6 +160,22 @@ public class PathRequest extends PlanningMessage {
       sourceAddr.writeSelf(os);
       os.writeInt(sourcePort);
       prevNode.writeSelf(os);
+   }
+
+   /** 
+    * Determine the direction of motion for this object.
+    * @return Always returns <code>Direction.up</code>    
+    */
+   public Direction flowDir() { 
+      return Direction.up; 
+   }  
+   
+   /**
+    * Determine whether this object is understood by the Path object.
+    * @return Always returns true.
+    */
+   public boolean handledByPath() {
+      return true;
    }
 
    /**

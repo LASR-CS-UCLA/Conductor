@@ -4,6 +4,7 @@ SUBDIRS = comm \
           monitor \
           planning \
           dataflow \
+          security \
 
 TARGETS = Conductor.class \
           Interface.class \

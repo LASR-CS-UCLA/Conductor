@@ -28,7 +28,7 @@ import FMG.Conductor.planning.*;
  * node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PlanningMessage
@@ -125,7 +125,7 @@ public class PlanComm extends Job {
             if (Debug.level > Debug.PATH_DATA) {
                Debug.println("## Got: " + m);
             }
-            Path.findPath(m.connID).handleMessage(m);
+            Path.findPath(m.connID).handleIncomingFromNet(m);
          }
       } catch (IOException e) {
          if (Debug.level > Debug.PATH_OPEN_CLOSE) {
@@ -141,6 +141,10 @@ public class PlanComm extends Job {
 
    /**
     * Send a message to the node that this object is connected to.
+    * <p>
+    * Warning: Unless an exception occurs, this call will recycle the message.
+    *          If you want to maintain a handle to this message, 
+    *          <code>retain()</code> must be called.
     * @param m The message to send.
     * @return No return value.
     * @exception java.io.IOException if an error occurs while writing the

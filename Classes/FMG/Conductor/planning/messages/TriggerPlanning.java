@@ -3,7 +3,7 @@ package FMG.Conductor.planning.messages;
 import java.io.*;
 
 import FMG.Conductor.comm.*;
-import FMG.Conductor.util.Recycler;
+import FMG.Conductor.util.*;
 
 /**
  * This message is generated at any node along the path and is forwarded
@@ -16,7 +16,7 @@ import FMG.Conductor.util.Recycler;
  * The TriggerPlanning object is fully recyclable.
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  *  
  * @see FMG.Conductor.comm.BasicMessageInputStream
  */
@@ -90,6 +90,22 @@ public class TriggerPlanning extends PlanningMessage {
       TriggerPlanning m = (TriggerPlanning) recycler.getOne();
       m.receiveSelf(is);
       return m;
+   }
+
+   /** 
+    * Determine the direction of motion for this object.
+    * @return Always returns <code>Direction.down</code>    
+    */
+   public Direction flowDir() { 
+      return Direction.down; 
+   }  
+   
+   /**
+    * Determine whether this object is understood by the Path object.
+    * @return Always returns true.
+    */
+   public boolean handledByPath() {
+      return true;
    }
 
 }

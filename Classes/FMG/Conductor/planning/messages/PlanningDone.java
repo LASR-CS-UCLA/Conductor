@@ -3,7 +3,7 @@ package FMG.Conductor.planning.messages;
 import java.io.*;
 
 import FMG.Conductor.comm.*;
-import FMG.Conductor.util.Recycler;
+import FMG.Conductor.util.*;
 
 /**
  * The PlanningDone message is sent along the planning path after all 
@@ -16,7 +16,7 @@ import FMG.Conductor.util.Recycler;
  * The PlanningDone object is fully recyclable.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  *
  * @see FMG.Conductor.comm.BasicMessageInputStream
  */
@@ -89,6 +89,22 @@ public class PlanningDone extends PlanningMessage {
       PlanningDone m = (PlanningDone) recycler.getOne();
       m.receiveSelf(is);
       return m;
+   }
+
+   /** 
+    * Determine the direction of motion for this object.
+    * @return Always returns <code>Direction.down</code>    
+    */
+   public Direction flowDir() { 
+      return Direction.up; 
+   }  
+   
+   /**
+    * Determine whether this object is understood by the Path object.
+    * @return Always returns true.
+    */
+   public boolean handledByPath() {
+      return true;
    }
 
 }

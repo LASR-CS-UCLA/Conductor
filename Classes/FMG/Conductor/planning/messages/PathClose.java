@@ -3,7 +3,7 @@ package FMG.Conductor.planning.messages;
 import java.io.*;
 
 import FMG.Conductor.comm.*;
-import FMG.Conductor.util.Recycler;
+import FMG.Conductor.util.*;
 
 /**
  * The PathClose message is sent along the planning path once the datapath 
@@ -17,7 +17,7 @@ import FMG.Conductor.util.Recycler;
  * The PathClose object is fully recyclable.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  * 
  * @see FMG.Conductor.comm.BasicMessageInputStream
  */
@@ -90,6 +90,22 @@ public class PathClose extends PlanningMessage {
       PathClose m = (PathClose) recycler.getOne();
       m.receiveSelf(is);
       return m;
+   }
+
+   /** 
+    * Determine the direction of motion for this object.
+    * @return Always returns <code>Direction.up</code>    
+    */
+   public Direction flowDir() { 
+      return Direction.up; 
+   }  
+   
+   /**
+    * Determine whether this object is understood by the Path object.
+    * @return Always returns true.
+    */
+   public boolean handledByPath() {
+      return true;
    }
 
 }

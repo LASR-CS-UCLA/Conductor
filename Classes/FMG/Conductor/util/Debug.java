@@ -9,7 +9,7 @@ package FMG.Conductor.util;
  * output.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.14 $
+ * @version $Revision: 1.15 $
  */
 
 public final class Debug {
@@ -42,6 +42,8 @@ public final class Debug {
    public static final int DATAFLOW_MESSAGE_HANDLING = 4;
       /** The level above which data path messages are logged in detail */
    public static final int DATA_DETAIL = 6;
+      /** The level above which security actions are reported */
+   public static final int SECURITY = 2;
       /** The level above which warning messages are produced */
    public static final int WARNING = 0;
 
