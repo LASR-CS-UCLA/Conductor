@@ -85,8 +85,7 @@ public class HttpRequestAdaptor extends HttpAdaptor {
          try {
             if (Debug.on) {
                Debug.println(Debug.ADAPTOR, Debug.INFO,
-                             instanceNum +
-                             ": HttpRequestAdaptor: reading headers");
+                             this + ": reading headers");
             }
 
             readHeaders();
@@ -96,12 +95,12 @@ public class HttpRequestAdaptor extends HttpAdaptor {
                while (names.hasMoreElements()) {
                   String name = (String) names.nextElement();
                   Debug.println(Debug.ADAPTOR, Debug.EXTRAINFO,
-                                instanceNum + ": Header: " +
+                                this + ": Header: " +
                                 name + "=" + getHeaderValue(name));
                }
 
-               Debug.println(Debug.ADAPTOR, Debug.INFO, instanceNum +
-                             ": HttpRequestAdaptor: handling content");
+               Debug.println(Debug.ADAPTOR, Debug.INFO, this +
+                             ": handling content");
             }
 
             handleRequest(requestLine.getTarget());

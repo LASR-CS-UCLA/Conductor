@@ -4,40 +4,53 @@ import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.Bytes;
 
 public class HtmlAdaptor extends HttpResponseAdaptor {
+
+   protected class TagParser {
+      private DataAccessPointer p;
+      private byte[] bytes;
+      String name;
+
+      protected TagParser() {
+      }
+
+      protected TagParser(DataAccessPointer p) {
+         this();
+         setTagStart(p);
+      }
+
+      // reset any cached info and parse at the given position
+      protected void setTagStart(DataAccessPointer p) {
+         this.p = p;
+         getBytes();
+         name = null;
+      }
+
+      protected String getName() {
+         if (name == null) {
+            // name len is same as position of first space
+            int nameLen = Bytes.findWhitespace(bytes, 0);
+
+            if (nameLen == -1) {  // no spaces => no attributes
+               nameLen = bytes.length;
+            }
+
+            name = new String(bytes, 0, nameLen);
+         }
+
+         return name;
+      }
+
+      private void getBytes() {
+         int len = p.distanceTo((byte) '>');
+         bytes = new byte[len-1];
+         p.getBytes(bytes, 0, 1, len-1);
+      }
+   }
+
    public HtmlAdaptor(AdaptorWindow window) {
       super(window);
    }
 
-   // assumes we're adjacent to the tag
-   // assumes we got here by calling advanceToTag
-   protected final boolean testTagName(DataAccessPointer p, String name) {
-      // ensure we know the case of the name
-      name = name.toLowerCase();
-
-      // assume the tag is already there (as guauranteed by advanceToTag())
-      int tagLen = p.distanceTo((byte) '>');
-      tagLen--;       // don't include start bracket in lenth count
-
-      // check the size
-      if (name.length() > tagLen) {
-         return false;
-      }
-
-      // convert the name to bytes
-      byte[] nameBytes = name.getBytes();
-
-      for (int i=0; i<nameBytes.length; i++) {
-         if (nameBytes[i] != Bytes.toLowerCase(p.getByte(i+1))) {
-            return false;
-         }
-      }
-
-      return true;
-   }
-
-// TODO: it would be nice to constrain my movement to a given distance
-// NOTE: can do this if we use expand() instead of expand(byte) and then
-//       count bytes to make sure we don't go too far
    /*
     * advances to before the next tag
     */

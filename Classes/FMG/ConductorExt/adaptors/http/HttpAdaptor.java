@@ -6,10 +6,6 @@ import FMG.Conductor.util.*;
 
 public abstract class HttpAdaptor extends Adaptor {
 
-   private static int lastInstance = 0;
-
-   protected int instanceNum = lastInstance++;
-
    protected DataAccessPointer currentPos = new DataAccessPointer(); 
 
    protected Vector headers = new Vector();
@@ -237,7 +233,7 @@ public abstract class HttpAdaptor extends Adaptor {
             if (header.isEmptyLine()) {
                break;
             }
-//Debug.println(instanceNum + ": Got header: " + header.getName());
+//Debug.println(this + ": Got header: " + header.getName());
          }
 
          currentPos.removeSelf();

@@ -87,7 +87,7 @@ public class HttpResponseAdaptor extends HttpAdaptor {
       statusLine = new StatusLine(endOfPrevious);
 
 byte[] code = statusLine.getCode();
-Debug.println(instanceNum + ": Status is " + (char) code[0] + (char) code[1] + (char) code[2]);
+Debug.println(this + ": Status is " + (char) code[0] + (char) code[1] + (char) code[2]);
 
       firstLine = statusLine;
 
@@ -99,8 +99,7 @@ Debug.println(instanceNum + ": Status is " + (char) code[0] + (char) code[1] + (
          try {
             if (Debug.on) {
                Debug.println(Debug.ADAPTOR, Debug.INFO,
-                             instanceNum +
-                             ": HttpResponseAdaptor: reading headers");
+                             this + ": reading headers");
             }
 
             readHeaders();
@@ -110,20 +109,20 @@ Debug.println(instanceNum + ": Status is " + (char) code[0] + (char) code[1] + (
                while (names.hasMoreElements()) {
                   String name = (String) names.nextElement();
                   Debug.println(Debug.ADAPTOR, Debug.EXTRAINFO,
-                                instanceNum + ": Header: " +
+                                this + ": Header: " +
                                 name + "=" + getHeaderValue(name));
                }
 
-               Debug.println(Debug.ADAPTOR, Debug.INFO, instanceNum +
-                             ": HttpResponseAdaptor: handling content");
+               Debug.println(Debug.ADAPTOR, Debug.INFO, this +
+                             ": handling content");
             }
 
             String contentType = getHeaderValue("Content-Type");
             String contentEncoding = getHeaderValue("Content-Encoding");
-System.out.println(instanceNum + ": Content type is " + contentType);
+System.out.println(this + ": Content type is " + contentType);
 
             if (contentType == null) {
-System.out.println(instanceNum + ": No content");
+System.out.println(this + ": No content");
                writeHeaders();
                continue;
             }

@@ -5,7 +5,8 @@ TARGETS = \
           HttpRequestAdaptor.class \
           HttpResponseAdaptor.class \
           HtmlAdaptor.class \
-          HttpResponseReducer.class \
+          MarkTitle.class \
+          ReduceJpeg.class \
 
 PROJECT_DIR=../../../../..
 
