@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.messages.*;
  * ugly!
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.18 $
+ * @version $Revision: 1.19 $
  *
  * @see FMG.Conductor.dataflow.comm.InputJob
  * @see FMG.Conductor.dataflow.comm.OutputJob
@@ -171,7 +171,7 @@ public abstract class IO extends StreamAccessor {
             }
 
             if ((ret != null) && (ret.handleEntry(this))) {
-               ret.removeSelf();
+               ret.unlink();
                return (Message) ret;
             }
 

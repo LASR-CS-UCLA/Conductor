@@ -32,7 +32,7 @@ import FMG.Conductor.util.IntP;
  * higher-level operations should be used.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  */
 
 public class Boundary extends Pointer {
@@ -198,7 +198,7 @@ public class Boundary extends Pointer {
          }
       }
 
-      target.removeSelf();
+      target.unlink();
       super.insert(target, dir.opposite());
    }
 
@@ -367,7 +367,7 @@ public class Boundary extends Pointer {
             for (StreamElem se = upBound.safeNext(Direction.up);
                  (! se.flowDir().isUp());
                  se = upBound.safeNext(Direction.up)) {
-               se.removeSelf();
+               se.unlink();
                downBound.safeInsert(se, Direction.down);
                /**
                 * Adjust for any changes resulting from proceed, AND undo
@@ -380,7 +380,7 @@ public class Boundary extends Pointer {
             for (StreamElem se = downBound.safeNext(Direction.down);
                  (! se.isBoundary()) && (se.flowDir().isUp());
                  se = downBound.safeNext(Direction.down)) {
-               se.removeSelf();
+               se.unlink();
                upBound.safeInsert(se, Direction.up);
                /**
                 * Adjust for any changes resulting from proceed, AND undo
@@ -390,8 +390,8 @@ public class Boundary extends Pointer {
             }
 
             /* get out of the way */
-            removeSelf();
-            other.removeSelf();
+            unlink();
+            other.unlink();
 
          }
       }

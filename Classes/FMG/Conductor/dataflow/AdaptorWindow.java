@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.messages.Shutdown;
  * that it falls on segment boundaries.  How transparent is this?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.32 $
+ * @version $Revision: 1.33 $
  */
 
 public class AdaptorWindow extends StreamAccessor {
@@ -125,7 +125,7 @@ public class AdaptorWindow extends StreamAccessor {
     *         required.
     */
    public boolean handleEventEntry(SegmentAck ack) {
-      ack.removeSelf();
+      ack.unlink();
 /*
  * TODO: should we add a callback mechanism here?  Ie, call an adaptor 
  *       function and let it do the local handling and push it out the other
@@ -158,7 +158,7 @@ public class AdaptorWindow extends StreamAccessor {
          e = new InputClosedException();
       }
 
-      eof.removeSelf();
+      eof.unlink();
       eof.recycle();
       throw e;
    }
@@ -172,7 +172,7 @@ public class AdaptorWindow extends StreamAccessor {
     * @return Always true indicating that further handling is required.
     */
    public boolean handleEventEntry(Shutdown sd) {
-      sd.removeSelf();
+      sd.unlink();
       if (sd.flowDir().isUp()) {
          upstreamBoundary.putOneOut(sd);
       } else {
@@ -486,7 +486,7 @@ public class AdaptorWindow extends StreamAccessor {
          for (StreamElem se = upstreamBoundary.next(Direction.down);
               !se.isBoundary();
               se = upstreamBoundary.next(Direction.down)) {
-            se.removeSelf();
+            se.unlink();
             se.recycle();
          }
       }

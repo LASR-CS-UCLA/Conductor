@@ -15,7 +15,7 @@ import FMG.Conductor.dataflow.*;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  * @see FMG.Conductor.dataflow.messages.DataFragment
  */
 
@@ -160,7 +160,7 @@ public class SegmentAck extends StreamElem implements Message {
       StreamElem se = next(Direction.up);
       while (! se.isBoundary()) {
         if (se instanceof SegmentAck) {
-           se.removeSelf();
+           se.unlink();
            se.recycle();
 //System.out.println("Did ack combination");
         } else {

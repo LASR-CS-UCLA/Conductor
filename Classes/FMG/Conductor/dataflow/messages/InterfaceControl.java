@@ -22,7 +22,7 @@ import FMG.Conductor.dataflow.comm.IO;
  *       this object to enter a window.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
  */
 
 public class InterfaceControl extends StreamElem implements Message {
@@ -183,7 +183,7 @@ public class InterfaceControl extends StreamElem implements Message {
                Measure.println("InterfaceControl Turning interface OFF");
             }
          }
-         removeSelf();
+         unlink();
          recycle();
       }
       return false;

@@ -28,7 +28,7 @@ import FMG.Conductor.util.Direction;
  * TODO: deal with segment numbering issues
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  */
 
 public class BlockModPointer extends DataAccessPointer {
@@ -120,7 +120,7 @@ public class BlockModPointer extends DataAccessPointer {
          segmentId = deleted.segmentID();
 
          // no longer need this guy
-         deleted.removeSelf();
+         deleted.unlink();
          deleted.recycle();
       }
    }
@@ -208,13 +208,13 @@ public class BlockModPointer extends DataAccessPointer {
       }
    }
 
-// TODO: really should protect users from doing this in block mode
-//   public void removeSelf() {
-//      if (blockModMode) {
-//         throw new RuntimeException("Operation not permitted in block mode");
-//      }
-//
-//      super.removeSelf();
-//   }
+// really should protect users from doing this in block mode
+   public void removeSelf() {
+      if (blockModMode) {
+         throw new RuntimeException("Operation not permitted in block mode");
+      }
+
+      super.removeSelf();
+   }
 
 }

@@ -4,7 +4,7 @@ package FMG.Conductor.util;
  * This class provides an element for a linked list.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $
+ * @version $Revision: 1.10 $
  */
 
 public class LLElem extends Recyclable {
@@ -77,7 +77,7 @@ public class LLElem extends Recyclable {
     * Removes this element from the list it is currently in.
     * @return No return value.
     */
-   public void removeSelf() {
+   public void unlink() {
       if (prev != null) {
          prev.next = next;
       }

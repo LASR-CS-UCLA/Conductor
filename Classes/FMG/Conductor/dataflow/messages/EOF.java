@@ -17,7 +17,7 @@ import FMG.Conductor.net.*;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
  */
 
 public class EOF extends StreamElem implements Message {
@@ -166,7 +166,7 @@ public class EOF extends StreamElem implements Message {
                Debug.println(Debug.DATAFLOW, Debug.DETAIL,
                              "Reverse EOF, destroying " + se);
             }
-            se.removeSelf();
+            se.unlink();
             se.recycle();
             if (!se.isEvent()) {
                adjustment--;

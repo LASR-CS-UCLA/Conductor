@@ -23,7 +23,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.28 $
+ * @version $Revision: 1.29 $
  */
 public class RawIO extends IO {
 
@@ -281,7 +281,7 @@ public class RawIO extends IO {
                        "RawIO: turning around SwitchPlan");
       } 
 
-      sp.removeSelf();
+      sp.unlink();
       if (sp.nextLeg()) {
          manager.forwardSwitchPlan(sp);
       } else {
@@ -302,7 +302,7 @@ public class RawIO extends IO {
          Debug.println(Debug.DATAFLOW, Debug.DETAIL,
                        "RawIO: got ack: " + incomingAck);
       }
-      incomingAck.removeSelf();
+      incomingAck.unlink();
       incomingAck.recycle();
 
       return false;
@@ -374,7 +374,7 @@ public class RawIO extends IO {
          close(Direction.up);
       }
 
-      sd.removeSelf();
+      sd.unlink();
       sd.recycle();
       return false;
    }

@@ -19,7 +19,7 @@ import FMG.Conductor.util.*;
  * The adaptor need not participate in segmentation at this level.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.16 $
+ * @version $Revision: 1.17 $
  *
  * @see FMG.Conductor.dataflow.AdaptorWindow#insertPointer
  */
@@ -309,12 +309,12 @@ public class DataAccessPointer extends Pointer {
             segmentID = df.segmentID();
             atEOS = df.isEndOfSegment();
          } else {
-// TODO: do we really want to removeSelf if it's not a DataFragment?
+// TODO: do we really want to unlink if it's not a DataFragment?
             Debug.println(Debug.DATAFLOW, Debug.WARNING, 
                           "WARNING: poorly supported case in " + 
                           "DataAccessPointer.replaceBytes()");
          }
-         se.removeSelf();
+         se.unlink();
          se.recycle();
          se = nextElem;
       }
@@ -387,6 +387,24 @@ public class DataAccessPointer extends Pointer {
     */
    public Direction flowDir() {
       return Direction.neutral;
+   }
+
+   public void removeSelf() {
+      // save the identities of my neighbors
+      StreamElem origUpstream = next(Direction.up);
+      StreamElem origDownstream = next(Direction.down);
+
+      // remove myself
+      unlink();
+
+      /*
+       * Tell these guys they are now neighbors.  We only do this so that
+       * DataFragments can rejoin (right?).
+       */
+      if (origDownstream != null) {
+         origDownstream.handleNewAdjacent(Direction.up, 
+                                          origDownstream.next(Direction.up));
+      }
    }
 
 }

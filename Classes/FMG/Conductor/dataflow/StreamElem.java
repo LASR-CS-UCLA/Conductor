@@ -25,7 +25,7 @@ import FMG.Conductor.util.*;
  * a stream element that contains user data.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.14 $
+ * @version $Revision: 1.15 $
  */
 
 public abstract class StreamElem extends LLElem {
@@ -189,7 +189,7 @@ public abstract class StreamElem extends LLElem {
     */
    public void swap(Direction dir) {
       StreamElem target=next(dir);
-      removeSelf();
+      unlink();
       target.insert(this, dir);
    }
 
