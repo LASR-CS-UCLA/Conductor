@@ -16,6 +16,8 @@ public class PlanCommServer extends Thread {
    PlanCommMgr commMgr;
 
    protected PlanCommServer(PlanCommMgr pcm) {
+      setName("PlanCommServer");
+
       commMgr = pcm;
       try {
          s = new ServerSocket(PLAN_COMM_SERVER_PORT);

@@ -18,6 +18,8 @@ public class PathAcceptor extends Thread {
    DatagramPacket pack = new DatagramPacket(buf,buf.length);
 
    protected PathAcceptor() {
+      setName("PathAcceptor");
+
       try {
          in = new DatagramSocket(ACCEPTOR_PORT);
       } catch (SocketException e) {

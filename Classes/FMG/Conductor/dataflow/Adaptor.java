@@ -7,12 +7,14 @@ import FMG.Conductor.util.*;
 
 public abstract class Adaptor extends Job {
    protected AdaptorWindow window;
+   private String adaptorName;
 
    public Adaptor(AdaptorWindow window) {
       this.window = window;
    }
 
    public void run() {
+      currentThread.setName(adaptorName);
       handleFlow();
       currentThread.yield();
       window.removeSelf();
@@ -31,6 +33,8 @@ public abstract class Adaptor extends Job {
          Object[] constructorArgs = new Object[1];
          constructorArgs[0] = window;
          Adaptor adaptor = (Adaptor) cons.newInstance(constructorArgs);
+
+         adaptor.adaptorName = name;
 
          /* start a thread for this adaptor */
          ThreadRecycler.startNewJob(adaptor);

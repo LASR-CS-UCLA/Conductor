@@ -97,12 +97,10 @@ public class EOF extends StreamElem implements Message {
    }
 
    public boolean handleEntry(StreamAccessor sa) {
-System.out.println(this + " entering " + sa);
       return sa.handleEventEntry(this);
    }
 
    public boolean handleExit(StreamAccessor sa) {
-System.out.println(this + " leaving " + sa);
       return sa.handleEventExit(this);
    }
 

@@ -56,6 +56,12 @@ public class Path extends Job implements Timeable {
 
    public Path(ConnID connID, NodeID sourceAddr, int sourcePort, 
                               NodeID targetAddr, int targetPort) {
+      if (Debug.level > Debug.PATH_OPEN_CLOSE) {
+         System.out.println("Creating path from " + 
+                            sourceAddr + "/" + sourcePort + 
+                            " to " + targetAddr + "/" + targetPort);
+      }
+
       this.connID.copy(connID);
       this.sourceAddr.copy(sourceAddr);
       this.sourcePort = sourcePort;

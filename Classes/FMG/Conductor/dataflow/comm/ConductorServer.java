@@ -18,6 +18,8 @@ public class ConductorServer extends Thread {
 
    protected ConductorServer() {
       super();
+      setName("ConductorServer");
+      setPriority(MIN_PRIORITY + 1);
    }
 
    public void run() {

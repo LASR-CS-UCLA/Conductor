@@ -182,8 +182,11 @@ public class ConductorIO extends IO {
                s = null;
                socketSet = false;
             } else {
-               System.err.println("** ConductorIO(input): ending on " + 
+               if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
+                  Debug.println("** ConductorIO(input): ending on " + 
                                   "close or error");
+               }
+
                try {
                   s.close();
                } catch (IOException ignore) {}

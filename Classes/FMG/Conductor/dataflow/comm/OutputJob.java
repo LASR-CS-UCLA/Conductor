@@ -11,6 +11,7 @@ class OutputJob extends Job {
    }
 
    public void run() {
+      currentThread.setName("OutputJob(" + target + ")");
       target.handleOutputStream();
    }
 }

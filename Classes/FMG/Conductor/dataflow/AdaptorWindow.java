@@ -234,7 +234,6 @@ public class AdaptorWindow extends StreamAccessor {
 
    /* called only after an adaptor returns */
    void removeSelf() {
-System.out.println("Emptying window: " + this);
       /* empty the window */
       if (downstreamClosed) {
          if (! upstreamClosed) {

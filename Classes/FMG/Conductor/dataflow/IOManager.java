@@ -91,7 +91,6 @@ public class IOManager {
       /* creates IOManager in other direction */
       new IOManager(id, downstreamBoundary.pair(), upstreamBoundary.pair(),
                                                              Direction.up);
-
       this.dir = Direction.down;
       this.connID = id.duplicate();
       addToList(this, id, Direction.down);
@@ -157,7 +156,6 @@ public class IOManager {
       if ((inputIO == null) && !((ConductorIO)outputIO).isConnected()) {
          makeInputIO(outputIO);
       } else if (((ConductorIO) inputIO).isConnected()) {
-Debug.println("###########################################");
          makeInputIO(new ConductorIO(connID, upstreamBoundary, dir, this));
       }
       ((ConductorIO)inputIO).setSocket(s);
@@ -188,10 +186,11 @@ System.out.println("Connection failed, triggering planning");
 
    public void connectionEnded(boolean shutdownPlanningPath) {
       if (shutdownPlanningPath) {
-System.out.println("IOManager(" + dir + "): shutting down path");
          Path.findPath(connID).shutdownPath();
       }
-System.out.println("IOManager(" + dir + "): going away");
+      if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
+         Debug.println("IOManager(" + dir + "): going away");
+      }
       removeFromList(connID, dir);
    }
 }
