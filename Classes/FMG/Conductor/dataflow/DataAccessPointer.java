@@ -19,7 +19,7 @@ import FMG.Conductor.util.*;
  * The adaptor need not participate in segmentation at this level.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.18 $
+ * @version $Revision: 1.19 $
  *
  * @see FMG.Conductor.dataflow.AdaptorWindow#insertPointer
  */
@@ -400,6 +400,16 @@ public class DataAccessPointer extends Pointer {
       }
 
       return ret;
+   }
+
+   public int handleNewAdjacent(Direction dir, StreamElem se) {
+      // let 0 length data blocks pass us by
+      if (dir.isUp() && se.isData() && (se.length() == 0)) {
+         swap(Direction.up);
+         return se.proceed();
+      } else {
+         return super.handleNewAdjacent(dir, se);
+      }
    }
 
    public int advance() {

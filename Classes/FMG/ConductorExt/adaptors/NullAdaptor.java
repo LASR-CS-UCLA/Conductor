@@ -8,7 +8,7 @@ import FMG.Conductor.dataflow.*;
  * This adaptor does nothing.  It simply passes the stream along.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 public class NullAdaptor extends Adaptor {
@@ -30,7 +30,7 @@ public class NullAdaptor extends Adaptor {
          try {
             int len = window.expand();
             if (Debug.on) {
-               Debug.println(Debug.ADAPTOR, Debug.DATA,
+               Debug.println(Debug.ADAPTOR, Debug.DETAIL,
                              this + ": moving " + len + " bytes");
             }
             window.contract(len);

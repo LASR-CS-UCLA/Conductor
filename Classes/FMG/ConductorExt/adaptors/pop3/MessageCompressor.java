@@ -22,7 +22,7 @@ import java.util.zip.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $      
+ * @version $Revision: 1.7 $      
  */
 public class MessageCompressor extends Pop3ResponseAdaptor {
 
@@ -54,6 +54,7 @@ public class MessageCompressor extends Pop3ResponseAdaptor {
             }
             os.write(buf, 0, len);
          }
+         wis.close();
          wos.close();
 
          if (Debug.on) {

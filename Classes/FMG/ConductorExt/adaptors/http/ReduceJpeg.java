@@ -17,7 +17,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * images (with a lower quality level).
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $      
+ * @version $Revision: 1.5 $      
  */
 public class ReduceJpeg extends HttpResponseAdaptor {
 
@@ -65,6 +65,8 @@ System.out.println(this + ": Done with content");
 System.out.println("Decoding image");
          JPEGImageDecoder decoder = JPEGCodec.createJPEGDecoder(is);
          BufferedImage image = decoder.decodeAsBufferedImage();
+
+         is.close();
 
 System.out.println("Encoding image (at low quality)");
          JPEGEncodeParam param = JPEGCodec.getDefaultJPEGEncodeParam(image);

@@ -14,7 +14,7 @@ import FMG.Conductor.util.Debug;
  * the stream, the data produced will be one big segment.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $      
+ * @version $Revision: 1.9 $      
  */
 
 public class WindowInputStream extends InputStream {
@@ -27,6 +27,8 @@ public class WindowInputStream extends InputStream {
    boolean isLimited = false;
    int bytesRemaining;
 
+   WindowOutputStream os;
+
    public WindowInputStream(AdaptorWindow w, int pos) {
       super();
       window = w;
@@ -35,6 +37,10 @@ public class WindowInputStream extends InputStream {
       window.insertPointer(readPos);
       readPos.advance(pos);
       readPos.blockModStart();
+   }
+
+   void setOutputStream(WindowOutputStream os) {
+      this.os = os;
    }
 
    public WindowInputStream(AdaptorWindow w, int pos, int distanceAllowed) {
@@ -249,9 +255,14 @@ public class WindowInputStream extends InputStream {
    }
 
    public void close() throws IOException {
-      readPos.blockModEnd();
-      readPos.removeSelf();
+      if (os.isClosed()) {
+         os.cleanup();
+      }
       readPos = null;
+   }
+
+   public boolean isClosed() {
+      return (readPos == null);
    }
 
    public int bytesRead() {

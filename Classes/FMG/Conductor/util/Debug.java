@@ -15,7 +15,7 @@ import java.util.Hashtable;
  * create the debugging output.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.25 $
+ * @version $Revision: 1.26 $
  */
 
 public final class Debug {
@@ -41,6 +41,9 @@ public final class Debug {
 
    /** The name of the dataflow module */
    public static final String DATAFLOW="Dataflow";
+
+   /** The name of the dataflow module */
+   public static final String DATA="Data";
 
    /** The name of the recycling module */
    public static final String RECYCLER="Recycler";
@@ -72,9 +75,6 @@ public final class Debug {
 
    /** The level for printing detailed debugging info */
    public static final int DETAIL = 4;
-
-   /** The debugging level for dumping data to the screen */
-   public static final int DATA = 6;
 
    /** The level above which warning messages are produced */
    public static final int WARNING = 0;

@@ -19,7 +19,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.16 $      
+ * @version $Revision: 1.17 $      
  */
 public class MimeAttachmentSaver extends Pop3MimeFilter {
 
@@ -134,6 +134,7 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
       // replace attachment with one of type message/external?
       try {
          replaceAttachment(header, wos, saveAccess.filename, bytesToSave);
+         is.close();
          wos.close();
       } catch (IOException e) {
          throw new RuntimeException("This shouldn't happen");

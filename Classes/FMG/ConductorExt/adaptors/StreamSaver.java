@@ -12,7 +12,7 @@ import FMG.Conductor.dataflow.*;
  * unique.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $      
+ * @version $Revision: 1.3 $      
  */
 
 public class StreamSaver extends Adaptor {
@@ -62,7 +62,7 @@ public class StreamSaver extends Adaptor {
             try {
                int len = window.expand();
                if (Debug.on) {
-                  Debug.println(Debug.ADAPTOR, Debug.DATA,
+                  Debug.println(Debug.ADAPTOR, Debug.DETAIL,
                                 this + " saving " + len + " bytes");
                }
 

@@ -28,7 +28,7 @@ public class SOSPCompress extends SOSPAdaptor {
          if (Debug.getLevel(Debug.ADAPTOR) > Debug.INFO) {
             Debug.println("New SOSPCompress instantiated");
          }
-         if (Debug.getLevel(Debug.ADAPTOR) > Debug.DATA) {
+         if (Debug.getLevel(Debug.ADAPTOR) > Debug.DETAIL) {
             e = echochars[(instances++) % echochars.length];
          }
       }

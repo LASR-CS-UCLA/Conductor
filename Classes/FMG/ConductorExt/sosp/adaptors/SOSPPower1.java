@@ -26,7 +26,7 @@ public class SOSPPower1 extends SOSPAdaptor {
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO,
                        "New SOSPPower1 instantiated");
-         if (Debug.getLevel(Debug.ADAPTOR) > Debug.DATA) {
+         if (Debug.getLevel(Debug.ADAPTOR) > Debug.DETAIL) {
             e = echochars[(instances++) % echochars.length];
          }
       }

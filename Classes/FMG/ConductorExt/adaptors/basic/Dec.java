@@ -33,7 +33,7 @@ public class Dec extends Adaptor {
          try {
             int len = window.expand();
             if (Debug.on) {
-               Debug.println(Debug.ADAPTOR, Debug.DATA, 
+               Debug.println(Debug.ADAPTOR, Debug.DETAIL, 
                              "Dec: moving " + len + " bytes");
             }
             processWindow(len);

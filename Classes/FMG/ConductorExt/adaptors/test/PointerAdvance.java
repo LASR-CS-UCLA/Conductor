@@ -24,7 +24,7 @@ public class PointerAdvance extends Adaptor {
          try {
             int len = window.expand();
             if (Debug.on) {
-               Debug.println(Debug.ADAPTOR, Debug.DATA,
+               Debug.println(Debug.ADAPTOR, Debug.DETAIL,
                              this + ": moving " + len + " bytes");
             }
             window.contract(len);

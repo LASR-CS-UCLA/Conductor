@@ -38,7 +38,7 @@ public class BlockDec extends Adaptor {
          try {
             window.expand();
             if (Debug.on) {
-               Debug.println(Debug.ADAPTOR, Debug.DATA, 
+               Debug.println(Debug.ADAPTOR, Debug.DETAIL, 
                              this + ": " + window.toString());
             }
 
@@ -48,7 +48,7 @@ public class BlockDec extends Adaptor {
             }
 
             if (Debug.on) {
-               Debug.println(Debug.ADAPTOR, Debug.DATA, 
+               Debug.println(Debug.ADAPTOR, Debug.DETAIL, 
                              this + ": " + window.toString());
             }
 
@@ -56,7 +56,7 @@ public class BlockDec extends Adaptor {
             window.contract(pointer);
 
             if (Debug.on) {
-               Debug.println(Debug.ADAPTOR, Debug.DATA, 
+               Debug.println(Debug.ADAPTOR, Debug.DETAIL, 
                              this + ": " + window.toString());
             }
          } catch (AsyncEventException e) {

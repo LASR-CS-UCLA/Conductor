@@ -22,7 +22,7 @@ import java.util.zip.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $      
+ * @version $Revision: 1.6 $      
  */
 public class MessageDecompressor extends Pop3ResponseAdaptor {
 
@@ -53,6 +53,7 @@ public class MessageDecompressor extends Pop3ResponseAdaptor {
                wos.write(buf, 0, len);
             }
          } catch (EOFException e) {}
+         wis.close();
          wos.close();
       } catch (IOException e) {
          throw new RuntimeException("This shouldn't happen");

@@ -13,7 +13,7 @@ import FMG.Conductor.dataflow.*;
  * the stream, the data produced will be one big segment.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $      
+ * @version $Revision: 1.6 $      
  */
 
 public class WindowOutputStream extends OutputStream {
@@ -33,6 +33,7 @@ public class WindowOutputStream extends OutputStream {
 
    public WindowOutputStream(WindowInputStream is) {
       this.is = is;
+      is.setOutputStream(this);
       writePos = is.getPointer();
       window = is.getWindow();
    }
@@ -71,8 +72,22 @@ public class WindowOutputStream extends OutputStream {
    }
 
    public void close() throws IOException {
-      is.close();
+      if (is.isClosed()) {
+         cleanup();
+      }
       writePos = null;
+   }
+
+   void cleanup() throws IOException {
+      writePos.blockModEnd();
+      if (autoFlush) {
+         flush();
+      }
+      writePos.removeSelf();
+   }
+
+   public boolean isClosed() {
+      return (writePos == null);
    }
 
    public int bytesWritten() {

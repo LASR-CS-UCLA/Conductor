@@ -18,7 +18,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
  * @author Kevin Eustice (kfe@fmg.cs.ucla.edu)
- * @version  
+ * @version  $Revision: 1.4 $
  */
 
 public class ReduceGif extends HttpResponseAdaptor {
@@ -71,6 +71,7 @@ System.out.println(this + ": Done with content");
 	    BufferedImage image = decoder.buffImage;
 	    GIFEncoder encoder = new GIFEncoder(image);
 	    encoder.Write(os);
+            is.close();
 	    os.close();
 	    return os.bytesWritten();
       } catch (Exception e) {

@@ -11,7 +11,7 @@ import FMG.Conductor.dataflow.messages.DataFragment;
  * to each.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  *
  * @see FMG.Conductor.dataflow.DownstreamBoundary
  */
@@ -65,15 +65,17 @@ public class UpstreamBoundary extends Boundary {
     */
    public int movePastBytes() {
       Object origLock = lock;
+      int distance = 0;
+      StreamElem target;
+
       synchronized (lock) {
-         int distance = 0;
 
          if (origLock != lock) {
             return movePastBytes();
          }
    
          while (true) {
-            StreamElem target = safeNext(Direction.up);
+            target = safeNext(Direction.up);
             if ((target == null) || target.isEvent() || target.isBoundary()) {
                if (target.flowDir().isUp()) {
                   accessor.serviceComplete(this);
@@ -82,9 +84,21 @@ public class UpstreamBoundary extends Boundary {
             }
             safeSwap(Direction.up);
             distance += target.length();
+
+            /*
+             * special case for 0-length blocks ...
+             *    give up lock, tell them to proceed, and then continue
+             */
+            if (target.length()==0) {
+               break;
+            }
          }
    
       }
+
+      // we only get here in a special case ... see above!
+      target.proceed();
+      return distance + movePastBytes();
    }
    
    /**

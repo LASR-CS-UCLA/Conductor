@@ -28,7 +28,7 @@ import FMG.Conductor.util.Direction;
  * TODO: deal with segment numbering issues
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  */
 
 public class BlockModPointer extends DataAccessPointer {
@@ -206,6 +206,19 @@ public class BlockModPointer extends DataAccessPointer {
       } else {
          return super.advance(distance);
       }
+   }
+
+   public int handleNewAdjacent(Direction dir, StreamElem se) {
+      /**
+       * The super call is going to allow this message to pass by, 
+       * so, we have to keep track of the segmentation stuff.
+       */
+      if (blockModMode && dir.isUp() && se.isData() && (se.length() == 0)) {
+         DataFragment df = (DataFragment) se;
+         atEOS = df.isEndOfSegment();
+         segmentId = df.segmentID();
+      }
+      return super.handleNewAdjacent(dir, se);
    }
 
 // really should protect users from doing this in block mode

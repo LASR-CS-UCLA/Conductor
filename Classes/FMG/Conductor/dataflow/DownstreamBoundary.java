@@ -11,7 +11,7 @@ import FMG.Conductor.dataflow.messages.DataFragment;
  * to each.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
  *
  * @see FMG.Conductor.dataflow.UpstreamBoundary
  */
@@ -184,6 +184,15 @@ public class DownstreamBoundary extends Boundary {
             return null;
          }
       }
+   }
+
+   public int handleNewAdjacent(Direction dir, StreamElem se) {
+      // let a zero sized data frag move out on its own
+      if (dir.isUp() && se.isData() && (se.length() == 0)) {
+         se.unlink();
+         putOneOut(se);
+      }
+      return 0;   // return value shouldn't matter in this case
    }
 
 }

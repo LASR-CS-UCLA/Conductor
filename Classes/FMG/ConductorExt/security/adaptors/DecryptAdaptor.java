@@ -32,7 +32,7 @@ public class DecryptAdaptor extends Adaptor {
          Debug.println(Debug.ADAPTOR, Debug.INFO,
                        "[Decryptor] New DecryptAdaptor instantiated");
 
-         if (Debug.getLevel(Debug.ADAPTOR) > Debug.DATA) {
+         if (Debug.getLevel(Debug.ADAPTOR) > Debug.DETAIL) {
             e = echochars[(instances++) % echochars.length];
          }
       }
@@ -79,7 +79,7 @@ public class DecryptAdaptor extends Adaptor {
          try {
             int len = window.expand();
             if (Debug.on) {
-               Debug.println(Debug.ADAPTOR, Debug.DATA, 
+               Debug.println(Debug.ADAPTOR, Debug.DETAIL, 
                              "[Decryptor] moving " + len + " bytes");
             }
             processWindow(len);
@@ -131,7 +131,7 @@ public class DecryptAdaptor extends Adaptor {
 
       pointer.getBytes(in, 0, 0, len);
       
-      if (Debug.on && (Debug.getLevel(Debug.ADAPTOR) > Debug.DATA)) {
+      if (Debug.on && (Debug.getLevel(Debug.ADAPTOR) > Debug.DETAIL)) {
 	  Debug.print("[Decryptor] before decryption: ["+len+"|");
 	  Debug.println(Debug.printableString(in , 0, len-1)+"]");
       }
@@ -141,7 +141,7 @@ public class DecryptAdaptor extends Adaptor {
       if ( out.length != len )
 	  throw new RuntimeException("Length change after decryption");
 
-      if (Debug.on && (Debug.getLevel(Debug.ADAPTOR) > Debug.DATA)) {
+      if (Debug.on && (Debug.getLevel(Debug.ADAPTOR) > Debug.DETAIL)) {
 	  Debug.print("[Decryptor] after  decryption: ["+out.length+"|");
 	  Debug.println(Debug.printableString(out, 0, out.length-1)+"]");
       }
