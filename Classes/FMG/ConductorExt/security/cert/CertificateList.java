@@ -11,7 +11,7 @@ import FMG.Conductor.util.*;
  * This CertificateList class handles a list of Certificates. 
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  *
  * @see Certificate
  */
@@ -22,7 +22,11 @@ public class CertificateList extends Recyclable {
 
     /** The recycler used for this CertificateList class */
     private static Recycler recycler = new Recycler(CertificateList.class);
-    
+
+    /** 
+     * Returna a new (or recycled) CertificateList
+     * @return a new(or recycled) CertificateList
+     */    
     public static CertificateList create() {
         return (CertificateList)recycler.getOne();
     }
@@ -62,7 +66,11 @@ public class CertificateList extends Recyclable {
 	    list.insertElementAt(cert, 0);          // like a stack
         }
     }
-    
+
+    /**
+     * Removes the oldest certificate in the list 
+     * @return no return value
+     */
     public void removeOldestCertificate() {
 	if ( size() == 0 )
 	    return;
@@ -129,7 +137,11 @@ public class CertificateList extends Recyclable {
         return null;
     }
 
-
+    /**
+     * Determines whether a certificate by a particular server is contained
+     *
+     * @return <code>true</code> if contains; <code>false</code> otherwise
+     */
     public boolean containsCertBy(String cs) {
         Enumeration certs = list.elements();
         
@@ -177,7 +189,11 @@ public class CertificateList extends Recyclable {
         }
     }
 
-
+    /**
+     * Gets the size of the list
+     *
+     * @return the size of the list
+     */
     public int size() {
 	return list.size();
     }

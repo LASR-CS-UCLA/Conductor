@@ -24,10 +24,8 @@ import FMG.Conductor.extensions.security.util.*;
  * multiSigningMatrix).
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
-
-// TODO: when only null can be returned
 
 public class CertServer extends Thread {
 
@@ -69,7 +67,7 @@ public class CertServer extends Thread {
     /**
      * The socket with which this CertServer communicates with a certificate client
      */
-    private Socket     client;
+    private Socket            client;
     
     /**
      * Creates an empty CertServer.
@@ -355,14 +353,13 @@ public class CertServer extends Thread {
         }
     }
 
-    //SignMethod=SHA-1/RSA/PKCS#1:RSA SHA-1/XXX/padding:XXX
-
     /**
      * Gets the vector of <code>SignToken</code>s, that is, the different
      * signing methods that a certificate server is capable of using.
      * <p>
      * The "SignMethods" property is a string of different signing methods
-     * delimited by space.
+     * delimited by space. For example: 
+     *           SignMethod=SHA-1/RSA/PKCS#1:RSA SHA-1/XXX/padding:XXX
      * @see SignToken
      */
     private static Vector getSignTokens() {

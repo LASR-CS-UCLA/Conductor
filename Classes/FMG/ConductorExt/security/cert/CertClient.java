@@ -15,11 +15,11 @@ import FMG.Conductor.util.Debug;
  * the certificate quest.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 public class CertClient {
 
-    /** The socket connects the certificate client and the server */
+    /** The socket that connects the certificate client and the server */
     Socket s;
 
     /** The input stream from which a certificate from server is read */
@@ -79,7 +79,6 @@ public class CertClient {
      * @return the certificate based on the given request.
      *         null if no certificate can be provided from the server.
      */
-    //TODO: make sure when the req can not be satisfied, a null can be returned.
     public Certificate getCertificate(CertRequest req ) 
         throws IOException {
         req.writeSelf(dos);

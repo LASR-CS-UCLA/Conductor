@@ -11,12 +11,13 @@ import FMG.Conductor.extensions.security.util.*;
 /**
  * The CertificateData class manages the data part of a certificate, that
  * is, the node whose public key is being certified, the certificate server
- * who certifies the public key, and the public key itself.
+ * who certifies the public key and its own certificate server, and the
+ * public key itself.
  * <p>
  * The Certificate class is a subclass of Recyclable class.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 public class CertificateData extends Recyclable{
     /** the node whose public key is being certified */

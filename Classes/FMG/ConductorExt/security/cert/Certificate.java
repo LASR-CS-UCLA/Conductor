@@ -12,13 +12,13 @@ import FMG.Conductor.extensions.security.util.Signer;
 
 /**
  * This Certificate class defines the format of the certificate used in
- * Condunctor security implementation. It consists of two parts: the
- * certificate data, and the certificate signature.
+ * Condunctor security implementation. It consists of: the certificate
+ * data, the certificate signature, as well as the status.
  * <p>
  * The Certificate class is a subclass of Recyclable class.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 public class Certificate extends Recyclable {
     /** A status meaning the authenticity of a certificate is not known */

@@ -16,8 +16,7 @@ import FMG.Conductor.extensions.security.util.Signer;
  * algorithm and signing algorithm to use. 
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
- * @see CertificateData, SignToken;
+ * @version $Revision: 1.4 $
  */
 public class MultiSigning {
     /** The certificate data associated with this MultiSigning */
