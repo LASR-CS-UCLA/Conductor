@@ -43,6 +43,11 @@
    Optionally, set up an alias for startx:
 	alias startx='fetchmail -a -d 300; /usr/X11R6/bin/startx'
 
+5. Setup a cron job to clean up old attachments
+	lever%  crontab -e
+
+	35 0 * * * /usr/local/Conductor/bin/cleanup_attachments -m -w 5
+
 
 ** The contents of files mentioned above are given for future reference:
 
