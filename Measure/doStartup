@@ -1,10 +1,22 @@
 #!/bin/sh
 
 dir=$1
+host=$2
+port=$3
 numRuns=505
 
 if [ -z "$dir" ]; then
-   echo "need an arg"
+   echo "need three args"
+   exit 1
+fi
+
+if [ -z "$host" ]; then
+   echo "need three args"
+   exit 1
+fi
+
+if [ -z "$port" ]; then
+   echo "need three args"
    exit 1
 fi
 
@@ -34,7 +46,7 @@ while [ $i -lt $numRuns ]; do
    fi
    echo $j
 
-   ./startup five 1234 10240 0 > $dir/run.$j
+   ./startup $host $port 10240 0 > $dir/run.$j
 
    sleep 2
 
