@@ -16,3 +16,6 @@ all: .documentation.target
 clean:
 	rm -f *.html
 	rm -f .documentation.target
+
+# Don't install documentation (for now)
+install:
