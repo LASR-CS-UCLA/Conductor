@@ -38,10 +38,10 @@ else
 fi
 
 if [ "`whoami`" = "root" ]; then
-   trap intercept EXIT
+   trap ${CONDUCTOR_HOME}/intercept EXIT
    ACCEPTOR_PORT=`getProp AcceptorPort 4444`
    echo "intercepting UDP path finder messages (port $ACCEPTOR_PORT)"
-   intercept $ACCEPTOR_PORT $ACCEPTOR_PORT udp
+   ${CONDUCTOR_HOME}/intercept $ACCEPTOR_PORT $ACCEPTOR_PORT udp
 fi
 
 $PROG $*
