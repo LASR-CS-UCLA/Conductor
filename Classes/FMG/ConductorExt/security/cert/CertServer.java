@@ -5,7 +5,6 @@ import java.io.*;
 import java.util.*;
 import java.net.*;
 
-import FMG.Conductor.util.Debug;
 import FMG.Conductor.comm.NodeID;
 import FMG.Conductor.extensions.security.util.*;
 
@@ -24,7 +23,7 @@ import FMG.Conductor.extensions.security.util.*;
  * multiSigningMatrix).
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 
 public class CertServer extends Thread {
@@ -103,15 +102,15 @@ public class CertServer extends Thread {
 		i++;
 		if ( args[i] == "" )
 		    throw new RuntimeException("Usage error. No prop file specified");
-		propFile = new String(args[i++]);
-	    }
-
-	    if (args[i].equals("-p")) {
+		propFile = new String(args[i]);
+	    } else if (args[i].equals("-p")) {
 		i++;
 		if ( args[i] == "" )
 		    throw new RuntimeException("Usage error. No port number specified");
-		port = new Integer(args[i++]).intValue();
+		port = new Integer(args[i]).intValue();
 	    }
+
+	    ++i;
 	}
 
 	readPropertiesFile(propFile);
@@ -133,7 +132,7 @@ public class CertServer extends Thread {
      */
     public void runServer() {
         try {
-            Debug.println("Listening on port "+port);
+            System.out.println("Listening on port "+port);
 
             ServerSocket s = new ServerSocket(port);
             System.out.println("Waiting for connections");
@@ -147,7 +146,7 @@ public class CertServer extends Thread {
                 t.setName(String.valueOf(++i));
                 t.start();
                 this.yield();
-                Debug.println("Waiting for another connection");
+                System.out.println("Waiting for another connection");
             }
         } catch (IOException e) {
             System.err.println("Error accepting connections: " + e);
@@ -270,6 +269,8 @@ public class CertServer extends Thread {
 
             Hashtable multiSigningList = new Hashtable();
 
+	    System.out.println(ktype + " public keys maintained for:");
+
             try{
                 FileInputStream fis = new FileInputStream(new File(keyFileName));
 		BufferedReader   br = new BufferedReader(new InputStreamReader(fis));
@@ -294,7 +295,7 @@ public class CertServer extends Thread {
                                                        pubKeyBytes,
                                                        signTokens);
                     multiSigningList.put(aNode, ms);
-		    Debug.println("     " + aNode );
+		    System.out.println("     " + aNode );
                 }
                 multiSigningMatrix.put(ktype, multiSigningList);
             }  catch (IOException e) {
