@@ -108,7 +108,7 @@ import FMG.Conductor.dataflow.comm.FastPathIO;
  * again.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.72 $
+ * @version $Revision: 1.73 $
  */
 
 public class Path extends Job {
@@ -863,8 +863,8 @@ public class Path extends Job {
          }
       } else if (m instanceof PathClose) {
          if (Debug.on) {
-            Debug.println(Debug.PLANNING, Debug.MOREINFO, 
-                          "Path: closing the path.");
+            Debug.println(Debug.PLANNING, Debug.INFO, 
+                          "Path: closing the path (ID=" + connID + ")");
          }
 
          if (! isPlannerNode) {
