@@ -11,3 +11,6 @@ QueuingLimit=200
 BasicMonitor.MonitorPort=2003
 BasicMonitor.ProbeFreq=40000
 BasicMonitor.SampleFreq=5000
+
+# Properties for StaticPlanner
+StaticPlanner.ConfigFile=./adaptors.cfg
