@@ -49,6 +49,7 @@ public class Path extends Job implements Timeable {
    NodeID nextNode = new NodeID();
    boolean isRootNode = false;
    boolean isPlannerNode = false;
+   boolean pathRequestOutstanding = false;
 
    public Path(ConnID connID, NodeID sourceAddr, int sourcePort, 
                               NodeID targetAddr, int targetPort) {
@@ -120,20 +121,27 @@ public class Path extends Job implements Timeable {
          Debug.println("Plan path to server is closed!!!");
       }
 
-      commMgr.seekPath(connID, sourceAddr, sourcePort, 
-                               targetAddr, targetPort);
-      timer.signalAfter(UDP_TIMEOUT, this);
+      if (!pathRequestOutstanding) {
+         commMgr.seekPath(connID, sourceAddr, sourcePort, 
+                                  targetAddr, targetPort);
+         timer.signalAfter(UDP_TIMEOUT, this);
+         pathRequestOutstanding = true;
+      }
       return false;
    }
 
    public synchronized void timeExpired() {
-       if (outS != null) {
-          return;
-       }
+      if (!pathRequestOutstanding) {
+         return;
+      }
 
-       commMgr.seekPath(connID, sourceAddr, sourcePort, 
-                                targetAddr, targetPort);
-       timer.signalAfter(UDP_TIMEOUT, this);
+      if (Debug.level > Debug.PATH_OPEN_CLOSE) {
+         Debug.println("Timer expired, retransmitting PathRequest");
+      }
+
+      commMgr.seekPath(connID, sourceAddr, sourcePort, 
+                               targetAddr, targetPort);
+      timer.signalAfter(UDP_TIMEOUT, this);
    }
 
    public void triggerPlanning() {
@@ -217,6 +225,7 @@ public class Path extends Job implements Timeable {
 
          /* record the approriate comm object */
          outS = commMgr.lookupCommObj(nextNode);
+         pathRequestOutstanding = false;
 
          // put pending messages back into the queue for processing
          try {
