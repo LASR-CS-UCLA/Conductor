@@ -136,8 +136,7 @@ public class AddressList {
       }
    }
 
-   public boolean isInList(byte[] targetAddr) {
-
+   private void populateArrays() {
       if (negativeEntries == null) {
          negativeEntries = new Entry[negativeVector.size()];
          negativeVector.copyInto(negativeEntries);
@@ -146,6 +145,10 @@ public class AddressList {
          positiveEntries = new Entry[positiveVector.size()];
          positiveVector.copyInto(positiveEntries);
       }
+   }
+
+   public boolean isInList(byte[] targetAddr) {
+      populateArrays();
 
       // check for explicit negatives
       for (int i=0; i<negativeEntries.length; i++) {
@@ -168,6 +171,8 @@ public class AddressList {
    public String toString() {
       StringBuffer sb = new StringBuffer("AddressList[");
 
+      populateArrays();
+
       for (int i=0; i<positiveEntries.length; i++) {
          sb.append("+");
          sb.append(positiveEntries[i].toString());
@@ -177,7 +182,7 @@ public class AddressList {
       for (int i=0; i<negativeEntries.length; i++) {
          sb.append("-");
          sb.append(negativeEntries[i].toString());
-         if (i == positiveEntries.length - 1) {
+         if (i != positiveEntries.length - 1) {
             sb.append(",");
          }
       }
