@@ -21,7 +21,7 @@ import FMG.Conductor.util.*;
  * nodes as well as the identity of the previous hop.  
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.13 $
+ * @version $Revision: 1.14 $
  *
  * @see FMG.Conductor.planning.comm.PathFinder
  * @see FMG.Conductor.comm.BasicMessageInputStream
@@ -72,7 +72,7 @@ public class PathRequest extends PlanningMessage {
       PathRequest m = (PathRequest) recycler.getOne();
       m.initMessage(connID, sourceAddr, sourcePort, 
                             targetAddr, targetPort, prevNode);
-      System.out.println("Set prevNode in PR to :" + prevNode.toString());
+//      System.out.println("Set prevNode in PR to :" + prevNode.toString());
       return m;
    }
 
