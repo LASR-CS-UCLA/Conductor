@@ -10,6 +10,7 @@ import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.*;
 
 import FMG.ConductorExt.adaptors.tools.*;
+import FMG.ConductorExt.adaptors.tools.image.*;
 
 /**
  * This adaptor reduces the quality of JPEG images in an HTTP stream.
@@ -17,7 +18,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * images (with a lower quality level).
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $      
+ * @version $Revision: 1.2 $      
  */
 public class JpegAscii extends HttpResponseAdaptor {
 
@@ -98,6 +99,7 @@ System.out.println(this + ": Done with content");
 	 os.write(outputbuff);
 	 
          os.close();
+         is.close();
 
          return os.bytesWritten();
       } catch (IOException e) {

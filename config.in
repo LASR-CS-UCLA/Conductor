@@ -27,6 +27,9 @@ IPCEPT_LIB = /usr/local/lib/libIPceptCtl.so
 # Where is the IPcept kernel loadable module?
 IPCEPT_MODULE = /usr/local/lib/IPcept.o
 
+# Optional: Where is libaa?
+LIB_AA = /usr/local/lib/libaa.so
+
 #####
 # Step 3: Where should Conductor be installed?
 #

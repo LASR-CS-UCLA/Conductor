@@ -8,7 +8,6 @@ TARGETS = \
           MarkTitle.class \
 	  ReduceJpeg.class \
           JpegAscii.class\
-          RenderAsciiImage.class \
           LowsrcEnabler.class \
           LowsrcDetector.class \
           HttpPrioritizer.class \

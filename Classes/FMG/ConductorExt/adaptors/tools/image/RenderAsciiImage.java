@@ -1,8 +1,8 @@
-package FMG.ConductorExt.adaptors.http;
+package FMG.ConductorExt.adaptors.tools.image;
 
 public class RenderAsciiImage {
 	static {
-	System.loadLibrary("condext");
+	System.loadLibrary("condaa");
 	}
 
 public static native char[] RenderAscii(int []input);

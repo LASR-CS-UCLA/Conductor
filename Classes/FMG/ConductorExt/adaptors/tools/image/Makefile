@@ -3,6 +3,7 @@ SUBDIRS =
 TARGETS = \
           GIFEncoder.class \
           GifImageDecoder.class \
+          RenderAsciiImage.class \
 
 PROJECT_DIR=../../../../../..
 

@@ -4,6 +4,9 @@ PROJECT_DIR = ..
 
 include ../Makefile.in
 
+local::
+	@[ ! -f "$(LIB_AA)" ] || echo "make libcondaa.so" || make libcondaa.so
+
 INCLUDES = -I$(PROJECT_DIR)/java_home/include/ \
            -I$(PROJECT_DIR)/java_home/linux/ \
            -I$(PROJECT_DIR)/java_home/include/genunix/
@@ -30,11 +33,16 @@ NET_JNI_HEADERS = FMG_Conductor_net_SocketOps.h
 #
 # Defs for "libcondext"
 #
-EXT_OBJS = FMG_ConductorExt_adaptors_tools_RegEx.o \
-	   FMG_ConductorExt_adaptors_http_RenderAsciiImage.o
+EXT_OBJS = FMG_ConductorExt_adaptors_tools_RegEx.o
 
-EXT_JNI_HEADERS = FMG_ConductorExt_adaptors_tools_RegEx.h \
-		  FMG_ConductorExt_adaptors_http_RenderAsciiImage.h
+EXT_JNI_HEADERS = FMG_ConductorExt_adaptors_tools_RegEx.h
+
+#
+# Defs for "libcondaa"
+#
+
+AA_JNI_HEADERS = FMG_ConductorExt_adaptors_http_RenderAsciiImage.o
+AA_JNI_HEADERS = FMG_ConductorExt_adaptors_http_RenderAsciiImage.h
 
 #
 # Build the headers
@@ -46,6 +54,7 @@ EXT_JNI_HEADERS = FMG_ConductorExt_adaptors_tools_RegEx.h \
 $(UTIL_JNI_HEADERS): $(PROJECT_DIR)/java_home
 $(NET_JNI_HEADERS): $(PROJECT_DIR)/java_home
 $(EXT_JNI_HEADERS): $(PROJECT_DIR)/java_home
+$(AA_JNI_HEADERS): $(PROJECT_DIR)/java_home
 
 MAKE_JNI_HEADERS =                                      \
   @(CLASSPATH=$(PROJECT_DIR)/Classes ;                  \
@@ -66,11 +75,12 @@ FMG_Conductor_net_SocketOps.h: $(CLASS_BASE_DIR)/net/SocketOps.class
 	$(MAKE_JNI_HEADERS)
 
 FMG_ConductorExt_adaptors_tools_RegEx.h: \
-	$(PROJECT_DIR)/Classes/FMG/ConductorExt//adaptors/tools/RegEx.class 
-		$(MAKE_JNI_HEADERS)
+             $(PROJECT_DIR)/Classes/FMG/ConductorExt/adaptors/tools/RegEx.class 
+	$(MAKE_JNI_HEADERS)
+
 FMG_ConductorExt_adaptors_http_RenderAsciiImage.h : \
-	$(PROJECT_DIR)/Classes/FMG/ConductorExt//adaptors/http/RenderAsciiImage.class
-		$(MAKE_JNI_HEADERS)
+   $(PROJECT_DIR)/Classes/FMG/ConductorExt/adaptors/http/RenderAsciiImage.class
+	$(MAKE_JNI_HEADERS)
 
 .SUFFIXES: .java .class
 
@@ -81,11 +91,12 @@ FMG_ConductorExt_adaptors_http_RenderAsciiImage.h : \
 # Build the objects
 #
 
-$(UTIL_OBJS) $(NET_OBJS) $(EXT_OBJS): $(PROJECT_DIR)/java_home
+$(UTIL_OBJS) $(NET_OBJS) $(EXT_OBJS) $(AA_OBJS): $(PROJECT_DIR)/java_home
 
 $(UTIL_OBJS): $(UTIL_JNI_HEADERS)
 $(NET_OBJS): $(NET_JNI_HEADERS)
 $(EXT_OBJS): $(EXT_JNI_HEADERS)
+$(AA_OBJS): $(AA_JNI_HEADERS)
 
 .c.o:
 	cc -fPIC -c $(INCLUDES) $(CFLAGS) $<
@@ -103,7 +114,10 @@ libcondnet.so: $(NET_OBJS)
 	cc -shared -Wl,-soname,libcondnet.so -o libcondnet.so $(NET_OBJS)
 
 libcondext.so: $(EXT_OBJS)
-	cc -laa -shared -Wl,-soname,libcondext.so -o libcondext.so $(EXT_OBJS)
+	cc -shared -Wl,-soname,libcondext.so -o libcondext.so $(EXT_OBJS)
+
+libcondaa.so: $(AA_OBJS)
+	cc -laa -shared -Wl,-soname,libcondaa.so -o libcondaa.so $(AA_OBJS)
 
 #
 # Other stuff
@@ -113,9 +127,13 @@ cleanlocal::
 	rm -f libcondutil.so $(UTIL_OBJS) $(UTIL_JNI_HEADERS)
 	rm -f libcondnet.so $(NET_OBJS) $(NET_JNI_HEADERS)
 	rm -f libcondext.so $(EXT_OBJS) $(EXT_JNI_HEADERS)
+	rm -f libcondaa.so $(AA_OBJS) $(AA_JNI_HEADERS)
 
 installlocal:: $(TARGETS)
 	install -d $(HOME_INSTALL_DIR)/lib
 	install -m 644 libcondutil.so $(HOME_INSTALL_DIR)/lib
 	install -m 644 libcondnet.so $(HOME_INSTALL_DIR)/lib
 	install -m 644 libcondext.so $(HOME_INSTALL_DIR)/lib
+	@[ ! -f libcondaa.so ] || \
+	   echo install -m 644 libcondaa.so $(HOME_INSTALL_DIR)/lib || \
+	   install -m 644 libcondaa.so $(HOME_INSTALL_DIR)/lib
