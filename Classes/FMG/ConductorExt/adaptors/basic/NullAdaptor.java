@@ -46,8 +46,8 @@ public class NullAdaptor extends Adaptor {
             if (window.switchPlanInWindow()) {
                 window.contract();
                 window.advanceSwitchPlan();
-             }
-          }
-       }
+            }
+         }
+      }
    }
 }
