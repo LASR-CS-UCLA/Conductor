@@ -401,6 +401,9 @@ static int cept_accept(struct socket *sock, struct socket *newsock,
          SET_HAS_ALT_REMOTE(csp);
          memcpy(&(csp->remote_addr), &(peer->local_addr), 
                                         sizeof(struct sockaddr_in));
+#if DEBUG>1
+         printk("<1>IPcept (accept): socket %x accepted connection from masquerading peer\n", sock);
+#endif
       }
 
       /* was the client proxied? */
@@ -408,6 +411,9 @@ static int cept_accept(struct socket *sock, struct socket *newsock,
          SET_HAS_ALT_LOCAL(csp);
          memcpy(&(csp->local_addr), &(peer->remote_addr), 
                                         sizeof(struct sockaddr_in));
+#if DEBUG>1
+         printk("<1>IPcept (accept): socket %x accepted proxied connection\n", sock);
+#endif
       }
    }
 
