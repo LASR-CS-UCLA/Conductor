@@ -17,7 +17,7 @@ import FMG.Conductor.net.AddressEntry;
  * properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  */
 
 public class StaticMonitor extends EnvMonitor {
@@ -25,12 +25,14 @@ public class StaticMonitor extends EnvMonitor {
    protected static class LinkInfo {
       AddressEntry remoteNode;
       AddressEntry localInterface;
+      String source;
       Hashtable properties;
 
       protected LinkInfo(AddressEntry remoteNode, AddressEntry localInterface,
-                         Hashtable linkProps, Hashtable properties) {
+                         String source, Hashtable properties) {
          this.remoteNode = remoteNode;
          this.localInterface = localInterface;
+         this.source = source;
          this.properties = properties;
       }
 
@@ -42,6 +44,12 @@ public class StaticMonitor extends EnvMonitor {
       protected void addInfo(PlanningInfo pi, String prefix) {
          if (properties == null) {
             return;
+         }
+
+         if (Debug.on) {
+            Debug.println(Debug.PLANNING, Debug.MOREINFO,
+                          "StaticMonitor: Adding info from " + source + 
+                          " for " + prefix);
          }
 
          Enumeration keys = properties.keys();
@@ -142,7 +150,7 @@ public class StaticMonitor extends EnvMonitor {
             }
 
             keepers.addElement(new LinkInfo(remoteNode, localInterface, 
-                                            linkProps, properties));
+                                            filename, properties));
          } catch (IOException e) {
             throw new RuntimeException("Error loading file '" + filename + 
                                        "': " + e);
