@@ -1,7 +1,7 @@
 <html>
 <title>Conductor Properties</title>
 <body>
-<h1>Conductor Properties  <font size=1>(Last updated: $Date: 2001/04/17 18:27:21 $)</font> </h1>
+<h1>Conductor Properties  <font size=1>(Last updated: $Date: 2001/04/25 00:19:23 $)</font> </h1>
 
 Conductor is configured using the properties file.  By default the name of
 the properties file is Conductor.properties, which should be located in the
@@ -228,6 +228,13 @@ The following properties are used to configure Conductor's behavior:
           to a PathRequest message.  This value provides a cap on the timeout
           that starts at <code>MinPlanPathInitTimeout</code> and increases
           exponentially.</td>
+   </tr>
+   <tr>
+      <td>CheckForPrematureClose</td>
+      <td>boolean</td>
+      <td>true</td>
+      <td>Should Conductor check for the case in which a client gives up
+          before a connection is formed?</td>
    </tr>
 </table>
 

@@ -29,6 +29,7 @@
 #PlanCommLowDelay=true
 #MaxPlanPathInitTimeout=10000
 #MinPlanPathInitTimeout=500
+#CheckForPrematureClose=true
 
 #
 # Debugging properties

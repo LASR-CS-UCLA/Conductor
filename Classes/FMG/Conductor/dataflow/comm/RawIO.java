@@ -23,7 +23,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.39 $
+ * @version $Revision: 1.40 $
  */
 public class RawIO extends IO {
 
@@ -50,6 +50,11 @@ public class RawIO extends IO {
 
    /** Tells the input thread when to start going */
    private boolean startInput = false;
+
+   private Object startSync = new Object();
+
+   private boolean checkForPrematureClose = 
+                Conductor.getBooleanProperty("CheckForPrematureClose", true);
 
 
    /*
@@ -152,7 +157,10 @@ public class RawIO extends IO {
          putAMessage(preStartQueue.dequeue());
       }
 
-      startInput = true;
+      synchronized (startSync) {
+         startInput = true;
+         startSync.notify();
+      }
    }
 
    /**
@@ -180,6 +188,16 @@ public class RawIO extends IO {
 // TODO: what if a user pushes out his request and then does a half close
 //       ... maybe I should look for his input to close?
 //           -- perhaps do this AFTER I notice the ouptut closed?
+
+         if (! checkForPrematureClose) {
+            synchronized (startSync) {
+               while (! startInput) {
+                  try {
+                     startSync.wait();
+                  } catch (InterruptedException ignore) {}
+               }
+            }
+         }
 
          // path isn't set up yet ... queue messages
          while ((is!=null) && !startInput) {
