@@ -142,13 +142,19 @@ public abstract class HttpResponseAdaptor extends Adaptor {
       private String name;
       private String value;
 
+      private int colonPos;
+
       HeaderLine(DataAccessPointer preP, DataAccessPointer postP) {
          super(preP, postP);
+
+         colonPos = preP.distanceTo((byte) ':');
+         if (colonPos >= len) {   // be sure it's within this header
+            colonPos = -1;
+         }
       }
 
       String getName() {
          if (name == null) {
-            int colonPos = preP.distanceTo((byte) ':');
             if (colonPos != -1) {
                byte[] nameBytes = new byte[colonPos];
                preP.getBytes(nameBytes, 0, 0, colonPos);
@@ -162,7 +168,6 @@ public abstract class HttpResponseAdaptor extends Adaptor {
 
       String getValue() {
          if (value == null) {
-            int colonPos = preP.distanceTo((byte) ':');
             if (colonPos != -1) {
                int valueLen = len - colonPos - 1;
                byte[] valueBytes = new byte[valueLen];
@@ -198,8 +203,10 @@ public abstract class HttpResponseAdaptor extends Adaptor {
       }
 
       void replaceValue(String newValue) {
+         if (colonPos == -1) {
+            throw new RuntimeException("This shouldn't happen");
+         }
          int dataLen = len - (preP.getByte(len - 2) == '\r' ? 2 : 1);
-         int colonPos = preP.distanceTo((byte) ':');
          byte[] buf = newValue.getBytes();
          preP.replaceBytes(buf, 0, buf.length, colonPos+1, dataLen-colonPos-1);
       }
@@ -235,12 +242,11 @@ public abstract class HttpResponseAdaptor extends Adaptor {
                throw new RuntimeException("This shouldn't happen!");
             }
          }
-System.out.println("Line was " + len + " bytes long");
          // make sure there's at least 1 byte so we can check for continuation
          if (window.countRemaining(p) < 1) {
             window.expand(1);
          }
-      } while (! isWhitespace(p.getByte(0))); // handle continuation
+      } while (isWhitespace(p.getByte(0))); // handle continuation
 
       return p;
    }
@@ -260,8 +266,6 @@ System.out.println("Line was " + len + " bytes long");
          HeaderLine header = new HeaderLine(endOfHeaders, 
                                             delimitLine(endOfHeaders));
          endOfHeaders = header.getPostPointer();
-
-System.out.println("Header: " + header.getName() + "=" + header.getValue());
 
          headers.addElement(header);
 
@@ -324,6 +328,16 @@ System.out.println("Header: " + header.getName() + "=" + header.getValue());
       p.advance(p.distanceTo(lastPointer));
       p.blockModEnd();
       p.removeSelf();
+   }
+
+   protected Enumeration getHeaderNames() {
+      int numHeaders = headers.size() - 1; // all except the last (empty) one
+      Vector names = new Vector(numHeaders);
+
+      for (int i=0; i<numHeaders; i++) {
+         names.addElement(((HeaderLine) headers.elementAt(i)).getName());
+      }
+      return names.elements();
    }
 
    protected String getHeaderValue(String name) {

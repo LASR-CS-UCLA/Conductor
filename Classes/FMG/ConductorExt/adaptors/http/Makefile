@@ -1,6 +1,7 @@
 SUBDIRS =
 
 TARGETS = \
+          GifColorReduceFilter \
           HttpResponseAdaptor.class \
           HttpGifReducer.class \
 
