@@ -2,7 +2,7 @@
 <title>Writing Adaptors for Conductor</title>
 <body>
 <h1>Writing Adaptors for Conductor 
-            <font size=1>(Last updated: $Date: 2000/10/20 17:20:14 $)</font> </h1>
+            <font size=1>(Last updated: $Date: 2000/10/28 17:43:48 $)</font> </h1>
 <h2>1. Introduction</h2>
 
 Adaptors operate on one direction of data flow.  Each adaptors should be
@@ -196,6 +196,11 @@ Modifications to the data stream are possible using the following operators:
                           <var>int</var>, <var>int</var>)</code></a></dt>
    <dd>Replace a group of bytes at the given position with another 
        group of bytes from the given array.</dd>
+   <dt><a href="Classes/FMG.Conductor.dataflow.DataAccessPointer.html#replaceBytes(byte[], int, int, FMG.Conductor.dataflow.DataAccessPointer)">
+       <code>replaceBytes(<var>byte[]</var>, <var>int</var>, <var>int</var>, 
+                          <var>DataAccessPointer</var>)</code></a></dt>
+   <dd>Replace a group of bytes deliniated by two DataAccessPointers with 
+       another group of bytes from the given array.</dd>
 </dl>
 
 Methods that modify the data stream automatically maintain proper

@@ -19,7 +19,7 @@ import FMG.Conductor.util.*;
  * The adaptor need not participate in segmentation at this level.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  *
  * @see FMG.Conductor.dataflow.AdaptorWindow#insertPointer
  */
@@ -171,10 +171,10 @@ public class DataAccessPointer extends Pointer {
     * @param targetStart The position in the stream, relative to the pointer, 
     *                    to put the first byte
     * @param len The number of bytes to replace in the stream.
-    * @return No return value.
+    * @return The net change in stream size in bytes.
     */
-   public void replaceBytes(byte[] bytes, int sourceStart, int sourceLen, 
-                            int targetStart, int targetLen) {
+   public int replaceBytes(byte[] bytes, int sourceStart, int sourceLen, 
+                           int targetStart, int targetLen) {
       StreamElem se;
       DataFragment first = null;  /* segment starting with first byte of data 
                                     to replace */
@@ -182,7 +182,7 @@ public class DataAccessPointer extends Pointer {
                                     to replace */
 
       if ((sourceLen == 0) && (targetLen == 0)) {
-         return;
+         return 0;
       }
 
       if ((sourceLen < 0) || (targetLen < 0)) {
@@ -240,13 +240,65 @@ public class DataAccessPointer extends Pointer {
          last = se;
       }
 
+      return doReplaceBytes(bytes, sourceStart, sourceLen, first, last);
+   }
+
+   /**
+    * Replace the specified portion of the stream with a set of
+    * bytes from a byte array.  The pointer will move past the replaced
+    * bytes.
+    * @param bytes The source array.
+    * @param sourceStart The index of the first byte to copy from the
+    *                    source array.
+    * @param sourceLen The number of bytes to copy from the source array.
+    * @param postP A pointer that specifies the end of the portion to
+    *              replace.
+    * @return The data stream size change in bytes.
+    */
+   public int replaceBytes(byte[] bytes, int sourceStart, int sourceLen,
+                           DataAccessPointer postP) {
+      // find the first DataFragment
+      StreamElem first = next(Direction.up);
+      while (! (first instanceof DataFragment)) {
+         first = next(Direction.up);
+      }
+
+      // make sure we're next to some data
+      StreamElem last = postP;
+      StreamElem nextToLast = postP.next(Direction.down);
+      while (! (nextToLast instanceof DataFragment)) {
+         last = nextToLast;
+         nextToLast = postP.next(Direction.down);
+      }
+
+      return doReplaceBytes(bytes, sourceStart, sourceLen, 
+                            (DataFragment) first, last);
+   }
+
+   /**
+    * Do the actual replacement work for the various flavors of 
+    * ReplaceBytes.  The pointer will move past the replaced bytes.
+    * @param bytes The source array.
+    * @param sourceStart The index of the first byte to copy from the
+    *                    source array.
+    * @param sourceLen The number of bytes to copy from the source array.
+    * @param first A pointer that points to the first data block to
+    *              be replaced.
+    * @param last A pointer that points to a part of the stream <em>after</em>
+    *             the last byte to be replaced.
+    * @return The data stream size change in bytes.
+    */
+   protected int doReplaceBytes(byte[] bytes, int sourceStart, int sourceLen, 
+                                DataFragment first, StreamElem last) {
       int segmentID = -1;
       boolean atEOS = true;
+      int replacedLen = 0;
 
       /* remove everything between first and last */
-      se = first;
+      StreamElem se = first;
       while (se != last) {
          StreamElem nextElem = se.next(Direction.up);
+         replacedLen += se.length();
          if (se instanceof DataFragment) {
             DataFragment df = (DataFragment) se;
             segmentID = df.segmentID();
@@ -277,7 +329,7 @@ public class DataAccessPointer extends Pointer {
             newFragment.makeBlock();
          }
          last.insert(newFragment, Direction.down);
-         return;
+         return (- replacedLen);
       }
 
       /* insert the new data */
@@ -293,6 +345,8 @@ public class DataAccessPointer extends Pointer {
          sourceStart += newFragment.length();
          last.insert(newFragment, Direction.down);
       }
+
+      return (sourceLen - replacedLen);
    }
 
    /**

@@ -28,7 +28,7 @@ import FMG.Conductor.util.Direction;
  * TODO: deal with segment numbering issues
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 
 public class BlockModPointer extends DataAccessPointer {
@@ -137,15 +137,37 @@ public class BlockModPointer extends DataAccessPointer {
     * @param targetStart The position in the stream, relative to the pointer,
     *                    to put the first byte
     * @param len The number of bytes to replace in the stream.
-    * @return No return value.
+    * @return The data stream size change in bytes.
     */
-   public void replaceBytes(byte[] bytes, int sourceStart, int sourceLen, 
+   public int replaceBytes(byte[] bytes, int sourceStart, int sourceLen, 
                             int targetStart, int targetLen) {
       if ((sourceLen == 0) && blockModMode) {
          throw new RuntimeException("should call deleteBytes instead");
       } else {
-         super.replaceBytes(bytes, sourceStart, sourceLen, 
+         return super.replaceBytes(bytes, sourceStart, sourceLen, 
                                    targetStart, targetLen);
+      }
+   }
+
+   /**
+    * Replace the specified portion of the stream with a set of
+    * bytes from a byte array.  The pointer will move past the replaced
+    * bytes.  This method should not be used for deletion 
+    * (ie sourceLen == 0).
+    * @param bytes The source array.
+    * @param sourceStart The index of the first byte to copy from the
+    *                    source array.
+    * @param sourceLen The number of bytes to copy from the source array.
+    * @param postP A pointer that specifies the end of the portion to
+    *              replace.
+    * @return The data stream size change in bytes.
+    */
+   public int replaceBytes(byte[] bytes, int sourceStart, int sourceLen,
+                           DataAccessPointer postP) {
+      if ((sourceLen == 0) && blockModMode) {
+         throw new RuntimeException("should call deleteBytes instead");
+      } else {
+         return super.replaceBytes(bytes, sourceStart, sourceLen, postP);
       }
    }
 
