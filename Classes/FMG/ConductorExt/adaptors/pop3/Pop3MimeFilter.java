@@ -15,8 +15,9 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
          preP = new DataAccessPointer();
          currentPos.insertPointer(preP);
 
-         lookForNext(getBytes());
+         lookForNext(target.getBytes());
 
+         postP = new DataAccessPointer();
          preP.insertPointer(postP);
 
          len = findEndOfLine(postP);
@@ -27,20 +28,20 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
       protected void lookForNext(byte[] target) throws AsyncEventException {
          byte[] buf = new byte[target.length];
          while (true) {
-            preP.movePastByte((byte) '\n');
             if ((preP.getByte(0) == '-') && (preP.getByte(1) == '-')) {
                // possible boundary
                preP.getBytes(buf, 0, 2, target.length);
                if (Bytes.areEqual(buf, 0, target, 0, target.length)) {
                   // definate boundary
-                  if ((preP.getByte(target.length + 3) == '-') &&
-                      (preP.getByte(target.length + 4) == '-')) {
+                  if ((preP.getByte(target.length + 2) == '-') &&
+                      (preP.getByte(target.length + 3) == '-')) {
                      // end boundary
                      isEnd = true;
                   }
                   return;
                }
             }
+            preP.movePastByte((byte) '\n');
          }
       }
 
@@ -64,6 +65,7 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
 
             // delineate entire message
             MultiLine data = new MultiLine(currentPos);
+System.out.println("Got the entire message");
 
             // recursively handle message
             Header header = new Header(data.getPrePointer());
