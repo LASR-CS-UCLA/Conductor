@@ -30,10 +30,11 @@ NET_JNI_HEADERS = FMG_Conductor_net_SocketOps.h
 #
 # Defs for "libcondext"
 #
-EXT_OBJS = FMG_ConductorExt_adaptors_tools_RegEx.o
+EXT_OBJS = FMG_ConductorExt_adaptors_tools_RegEx.o \
+	   FMG_ConductorExt_adaptors_http_RenderAsciiImage.o
 
-EXT_JNI_HEADERS = FMG_ConductorExt_adaptors_tools_RegEx.h
-
+EXT_JNI_HEADERS = FMG_ConductorExt_adaptors_tools_RegEx.h \
+		  FMG_ConductorExt_adaptors_http_RenderAsciiImage.h
 
 #
 # Build the headers
@@ -48,7 +49,7 @@ $(EXT_JNI_HEADERS): $(PROJECT_DIR)/java_home
 
 MAKE_JNI_HEADERS =                                      \
   @(CLASSPATH=$(PROJECT_DIR)/Classes ;                  \
-    TARGET=`echo $@ | sed 's/_/\./g;s/\.h//'` ;         \
+    TARGET=`echo $@ | sed 's/\.h$$//;s/_/\./g'` ;         \
     echo "javah -jni $$TARGET" ;                        \
     $(PROJECT_DIR)/java_home/bin/javah -jni $$TARGET )
 
@@ -65,8 +66,11 @@ FMG_Conductor_net_SocketOps.h: $(CLASS_BASE_DIR)/net/SocketOps.class
 	$(MAKE_JNI_HEADERS)
 
 FMG_ConductorExt_adaptors_tools_RegEx.h: \
-           $(PROJECT_DIR)/Classes/FMG/ConductorExt//adaptors/tools/RegEx.class
-	$(MAKE_JNI_HEADERS)
+	$(PROJECT_DIR)/Classes/FMG/ConductorExt//adaptors/tools/RegEx.class 
+		$(MAKE_JNI_HEADERS)
+FMG_ConductorExt_adaptors_http_RenderAsciiImage.h : \
+	$(PROJECT_DIR)/Classes/FMG/ConductorExt//adaptors/http/RenderAsciiImage.class
+		$(MAKE_JNI_HEADERS)
 
 .SUFFIXES: .java .class
 
@@ -99,7 +103,7 @@ libcondnet.so: $(NET_OBJS)
 	cc -shared -Wl,-soname,libcondnet.so -o libcondnet.so $(NET_OBJS)
 
 libcondext.so: $(EXT_OBJS)
-	cc -shared -Wl,-soname,libcondext.so -o libcondext.so $(EXT_OBJS)
+	cc -laa -shared -Wl,-soname,libcondext.so -o libcondext.so $(EXT_OBJS)
 
 #
 # Other stuff
