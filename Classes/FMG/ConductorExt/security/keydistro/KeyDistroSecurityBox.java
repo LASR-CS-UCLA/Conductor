@@ -18,7 +18,7 @@ import FMG.Conductor.Conductor;
  * locally.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $      
+ * @version $Revision: 1.2 $      
  */
 public class KeyDistroSecurityBox extends SecurityBox {
 
@@ -185,7 +185,7 @@ public class KeyDistroSecurityBox extends SecurityBox {
 
          // send cached key messages (on failure, return false)
          for (int i=0; i<keyMessageCache.size(); i++) {
-            if (!coordinator.sendSToNet(
+            if (!coordinator.sendCToNet(
                       (PlanningMessage) keyMessageCache.elementAt(i))) {
                return false;
             }
