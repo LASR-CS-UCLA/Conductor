@@ -6,21 +6,18 @@ import FMG.Conductor.comm.*;
 
 public abstract class PlanningMessage extends Message {
 
-   public ConnID connID;
+   public ConnID connID = new ConnID();
 
-   protected PlanningMessage(ConnID connID) {
-      super();
-      this.connID = connID;
+   protected void initMessage(ConnID connID) {
+      this.connID.copy(connID);
    }
 
-   public PlanningMessage(DataInputStream is) throws IOException {
-      super(is);
-      connID = new ConnID(is);
+   public void receiveSelf(DataInputStream is) throws IOException {
+      connID.readSelf(is);
    }
 
-   public void writeToStream(DataOutputStream os) throws IOException {
-      super.writeToStream(os);
-      connID.writeToStream(os);
+   public void sendSelf(DataOutputStream os) throws IOException {
+      connID.writeSelf(os);
    }
 
 }

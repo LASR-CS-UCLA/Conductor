@@ -1,41 +1,61 @@
 package FMG.Conductor.planning.messages;
 
 import java.io.*;
-import java.net.*;
 
 import FMG.Conductor.comm.*;
+import FMG.Conductor.util.Recycler;
 
 public class PathRequest extends PlanningMessage {
 
-   public InetAddress source;
-   public InetAddress targetAddr;
+   private static Recycler recycler = new Recycler(PathRequest.class);
+
+   public NodeID source = new NodeID();
+   public NodeID targetAddr = new NodeID();
    public int targetPort;
-   public InetAddress prevNode;
+   public NodeID prevNode = new NodeID();
 
-   public PathRequest(ConnID connID, InetAddress source, InetAddress 
-                      targetAddr, int targetPort,  InetAddress prevNode) {
-      super(connID);
+   public static PathRequest getNewMessage(ConnID connID, NodeID source, 
+                                           NodeID targetAddr, int targetPort,
+                                           NodeID prevNode) {
+      PathRequest m = (PathRequest) recycler.getOne();
+      m.initMessage(connID, source, targetAddr, targetPort, prevNode);
+      return m;
+   }
 
-      this.targetAddr = targetAddr;
+   public static PathRequest getNewMessage(DataInputStream is) 
+                                                      throws IOException {
+      PathRequest m = (PathRequest) recycler.getOne();
+      m.receiveSelf(is);
+      return m;
+   }
+
+   protected void initMessage(ConnID connID, NodeID source, 
+                           NodeID targetAddr, int targetPort,
+                           NodeID prevNode) {
+      initMessage(connID);
+      this.targetAddr.copy(targetAddr);
       this.targetPort = targetPort;
-      this.source = source;
-      this.prevNode = prevNode;
+      this.source.copy(source);
+      this.prevNode.copy(prevNode);
    }
 
-   public PathRequest(DataInputStream is) throws IOException {
-      super(is);
-
-      targetAddr = readInetAddress(is);
+   public void reclaimMessage() {
+      recycler.reclaim(this);
+   }
+   
+   public void receiveSelf(DataInputStream is) throws IOException {
+      super.receiveSelf(is);
+      targetAddr.readSelf(is);
       targetPort = is.readInt();
-      source = readInetAddress(is);
-      prevNode = readInetAddress(is);
+      source.readSelf(is);
+      prevNode.readSelf(is);
    }
 
-   public void writeToStream(DataOutputStream os) throws IOException {
-      super.writeToStream(os);
-      writeInetAddress(os, targetAddr);
+   public void sendSelf(DataOutputStream os) throws IOException {
+      super.sendSelf(os);
+      targetAddr.writeSelf(os);
       os.writeInt(targetPort);
-      writeInetAddress(os, source);
-      writeInetAddress(os, prevNode);
+      source.writeSelf(os);
+      prevNode.writeSelf(os);
    }
 }

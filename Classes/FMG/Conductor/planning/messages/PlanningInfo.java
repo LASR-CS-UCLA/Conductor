@@ -1,26 +1,45 @@
 package FMG.Conductor.planning.messages;
 
 import java.io.*;
-import java.net.*;
 
-import FMG.Conductor.comm.ConnID;
+import FMG.Conductor.comm.*;
+import FMG.Conductor.util.Recycler;
 
 public class PlanningInfo extends PlanningMessage {
 
-   public InetAddress node;
+   private static Recycler recycler = new Recycler(PlanningInfo.class);
 
-   public PlanningInfo(ConnID connID, InetAddress addr) {
-      super(connID);
-      node = addr;
+   public NodeID node = new NodeID();
+
+   public static PlanningInfo getNewMessage(ConnID connID, NodeID addr) {
+      PlanningInfo m = (PlanningInfo) recycler.getOne();
+      m.initMessage(connID, addr);
+      return m;
    }
 
-   public PlanningInfo(DataInputStream is) throws IOException {
-      super(is);
-      node = readInetAddress(is);
+   public static PlanningInfo getNewMessage(DataInputStream is) 
+                                                     throws IOException {
+      PlanningInfo m = (PlanningInfo) recycler.getOne();
+      m.receiveSelf(is);
+      return m;
    }
 
-   public void writeToStream(DataOutputStream os) throws IOException {
-      super.writeToStream(os);
-      writeInetAddress(os, node);
+   protected void initMessage(ConnID connID, NodeID addr) {
+      initMessage(connID);
+      node.copy(addr);
+   }
+
+   public void reclaimMessage() {
+      recycler.reclaim(this);
+   }
+   
+   public void receiveSelf(DataInputStream is) throws IOException {
+      super.receiveSelf(is);
+      node.readSelf(is);
+   }
+
+   public void sendSelf(DataOutputStream os) throws IOException {
+      super.sendSelf(os);
+      node.writeSelf(os);
    }
 }

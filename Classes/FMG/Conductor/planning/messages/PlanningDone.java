@@ -1,17 +1,29 @@
 package FMG.Conductor.planning.messages;
 
 import java.io.*;
-import java.net.*;
 
-import FMG.Conductor.comm.ConnID;
+import FMG.Conductor.comm.*;
+import FMG.Conductor.util.Recycler;
 
 public class PlanningDone extends PlanningMessage {
 
-   public PlanningDone(ConnID connID) {
-      super(connID);
+   private static Recycler recycler = new Recycler(PlanningDone.class);
+
+   public static PlanningDone getNewMessage(ConnID connID) {
+      PlanningDone m = (PlanningDone) recycler.getOne();
+      m.initMessage(connID);
+      return m;
    }
 
-   public PlanningDone(DataInputStream is) throws IOException {
-      super(is);
+   public static PlanningDone getNewMessage(DataInputStream is) 
+                                                       throws IOException {
+      PlanningDone m = (PlanningDone) recycler.getOne();
+      m.receiveSelf(is);
+      return m;
    }
+
+   public void reclaimMessage() {
+      recycler.reclaim(this);
+   }
+   
 }
