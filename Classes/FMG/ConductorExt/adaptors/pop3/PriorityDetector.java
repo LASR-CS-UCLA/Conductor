@@ -1,7 +1,9 @@
 package FMG.ConductorExt.adaptors.pop3;
 
 import java.io.*;
+import java.util.*;
 
+import FMG.Conductor.Conductor;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.Debug;
 import FMG.Conductor.util.StorageAccess;
@@ -9,6 +11,21 @@ import FMG.Conductor.util.StorageAccess;
 import FMG.ConductorExt.adaptors.tools.*;
 
 public class PriorityDetector extends Pop3ResponseAdaptor {
+
+   private static final String MAIL_SPOOL_DIR =
+                Conductor.getFilenameProperty("Pop3.MailSpoolDir", 
+                                              "/var/spool/mail");
+
+   // configuration dir
+   private static final String POP_PREFS_DIR = "POP_Prefs";
+
+   // configuration file name
+   private static final String PRIORITY_CONFIG_FILE = "PriorityConfig";
+
+   // possible resulting priority levels
+   private static final int HIGH_PRIORITY = 100;
+   private static final int DEFAULT_PRIORITY = 0;
+   private static final int LOW_PRIORITY = -100;
 
    protected StorageAccess storageAccess;
 
@@ -21,12 +38,18 @@ public class PriorityDetector extends Pop3ResponseAdaptor {
    protected void handleResponse(ReadOnlyRequest request,
                                  boolean isInitialHandshake)
                                                  throws AsyncEventException {
-      // if a USER request was issued, save the username
+      // determine and pass the priority level of for an authenticated user
       if (! isInitialHandshake && response.successfulResult()) {
          if (request.getCommand().equalsIgnoreCase("USER")) {
             setUsername(request.getArg(0));
          } else if (request.getCommand().equalsIgnoreCase("PASS")) {
             setPassword(request.getArg(0));
+
+            // send this priority downstream!
+            int priority = getPriority();
+            int lastArg = response.getNumArgs() - 1;
+            response.replaceArg(lastArg, response.getArg(lastArg) + 
+                                         " priority " + priority);
          }
       }
 
@@ -39,20 +62,120 @@ public class PriorityDetector extends Pop3ResponseAdaptor {
 
    protected void setPassword(String password) {
       storageAccess = new StorageAccess(username, password, 
-                                        "POP_Prefs");
+                                        POP_PREFS_DIR);
+   }
+
+   private RegEx[] readConfig() {
+      StorageAccess.ReadAccess configAccess = null;
+      try {
+         configAccess = storageAccess.readWorkingFile(PRIORITY_CONFIG_FILE);
+      } catch (FileNotFoundException e) { }
+
+      if (configAccess == null) {
+         if (Debug.on) {
+            Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                          this + ": Config file not found, " + 
+                          "using default priority.");
+         }
+
+         return null;
+      }
 
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                       this + ": Files will be saved in " + 
-                       storageAccess.baseDir());
+                       this + ": Config file is " + 
+                       configAccess.filename);
       }
 
-      // get access to user prefs and create a set of regex objects
-//      RegEx[] = 
+      BufferedReader in = new BufferedReader(
+                             new InputStreamReader(configAccess.is));
 
-      // get access to the local mailbox and determine priority level
+      Vector results = new Vector();
 
-      // forward priority level to prioritizer
-         // how?
+      try {
+         for (String line = in.readLine(); line != null; 
+                                        line = in.readLine()) {
+            try {
+            results.addElement(new RegEx(line));
+            } catch (RegExException e) {
+               if (Debug.on) {
+                  Debug.println(Debug.ADAPTOR, Debug.WARNING, 
+                                this + " Bad config file line:" + e);
+               }
+            }
+         }
+      } catch (IOException e) {
+         if (Debug.on) {
+            Debug.println(Debug.ADAPTOR, Debug.WARNING, 
+                          this + " Error reading config file:" + e);
+         }
+      } finally {
+         try {
+            in.close();
+         } catch (IOException ignore) {}
+
+         RegEx[] ret = new RegEx[results.size()];
+         results.copyInto(ret);
+         return ret;
+      }
+   }
+
+   protected int getPriority() {
+      // get a set of regex objects from the config file
+      RegEx[] matchers = readConfig();
+
+      if (matchers == null) {
+         return DEFAULT_PRIORITY;
+      }
+
+      // get access to the local mailbox and look for match
+      StorageAccess.ReadAccess mboxAccess = null;
+      try {
+         mboxAccess = storageAccess.readWorkingFile(MAIL_SPOOL_DIR + "/" + 
+                                                                 username);
+      } catch (FileNotFoundException e) { }
+
+      if (mboxAccess == null) {
+         if (Debug.on) {
+            Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                          this + ": No mailbox found.");
+         }
+
+         // no mail, get done quick
+         return HIGH_PRIORITY;
+      }
+
+      // grep through mailbox
+      BufferedReader in = new BufferedReader(
+                             new InputStreamReader(mboxAccess.is));
+
+      try {
+         for (String line = in.readLine(); line != null; 
+                                        line = in.readLine()) {
+            try {
+               for (int i = 0; i < matchers.length; i++) {
+                  if (matchers[i].match(line)) {
+                     return HIGH_PRIORITY;
+                  }
+               }
+            } catch (RegExException e) {
+               if (Debug.on) {
+                  Debug.println(Debug.ADAPTOR, Debug.WARNING, 
+                                this + " Regex failure:" + e);
+               }
+            }
+         }
+      } catch (IOException e) {
+         if (Debug.on) {
+            Debug.println(Debug.ADAPTOR, Debug.WARNING, 
+                          this + " Error reading mailbox: " + e);
+         }
+      } finally {
+         try {
+            in.close();
+         } catch (IOException ignore) {}
+      }
+
+      return LOW_PRIORITY;
    }
 }

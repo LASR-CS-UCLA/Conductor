@@ -1,0 +1,49 @@
+package FMG.ConductorExt.adaptors.pop3;
+
+import java.io.*;
+
+import FMG.Conductor.dataflow.*;
+import FMG.Conductor.util.Debug;
+
+import FMG.ConductorExt.adaptors.tools.*;
+
+public class Prioritizer extends Pop3ResponseAdaptor {
+
+   public static final int DEFAULT_PRIORITY = 0;
+
+   public Prioritizer(AdaptorWindow window) {
+      super(window);
+   }
+
+   protected void handleResponse(ReadOnlyRequest request,
+                                 boolean isInitialHandshake)
+                                                 throws AsyncEventException {
+      // if a PASS request was issued, check for a priority level
+      if (! isInitialHandshake && response.successfulResult()) {
+         if (request.getCommand().equalsIgnoreCase("PASS")) {
+            int numArgs = response.getNumArgs();
+
+            if (response.getArg(numArgs - 2).equals("priority")) {
+               int priority = DEFAULT_PRIORITY;
+               try {
+                  priority = Integer.parseInt(response.getArg(numArgs - 1));
+               } catch (NumberFormatException ignore) {}
+
+               response.replaceArg(numArgs - 1, "");
+               response.replaceArg(numArgs - 2, "");
+
+               // set up the priority and handle the rest of the stream 
+               preResponsePointer.removeSelf();
+               PriorityWriter priorityWriter = 
+                      new PriorityWriter(window, priority, getNodeIAC());
+               while(true) {
+                  priorityWriter.writeData(Integer.MAX_VALUE);
+               }
+            }
+         }
+      }
+
+      super.handleResponse(request, isInitialHandshake);
+   }
+
+}

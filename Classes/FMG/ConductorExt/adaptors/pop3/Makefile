@@ -9,6 +9,7 @@ TARGETS = \
           Pop3MimeFilter.class \
           MimeAttachmentSaver.class \
           PriorityDetector.class \
+          Prioritizer.class \
 
 PROJECT_DIR=../../../../..
 
