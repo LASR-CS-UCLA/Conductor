@@ -66,7 +66,7 @@ case "$1" in
 
          echo "`date`: Starting Conductor" >> $LOG_FILE
          $CONDUCTOR -daemon -DInterfaceClass=FMG.Conductor.Interface \
-                    -v -E $CAPTURE_PORTS >> $LOG_FILE 2>&1
+                    -vv -E $CAPTURE_PORTS >> $LOG_FILE 2>&1
 
          if [ $? -ne 0 ]; then
             echo_failure; echo
