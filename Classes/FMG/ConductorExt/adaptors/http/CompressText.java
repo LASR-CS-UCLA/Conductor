@@ -12,10 +12,13 @@ import FMG.ConductorExt.adaptors.tools.*;
  * This adaptor converts text data to gzip encoded text data.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version  $Revision: 1.1 $
+ * @version  $Revision: 1.2 $
  */
 
 public class CompressText extends HttpResponseAdaptor {
+
+   public static final String ORIG_ENCODING_HEADER = "Orig-Encoding";
+   public static final String ASCII_ART_ENCODING = "asciiart";
 
    public CompressText(AdaptorWindow window) {
       super(window);
@@ -24,9 +27,18 @@ public class CompressText extends HttpResponseAdaptor {
    protected void handleContent(int contentLength, String contentType,
                                                    String contentEncoding)  
                                               throws AsyncEventException {
+
+      // compress non-encoded text data
       if ((contentType != null) && contentType.startsWith("text") && 
           (contentEncoding == null)) {
          contentLength = compressData(contentLength);
+
+      // support for a compressible image encoding format
+      } else if ((contentEncoding != null) && 
+          contentEncoding.equalsIgnoreCase(ASCII_ART_ENCODING)) { 
+         contentLength = compressData(contentLength); 
+
+         header.addHeader(ORIG_ENCODING_HEADER, ASCII_ART_ENCODING);
       }
 
       writeHeaders();

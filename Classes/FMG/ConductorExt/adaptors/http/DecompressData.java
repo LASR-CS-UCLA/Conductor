@@ -12,10 +12,13 @@ import FMG.ConductorExt.adaptors.tools.*;
  * This adaptor takes data that gzip encoded and uncompresses it.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version  $Revision: 1.1 $
+ * @version  $Revision: 1.2 $
  */
 
 public class DecompressData extends HttpResponseAdaptor {
+
+   private static final String ORIG_ENCODING_HEADER = 
+                                     CompressText.ORIG_ENCODING_HEADER;
 
    public DecompressData(AdaptorWindow window) {
       super(window);
@@ -27,6 +30,13 @@ public class DecompressData extends HttpResponseAdaptor {
       if ((contentEncoding != null) && 
           contentEncoding.equalsIgnoreCase("gzip")) {
          contentLength = decompressData(contentLength);
+      }
+
+      String origEncoding = header.getHeaderValue(ORIG_ENCODING_HEADER);
+
+      if (origEncoding != null) {
+         header.replaceHeaderValue("Content-Encoding", origEncoding);
+         header.deleteHeader(ORIG_ENCODING_HEADER);
       }
 
       writeHeaders();
