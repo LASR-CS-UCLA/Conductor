@@ -75,26 +75,15 @@ public abstract class HttpAdaptor extends ProtocolAdaptor {
       String getValue() {
          if (value == null) {
             if (colonPos != -1) {
-               int valueLen = len - colonPos - 1;
-               byte[] valueBytes = new byte[valueLen];
-               preP.getBytes(valueBytes, 0, colonPos+1, valueLen);
+               byte[] bytes = getBytes();
 
-               // forget about \n or \r\n
-               if (valueBytes[valueLen-1]=='\n') {
-                  valueLen--;
-               }
-               if (valueBytes[valueLen-1]=='\r') {
-                  valueLen--;
-               }
+               // ignore leading and trailing whitespace
+               int valueStart = Bytes.findNonWhitespace(bytes, colonPos+1);
+               int valueEnd = Bytes.revfindNonWhitespace(bytes, 
+                                                         bytes.length - 1);
 
-               // forget about leading white space
-               int valueStart=0;
-               while (isSpaceOrTab(valueBytes[valueStart])) {
-                  valueStart++;
-                  valueLen--;
-               }
-
-               value = new String(valueBytes, valueStart, valueLen);
+               value = new String(bytes, valueStart, 
+                                  valueEnd - valueStart + 1);
             } else {
                value = "";
             }
@@ -112,10 +101,15 @@ public abstract class HttpAdaptor extends ProtocolAdaptor {
             throw new RuntimeException("This shouldn't happen");
          }
          int dataLen = len - (preP.getByte(len - 2) == '\r' ? 2 : 1);
-         byte[] buf = newValue.getBytes();
+         byte[] newBytes = newValue.getBytes();
 
-         preP.replaceBytes(buf, 0, buf.length, 
-                           colonPos+1, dataLen-colonPos-1);
+         // ignore leading and trailing whitespace
+         byte[] oldBytes = getBytes();
+         int oldStart = Bytes.findNonWhitespace(oldBytes, colonPos);
+         int oldEnd = Bytes.revfindNonWhitespace(oldBytes, oldBytes.length-1);
+
+         preP.replaceBytes(newBytes, 0, newBytes.length, 
+                           oldStart, oldEnd - oldStart + 1);
 
          invalidateCache();
       }

@@ -15,7 +15,7 @@ import java.util.Hashtable;
  * create the debugging output.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.23 $
+ * @version $Revision: 1.24 $
  */
 
 public final class Debug {
@@ -233,8 +233,19 @@ public final class Debug {
    }
 
    /**
-    * Creates a string, containing only printable characters, from the
+    * Creates a string, containint only printable characters, from the
     * given byte array.  Non-printable characters will be mapped to a period.
+    * @param bytes The source byte array.
+    * @return A new string object representing the entire byte array.
+    */
+   public static String printableString(byte[] bytes) {
+      return printableString(bytes, 0, bytes.length - 1);
+   }
+
+   /**
+    * Creates a string, containing only printable characters, from the
+    * specified part of the given byte array.  Non-printable characters 
+    * will be mapped to a period.
     * @param bytes The source byte array.
     * @param first The position of the first byte to copy.
     * @param last The position of the last byte to copy.
