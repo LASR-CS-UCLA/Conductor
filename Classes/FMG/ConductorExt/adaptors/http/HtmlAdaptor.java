@@ -9,12 +9,21 @@ import FMG.Conductor.util.Bytes;
  * HTTP header and inner classes that help find and modify tags in the
  * data stream.
  * <p>
- * TODO: I'm pretty sure the TagParser will not work properly if an attribute
- * definition has spaces around the equals sign.  I'm not sure if this is 
- * legal syntax, but I have seen a (very) few web sites use it.
+ * TODO: These cases are not handled properly:
+ * <ol>
+ *    <li>Spaces around the equals sign in an attribute
+ *    <li>Leading spaces before the tag name (both in terms of finding
+ *        an attribute value and in terms of identifying attribute names)
+ *    <li>A greater than sign in a (quoted) attribute value
+ * </ol>
+ * The later issue is particularly hard because we're only guaranteed to
+ * be have data up to the first greater than sign in the window!
+ * <p>
+ * TODO: Perhaps it would be easiest to parse all the attributes if any
+ * of the attributes is requested.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $      
+ * @version $Revision: 1.9 $      
  */
 
 public class HtmlAdaptor extends HttpResponseAdaptor {
