@@ -4,6 +4,8 @@ TARGETS = PlanningMessage.class \
           PlanPathInitMessage.class \
           PlanningInfo.class \
           PlanningDone.class \
+          PlanDistro.class \
+          PlanningMessageFactory.class \
 
 .SUFFIXES: .java .class
 

@@ -7,10 +7,6 @@ import FMG.Conductor.planning.*;
 
 public class PlanningDone extends PlanningMessage {
 
-   static {
-      type = 4;
-   }
-
    public PlanningDone(PathID pathID) {
       super(pathID);
    }

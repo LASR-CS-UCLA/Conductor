@@ -9,17 +9,15 @@ public class PlanPathInitMessage extends PlanningMessage {
 
    public InetAddress nextNode;
 
-   static {
-      type = 3;
-   }
-
    public PlanPathInitMessage(PathID pathID, InetAddress addr) {
       super(pathID);
+
       nextNode = addr;
    }
 
    public PlanPathInitMessage(DataInputStream is) throws IOException {
       super(is);
+
       nextNode = readInetAddress(is);
    }
 

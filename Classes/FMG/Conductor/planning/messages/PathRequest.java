@@ -12,13 +12,10 @@ public class PathRequest extends PlanningMessage {
    public int targetPort;
    public InetAddress prevNode;
 
-   static {
-      type = 2;
-   }
-
    public PathRequest(PathID pathID, InetAddress source, InetAddress 
                       targetAddr, int targetPort,  InetAddress prevNode) {
       super(pathID);
+
       this.targetAddr = targetAddr;
       this.targetPort = targetPort;
       this.source = source;
@@ -27,6 +24,7 @@ public class PathRequest extends PlanningMessage {
 
    public PathRequest(DataInputStream is) throws IOException {
       super(is);
+
       targetAddr = readInetAddress(is);
       targetPort = is.readInt();
       source = readInetAddress(is);

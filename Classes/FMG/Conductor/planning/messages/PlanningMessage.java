@@ -7,14 +7,7 @@ import FMG.Conductor.planning.PathID;
 
 public abstract class PlanningMessage {
 
-   public static int MAX_MESSAGE_TYPES = 40;
-   protected static byte type;
-
    public PathID pathID;
-
-   static {
-      type = 0;
-   }
 
    protected PlanningMessage(PathID pathID) {
       super();
@@ -46,9 +39,5 @@ public abstract class PlanningMessage {
                                                   throws IOException {
       byte[] buf = addr.getAddress();
       os.write(buf, 0, 4);
-   }
-
-   public static byte type() {
-      return type;
    }
 }
