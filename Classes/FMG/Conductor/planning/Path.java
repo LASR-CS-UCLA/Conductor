@@ -106,7 +106,7 @@ import FMG.Conductor.dataflow.comm.FastPathIO;
  * again.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.66 $
+ * @version $Revision: 1.67 $
  */
 
 public class Path extends Job implements Timeable {
@@ -116,10 +116,12 @@ public class Path extends Job implements Timeable {
     */
 
    /** Maximum timeout to wait for a PlanPathInit (in millisec) */
-   private static final long MAX_UDP_TIMEOUT = 10000;
+   private static final long MAX_UDP_TIMEOUT = 
+                   Conductor.getIntProperty("MaxPlanPathInitTimeout", 10000);
 
    /** Minimum timeout to wait for a PlanPathInit (in millisec) */
-   private static final long MIN_UDP_TIMEOUT = 500;
+   private static final long MIN_UDP_TIMEOUT = 
+                   Conductor.getIntProperty("MinPlanPathInitTimeout", 500);
 
    /** The timer object used to implement a timeout */
    private static Timer timer = Timer.createTimer();
