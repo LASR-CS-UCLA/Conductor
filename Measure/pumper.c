@@ -3,7 +3,7 @@
 #include <unistd.h>
 #include <stdlib.h>
 
-#define BYTES_TO_PUMP 1024000
+#define BYTES_TO_PUMP 1024000*5
 
 #define READ_SIZE 10240
 
