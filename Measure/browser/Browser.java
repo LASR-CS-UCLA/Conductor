@@ -1,6 +1,6 @@
 public class Browser {
 
-   static final int NUM_THREADS = 5;
+   static final int NUM_THREADS = 3;
 
    static JobQueue jobQueue = new JobQueue();
 

@@ -18,9 +18,10 @@ public class WorkerThread extends Thread {
          currentJob = jobQueue.getJob();
          long startTime = System.currentTimeMillis();
          System.out.println(startTime + "(ms): Starting new job " + currentJob);
+         int joblen = 0;
 
          try {
-            handleJob(new URL(currentJob));
+            joblen = handleJob(new URL(currentJob));
          } catch (MalformedURLException e) {
             System.out.println("Ignorning malformed URL: " + currentJob);
          } catch (IOException  e) {
@@ -28,7 +29,7 @@ public class WorkerThread extends Thread {
          } finally {
             long endTime = System.currentTimeMillis();
             System.out.println(endTime + "(ms): Ending job " + 
-                               currentJob);
+                               currentJob + "(" + joblen + "bytes)");
             System.out.println("Job (" + currentJob + ") took " + 
                                (endTime - startTime) + "ms");
             jobQueue.jobComplete(currentJob);
@@ -36,17 +37,18 @@ public class WorkerThread extends Thread {
       }
    }
 
-   protected void handleJob(URL url) throws IOException {
+   protected int handleJob(URL url) throws IOException {
       URLConnection connection = url.openConnection();
 
       if (connection.getContentType().equals("text/html")) {
-         handleHTML(connection.getInputStream());
+         return handleHTML(connection.getInputStream());
       } else {
-         handleOther(connection.getInputStream());
+         return handleOther(connection.getInputStream());
       }
    }
 
-   protected void handleHTML(InputStream is) throws IOException {
+   protected int handleHTML(InputStream is) throws IOException {
+      int bytesRead = 0;
       int bufferSize = 10240;
       byte[] buf = new byte[bufferSize];
       StringBuffer tag = new StringBuffer();
@@ -54,8 +56,9 @@ public class WorkerThread extends Thread {
 
       while (true) {
          int len = is.read(buf, 0, bufferSize);
+         bytesRead += len;
          if (len < 0) {
-            return;  // EOF
+            return bytesRead;  // EOF
          }
 
          for (int i = 0; i<len; i++) {
@@ -171,13 +174,16 @@ public class WorkerThread extends Thread {
       }
    }
 
-   protected void handleOther(InputStream is) throws IOException {
+   protected int handleOther(InputStream is) throws IOException {
+      int bytesRead = 0;
       int bufferSize = 10240;
       byte[] buf = new byte[bufferSize];
       while (true) {
-         if (is.read(buf, 0, bufferSize) < 0) {
-            return;
+         int len = is.read(buf, 0, bufferSize);
+         if (len < 0) {
+            return bytesRead;
          }
+         bytesRead += len;
       }
    }
 }
