@@ -10,7 +10,7 @@ import java.net.*;
  * in the future.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 
 public class ConnID implements Serializable {
@@ -53,6 +53,8 @@ public class ConnID implements Serializable {
          if (time <= lastAllocatedTime) {
             lastAllocatedTime++;
             time = lastAllocatedTime;
+         } else {
+            lastAllocatedTime = time;
          }
       }
    }
