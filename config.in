@@ -15,8 +15,8 @@ JAVA_HOME =
 # Step 2: Where is the supporting software?
 #
 
-# Optional: What is the classpath for Cryptix?
-CRYPTIX_PATH = /usr/local/JavaClasses/cryptix-3.2.0.jar
+# Where is perl installed?
+PERL=/usr/bin/perl
 
 # What is the classpath for IPcept?
 IPCEPT_PATH = /usr/local/JavaClasses/IPcept.jar
@@ -26,6 +26,9 @@ IPCEPT_LIB = /usr/local/lib/libIPceptCtl.so
 
 # Where is the IPcept kernel loadable module?
 IPCEPT_MODULE = /usr/local/lib/IPcept.o
+
+# Optional: What is the classpath for Cryptix?
+CRYPTIX_PATH = /usr/local/JavaClasses/cryptix-3.2.0.jar
 
 # Optional: Where is libaa?
 LIB_AA = /usr/local/lib/libaa.so

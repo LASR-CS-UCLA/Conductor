@@ -1,10 +1,13 @@
-#!/bin/sh
+#!/bin/bash
 
 # The following definitions will be modified during installation
 
 # Where is IPcept installed?
 IPCEPT_PATH=/usr/local/JavaClasses/IPcept.jar
 IPCEPT_LIB=/usr/local/lib/libIPceptCtl.so
+
+# Where is perl?
+PERL=/usr/bin/perl
 
 # Optional: where is cryptix installed?
 CRYPTIX_PATH=/usr/local/FMG/Java/Classes/cryptix-3.2.0.jar
@@ -73,7 +76,7 @@ function getProp() {
 
    if [ -r $PROP_FILE ]; then
       result=`egrep "^${param}\W*=" $PROP_FILE | \
-              perl -lne '/\w+\s*=\s*(.*)/; print $1'`
+              $PERL -lne '/\w+\s*=\s*(.*)/; print $1'`
    fi
 
    echo ${result:-$default}

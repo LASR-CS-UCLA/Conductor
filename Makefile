@@ -27,6 +27,7 @@ installlocal:: $(TARGETS) $(PROJECT_DIR)/java_home
 	   sed 's%^IPCEPT_PATH=.*$$%IPCEPT_PATH=$(IPCEPT_PATH)%' |    \
 	   sed 's%^IPCEPT_LIB=.*$$%IPCEPT_LIB=$(IPCEPT_LIB)%' |       \
 	   sed 's%^CRYPTIX_PATH=.*$$%CRYPTIX_PATH=$(CRYPTIX_PATH)%'   \
+	   sed 's%^PERL=.*$$%PERL=$(PERL)%'   \
 	                         > $(HOME_INSTALL_DIR)/bin/Conductor
 	chmod 755 $(HOME_INSTALL_DIR)/bin/Conductor
 	@echo ""
@@ -36,7 +37,7 @@ installlocal:: $(TARGETS) $(PROJECT_DIR)/java_home
 	@echo "Creating symlink for the selected version of java ..."
 	@# Dont' use "ln -sf" or the link target will get touched (why?)
 	rm -f $(HOME_INSTALL_DIR)/java_home
-	ln -s `perl -e 'print readlink("java_home")'` \
+	ln -s `$(PERL) -e 'print readlink("java_home")'` \
 	                          $(HOME_INSTALL_DIR)/java_home
 	@echo ""
 	@echo  -n "Installing Conductor.properties.example in "
