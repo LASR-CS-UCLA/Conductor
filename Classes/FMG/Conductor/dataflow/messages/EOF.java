@@ -84,7 +84,7 @@ public class EOF extends StreamElem implements Message {
          return next(Direction.up).
                         handleNewAdjacent(Direction.down, this) + adjustment;
       } else {
-         return next(Direction.down).handleNewAdjacent(Direction.up, this);
+         return neutralProceed();
       }
    }
 

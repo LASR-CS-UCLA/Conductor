@@ -71,6 +71,20 @@ public abstract class StreamElem extends LLElem {
       target.insert(this, dir);
    }
 
+   /* common type of proceed for neutral messages */
+   protected int neutralProceed() {
+      StreamElem prevNeighbor = null; 
+      int ret = 0;
+   
+      for (StreamElem neighbor = next(Direction.down);
+           (neighbor!=null) && (neighbor != prevNeighbor);
+           neighbor = next(Direction.down)) {
+         ret += neighbor.handleNewAdjacent(Direction.up, this);
+         prevNeighbor = neighbor;
+      }
+      return ret;
+   }
+
    /* return value is the queue size adjustment */
    public int proceed() {
       return 0;
