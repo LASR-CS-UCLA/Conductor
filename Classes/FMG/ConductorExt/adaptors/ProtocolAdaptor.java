@@ -39,7 +39,7 @@ public abstract class ProtocolAdaptor extends Adaptor {
          int len = p.movePastByte((byte) '\n');
          if (len == -1) {
             // oops, no more end of lines in the window
-            window.expand('\n');   // expand window to at least eol
+            window.expand((byte) '\n');   // expand window to at least eol
 
             // this time, success is guaranteed
             len = p.movePastByte((byte) '\n');
@@ -103,7 +103,7 @@ public abstract class ProtocolAdaptor extends Adaptor {
       }
 
       public String toString() {
-         return Debug.printableString(bytes, 0, bytes.length);
+         return Debug.printableString(getBytes());
       }
 
       public int length() {
