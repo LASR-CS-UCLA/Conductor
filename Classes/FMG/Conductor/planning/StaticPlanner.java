@@ -68,7 +68,7 @@ import FMG.Conductor.Conductor;
  * user-friendly.  Use it at your own risk.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.15 $
+ * @version $Revision: 1.16 $
  */
 
 public class StaticPlanner extends Planner {
@@ -229,10 +229,14 @@ public class StaticPlanner extends Planner {
          try {
             defaultConfig = readConfigFile(DEFAULT_CONFIG_FILE);
          } catch (IOException e) {
-            System.err.println("StaticPlanner: Error reading default " + 
+            if (Debug.on) {
+               Debug.println(Debug.WARNING,
+                             "StaticPlanner was unable to read it's default " +
                                "configuration file (" + DEFAULT_CONFIG_FILE + 
                                "): " + e);
-            System.exit(1);
+            }
+            // use the null plan instead
+            defaultConfig = new PlanningConfig();
          }
       }
 
@@ -398,16 +402,20 @@ public class StaticPlanner extends Planner {
 
       // Sort the list of messages received
       if ((selectedConfig == null) || (sortPlanningInfo(infoList) == false)) {
-System.out.println("config is " + selectedConfig);
          throw new RuntimeException("This shouldn't happen");
       }
 
       for (int i=0; i<infoList.size(); i++) {
          PlanningInfo pi = (PlanningInfo) infoList.elementAt(i);
 
-         String[] upAdaptors = (String[]) selectedConfig.upConfig.elementAt(i);
-         String[] downAdaptors = (String[]) selectedConfig.downConfig.
-                                                                  elementAt(i);
+         String[] upAdaptors = null;
+         if (selectedConfig.upConfig.size() > i) {
+            upAdaptors = (String[]) selectedConfig.upConfig.elementAt(i);
+         }
+         String[] downAdaptors = null;
+         if (selectedConfig.downConfig.size() > i) {
+            downAdaptors = (String[]) selectedConfig.downConfig.elementAt(i);
+         }
 
          //
          // Other than first and last node, don't include nodes that don't have
