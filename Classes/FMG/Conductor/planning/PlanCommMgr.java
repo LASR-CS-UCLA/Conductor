@@ -33,7 +33,7 @@ import FMG.Conductor.util.Debug;
  * TODO: See the race condition outlined in the description of getCommObj().
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.25 $
+ * @version $Revision: 1.26 $
  */
 
 public class PlanCommMgr {
@@ -152,8 +152,8 @@ public class PlanCommMgr {
             // the interface address changed ... start over
             if (Debug.on) {
                Debug.println(Debug.PLANNING, Debug.INFO, 
-                             "Interface to " + node + 
-                             " changed to " + address);
+                             "Interface changed: address for node " + node + 
+                             " is now " + address);
             }
 
             co.closeConnection();
