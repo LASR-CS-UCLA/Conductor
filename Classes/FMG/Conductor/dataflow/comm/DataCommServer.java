@@ -12,13 +12,17 @@ public class DataCommServer extends Thread {
    ServerSocket ss;
    DataCommMgr dcm;
 
-   public DataCommServer(DataCommMgr dcm) {
+   protected DataCommServer(DataCommMgr dcm) {
       try {
          ss = new ServerSocket(DATA_COMM_SERVER_PORT);
          this.dcm = dcm;
       } catch (IOException e) {
          throw new RuntimeException("Could not bind to data comm port " + e);
       }
+   }
+
+   public static void createAndStart(DataCommMgr dcm) {
+      (new DataCommServer(dcm)).start();
    }
 
    public void run() {

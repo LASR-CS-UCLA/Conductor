@@ -10,7 +10,7 @@ public class DataCommMgr {
    protected static DataCommMgr dcm;
 
    protected DataCommMgr() {
-      (new DataCommServer(this)).start();
+      DataCommServer.createAndStart(this);
    }
 
    public static DataCommMgr getDataCommMgr() {
@@ -22,18 +22,18 @@ public class DataCommMgr {
    }
 
    public void acceptRawIncoming(ConnID connID, Socket s) {
-      (new RawDataCommIn(connID, s)).start();
+      RawDataCommIn.createAndStart(connID, s);
    }
 
    public void acceptIncoming(Socket s) {
-      (new DataCommIn(s)).start();
+      DataCommIn.createAndStart(s);
    }
 
    public void connectTo(ConnID connID, NodeID addr) {
-      (new DataCommOut(connID, addr.getAddress())).start();
+      DataCommOut.createAndStart(connID, addr.getAddress());
    }
 
    public void connectToRaw(ConnID connID, NodeID addr, int port) {
-      (new RawDataCommOut(connID, addr.getAddress(), port)).start();
+      RawDataCommOut.createAndStart(connID, addr.getAddress(), port);
    }
 }

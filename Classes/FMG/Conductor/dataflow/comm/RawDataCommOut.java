@@ -17,15 +17,28 @@ public class RawDataCommOut extends Thread {
    int port;
    ConnID connID;
 
-   public RawDataCommOut(OutputStream os, MessageSync sync) {
+   protected RawDataCommOut(OutputStream os, MessageSync sync) {
       this.os = os;
       this.sync = sync;
    }
 
-   public RawDataCommOut(ConnID connID, InetAddress addr, int port) {
+   protected RawDataCommOut(ConnID connID, InetAddress addr, int port) {
       this.connID = connID;
       this.dest = addr;
       this.port = port;
+   }
+
+   public static void createAndStart(OutputStream os, MessageSync sync) {
+      RawDataCommOut rdco = new RawDataCommOut(os, sync);
+      rdco.setPriority(NORM_PRIORITY + 1);
+      rdco.start();
+   }
+
+   public static void createAndStart(ConnID connID, InetAddress addr, 
+                                                              int port) {
+      RawDataCommOut rdco = new RawDataCommOut(connID, addr, port);
+      rdco.setPriority(NORM_PRIORITY + 1);
+      rdco.start();
    }
 
    public void run() {
@@ -35,8 +48,8 @@ public class RawDataCommOut extends Thread {
             os = s.getOutputStream();
             sync = Flow.findUpFlow(connID).getOut();
 
-            (new RawDataCommIn(s.getInputStream(),
-                             Flow.findDownFlow(connID).getIn())).start();
+            RawDataCommIn.createAndStart(s.getInputStream(),
+                                         Flow.findDownFlow(connID).getIn());
          }
 
          while (true) {
@@ -46,9 +59,9 @@ public class RawDataCommOut extends Thread {
                if (m instanceof RawData) {
                   RawData rdm = (RawData) m;
                   rdm.writeRawBytes(os);
-                  rdm.reclaimMessage();
+                  rdm.recycle();
                } else if (m instanceof DataFlowClose) {
-                  ((DataFlowClose)m).reclaimMessage();
+                  m.recycle();
                   throw new EOFException();
                } else {
                   throw new RuntimeException("Attempt to write non-RawData " +
@@ -58,6 +71,7 @@ public class RawDataCommOut extends Thread {
          }
       } catch (EOFException e) {
          try {
+System.out.println("RawDataCommOut closed");
             SocketControl.shutdown(os);
          } catch (IOException e2) {}
          sync.close();

@@ -22,8 +22,4 @@ public class PlanningDone extends PlanningMessage {
       return m;
    }
 
-   public void reclaimMessage() {
-      recycler.reclaim(this);
-   }
-   
 }

@@ -2,9 +2,9 @@ package FMG.Conductor.comm;
 
 import java.io.*;
 
-public abstract class Message {
+import FMG.Conductor.util.*;
 
-   public abstract void reclaimMessage();
+public abstract class Message extends Recyclable {
 
    public abstract void receiveSelf(DataInputStream is) throws IOException;
 

@@ -39,10 +39,6 @@ public class PathRequest extends PlanningMessage {
       this.prevNode.copy(prevNode);
    }
 
-   public void reclaimMessage() {
-      recycler.reclaim(this);
-   }
-   
    public void receiveSelf(DataInputStream is) throws IOException {
       super.receiveSelf(is);
       targetAddr.readSelf(is);

@@ -22,8 +22,4 @@ public class RootStartup extends PlanningMessage {
       return m;
    }
 
-   public void reclaimMessage() {
-      recycler.reclaim(this);
-   }
-   
 }

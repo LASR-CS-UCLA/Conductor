@@ -15,14 +15,26 @@ public class RawDataCommIn extends Thread {
    Socket s;
    ConnID connID;
 
-   public RawDataCommIn(InputStream is, MessageSync sync) {
+   protected RawDataCommIn(InputStream is, MessageSync sync) {
       this.is = is;
       this.sync = sync;
    }
 
-   public RawDataCommIn(ConnID connID, Socket s) {
+   protected RawDataCommIn(ConnID connID, Socket s) {
       this.connID = connID;
       this.s = s;
+   }
+
+   public static void createAndStart(InputStream is, MessageSync sync) {
+      RawDataCommIn rdci = new RawDataCommIn(is, sync);
+      rdci.setPriority(NORM_PRIORITY - 1);
+      rdci.start();
+   }
+
+   public static void createAndStart(ConnID connID, Socket s) {
+      RawDataCommIn rdci = new RawDataCommIn(connID, s);
+      rdci.setPriority(NORM_PRIORITY - 1);
+      rdci.start();
    }
 
    public void run() {
@@ -34,7 +46,7 @@ public class RawDataCommIn extends Thread {
             is = new DataInputStream(s.getInputStream());
             sync = up.getIn();
 
-            (new RawDataCommOut(s.getOutputStream(), down.getOut())).start();
+            RawDataCommOut.createAndStart(s.getOutputStream(), down.getOut());
          }
 
          while (true) {
@@ -52,7 +64,7 @@ public class RawDataCommIn extends Thread {
          try {
             SocketControl.shutdown(is);
          } catch (IOException e2) {}
-         System.out.println("Raw stream closed");
+         System.out.println("Raw input stream closed");
       } catch (IOException e) {
          System.err.println("Raw flow input failed: " + e);
          // TODO: what now?

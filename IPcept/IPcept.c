@@ -431,10 +431,6 @@ static int cept_getname(struct socket *sock, struct sockaddr *addr,
                         int *sockaddr_len, int peer) {
    struct cept *cp = lookup_socket(sock);
 
-   if (*sockaddr_len < sizeof(struct sockaddr_in)) {
-      return -EINVAL;
-   }
-
    if ((peer) && (cp != NULL) && HAS_ALT_REMOTE(cp)) {
       *sockaddr_len = sizeof(cp->remote_addr);
       memcpy(addr, &(cp->remote_addr), *sockaddr_len);

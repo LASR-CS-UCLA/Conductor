@@ -10,6 +10,8 @@ import FMG.Conductor.planning.comm.*;
 import FMG.Conductor.planning.messages.*;
 import FMG.Conductor.dataflow.*;
 
+// TODO: when a path dies, cancel outstanding timer events
+
 public class Path implements Timeable {
 
    static final long UDP_TIMEOUT = 10000;  /* in millisec */
@@ -38,6 +40,13 @@ public class Path implements Timeable {
 
    public Path(ConnID connID, NodeID source, NodeID targetAddr, 
                                  int targetPort) {
+      this.connID.copy(connID);
+      this.source.copy(source);
+      this.targetAddr.copy(targetAddr);
+      this.targetPort = targetPort;
+
+      addPath(this);
+
       if (targetAddr.equals(localhost)) {
          // establish local connection
          Flow.createIfNeeded(connID);
@@ -46,16 +55,11 @@ public class Path implements Timeable {
          // i'm the planner
          isPlannerNode = true;
       } else {
+System.out.println("Seeking route for " + connID + " from " + source + 
+                   " to " + targetAddr + "," + targetPort);
          commMgr.seekPath(connID, source, targetAddr, targetPort);
          timer.signalAfter(UDP_TIMEOUT, this);
       }
-
-      this.connID.copy(connID);
-      this.source = source;
-      this.targetAddr = targetAddr;
-      this.targetPort = targetPort;
-
-      addPath(this);
    }
 
    public static void setPlanCommMgr(PlanCommMgr pcm) {
@@ -116,7 +120,7 @@ public class Path implements Timeable {
  */
       if (m instanceof RootStartup) {
          System.out.println("Path: Doing root startup");
-         m.reclaimMessage();
+         m.recycle();
          isRootNode = true;
          try {
             sendS(PlanningInfo.getNewMessage(connID, localhost));
@@ -128,9 +132,7 @@ public class Path implements Timeable {
          System.out.println("Path: got path request");
 
          /* record identity of previous node */
-         prevNode = ((PathRequest)m).prevNode;
-
-         m.reclaimMessage();
+         prevNode.copy(((PathRequest)m).prevNode);
 
          /* get the queue for existing or new connection to prev node */
          outCQ = commMgr.getOutboundQueue(prevNode);
@@ -147,7 +149,7 @@ public class Path implements Timeable {
 
       } else if (m instanceof PlanPathInitMessage) {
          System.out.println("Path: got path init (connected)");
-         m.reclaimMessage();
+         m.recycle();
 
          /* record the identity of the next node */
          nextNode = ((PlanPathInitMessage) m).nextNode;
@@ -167,7 +169,7 @@ public class Path implements Timeable {
                plan = PlanDistro.getNewMessage(connID);
             }
             plan.addNode(((PlanningInfo) m).node);
-            m.reclaimMessage();
+            m.recycle();
          } else {
             // forward info to planner
             try {
@@ -180,7 +182,7 @@ public class Path implements Timeable {
          System.out.println("Path: got planning done");
          try {
             if (isPlannerNode) {
-               m.reclaimMessage();
+               m.recycle();
                // complete and distribute plan
                plan.addNode(localhost);
                System.out.println("Planner sending plan");
@@ -198,8 +200,8 @@ public class Path implements Timeable {
       } else if (m instanceof PlanDistro) {
          System.out.println("Path: got plan distro");
 
-         // make a local copy to avoid reclaimation 
-         PlanDistro plan = ((PlanDistro) m).duplicate();
+         // make sure it's not reclaimed if/when it's transmitted
+         m.retain();
 
          if (! isRootNode) {
             try {
@@ -208,6 +210,8 @@ public class Path implements Timeable {
                pendingFromS.enqueue(m);
             }
          }
+
+         PlanDistro plan = (PlanDistro) m;
 
          // create and/or hook up data handler
          Flow.createIfNeeded(plan.connID);
@@ -220,6 +224,9 @@ public class Path implements Timeable {
          } else {
             System.out.println("Couldn't get next node from plan");
          }
+
+         // Allow the object to be recycled after it's been transmitted
+         plan.recycle();
       }
    }
 }

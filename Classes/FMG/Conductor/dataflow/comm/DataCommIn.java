@@ -12,13 +12,25 @@ public class DataCommIn extends Thread {
    DataFlowInputStream is;
    Socket s;
 
-   public DataCommIn(InputStream is, MessageSync sync) {
+   protected DataCommIn(InputStream is, MessageSync sync) {
       this.is = new DataFlowInputStream(is);
       this.sync = sync;
    }
 
-   public DataCommIn(Socket s) {
+   protected DataCommIn(Socket s) {
       this.s = s;
+   }
+
+   public static void createAndStart(InputStream is, MessageSync sync) {
+      DataCommIn dci = new DataCommIn(is, sync);
+      dci.setPriority(NORM_PRIORITY - 1);
+      dci.start();
+   }
+
+   public static void createAndStart(Socket s) {
+      DataCommIn dci = new DataCommIn(s);
+      dci.setPriority(NORM_PRIORITY - 1);
+      dci.start();
    }
 
    public void run() {
@@ -39,7 +51,7 @@ public class DataCommIn extends Thread {
                }
 
                sync = up.getIn();
-               (new DataCommOut(s.getOutputStream(), down.getOut())).start();
+               DataCommOut.createAndStart(s.getOutputStream(), down.getOut());
             } else {
                throw new RuntimeException("Wrong message type at start " +
                                           "of data connection." + 

@@ -14,14 +14,14 @@ public class PlanCommMgr {
    protected PathFinder pathFinder = new PathFinder();
 
    public PlanCommMgr() {
-      (new PlanCommServer(this)).start();
-      (new PathAcceptor()).start();
+      PlanCommServer.createAndStart(this);
+      PathAcceptor.createAndStart();
    }
 
    protected MessageSync connectTo(NodeID addr) {
       MessageSync mq = new MessageSync();
       outQueues.put(addr, mq);
-      (new PlanCommOut(mq, addr.getAddress())).start();
+      PlanCommOut.createAndStart(mq, addr.getAddress());
       return mq;
    }
 
@@ -29,7 +29,7 @@ public class PlanCommMgr {
       MessageSync mq = new MessageSync();
       /* TODO: what do we do if this address is already in the list? */
       outQueues.put(s.getInetAddress(), mq);
-      (new PlanCommOut(mq, s)).start();
+      PlanCommOut.createAndStart(mq, s);
 System.out.println("Got a new connection from " + s.getInetAddress());
    }
 

@@ -4,6 +4,7 @@ import java.util.Hashtable;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.comm.*;
+import FMG.Conductor.dataflow.messages.*;
 
 public class Flow extends Thread {
    protected static Hashtable upFlowList = new Hashtable();
@@ -52,16 +53,23 @@ public class Flow extends Thread {
    }
 
    public void run() {
+      int count = 0;
       try {
          while (true) {
             try {
                Message m = in.getMessage();
-//               System.out.println("Flow(" + name + "): handling message " + m);
+//System.out.println("Flow(" + name + "): handling message " + m);
                out.putMessage(m);
+               count++;
+if (m instanceof DataFlowClose) {
+   System.out.println("Flow(" + name + "): got close after " + 
+                      count + " messages");
+}
             } catch (InterruptedException e) { }
          }
       } catch (MessageFlowClosed e) {
-         System.out.println("Flow(" + name + ") closed\n");
+         System.out.println("Flow(" + name + ") closed (passed " + 
+                            count + " data messages)\n");
       }
    }
 }

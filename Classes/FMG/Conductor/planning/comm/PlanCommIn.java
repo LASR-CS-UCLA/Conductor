@@ -9,8 +9,14 @@ import FMG.Conductor.planning.messages.*;
 public class PlanCommIn extends Thread {
    PlanningInputStream input;
 
-   public PlanCommIn(InputStream is) {
+   protected PlanCommIn(InputStream is) {
       input = new PlanningInputStream(is);
+   }
+
+   public static void createAndStart(InputStream is) {
+      PlanCommIn pci = new PlanCommIn(is);
+      pci.setPriority(NORM_PRIORITY - 1);
+      pci.start();
    }
 
    public void run() {

@@ -30,10 +30,6 @@ public class PlanPathInitMessage extends PlanningMessage {
       nextNode.copy(addr);
    }
 
-   public void reclaimMessage() {
-      recycler.reclaim(this);
-   }
-   
    public void receiveSelf(DataInputStream is) throws IOException {
       super.receiveSelf(is);
       nextNode.readSelf(is);

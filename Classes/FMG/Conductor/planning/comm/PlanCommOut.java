@@ -12,14 +12,26 @@ public class PlanCommOut extends Thread {
    PlanningOutputStream output;
    MessageSync mq;
 
-   public PlanCommOut(MessageSync mq, InetAddress addr) {
+   protected PlanCommOut(MessageSync mq, InetAddress addr) {
       this.mq = mq;
       this.addr = addr;
    }
 
-   public PlanCommOut(MessageSync mq, Socket s) {
+   protected PlanCommOut(MessageSync mq, Socket s) {
       this.mq = mq;
       this.s = s;
+   }
+
+   public static void createAndStart(MessageSync mq, InetAddress addr) {
+      PlanCommOut pco = new PlanCommOut(mq, addr);
+      pco.setPriority(NORM_PRIORITY + 1);
+      pco.start();
+   }
+
+   public static void createAndStart(MessageSync mq, Socket s) {
+      PlanCommOut pco = new PlanCommOut(mq, s);
+      pco.setPriority(NORM_PRIORITY + 1);
+      pco.start();
    }
 
    public void run() {
@@ -31,13 +43,13 @@ public class PlanCommOut extends Thread {
          output = new PlanningOutputStream(s.getOutputStream());
 
 System.out.println("About to startup PlanCommIn");
-         (new PlanCommIn(s.getInputStream())).start();
+         PlanCommIn.createAndStart(s.getInputStream());
 
          while (true) {
             try {
                PlanningMessage m = (PlanningMessage) mq.getMessage();
                output.writeMessage(m);
-               m.reclaimMessage();
+               m.recycle();
             } catch (InterruptedException e) {
                throw new RuntimeException("PlanCommOut does not handle " +
                                           "interruptions!");

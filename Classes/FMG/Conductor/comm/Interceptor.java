@@ -12,13 +12,17 @@ public class Interceptor extends Thread {
    DataCommMgr dcm = DataCommMgr.getDataCommMgr();
    NodeID localhost = NodeID.getNewLocalID();
 
-   public Interceptor(int port) {
+   protected Interceptor(int port) {
       try {
          server = new ServerSocket(0);
          ServerSocketControl.addProxyPort(server, port);
       } catch (IOException e) {
          throw new RuntimeException("Couldn't create interceptor socket: " + e);
       }
+   }
+
+   public static void createAndStart(int port) {
+      (new Interceptor(port)).start();
    }
 
    public void run() {

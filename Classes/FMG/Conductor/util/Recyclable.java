@@ -1,0 +1,29 @@
+package FMG.Conductor.util;
+
+public class Recyclable {
+   private int handles = 1;
+   private Recycler recycler;
+
+   void setRecycler(Recycler r) {
+      recycler = r;
+   }
+
+   // prevent this object from being recycled
+   public void retain() {
+      handles++;
+   }
+
+   public void recycle() {
+      if (recycler == null) {
+         throw new RuntimeException("Attempt to recycle object not " + 
+                                    "created by a recycler");
+      }
+
+      if (handles == 1) {
+         recycler.reclaim(this);
+      } else {
+         handles--;
+      }
+   }
+
+}

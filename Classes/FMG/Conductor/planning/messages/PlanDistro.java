@@ -15,6 +15,7 @@ public class PlanDistro extends PlanningMessage {
 
    public static PlanDistro getNewMessage(ConnID connID) {
       PlanDistro m = (PlanDistro) recycler.getOne();
+      m.nodes.removeAllElements();
       m.initMessage(connID);
       return m;
    }
@@ -22,27 +23,11 @@ public class PlanDistro extends PlanningMessage {
    public static PlanDistro getNewMessage(DataInputStream is) 
                                                      throws IOException {
       PlanDistro m = (PlanDistro) recycler.getOne();
+      m.nodes.removeAllElements();
       m.receiveSelf(is);
       return m;
    }
 
-   public PlanDistro duplicate() {
-      PlanDistro m = (PlanDistro) recycler.getOne();
-      m.initMessage(this.connID);
-
-      int num = nodes.size();
-      for (int i=0; i<num; i++) {
-         m.nodes.addElement(nodes.elementAt(i));
-      }
-
-      return m;
-   }
-
-   public void reclaimMessage() {
-      nodes.removeAllElements();
-      recycler.reclaim(this);
-   }
-   
    public void receiveSelf(DataInputStream is) throws IOException {
       super.receiveSelf(is);
 

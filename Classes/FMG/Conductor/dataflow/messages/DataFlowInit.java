@@ -23,10 +23,6 @@ public class DataFlowInit extends DataFlowMessage {
       return m;
    }
  
-   public void reclaimMessage() {
-      recycler.reclaim(this);
-   }
-
    public void setConnID(ConnID connID) {
       this.connID.copy(connID);
    }

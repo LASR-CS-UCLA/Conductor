@@ -20,10 +20,6 @@ public class DataFlowClose extends DataFlowMessage {
       return m;
    }
 
-   public void reclaimMessage() {
-      recycler.reclaim(this);
-   }
-
    public void receiveSelf(DataInputStream is) throws IOException {
    }
 

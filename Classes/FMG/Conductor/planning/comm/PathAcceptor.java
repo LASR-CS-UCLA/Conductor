@@ -15,7 +15,7 @@ public class PathAcceptor extends Thread {
    byte[] buf = new byte[BUFSIZE];
    DatagramPacket pack = new DatagramPacket(buf,buf.length);
 
-   public PathAcceptor() {
+   protected PathAcceptor() {
       try {
          in = new DatagramSocket(ACCEPTOR_PORT);
       } catch (SocketException e) {
@@ -29,7 +29,12 @@ public class PathAcceptor extends Thread {
       }
    }
 
+   public static void createAndStart() {
+      (new PathAcceptor()).start();
+   }
+
    protected PathRequest getNextRequest() throws IOException {
+pack = new DatagramPacket(buf,buf.length);
       in.receive(pack);
 
       System.out.println("Got packet of length " + pack.getLength() + 
@@ -59,7 +64,7 @@ public class PathAcceptor extends Thread {
             }
 
             path.handleMessage(pr);
-            pr.reclaimMessage();
+            pr.recycle();
 
             System.out.println("Request Handled");
 

@@ -15,14 +15,26 @@ public class DataCommOut extends Thread {
    InetAddress dest;
    ConnID connID;
 
-   public DataCommOut(OutputStream os, MessageSync sync) {
+   protected DataCommOut(OutputStream os, MessageSync sync) {
       this.os = new DataFlowOutputStream(os);
       this.sync = sync;
    }
 
-   public DataCommOut(ConnID connID, InetAddress addr) {
+   protected DataCommOut(ConnID connID, InetAddress addr) {
       this.connID = connID;
       this.dest = addr;
+   }
+
+   public static void createAndStart(OutputStream os, MessageSync sync) {
+      DataCommOut dco = new DataCommOut(os, sync);
+      dco.setPriority(NORM_PRIORITY + 1);
+      dco.start();
+   }
+
+   public static void createAndStart(ConnID connID, InetAddress addr) {
+      DataCommOut dco = new DataCommOut(connID, addr);
+      dco.setPriority(NORM_PRIORITY + 1);
+      dco.start();
    }
 
    public void run() {
@@ -32,12 +44,12 @@ public class DataCommOut extends Thread {
             os = new DataFlowOutputStream(s.getOutputStream());
             sync = Flow.findUpFlow(connID).getOut();
 
-            (new DataCommIn(s.getInputStream(),
-                            Flow.findDownFlow(connID).getIn())).start();
+            DataCommIn.createAndStart(s.getInputStream(),
+                                      Flow.findDownFlow(connID).getIn());
 
             DataFlowInit m = DataFlowInit.getNewMessage(connID);
             os.writeMessage(m);
-            m.reclaimMessage();
+            m.recycle();
          }
 
          while (true) {

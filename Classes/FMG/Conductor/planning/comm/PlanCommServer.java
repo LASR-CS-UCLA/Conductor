@@ -13,13 +13,17 @@ public class PlanCommServer extends Thread {
    ServerSocket s;
    PlanCommMgr commMgr;
 
-   public PlanCommServer(PlanCommMgr pcm) {
+   protected PlanCommServer(PlanCommMgr pcm) {
       commMgr = pcm;
       try {
          s = new ServerSocket(PLAN_COMM_SERVER_PORT);
       } catch (IOException e) {
          throw new RuntimeException("Could not bind to plan comm port: " + e);
       }
+   }
+
+   public static void createAndStart(PlanCommMgr pcm) {
+      (new PlanCommServer(pcm)).start();
    }
 
    public void run () {

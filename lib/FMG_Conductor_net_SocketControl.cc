@@ -108,7 +108,7 @@ JNIEXPORT jobject JNICALL Java_FMG_Conductor_net_SocketControl_getLocalAddress
 
    if (getsockname(fd, (struct sockaddr *) &sa, &len) < 0) {
       /* this shouldn't happen */
-      perror("getsockname");
+      perror("getsockname(getLocalAddress)");
       exit(1);
    }
 
@@ -132,7 +132,7 @@ JNIEXPORT jint JNICALL Java_FMG_Conductor_net_SocketControl_getLocalPort
 
    if (getsockname(fd, (struct sockaddr *) &sa, &len) < 0) {
       /* this shouldn't happen */
-      perror("getsockname");
+      perror("getsockname(getLocalPort)");
       exit(1);
    }
 

@@ -23,10 +23,6 @@ public class RawData extends DataFlowMessage {
       return m;
    }
  
-   public void reclaimMessage() {
-      recycler.reclaim(this);
-   }
-
    public void receiveSelf(DataInputStream is) throws IOException {
       len = readBytes(is, data, MAX_LEN);
    }

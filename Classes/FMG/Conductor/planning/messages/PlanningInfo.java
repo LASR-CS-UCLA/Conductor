@@ -29,10 +29,6 @@ public class PlanningInfo extends PlanningMessage {
       node.copy(addr);
    }
 
-   public void reclaimMessage() {
-      recycler.reclaim(this);
-   }
-   
    public void receiveSelf(DataInputStream is) throws IOException {
       super.receiveSelf(is);
       node.readSelf(is);

@@ -46,6 +46,6 @@ public class PathFinder {
       PathRequest pr = (PathRequest) PathRequest.getNewMessage(connID, source, 
                                        targetAddr, targetPort, localAddress);
       out.send(makePacket(pr));
-      pr.reclaimMessage();
+      pr.recycle();
    }
 }

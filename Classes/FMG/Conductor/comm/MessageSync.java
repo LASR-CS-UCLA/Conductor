@@ -35,5 +35,6 @@ public class MessageSync {
 
    public synchronized void close() {
       closed = true;
+      notifyAll();
    }
 }

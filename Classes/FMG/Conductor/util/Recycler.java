@@ -3,17 +3,28 @@ package FMG.Conductor.util;
 import java.util.Vector;
 
 public class Recycler {
-   Vector cache = new Vector();
-   Class objectClass;
+   protected Vector cache = new Vector();
+   protected Class objectClass;
 
    public Recycler(Class objectClass) {
+      // DEBUG
+      for (Class c = objectClass; 
+           (c != null) && !c.equals(Recyclable.class); 
+           c = c.getSuperclass());
+      if (objectClass == null) {
+         throw new RuntimeException("Recycler can only accept subclasses of " +
+                                    "Recyclable.");
+      }
+
       this.objectClass = objectClass;
    }
 
-   public Object getOne() {
+   public Recyclable getOne() {
       if (cache.isEmpty()) {
          try {
-            return objectClass.newInstance();
+            Recyclable r = (Recyclable) objectClass.newInstance();
+            r.setRecycler(this);
+            return r;
          } catch (InstantiationException e) {
             throw new RuntimeException("Could not instantiate class " + 
                                        objectClass + ": " + e);
@@ -22,13 +33,13 @@ public class Recycler {
                                        objectClass + ": " + e);
          }
       } else {
-         Object o = cache.firstElement();
+         Recyclable o = (Recyclable) cache.firstElement();
          cache.removeElementAt(0);
          return o;
       }
    }
 
-   public void reclaim(Object o) {
+   public void reclaim(Recyclable o) {
       cache.addElement(o);
    }
 }

@@ -11,7 +11,7 @@ public class Conductor {
       Path.setPlanCommMgr(pcm);
 
       if (args.length > 0) {
-         (new Interceptor(Integer.parseInt(args[0]))).start();
+         Interceptor.createAndStart(Integer.parseInt(args[0]));
       }
    }
 
@@ -19,10 +19,10 @@ public class Conductor {
       initialize(args);
 
          System.out.println("Waiting for incoming connections");
-         while (true) {
-            try {
-               Thread.currentThread().sleep(10000);
-            } catch (InterruptedException e) {}
-         }
+//         while (true) {
+//            try {
+//               Thread.currentThread().sleep(10000);
+//            } catch (InterruptedException e) {}
+//         }
    }
 }
