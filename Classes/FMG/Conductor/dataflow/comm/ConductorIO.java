@@ -30,7 +30,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.30 $
+ * @version $Revision: 1.31 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ServerSocket
@@ -426,10 +426,24 @@ public class ConductorIO extends IO {
       }
    }
 
+   /**
+    * Close the socket currently managed by this object.
+    * @return No return value.
+    */
    protected synchronized void closeSocket() {
+      // if it's already closed, do nothing
       if (s == null) {
          return;
       }
+
+      /** 
+       * IMPORTANT NOTE: The IBM JDK v1.1.8 seems to have a problem where
+       * if one thread is blocked on a read call and the other thread closes
+       * the socket, the read can start reading from some other socket.
+       * The following ordering of closes (input stream, then output stream,
+       * then socket) seems to get rid of the problem.  Take care when
+       * changing this function!
+       */
       is.close();
       os.close();
 
