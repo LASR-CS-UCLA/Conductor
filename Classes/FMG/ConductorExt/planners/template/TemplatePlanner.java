@@ -12,6 +12,30 @@ import FMG.Conductor.planning.messages.PlanDistro;
 import FMG.Conductor.planning.messages.PlanningInfo;
 import FMG.Conductor.comm.*;
 
+/*
+ * TODO:
+ * (1) We should be able to assign more than one (adjacent) virtual node
+ *     to the same physical node.  Note that the node would have to
+ *     satisfy all the virtual node requirements.  Also, the link benefit
+ *     between two of those virtual nodes would not be attained.
+ * (2) We should handle upstream and downstream node assignments
+ *     separately and allow a template to specify when a pair of adaptors
+ *     must be colocated.  Note: It may be the case that if I implement
+ *     #1 (above), I no longer need this (just colocate the things that
+ *     must be, and don't colocated the ones that don't.
+ * (3) Should be able to describe upstream and downstream link characteristcs
+ *     independently (when they are) or specify them as a shared resource
+ *     (when they are).
+ *       One solution is to allow optional specification of link resources:
+ *           bw=...
+ *             or
+ *           bw:up=...
+ *           bw:down=...
+ *       Link mods would always be component
+ *           bw:down/=2   (but perhaps up is unchanged)
+ *       User mods could be either way.
+ */
+
 public class TemplatePlanner extends Planner {
 
    protected int version = 0;
