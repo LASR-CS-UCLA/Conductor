@@ -5,7 +5,7 @@ package FMG.Conductor.util;
  * performance of the code.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 
 public final class Measure {
@@ -46,10 +46,14 @@ public final class Measure {
     * @return No return value.
     */
    public static void println(String s, long time) {
-      System.out.print("MEASUREMENT (");
-      System.out.println(time);
-      System.out.println(" ms): ");
-      System.out.println(s);
+      StringBuffer sb = new StringBuffer();
+
+      sb.append("MEASUREMENT (");
+      sb.append(time);
+      sb.append(" ms): ");
+      sb.append(s);
+
+      System.out.println(sb.toString());
    }
 
    /**

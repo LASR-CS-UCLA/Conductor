@@ -4,10 +4,10 @@ import java.net.*;
 import java.io.*;
 
 import FMG.IPcept.*;
-import FMG.Conductor.planning.Path;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.comm.*;
-import FMG.Conductor.util.Debug;
+import FMG.Conductor.util.*;
+import FMG.Conductor.planning.Path;
 
 /**
  * The Interceptor class implements a thread that intercepts connections 
@@ -20,7 +20,7 @@ import FMG.Conductor.util.Debug;
  * In particular, there will be one per port number being intercepted.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.18 $
+ * @version $Revision: 1.19 $
  *
  * @see FMG.IPcept.ServerSocketControl
  * @see FMG.Conductor.dataflow.IOManager
@@ -98,6 +98,10 @@ public class Interceptor extends Thread {
                Debug.println("Intercepted a connection for " +
                                SocketControl.getLocalAddress(s) + " " +
                                SocketControl.getLocalPort(s));
+            }
+
+            if (Measure.on) {
+               Measure.println("Interceptor trapped a client connection");
             }
 
             Session session = sessionTable.createUniqueSession();
