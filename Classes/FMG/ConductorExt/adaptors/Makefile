@@ -1,4 +1,4 @@
-SUBDIRS = tools basic http
+SUBDIRS = tools basic http fake
 
 TARGETS = 
 

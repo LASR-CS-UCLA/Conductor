@@ -3,6 +3,8 @@ package FMG.Conductor.extensions.planners.template;
 import java.io.*;
 import java.util.*;
 
+import FMG.Conductor.util.PropsLoader;
+
 class Template {
 
    protected class NodeInfo {
@@ -65,11 +67,7 @@ class Template {
    Template(File templateFile) throws IOException, BadTemplateException {
       name = templateFile.getName();
 
-      Properties source = new Properties();
-
-      source.load(new FileInputStream(templateFile));
-
-      fixQuotedValues(source);
+      Properties source = PropsLoader.readProps(templateFile, true);
 
       try {
          protocols = new RangeList(source, "Protocol.");
@@ -104,21 +102,6 @@ class Template {
          }
       } catch (FieldFormatException e) {
          throw new BadTemplateException(e.toString());
-      }
-   }
-
-   private void fixQuotedValues(Hashtable table) {
-      Enumeration keys = table.keys();
-      while (keys.hasMoreElements()) {
-         String k = (String) keys.nextElement();
-         String val = (String) table.get(k);
-
-         int len = val.length();
-
-         if ((len > 1) && (val.charAt(0) == '"') && 
-                          (val.charAt(len-1) == '"')) {
-            table.put(k, val.substring(1, len-1));
-         }
       }
    }
 

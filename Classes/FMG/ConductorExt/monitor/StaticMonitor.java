@@ -7,6 +7,7 @@ import FMG.Conductor.Conductor;
 import FMG.Conductor.monitor.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.messages.PlanningInfo;
+import FMG.Conductor.util.PropsLoader;
 
 /**
  * This class implements a static monitor.  No actual node monitoring 
@@ -15,26 +16,26 @@ import FMG.Conductor.planning.messages.PlanningInfo;
  * properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 
 public class StaticMonitor extends EnvMonitor {
 
-   static Properties staticInfo = new Properties();
+   static PropsLoader propsLoader;
 
-   static String STATIC_INFO_FILE = 
-               Conductor.getFilenameProperty("StaticMonitor.ConfigFile", 
-                                             "./config/planning_info.cfg");
+   static String PROT_SPECIFIC_CONFIG_FILE_PREFIX = 
+                                "StaticMonitor.ConfigFile.";
+
+   static String DEFAULT_INFO_FILE = 
+               Conductor.getFilenameProperty("StaticMonitor.DefaultConfigFile", 
+                                             "./config/NodeInfo");
 
    static {
       try {
-         File infoFile = new File(STATIC_INFO_FILE);
-         FileInputStream fis = new FileInputStream(infoFile);
-         staticInfo.load(fis);
-         fixQuotedValues(staticInfo);
+         propsLoader = new PropsLoader(DEFAULT_INFO_FILE, true);
       } catch (IOException e) {
          System.err.println("StaticMonitor: failed to load info file '" +
-                            STATIC_INFO_FILE + "' (" + e + ")");
+                            DEFAULT_INFO_FILE + "' (" + e + ")");
          System.exit(1);
       }
    }
@@ -68,7 +69,13 @@ public class StaticMonitor extends EnvMonitor {
       PlanningInfo pi = PlanningInfo.getNewMessage(connID, nodeID, 
                                                    prevNode, nextNode, 
                                                    isPlanner, isRoot);
-      pi.copyInfo(staticInfo);
+      String protSpecificName = PROT_SPECIFIC_CONFIG_FILE_PREFIX + dstPort;
+
+      try {
+         pi.copyInfo(propsLoader.getProps(protSpecificName));
+      } catch (IOException e) {
+         throw new RuntimeException("This shouldn't happen");
+      }
 
       return pi;
    }
@@ -116,20 +123,4 @@ public class StaticMonitor extends EnvMonitor {
    public synchronized void unregisterDatapath(ConnID connID,  
                                                    NodeID nextNode) {
    }
-
-   private static void fixQuotedValues(Hashtable table) {
-      Enumeration keys = table.keys();
-      while (keys.hasMoreElements()) {
-         String k = (String) keys.nextElement();
-         String val = (String) table.get(k);
-
-         int len = val.length();
-      
-         if ((len > 1) && (val.charAt(0) == '"') &&
-                          (val.charAt(len-1) == '"')) {
-            table.put(k, val.substring(1, len-1));
-         }
-      }
-   }
-
 }

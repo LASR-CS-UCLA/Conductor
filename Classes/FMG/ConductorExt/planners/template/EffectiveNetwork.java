@@ -115,7 +115,7 @@ class EffectiveNetwork {
        */
       if (! hasSufficientNodeResources()) {
          if (Debug.on) {
-            Debug.println(Debug.PLANNING_INFO, 
+            Debug.println(Debug.PLANNING, Debug.MOREINFO, 
                           this + " rejected due to insufficient " + 
                                  "node resources");
          }
@@ -124,7 +124,7 @@ class EffectiveNetwork {
 
       if (! meetsUserRequirements(requirements)) {
          if (Debug.on) {
-            Debug.println(Debug.PLANNING_INFO, 
+            Debug.println(Debug.PLANNING, Debug.MOREINFO, 
                           this + " rejected for not meeting user requirements");
          }
          return Integer.MIN_VALUE;
