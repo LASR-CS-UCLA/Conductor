@@ -1,5 +1,6 @@
 TARGETS = PlanningMessage.class \
           TriggerPlanning.class \
+	  PathClose.class \
           PathRequest.class \
           PlanPathInit.class \
           PlanningInfo.class \
