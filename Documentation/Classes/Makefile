@@ -10,4 +10,4 @@ all: clean
 		FMG.Conductor.monitor
 
 clean:
-	rm *.html
+	rm -f *.html
