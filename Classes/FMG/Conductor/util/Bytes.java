@@ -5,7 +5,7 @@ package FMG.Conductor.util;
  * arrays.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 
 public abstract class Bytes {
@@ -13,10 +13,10 @@ public abstract class Bytes {
    /**
     * Determine whether the given byte is whitespace.
     * @param b The byte in question.
-    * @return True, iff the byte is a space or tab.
+    * @return True, iff the byte is a space, tab, newline, or return.
     */
    public static boolean isWhitespace(byte b) {
-      return ((b == ' ') || (b == '\t'));
+      return ((b == ' ') || (b == '\t') || (b == '\r') || (b == '\n'));
    }     
 
    /**
@@ -34,7 +34,7 @@ public abstract class Bytes {
 
       int pos = startPos;
       while (pos < buf.length) {
-         if ((buf[pos]==' ') || (buf[pos]=='\t')) {
+         if (isWhitespace(buf[pos])) {
             return pos;
          }
          pos++;
@@ -57,7 +57,7 @@ public abstract class Bytes {
 
       int pos = startPos;
       while (pos < buf.length) {
-         if ((buf[pos]!=' ') && (buf[pos]!= '\t')) {
+         if (! isWhitespace(buf[pos])) {
             return pos;
          }
          pos++;
@@ -80,7 +80,7 @@ public abstract class Bytes {
 
       int pos = startPos;
       while (pos > 0) {
-         if ((buf[pos]==' ') || (buf[pos]=='\t')) {
+         if (isWhitespace(buf[pos])) {
             return pos;
          }
          pos--;
@@ -103,7 +103,7 @@ public abstract class Bytes {
 
       int pos = startPos;
       while (pos > 0) {
-         if ((buf[pos]!=' ') && (buf[pos]!='\t')) {
+         if (! isWhitespace(buf[pos])) {
             return pos;
          }
          pos--;

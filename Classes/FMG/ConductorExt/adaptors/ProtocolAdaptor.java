@@ -149,7 +149,7 @@ public abstract class ProtocolAdaptor extends Adaptor {
 
          int endPos = Bytes.findWhitespace(buf, startPos) - 1;
          if (endPos < 0) { // last arg?
-            endPos = buf.length - 3;  // chop off /r/n
+            endPos = buf.length - 1;
          }
 
          return new String(buf, startPos, endPos - startPos + 1);
@@ -169,7 +169,7 @@ public abstract class ProtocolAdaptor extends Adaptor {
 
          int endPos = Bytes.findWhitespace(buf, startPos) - 1;
          if (endPos < 0) { // last arg?
-            endPos = buf.length - 3;  // chop off /r/n
+            endPos = buf.length - 1;
          }
 
          preP.replaceBytes(newBytes, 0, newBytes.length, 
