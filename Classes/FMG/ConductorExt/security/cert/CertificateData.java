@@ -16,7 +16,7 @@ import FMG.Conductor.extensions.security.util.*;
  * The Certificate class is a subclass of Recyclable class.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class CertificateData extends Recyclable{
     /** the node whose public key is being certified */
@@ -113,8 +113,8 @@ public class CertificateData extends Recyclable{
      */
     public String toString() {
         String str = new String (pubKey);
-        return ( "["+node + "] by [" + authority +"] " + 
-                 "pub key is (" + str + ")" );
+	//        return ( "["+node + "] by [" + authority +"] pub key is (" + str + ")" );
+        return ( "["+node + "] by [" + authority +"]" );
     } 
 
     /*

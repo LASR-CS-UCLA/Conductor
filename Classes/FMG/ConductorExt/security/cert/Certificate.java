@@ -18,7 +18,7 @@ import FMG.Conductor.extensions.security.util.Signer;
  * The Certificate class is a subclass of Recyclable class.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class Certificate extends Recyclable {
 
@@ -184,7 +184,8 @@ public class Certificate extends Recyclable {
      * @return the string representation
      */
     public String toString() {
-        return certData.toString()+ "["+sig+"]";
+	//        return certData.toString()+ "["+sig+"]";
+	return certData.toString();
     }
 
     /*
