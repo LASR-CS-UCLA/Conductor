@@ -13,7 +13,7 @@ import FMG.Conductor.util.*;
  * stream, and writing RSA public or private key to a stream.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class RSAKeySerializer {
 
@@ -89,5 +89,47 @@ public class RSAKeySerializer {
         BI.toStream(rrpub.getExponent(), rbos);
         BI.toStream(rrpub.getModulus(), rbos);
     }
+
+    /**
+     * Gets an RSA public key represented by a byte array.
+     *
+     * @param buf  the byte array to convert to an RSA public key
+     * @return the RSA public key represented by the byte array
+     */
+    public static PublicKey getPubKey(byte[] buf)
+	throws IOException {
+
+	ByteArrayInputStream bais = new ByteArrayInputStream(buf);
+	RawRSAPublicKey     rrpub = new RawRSAPublicKey(bais);
+
+        return (PublicKey)rrpub;
+    }
+
+     
+    /**
+     * Converts an RSA public key to its byte array form.
+     *
+     * @param pub the RSA public key to convert.
+     *
+     * @return the buffer holds the bytes converted from the public key.
+     */
+    public static byte[] pubKeyBytes(PublicKey pub) 
+	throws IOException {
+
+	RawRSAPublicKey rrpub = (RawRSAPublicKey)pub;
+
+	ByteArrayOutputStream baos = new ByteArrayOutputStream();
+	DataOutputStream dos = new DataOutputStream(baos);
+
+	baos.reset();
+
+        BI.toStream(rrpub.getExponent(), dos);
+        BI.toStream(rrpub.getModulus(),  dos);
+
+	dos.flush();
+
+	return baos.toByteArray();
+    }
+
 
 }
