@@ -1,7 +1,6 @@
-#SUBDIRS = cert messages util chain hier tree adaptors
 SUBDIRS = cert messages util chain tree adaptors
 
-TARGETS = 
+TARGETS = ExtensionSecurityBox.class \
 
 PROJECT_DIR = ../../..
 
