@@ -20,7 +20,7 @@ import FMG.Conductor.comm.ConnID;
  * at a time.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $ $Date: 1999/12/20 21:54:50 $
+ * @version $Revision: 1.2 $ $Date: 2001/04/25 00:18:05 $
  */
 
 public class SessionTable {
@@ -50,6 +50,7 @@ public class SessionTable {
       Session ret = (Session) sessions.get(connID);
 
       if (ret == null) {
+         connID = connID.duplicate();
          ret = new Session(connID, this);
          sessions.put(ret.connID, ret);
       }
