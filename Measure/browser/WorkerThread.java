@@ -78,6 +78,7 @@ public class WorkerThread extends Thread {
 
    protected void handleTag(String tag) {
       String lower = tag.toLowerCase();
+//System.out.println("handling tag: " + tag);
 
       if (lower.startsWith("frame ")) {
 
@@ -98,7 +99,13 @@ public class WorkerThread extends Thread {
          // Deal with "body background="
          String name = getAttribute(tag, "background");
          jobQueue.enqueueJob(makeURL(name));
+
+      } else if (lower.startsWith("td ")) {
+         // Deal with "td background="
+         String name = getAttribute(tag, "background");
+         jobQueue.enqueueJob(makeURL(name));
       }
+// TODO: deal with applets!
    }
 
    protected String getAttribute(String tag, String attributeName) {
