@@ -26,7 +26,7 @@ fi
 # Build libs from scratch
 echo ""
 echo "Building native libs."
-(cd lib; make immaculate all links)
+(cd lib; make clean all)
 
 if [ $? -ne 0 ]; then
    echo "Failed!"
