@@ -2,6 +2,8 @@ package FMG.Conductor.extensions.planners.template.numbers;
 
 public class MinValue extends AggregateValue {
 
+   private boolean valueSet = false;
+
    void includeValue(Value target, ValueMod mod) {
       int incomingType;
 
@@ -24,9 +26,10 @@ public class MinValue extends AggregateValue {
             } else {
                newLongValue=mod.longResult(target);
             }
-            if (newLongValue < longValue) {
+            if ((! valueSet) || (newLongValue < longValue)) {
                longValue = newLongValue;
                doubleValue = (double) longValue;
+               valueSet = true;
             }
             break;
          case TYPE_DOUBLE:
@@ -36,9 +39,10 @@ public class MinValue extends AggregateValue {
             } else {
                newDoubleValue=mod.doubleResult(target);
             }
-            if (newDoubleValue < doubleValue) {
+            if ((! valueSet) || (newDoubleValue < doubleValue)) {
                doubleValue = newDoubleValue;
                longValue = (long) doubleValue;
+               valueSet = true;
             }
             break;
          default:
