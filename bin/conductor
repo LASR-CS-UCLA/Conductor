@@ -74,9 +74,10 @@ case "$1" in
          fi
 
          echo "`date`: Starting Conductor" >> $LOG_FILE
-         $CONDUCTOR -pid -DInterfaceClass=FMG.Conductor.iface.RCInterface \
+         $CONDUCTOR $OPTIONS \
+                    -pid -DInterfaceClass=FMG.Conductor.iface.RCInterface \
                     -DRCInterface.PidFile=/var/run/conductor.pid \
-                    $OPTIONS $CAPTURE_PORTS >> $LOG_FILE 2>&1 &
+                    $CAPTURE_PORTS >> $LOG_FILE 2>&1 &
 
          SCRIPT_PID=$!
 
