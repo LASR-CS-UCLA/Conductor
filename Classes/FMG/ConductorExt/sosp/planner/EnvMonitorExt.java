@@ -17,14 +17,16 @@ public class EnvMonitorExt extends DefaultMonitor {
     }
 
    public PlanningInfo getLocalInfo(ConnID connID, NodeID nodeID, 
-                                    NodeID prevNode, NodeID nextNode, 
-                                    NodeID nextInterface,
+                                    NodeID prevNode, NodeID prevInterface,
+                                    NodeID nextNode, NodeID nextInterface,
                                     NodeID srcNode, int srcPort,
                                     NodeID dstNode, int dstPort,
                                     boolean isPlanner, boolean isRoot) {
 
-       return PlanInfo.getNewMessage(connID, nodeID, prevNode, nextNode, 
-                                     nextInterface, isPlanner, isRoot,PVN);
+       return PlanInfo.getNewMessage(connID, nodeID, 
+                                     prevNode, prevInterface,
+                                     nextNode, nextInterface, 
+                                     isPlanner, isRoot,PVN);
    }
 
 }

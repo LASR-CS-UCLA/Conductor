@@ -106,7 +106,7 @@ import FMG.Conductor.dataflow.comm.FastPathIO;
  * again.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.69 $
+ * @version $Revision: 1.70 $
  */
 
 public class Path extends Job implements Timeable {
@@ -215,17 +215,17 @@ public class Path extends Job implements Timeable {
    /** The previous node along the path.  */
    protected NodeID prevNode = new NodeID();
 
-   /** 
-    * The interface to use to communicate with the previous node along 
-    * the path.
-    */
-   protected NodeID prevInterface = new NodeID();
-
    /** The next node along the path.  */
    protected NodeID nextNode = new NodeID();
 
    /** The interface to use to communicate with the next node alont the path */
-   protected NodeID nextInterface = new NodeID();
+   protected NodeID interfaceToNext = new NodeID();
+
+   /** 
+    * The interface to use to communicate with the previous node alont 
+    * the path.
+    */
+   protected NodeID interfaceToPrev = new NodeID();
 
    /** Is this the root node for the current planning operation? */
    protected boolean isRootNode = false;
@@ -672,7 +672,7 @@ public class Path extends Job implements Timeable {
          prevNode.copy(pr.prevNode);
 
          /* record previous node's interface address */
-         prevInterface.copy(pr.sourceInterface);
+         NodeID prevInterface = pr.sourceInterface.duplicate();
 
          if (Debug.on) {
             Debug.println(Debug.PLANNING, Debug.INFO,
@@ -691,9 +691,11 @@ public class Path extends Job implements Timeable {
          outC = commMgr.getCommObj(prevNode, prevInterface);
 
          /* send init to that prev node */
-         PlanPathInit ppi = PlanPathInit.getNewMessage(connID, localhost, 
-                                                          prevInterface);
+         PlanPathInit ppi = PlanPathInit.getNewMessage(connID, localhost);
+
          if (sendC(ppi)) {
+
+            interfaceToPrev.copy(outC.getLocalInterface());
 
             // put pending messages back into the queue for processing
             try {
@@ -712,13 +714,15 @@ public class Path extends Job implements Timeable {
          PlanPathInit ppi = (PlanPathInit) m;
          /* record the identity of the next node */
          nextNode.copy(ppi.nextNode);
-         nextInterface.copy(ppi.interfaceToNext);
 
          m.recycle();
 
          /* record the approriate comm object */
          outS = commMgr.lookupCommObj(nextNode);
          pathRequestOutstanding = false;
+
+         /* record the interface we use to talk to the next node */
+         interfaceToNext.copy(outS.getLocalInterface());
 
          // put pending messages back into the queue for processing
          try {
@@ -745,8 +749,8 @@ public class Path extends Job implements Timeable {
 
          PlanningInfo localInfo = 
                          envMonitor.getLocalInfo(connID, localhost, 
-                                                 prevNode, nextNode, 
-                                                 nextInterface,
+                                            prevNode, interfaceToPrev,
+                                            nextNode, interfaceToNext,
                                                  sourceAddr, sourcePort,
                                                  targetAddr, targetPort,
                                                  isPlannerNode, isRootNode);

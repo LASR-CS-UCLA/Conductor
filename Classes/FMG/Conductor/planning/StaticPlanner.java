@@ -68,7 +68,7 @@ import FMG.Conductor.Conductor;
  * user-friendly.  Use it at your own risk.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.18 $
+ * @version $Revision: 1.19 $
  */
 
 public class StaticPlanner extends Planner {
@@ -422,7 +422,8 @@ public class StaticPlanner extends Planner {
              ((downAdaptors != null) && (downAdaptors.length != 0)) || 
              (pi.nextNode.isNull()) || (pi.prevNode.isNull())) {
             // add info into plan
-            plan.addNode(pi.node, pi.node, upAdaptors, Direction.up);
+            plan.addNode(pi.node, pi.interfaceToPrev, upAdaptors, 
+                                                     Direction.up);
             plan.insertNode(pi.node, pi.interfaceToNext, downAdaptors, 
                                                      Direction.down);
          }

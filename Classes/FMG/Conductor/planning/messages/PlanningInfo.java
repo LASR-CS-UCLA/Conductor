@@ -22,7 +22,7 @@ import FMG.Conductor.util.*;
  * The PlanningInfo object is fully recyclable.
  *  
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.18 $
+ * @version $Revision: 1.19 $
  * 
  * @see FMG.Conductor.comm.BasicMessageInputStream
  * @see FMG.Conductor.monitor.EnvMonitor
@@ -48,6 +48,9 @@ public class PlanningInfo extends PlanningMessage {
 
    /** The address of the interface used to communicate with the next node. */
    public NodeID interfaceToNext = new NodeID();
+
+   /** The address of the interface used to communicate with the next node. */
+   public NodeID interfaceToPrev = new NodeID();
 
    /** The id of the node's previous neighbor */
    public NodeID prevNode = new NodeID();
@@ -104,6 +107,8 @@ public class PlanningInfo extends PlanningMessage {
     * @param addr The id of the node being described
     * @param prev The id of the node's previous neighbor
     * @param next The id of the node's next neighbor
+    * @param interfaceToprev The address used to communicate with the previous 
+    *                        node.
     * @param interfaceToNext The address used to communicate with the next 
     *                        node.
     * @param isPlanner Is this node the planner?
@@ -111,11 +116,11 @@ public class PlanningInfo extends PlanningMessage {
     * @return A new (or recycled) and initialized PlanningInfo message.
     */
    public static PlanningInfo getNewMessage(ConnID connID, NodeID addr, 
-                                            NodeID prev, NodeID next, 
-                                            NodeID interfaceToNext, 
+                                          NodeID prev, NodeID interfaceToPrev, 
+                                          NodeID next, NodeID interfaceToNext, 
                                             boolean isPlanner, boolean isRoot) {
       PlanningInfo m = (PlanningInfo) recycler.getOne();
-      m.initMessage(connID, addr, prev, next, interfaceToNext,
+      m.initMessage(connID, addr, prev, interfaceToPrev, next, interfaceToNext,
                                            isPlanner, isRoot);
       return m;
    }
@@ -141,6 +146,8 @@ public class PlanningInfo extends PlanningMessage {
     * @param addr The id of the node being described
     * @param prev The id of the node's previous neighbor
     * @param next The id of the node's next neighbor
+    * @param interfaceToPrev The address used to communicate with the previous 
+    *                        node.
     * @param interfaceToNext The address used to communicate with the next 
     *                        node.
     * @param isPlanner Is this node the planner?
@@ -148,11 +155,12 @@ public class PlanningInfo extends PlanningMessage {
     * @return No return value.
     */
    protected void initMessage(ConnID connID, NodeID addr, 
-                              NodeID prev, NodeID next,
-                              NodeID interfaceToNext, 
+                              NodeID prev, NodeID interfaceToPrev,
+                              NodeID next, NodeID interfaceToNext, 
                               boolean isPlanner, boolean isRoot) {
       initMessage(connID);
       node.copy(addr);
+      this.interfaceToPrev.copy(interfaceToPrev);
       this.interfaceToNext.copy(interfaceToNext);
       prevNode.copy(prev);
       nextNode.copy(next);
@@ -187,6 +195,7 @@ public class PlanningInfo extends PlanningMessage {
    public void receiveSelf(DataInputStream is) throws IOException {
       super.receiveSelf(is);
       node.readSelf(is);
+      interfaceToPrev.readSelf(is);
       interfaceToNext.readSelf(is);
       prevNode.readSelf(is);
       nextNode.readSelf(is);
@@ -208,6 +217,7 @@ public class PlanningInfo extends PlanningMessage {
    public void sendSelf(DataOutputStream os) throws IOException {
       super.sendSelf(os);
       node.writeSelf(os);
+      interfaceToPrev.writeSelf(os);
       interfaceToNext.writeSelf(os);
       prevNode.writeSelf(os);
       nextNode.writeSelf(os);

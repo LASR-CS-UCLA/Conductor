@@ -11,7 +11,7 @@ import FMG.Conductor.planning.messages.PlanningInfo;
  * needs no node state information to accomplish planning.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  *
  * @see FMG.Conductor.planning.StaticPlanner
  */
@@ -26,6 +26,7 @@ public class DefaultMonitor extends EnvMonitor {
     * @param nodeID The local nodeID.
     * @param prevNode The id of the previous node in the planning path.
     * @param nextNode The id of the next node in the planning path. 
+    * @param prevInterface The interface to use to talk with the previous node.
     * @param nextInterface The interface to use to talk with the next node.
     * @param srcNode The id of the ultimate connection source.
     * @param srcPort The port number of the ultimate connection source.
@@ -41,13 +42,15 @@ public class DefaultMonitor extends EnvMonitor {
     *         very little.
     */
    public PlanningInfo getLocalInfo(ConnID connID, NodeID nodeID, 
-                                    NodeID prevNode, NodeID nextNode, 
-                                    NodeID nextInterface,
+                                    NodeID prevNode, NodeID prevInterface,
+                                    NodeID nextNode, NodeID nextInterface,
                                     NodeID srcNode, int srcPort,
                                     NodeID dstNode, int dstPort,  
                                     boolean isPlanner, boolean isRoot) {
-      return PlanningInfo.getNewMessage(connID, nodeID, prevNode, nextNode, 
-                                        nextInterface, isPlanner, isRoot);
+      return PlanningInfo.getNewMessage(connID, nodeID, 
+                                        prevNode, prevInterface, 
+                                        nextNode, nextInterface, 
+                                        isPlanner, isRoot);
    }
 
    /**

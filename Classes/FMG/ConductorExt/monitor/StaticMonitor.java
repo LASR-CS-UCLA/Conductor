@@ -17,7 +17,7 @@ import FMG.Conductor.util.Debug;
  * properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $
+ * @version $Revision: 1.10 $
  */
 
 public class StaticMonitor extends EnvMonitor {
@@ -52,6 +52,7 @@ public class StaticMonitor extends EnvMonitor {
     * @param connID The id of the connection for which planning is occurring.
     * @param nodeID The local nodeID.
     * @param prevNode The id of the previous node in the planning path.
+    * @param prevInterface The interface to use to talk with the previous node.
     * @param nextNode The id of the next node in the planning path. 
     * @param nextInterface The interface to use to talk with the next node.
     * @param srcNode The id of the ultimate connection source.
@@ -68,14 +69,14 @@ public class StaticMonitor extends EnvMonitor {
     *         statically defined node/link info from the config file.
     */
    public PlanningInfo getLocalInfo(ConnID connID, NodeID nodeID, 
-                                    NodeID prevNode, NodeID nextNode, 
-                                    NodeID nextInterface,
+                                    NodeID prevNode, NodeID prevInterface,
+                                    NodeID nextNode, NodeID nextInterface,
                                     NodeID srcNode, int srcPort,
                                     NodeID dstNode, int dstPort,
                                     boolean isPlanner, boolean isRoot) {
       PlanningInfo pi = PlanningInfo.getNewMessage(connID, nodeID, 
-                                                   prevNode, nextNode, 
-                                                   nextInterface,
+                                                   prevNode, prevInterface,
+                                                   nextNode, nextInterface,
                                                    isPlanner, isRoot);
       String filename = Conductor.getFilenameProperty(
                               PROT_SPECIFIC_CONFIG_FILE_PREFIX + dstPort, 

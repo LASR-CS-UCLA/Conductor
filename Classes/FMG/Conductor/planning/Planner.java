@@ -35,7 +35,7 @@ import FMG.Conductor.comm.*;
  * calling <code>createPlanner()</code>.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.17 $
+ * @version $Revision: 1.18 $
  *
  * @see FMG.Conductor.planning.StaticPlanner
  */
@@ -243,6 +243,11 @@ public abstract class Planner {
              ! pi.interfaceToNext.equals(pi.node)) {
             plan.setUpstreamAddress(pi.node, pi.interfaceToNext, 
                                                 Direction.down);
+         }
+         if (! pi.interfaceToPrev.isNull() && 
+             ! pi.interfaceToPrev.equals(pi.node)) {
+            plan.setUpstreamAddress(pi.node, pi.interfaceToPrev, 
+                                                Direction.up);
          }
       }
    }

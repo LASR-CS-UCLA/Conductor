@@ -32,7 +32,7 @@ import FMG.Conductor.dataflow.Session;
  * node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.28 $
+ * @version $Revision: 1.29 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PlanningMessage
@@ -67,6 +67,9 @@ public class PlanComm extends Job {
 
    /** The address of the node we're connected to (may be != node) */
    protected NodeID address = new NodeID();
+
+   /** Our local interface address for this connection. */
+   protected NodeID localInterface = new NodeID();
 
    /** The socket used to communicate with the remote endpoint. */
    protected Socket s;
@@ -111,6 +114,8 @@ public class PlanComm extends Job {
 
       s = new Socket(address.getAddress(), 
                      PlanCommServer.PLAN_COMM_SERVER_PORT);
+
+      localInterface.setBytes(s.getLocalAddress().getAddress());
 
       if (MSEC_INACTIVITY_TIMEOUT > 0) {
          s.setSoTimeout(MSEC_INACTIVITY_TIMEOUT);
@@ -158,6 +163,8 @@ public class PlanComm extends Job {
 
       // get the interface address from the socket
       address.setBytes(s.getInetAddress().getAddress());
+
+      localInterface.setBytes(s.getLocalAddress().getAddress());
 
       if (MSEC_INACTIVITY_TIMEOUT > 0) {
          s.setSoTimeout(MSEC_INACTIVITY_TIMEOUT);
@@ -320,4 +327,7 @@ public class PlanComm extends Job {
       return node.duplicate();
    }
 
+   public NodeID getLocalInterface() {
+      return localInterface.duplicate();
+   }
 }

@@ -19,7 +19,7 @@ import FMG.Conductor.planning.messages.PlanningInfo;
  * period.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $
+ * @version $Revision: 1.10 $
  *
  * @see FMG.Conductor.monitor.DefaultMonitor
  */
@@ -81,8 +81,8 @@ public abstract class EnvMonitor {
     * @return A message object containing the planning data.
     */
    public abstract PlanningInfo getLocalInfo(ConnID connID, NodeID nodeID, 
-                                             NodeID prevNode, NodeID nextNode, 
-                                             NodeID nextInterface,
+                                         NodeID prevNode, NodeID prevInterface,
+                                         NodeID nextNode, NodeID nextInterface,
                                              NodeID srcNode, int srcPort,
                                              NodeID dstNode, int dstPort,
                                              boolean isPlanner, 
