@@ -1,0 +1,29 @@
+** In net/socket.c, add (near sock_register):
+struct proto_ops * sock_replace(int family, struct proto_ops *ops) {
+        int i;
+        struct proto_ops *old_ops;
+
+        cli();  
+        for(i = 0; i < NPROTO; i++)     
+        {       
+                if (pops[i] == NULL)    
+                        continue;
+                if (pops[i]->family == family)
+                {
+                        old_ops = pops[i];
+                        pops[i]=ops;
+                        sti();
+                        return(old_ops);
+                }
+        }
+        sti();
+        return(NULL);
+}
+
+** In net/netsyms.c, add
+	        X(sock_replace),
+	        X(ip_chk_addr),
+   to "struct symbol_table net_syms".
+
+** In include/linux/net.h, add (near sock_register):
+extern struct proto_ops * sock_replace(int family, struct proto_ops *ops);

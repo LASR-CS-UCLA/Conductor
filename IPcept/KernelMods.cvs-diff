@@ -1,0 +1,193 @@
+cvs diff: Diffing .
+cvs diff: Diffing Documentation
+cvs diff: Diffing Documentation/cdrom
+cvs diff: Diffing Documentation/filesystems
+cvs diff: Diffing Documentation/isdn
+cvs diff: Diffing Documentation/networking
+cvs diff: Diffing arch
+cvs diff: Diffing arch/alpha
+cvs diff: Diffing arch/alpha/boot
+cvs diff: Diffing arch/alpha/boot/tools
+cvs diff: Diffing arch/alpha/kernel
+cvs diff: Diffing arch/alpha/lib
+cvs diff: Diffing arch/alpha/math-emu
+cvs diff: Diffing arch/alpha/mm
+cvs diff: Diffing arch/i386
+cvs diff: Diffing arch/i386/boot
+cvs diff: Diffing arch/i386/boot/compressed
+cvs diff: Diffing arch/i386/boot/tools
+cvs diff: Diffing arch/i386/kernel
+cvs diff: Diffing arch/i386/lib
+cvs diff: Diffing arch/i386/math-emu
+cvs diff: Diffing arch/i386/mm
+cvs diff: Diffing arch/m68k
+cvs diff: Diffing arch/m68k/amiga
+cvs diff: Diffing arch/m68k/atari
+cvs diff: Diffing arch/m68k/boot
+cvs diff: Diffing arch/m68k/boot/amiga
+cvs diff: Diffing arch/m68k/boot/atari
+cvs diff: Diffing arch/m68k/console
+cvs diff: Diffing arch/m68k/fpsp040
+cvs diff: Diffing arch/m68k/ifpsp060
+cvs diff: Diffing arch/m68k/kernel
+cvs diff: Diffing arch/m68k/lib
+cvs diff: Diffing arch/m68k/mm
+cvs diff: Diffing arch/m68k/tools
+cvs diff: Diffing arch/m68k/tools/amiga
+cvs diff: Diffing arch/mips
+cvs diff: Diffing arch/mips/boot
+cvs diff: Diffing arch/mips/kernel
+cvs diff: Diffing arch/mips/lib
+cvs diff: Diffing arch/mips/mm
+cvs diff: Diffing arch/ppc
+cvs diff: Diffing arch/ppc/boot
+cvs diff: Diffing arch/ppc/boot/compressed
+cvs diff: Diffing arch/ppc/kernel
+cvs diff: Diffing arch/ppc/kernel/include
+cvs diff: Diffing arch/ppc/kernel/include/elf
+cvs diff: Diffing arch/ppc/lib
+cvs diff: Diffing arch/ppc/mm
+cvs diff: Diffing arch/sparc
+cvs diff: Diffing arch/sparc/boot
+cvs diff: Diffing arch/sparc/kernel
+cvs diff: Diffing arch/sparc/lib
+cvs diff: Diffing arch/sparc/mm
+cvs diff: Diffing arch/sparc/prom
+cvs diff: Diffing drivers
+cvs diff: Diffing drivers/block
+cvs diff: Diffing drivers/cdrom
+cvs diff: Diffing drivers/char
+cvs diff: Diffing drivers/char/ftape
+cvs diff: Diffing drivers/isdn
+cvs diff: Diffing drivers/isdn/avmb1
+cvs diff: Diffing drivers/isdn/hisax
+cvs diff: Diffing drivers/isdn/icn
+cvs diff: Diffing drivers/isdn/pcbit
+cvs diff: Diffing drivers/isdn/sc
+cvs diff: Diffing drivers/isdn/teles
+cvs diff: Diffing drivers/net
+cvs diff: Diffing drivers/pci
+cvs diff: Diffing drivers/sbus
+cvs diff: Diffing drivers/sbus/char
+cvs diff: Diffing drivers/scsi
+cvs diff: Diffing drivers/scsi/aic7xxx
+cvs diff: Diffing drivers/sound
+cvs diff: Diffing drivers/sound/lowlevel
+cvs diff: Diffing fs
+cvs diff: Diffing fs/affs
+cvs diff: Diffing fs/autofs
+cvs diff: Diffing fs/ext
+cvs diff: Diffing fs/ext2
+cvs diff: Diffing fs/fat
+cvs diff: Diffing fs/hpfs
+cvs diff: Diffing fs/isofs
+cvs diff: Diffing fs/minix
+cvs diff: Diffing fs/msdos
+cvs diff: Diffing fs/ncpfs
+cvs diff: Diffing fs/nfs
+cvs diff: Diffing fs/proc
+cvs diff: Diffing fs/smbfs
+cvs diff: Diffing fs/sysv
+cvs diff: Diffing fs/ufs
+cvs diff: Diffing fs/umsdos
+cvs diff: Diffing fs/vfat
+cvs diff: Diffing fs/xiafs
+cvs diff: Diffing include
+cvs diff: Diffing include/asm-alpha
+cvs diff: Diffing include/asm-generic
+cvs diff: Diffing include/asm-i386
+cvs diff: Diffing include/asm-m68k
+cvs diff: Diffing include/asm-mips
+cvs diff: Diffing include/asm-ppc
+cvs diff: Diffing include/asm-sparc
+cvs diff: Diffing include/linux
+Index: include/linux/net.h
+===================================================================
+RCS file: /h/ficus-cvsroot/linuxelf/v2.0/include/linux/net.h,v
+retrieving revision 1.1.1.1
+diff -r1.1.1.1 net.h
+125a126,127
+> /* sock_replace() added for CONFIG_PROTO_STACKING */
+> extern struct proto_ops * sock_replace(int family, struct proto_ops *ops);
+cvs diff: Diffing include/linux/modules
+cvs diff: Diffing include/net
+cvs diff: Diffing include/scsi
+cvs diff: Diffing include/seer
+cvs diff: Diffing init
+cvs diff: Diffing ipc
+cvs diff: Diffing kernel
+cvs diff: Diffing kitrace
+cvs diff: Diffing lib
+cvs diff: Diffing mm
+cvs diff: Diffing modules
+cvs diff: Diffing net
+Index: net/Config.in
+===================================================================
+RCS file: /h/ficus-cvsroot/linuxelf/v2.0/net/Config.in,v
+retrieving revision 1.1.1.2
+diff -r1.1.1.2 Config.in
+7a8,10
+> if [ "$CONFIG_EXPERIMENTAL" = "y" ]; then
+>   bool 'Protocol stacking (EXPERIMENTAL)' CONFIG_PROTO_STACKING
+> fi
+Index: net/netsyms.c
+===================================================================
+RCS file: /h/ficus-cvsroot/linuxelf/v2.0/net/netsyms.c,v
+retrieving revision 1.1.1.3
+diff -r1.1.1.3 netsyms.c
+68a69,72
+> #ifdef CONFIG_PROTO_STACKING
+>         X(sock_replace),
+>         X(ip_chk_addr),
+> #endif
+Index: net/socket.c
+===================================================================
+RCS file: /h/ficus-cvsroot/linuxelf/v2.0/net/socket.c,v
+retrieving revision 1.1.1.1
+diff -r1.1.1.1 socket.c
+1353a1354,1383
+> #ifdef CONFIG_PROTO_STACKING
+> /*
+>  *    This function is called by a protocol handler that wants to
+>  *    replace the operations of an address family with its own.  The
+>  *      original operations of that family are returned to allow protocol
+>  *      stacking.
+>  */
+> 
+> struct proto_ops * sock_replace(int family, struct proto_ops *ops) {
+>         int i;
+>         struct proto_ops *old_ops;
+> 
+>         cli();
+>         for(i = 0; i < NPROTO; i++)
+>         {
+>                 if (pops[i] == NULL)
+>                         continue;
+>                 if (pops[i]->family == family)
+>                 {
+>                         old_ops = pops[i];
+>                         pops[i]=ops;
+>                         sti();
+>                         return(old_ops);
+>                 }
+>         }
+>         sti();
+>         return(NULL);
+> }
+> #endif
+> 
+cvs diff: Diffing net/802
+cvs diff: Diffing net/appletalk
+cvs diff: Diffing net/ax25
+cvs diff: Diffing net/bridge
+cvs diff: Diffing net/core
+cvs diff: Diffing net/decnet
+cvs diff: Diffing net/ethernet
+cvs diff: Diffing net/ipv4
+cvs diff: Diffing net/ipv6
+cvs diff: Diffing net/ipx
+cvs diff: Diffing net/netrom
+cvs diff: Diffing net/unix
+cvs diff: Diffing scripts
+cvs diff: Diffing scripts/lxdialog
+
