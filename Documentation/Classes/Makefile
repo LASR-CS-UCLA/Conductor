@@ -5,6 +5,7 @@ all: clean
 		FMG.Conductor.comm FMG.Conductor.net \
 		FMG.Conductor.planning FMG.Conductor.planning.comm \
 		FMG.Conductor.planning.messages \
+		FMG.Conductor.security \
 		FMG.Conductor.dataflow FMG.Conductor.dataflow.comm \
 		FMG.Conductor.dataflow.messages \
 		FMG.Conductor.monitor
