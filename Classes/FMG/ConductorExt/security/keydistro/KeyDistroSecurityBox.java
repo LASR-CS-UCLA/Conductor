@@ -18,7 +18,7 @@ import FMG.Conductor.Conductor;
  * locally.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $      
+ * @version $Revision: 1.3 $      
  */
 public class KeyDistroSecurityBox extends SecurityBox {
 
@@ -119,6 +119,11 @@ public class KeyDistroSecurityBox extends SecurityBox {
    }
 
    public void handleIncoming(PlanningMessage m) {
+      if (Debug.on) {
+         Debug.println(Debug.SECURITY, Debug.MOREINFO, 
+                       "KeyDistroSecurityBox: handling incoming " + m);
+      }
+
       // if it's a key message
       if (m instanceof KeyMessage) {
           KeyMessage km = (KeyMessage) m;
@@ -139,15 +144,32 @@ public class KeyDistroSecurityBox extends SecurityBox {
              keyMessageCache.addElement(km);
           }
       } else {
+         if (Debug.on) {
+            Debug.println(Debug.SECURITY, Debug.MOREINFO, 
+                          "KeyDistroSecurityBox: delivering message to path");
+         }
+
          coordinator.deliverToPath(m);
       }
    }
 
    public boolean handleOutgoingToServer(PlanningMessage m) {
+      if (Debug.on) {
+         Debug.println(Debug.SECURITY, Debug.MOREINFO, 
+                       "KeyDistroSecurityBox: forwarding " + 
+                       "outgoing to server " + m);
+      }
+
       return coordinator.sendSToNet(m);
    }
 
    public boolean handleOutgoingToClient(PlanningMessage m) {
+      if (Debug.on) {
+         Debug.println(Debug.SECURITY, Debug.MOREINFO, 
+                       "KeyDistroSecurityBox: handling " + 
+                       "outgoing to client " + m);
+      }
+
       // if it's a PlanDistro
       if (m instanceof PlanDistro) {
          // if I'm the planner
@@ -185,11 +207,21 @@ public class KeyDistroSecurityBox extends SecurityBox {
 
          // send cached key messages (on failure, return false)
          for (int i=0; i<keyMessageCache.size(); i++) {
+            if (Debug.on) {
+               Debug.println(Debug.SECURITY, Debug.MOREINFO, 
+                             "KeyDistroSecurityBox: sending key toward client");
+            }
+
             if (!coordinator.sendCToNet(
                       (PlanningMessage) keyMessageCache.elementAt(i))) {
                return false;
             }
          }
+      }
+
+      if (Debug.on) {
+         Debug.println(Debug.SECURITY, Debug.MOREINFO, 
+                       "KeyDistroSecurityBox: forwarding toward client");
       }
 
       if (coordinator.sendCToNet(m)) {
