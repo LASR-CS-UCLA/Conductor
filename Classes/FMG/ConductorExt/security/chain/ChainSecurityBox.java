@@ -32,7 +32,7 @@ import FMG.Conductor.Conductor;
  * the public key algorithm and the signing algorithm;
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 
 public class ChainSecurityBox extends SecurityBox {
@@ -66,9 +66,6 @@ public class ChainSecurityBox extends SecurityBox {
     /** The random number to prevent replay attack */
     private int                  random;
 
-    /** The certificate client connecting to a certificate server */
-    private CertClient           cc;
-
     /** The buffer of non-SignInfo planning messages */
     private Vector               pbuffer  = new Vector();
 
@@ -93,17 +90,8 @@ public class ChainSecurityBox extends SecurityBox {
      *
      * @return  The identification of the certificate server
      */
-    public static NodeID     getCertServer() {
-        InetAddress addr = null;
-        try {
-            addr = InetAddress.getByName(getProperty("CertServer"));
-        } catch ( UnknownHostException e ) {
-            System.err.println("Unknown cert server address");
-            System.exit(1);
-            return null;
-        }
-        
-        return new NodeID(addr);
+    public static String     getCertServer() {
+	return getProperty("CertServer");
     }
 
     /**
@@ -121,9 +109,9 @@ public class ChainSecurityBox extends SecurityBox {
      *
      * @return <code>true</code> if trusted; <code>false</code> if not
      */
-    public static boolean trusted(NodeID node) {
+    public static boolean trusted(String node) {
         for (int i=0; i<trustedHosts.size(); i++) {
-            if (((InetAddress)trustedHosts.elementAt(i)).equals(node.getAddress())) {
+            if (((String)trustedHosts.elementAt(i)).equals(node)) {
                 return true;
             }
         }
@@ -142,7 +130,6 @@ public class ChainSecurityBox extends SecurityBox {
         setParameters(param);
         master = new MasterAuthenticator(this);
         random = (new SecureRandom()).nextInt();
-        cc     = new CertClient(getCertServer());
         boxCharacteristics = BoxCharacteristics.getNewMessage(
                                 coordinator.connectionID(),
                                 "FMG.Conductor.extensions.security.chain.ChainSecurityBox", 
@@ -226,7 +213,7 @@ public class ChainSecurityBox extends SecurityBox {
         if ( ! coordinator.isPlannerNode() && m.flowDir().isUp()) {
             if ( m instanceof ChainAuthenticator )
                 // updates the authenticator
-                ((ChainAuthenticator)m).updateSelf(cc, getPubKeyAlgo(), getSignAlgo());
+                ((ChainAuthenticator)m).updateSelf(getPubKeyAlgo(), getSignAlgo());
             if ( m.handledByPath() )
                 coordinator.deliverToPath(m);  // deliver to Path objet
             else
@@ -251,7 +238,7 @@ public class ChainSecurityBox extends SecurityBox {
 
             if ( m instanceof ChainAuthenticator ) {   // the authenticator of the planner
                 // updates the authenticator
-                ((ChainAuthenticator)m).updateSelf(cc, getPubKeyAlgo(), getSignAlgo());
+                ((ChainAuthenticator)m).updateSelf(getPubKeyAlgo(), getSignAlgo());
                 master.update((ChainAuthenticator)m);  // record the authenticator
                 m.retain();
                 if ( ! coordinator.isRootNode() ) {
@@ -278,7 +265,7 @@ public class ChainSecurityBox extends SecurityBox {
         
         // This is the planner.
 	if ( m instanceof ChainAuthenticator ) {
-            ((ChainAuthenticator)m).updateSelf(cc, getPubKeyAlgo(), getSignAlgo());
+            ((ChainAuthenticator)m).updateSelf(getPubKeyAlgo(), getSignAlgo());
             master.update((ChainAuthenticator)m);
         } else if ( m instanceof PlanningInfo || m instanceof SignInfo ) {
             justHold(m);
@@ -328,7 +315,6 @@ public class ChainSecurityBox extends SecurityBox {
                                                                        getPubKeyAlgo(),
                                                                        getSignAlgo(),
                                                                        getCertServer(),
-                                                                       cc,
                                                                        random);
             
             // send planningInfo, signature of own PlanningInfo, and authenticator
@@ -400,7 +386,6 @@ public class ChainSecurityBox extends SecurityBox {
                                                     getPubKeyAlgo(),
                                                     getSignAlgo(),
                                                     getCertServer(),
-                                                    cc,
                                                     0);// no random needed for reverse direction
             if ( !coordinator.sendCToNet(auth) ) {
                 if ( Debug.level > Debug.SECURITY )
@@ -588,7 +573,7 @@ public class ChainSecurityBox extends SecurityBox {
             FileInputStream fis = new FileInputStream(new File(filename));
         
             while ((hostname = readHostname(fis))!=null) {
-                trustedHosts.addElement(InetAddress.getByName(hostname));
+                trustedHosts.addElement(hostname);
             }
         } catch ( IOException e ) {
             System.err.println("Error when reading trusted hosts file");
