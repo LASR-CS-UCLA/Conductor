@@ -19,7 +19,7 @@ import FMG.Conductor.util.*;
  * The adaptor need not participate in segmentation at this level.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
  *
  * @see FMG.Conductor.dataflow.AdaptorWindow#insertPointer
  */
@@ -162,8 +162,6 @@ public class DataAccessPointer extends Pointer {
    /**
     * Replace the specified portion of the stream with a set of bytes
     * from a byte array.  The pointer will move past the replaced bytes.
-    * <p>
-    * TODO: does this work properly if targetStart != 0 ???
     * @param bytes The source array.
     * @param sourceStart The index of the first byte to copy from the 
     *                    source array.
@@ -206,7 +204,7 @@ public class DataAccessPointer extends Pointer {
             } else {
                if (targetStart != 0) {
                   /* split the segment if we didn't fall at the start of one */
-                  first = df.split(targetStart + 1);
+                  first = df.split(targetStart);
                } else {
                   first = df;
                }
