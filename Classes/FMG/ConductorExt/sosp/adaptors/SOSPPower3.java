@@ -122,6 +122,7 @@ public class SOSPPower3 extends SOSPAdaptor {
                }
 
                if (window.outputClosed()) {
+                  pointer.removeSelf();
                   window.closeInput();
                   return;
                }
