@@ -29,7 +29,7 @@ import FMG.Conductor.dataflow.SessionTable;
  * node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.15 $
+ * @version $Revision: 1.16 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PlanningMessage
@@ -37,8 +37,8 @@ import FMG.Conductor.dataflow.SessionTable;
 
 public class PlanComm extends Job {
 
-   /** The ID of the remote end of this connection. */
-   protected NodeID remoteAddress;
+   /** The ID of the node on the remote end of this connection. */
+   protected NodeID node;
 
    /** The socket used to communicate with the remote endpoint. */
    protected Socket s;
@@ -56,15 +56,16 @@ public class PlanComm extends Job {
     * Create a new PlanComm object and a new connection to an adjacent
     * Conductor node.  The thread is also obtained from the ThreadRecycler
     * to handle input from the new socket.
-    * @param addr The address of the node to connect to.
+    * @param node The id of the node to connect to.
+    * @param address The address of the node to connect to.
     * @param commMgr The object keeping track of open connections
     * @param sessionTable The list of all session objects.
     * @exception java.io.IOException if we fail to connect to the remote node.
     * @see FMG.Conductor.util.ThreadRecycler
     */
-   public PlanComm(NodeID address, PlanCommMgr commMgr, 
+   public PlanComm(NodeID node, NodeID address, PlanCommMgr commMgr, 
                    SessionTable sessionTable) throws IOException {
-      this.remoteAddress = address;
+      this.node = node;
       this.commMgr = commMgr;
       this.sessionTable = sessionTable;
       s = new Socket(address.getAddress(), 
@@ -81,6 +82,7 @@ public class PlanComm extends Job {
     * an adjacent Conductor node.  The thread is also obtained from the 
     * ThreadRecycler to handle input from the socket.
     * @param s The socket that is already connected to the adjacent node.
+    * @param node The id of the node we're connected to.
     * @param commMgr The object keeping track of open connections.
     * @param sessionTable The list of all session objects.
     * @exception java.io.IOException if an error occurs obtaining the address 
@@ -91,7 +93,7 @@ public class PlanComm extends Job {
                                      SessionTable sessionTable) 
                                                         throws IOException {
       this.s = s;
-      remoteAddress = node;
+      this.node = node;
       this.commMgr = commMgr;
       this.sessionTable = sessionTable;
 
@@ -149,11 +151,11 @@ public class PlanComm extends Job {
       } catch (IOException e) {
          if (Debug.on) {
             Debug.println(Debug.PLANNING, Debug.INFO, 
-                          "PlanComm: input stream from " + remoteAddress + 
+                          "PlanComm: input stream from " + node + 
                           " failed");
          }
          // remove self from eligible list
-         commMgr.removeCommObj(remoteAddress);
+         commMgr.removeCommObj(node);
          try {
             s.close();
          } catch (IOException ignore) {}
@@ -187,7 +189,7 @@ public class PlanComm extends Job {
     */
    public void run() {
       if (Debug.on) {
-         currentThread.setName("PlanComm(" + remoteAddress + ")");
+         currentThread.setName("PlanComm(" + node + ")");
       }
       handleInput();
    }

@@ -33,7 +33,7 @@ import FMG.Conductor.util.Debug;
  * TODO: See the race condition outlined in the description of getCommObj().
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.20 $
+ * @version $Revision: 1.21 $
  */
 
 public class PlanCommMgr {
@@ -131,7 +131,7 @@ public class PlanCommMgr {
                              "Creating new path to " + node);
             }
 
-            co = new PlanComm(address, this, sessionTable);
+            co = new PlanComm(node, address, this, sessionTable);
             commObjs.put(node, co);
          } catch (IOException e) {
             if (Debug.on) {
