@@ -10,12 +10,13 @@ public class SwitchPlan extends DataFlowMessage {
 
    public ConnID connID = new ConnID();
    public int version;
-   public boolean secondLeg = false;
+   public boolean secondLeg;
    
    public static SwitchPlan getNewMessage(ConnID connID, int version) {  
       SwitchPlan m = (SwitchPlan) recycler.getOne();
       m.setConnID(connID);
       m.version = version;
+      m.secondLeg = false;
       return m;
    }
    

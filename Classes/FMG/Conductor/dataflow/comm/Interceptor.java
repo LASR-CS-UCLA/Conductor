@@ -42,13 +42,10 @@ public class Interceptor extends Thread {
                               SocketControl.getLocalAddress(s) + " " +
                               SocketControl.getLocalPort(s));
 
-            /* setup flow and attach */
-            Flow.createIfNeeded(id);
-            RawIO rawIO = new RawIO(s);
-            Flow.findUpFlow(id).setInput(rawIO);
-            Flow.findDownFlow(id).setOutput(rawIO);
+            /* setup endpoint */
+            RawIO rawIO = new RawIO(s, id);
 
-            /* setup flow and start planning */
+            /* setup path and start planning */
             Path p = new Path(id, localhost,
                               new NodeID(SocketControl.getLocalAddress(s)), 
                               SocketControl.getLocalPort(s));

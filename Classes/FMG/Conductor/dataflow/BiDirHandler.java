@@ -13,22 +13,24 @@ public abstract class BiDirHandler {
    Object sync = new Object();
 
    public void setNextGap(Gap gap) {
+System.out.println(this + " setting next gap to " + gap);
       synchronized (sync) {
-         reverseReady = true;
+         reverseReady = (gap != null);
          nextGap = gap;
          sync.notifyAll();
       }
    }
 
    public void setPrevGap(Gap gap) {
+System.out.println(this + " setting prev gap to " + gap);
       synchronized (sync) {
-         forwardReady = true;
+         forwardReady = (gap != null);
          prevGap = gap;
          sync.notifyAll();
       }
    }
 
-   public DataFlowMessage getNextMessage() {
+   public DataFlowMessage getNextMessage() throws MessageFlowClosed {
       DataFlowMessage m;
       while (true) {
          synchronized (sync) {
@@ -36,6 +38,10 @@ public abstract class BiDirHandler {
                try {
                   sync.wait();
                } catch (InterruptedException e) {}
+
+               if ((nextGap == null) && (prevGap == null)) {
+                  throw new MessageFlowClosed();
+               }
             }
          }
 

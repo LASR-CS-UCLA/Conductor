@@ -37,37 +37,56 @@ public class Gap {
          throw new MessageFlowClosed();
       }
 
-      if (m instanceof DataFlowClose) {
+      if (m instanceof DataFlowClose) {  // if close, close input
          inputClosed = true;
-      } else if ((m instanceof SwitchPlan) && (nextHandler == null)) {
-         if (!mq.isEmpty()) {
-            throw new RuntimeException("Case not handled");
+         prevHandler.setNextGap(null);
+      } 
+
+      if (nextHandler == null) {         // if we have nowhere to go, hook up
+         if (! (m instanceof SwitchPlan)) {
+            throw new RuntimeException("ERROR: This shouldn't happen.");
          }
 
-         // hook up as necessary
-         if (((SwitchPlan) m).secondLeg) {
-            // on the way back, hook up as in the opposite direction
+         IO oppositeInput = flow.getOppositeInput();
+
+         // find or create an IO to connect through
+         if ((oppositeInput != null) && 
+             (oppositeInput.verifyNextInPlan((SwitchPlan) m))) {
+            // existing IO (in opposite direction) is correct, use it
             flow.setOutput(flow.getOppositeInput());
+            hookupNextHandler(oppositeInput);
          } else {
-            // there is no output, so create one
-            flow.setOutput(new ConductorIO((SwitchPlan) m));
-            m = null;   // don't enqueue
+            // create and hook up a new IO
+            ConductorIO newIO = new ConductorIO((SwitchPlan) m);
+            flow.setOutput(newIO);
+            hookupNextHandler(newIO);
+            return;   // don't enqueue
          }
+
       }
 
-      if (m != null) {
-         mq.enqueue(m);
+      mq.enqueue(m);
 
-         if (nextHandler != null) {
-            nextHandler.notifyForward();
-         }
+      if (nextHandler != null) {
+         nextHandler.notifyForward();
       }
+   }
+
+   protected void hookupNextHandler(BiDirHandler handler) {
+      setNextHandler(handler);
+      handler.setPrevGap(this);
    }
 
    public synchronized void handleReverseMessage(DataFlowMessage m) {
       if (m instanceof DataFlowClose) {
          inputClosed = true;
          outputClosed = true;
+
+         if (nextHandler == null) {
+            throw new RuntimeException("TODO: Case not handled");
+         }
+
+         nextHandler.setPrevGap(null);
 
          // throw away any messages in this gap
          while (! mq.isEmpty()) {
@@ -86,6 +105,12 @@ public class Gap {
 
    public synchronized DataFlowMessage getMessage() {
       DataFlowMessage m = (DataFlowMessage) mq.dequeue();
+
+      // Handle plan changes (both adaptor insertions and IO changes) here
+      if (m instanceof SwitchPlan) {
+// TODO: finish
+      }
+
       if (m instanceof DataFlowClose) {
          outputClosed = true;
       }

@@ -145,7 +145,7 @@ public class PlanDistro extends PlanningMessage {
          }
       }
 
-      throw new RuntimeException("Couldn't get next node from plan");
+      return null;
    }
 
    public String toString() {

@@ -18,10 +18,7 @@ public class Flow {
    protected ConnID connID = new ConnID();
    protected String name;
 
-   protected boolean inputClosed = false;
-   protected boolean outputClosed = false;
-
-   Gap gap = new Gap(this);
+   Gap firstGap = new Gap(this);
 
    IO input;
    IO output;
@@ -61,13 +58,15 @@ public class Flow {
       return (Flow) downFlowList.get(connID);
    }
 
+   public Gap firstGap() {
+      return firstGap;
+   }
+
    public void setInput(IO input) {
       Conductor.debug(2, "Setting input for " + 
                       (direction == Conductor.UP ? "UP" : "DOWN") +
                       " flow to " + input );
       this.input = input;
-      gap.setPrevHandler(input);
-      input.setNextGap(gap);
    }
 
    public void setOutput(IO output) {
@@ -75,8 +74,6 @@ public class Flow {
                       (direction == Conductor.UP ? "UP" : "DOWN") +
                       " flow to " + output );
       this.output = output;
-      gap.setNextHandler(output);
-      output.setPrevGap(gap);
    }
 
    public IO getOppositeInput() {

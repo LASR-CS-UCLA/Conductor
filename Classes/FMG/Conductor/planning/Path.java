@@ -55,12 +55,10 @@ public class Path implements Timeable {
 
       if (targetAddr.equals(localhost)) {
          // i'm the planner
-         Flow.createIfNeeded(connID);
-         serverIO = new RawIO(targetAddr.getAddress(), targetPort);
-         Flow.findDownFlow(connID).setInput(serverIO);
-         Flow.findUpFlow(connID).setOutput(serverIO);
-
          isPlannerNode = true;
+
+         // connect to server
+         serverIO = new RawIO(targetAddr.getAddress(), targetPort);
       } else {
          commMgr.seekPath(connID, source, targetAddr, targetPort);
          timer.signalAfter(UDP_TIMEOUT, this);

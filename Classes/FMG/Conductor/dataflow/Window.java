@@ -12,8 +12,23 @@ public class Window extends BiDirHandler {
    protected boolean inputClosed = false;
    protected boolean outputClosed = false;
 
+   protected String name;
+
+   public Window(String name) {
+      // spawn this adaptor
+   }
+
+   public String name() {
+      return name;
+   }
+
    public void expandWindow() throws AsyncEventException {
-      DataFlowMessage m = getNextMessage();
+      DataFlowMessage m;
+      try {
+         m = getNextMessage();
+      } catch (MessageFlowClosed e) {
+         throw new RuntimeException("TODO: case not handled");
+      }
 
       if (m.reverse) {
          if (m instanceof DataFlowClose) {

@@ -18,11 +18,7 @@ public class RawDataOutputStream extends MessageOutputStream {
       if (m instanceof RawData) {
          ((RawData) m).writeRawBytes(os);
       } else if (m instanceof DataFlowClose) {
-         if (((DataFlowClose) m).reverse) {
-//            is.shutdown();
-         } else {
-            shutdown();
-         }
+         shutdown();
       } else {
          throw new RuntimeException("RawDataOutputStream cannot handle " + 
                                     "message type " + m.getClass());
