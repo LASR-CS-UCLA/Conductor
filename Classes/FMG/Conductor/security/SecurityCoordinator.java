@@ -49,7 +49,7 @@ import FMG.Conductor.util.Debug;
  *       This should be fixed.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 
 public final class SecurityCoordinator {
@@ -80,6 +80,18 @@ public final class SecurityCoordinator {
 
    /** The id of this connection */
    private ConnID connID;
+
+   /** The address of the source node. */
+   private NodeID sourceAddr;
+
+   /** The source port number. */
+   private int sourcePort;
+
+   /** The address of the target node. */
+   private NodeID targetAddr;
+
+   /** The target port number. */
+   private int targetPort;
 
    /** The security box for this connection, if one is instantiated. */
    private SecurityBox box;
@@ -169,6 +181,10 @@ public final class SecurityCoordinator {
                               NodeID targetAddr, int targetPort) {
       this.path = path;
       this.connID = connID.duplicate();
+      this.sourceAddr = sourceAddr.duplicate();
+      this.targetAddr = targetAddr.duplicate();
+      this.sourcePort = sourcePort;
+      this.targetPort = targetPort;
 
       isRoot = sourceAddr.isLocalNode();
       isPlanner = targetAddr.isLocalNode();
@@ -184,6 +200,72 @@ public final class SecurityCoordinator {
             selector = null;
          }
       }
+   }
+
+   /**
+    * Obtain the identifier for this connection.  This identifier is 
+    * frequently needed in planning messages.
+    * @return a handle to a ConnID object for this connection.
+    */
+   public ConnID connectionID() {
+      return connID;
+   }
+
+   /**
+    * Obtain the node id for the node that is the source of the connection.  
+    * Typically, this node is called the "client."
+    * @return A handle to a node id object containing the identity of the 
+    *         source node.
+    */
+   public NodeID sourceNode() {
+      return sourceAddr;
+   }
+
+   /**
+    * Obtain the port number used at the source (i.e., client) endpoint of the 
+    * connection.
+    * @return The desired port number.
+    */
+   public int sourcePort() {
+      return sourcePort;
+   }
+
+   /**
+    * Obtain the node id for the node that is the target of the connection.  
+    * Typically, this node is called the "server."
+    * @return A handle to a node id object containing the identity of the 
+    *         target node.
+    */
+   public NodeID targetNode() {
+      return targetAddr;
+   }
+
+   /**
+    * Obtain the port number used at the target (i.e., server) endpoint of the 
+    * connection.
+    * @return The desired port number.
+    */
+   public int targetPort() {
+      return targetPort;
+   }
+
+   /**
+    * Determine if this is the root node of the connection.  This node is the
+    * point at which information gathering begins.
+    * @return True iff this is the root node.
+    */
+   public boolean isRootNode() {
+      return isRoot;
+   }
+
+   /**
+    * Determine if this is the planner node for the connection.  This node is 
+    * the node to which planning information flows and where a plan is
+    * generated.
+    * @return True iff this is the planner node.
+    */
+   public boolean isPlannerNode() {
+      return isPlanner;
    }
 
    /**
