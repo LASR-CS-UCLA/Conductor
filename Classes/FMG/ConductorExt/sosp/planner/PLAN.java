@@ -34,7 +34,7 @@ public class PLAN extends Planner{
 	//GV.Print();
 	ADB=new AdapterDB("AdapterDB");
 	//ADB.Print();
-	PD=new PlanDistro();
+	PD=PlanDistro.getNewMessage(connID,1);
     }
 
     public void addInfo(PlanningInfo pi) {
