@@ -75,6 +75,10 @@ public class EncryptAdaptor extends Adaptor {
 
       initCipher();
 
+      if (Debug.on) {
+         Debug.print(Debug.ADAPTOR, Debug.INFO, "[Encryptor] Got my key");
+      }
+
       window.insertPointer(pointer);
 
       if ( Debug.on && (Debug.getLevel(Debug.ADAPTOR) > Debug.MOREINFO )) {
