@@ -1,5 +1,5 @@
 TARGETS = OutputCounter.class \
 
-.SUFFIXES: .java .class
+PROJECT_DIR=../..
 
-include ../Makefile.in
+include $(PROJECT_DIR)/Classes/Makefile.in

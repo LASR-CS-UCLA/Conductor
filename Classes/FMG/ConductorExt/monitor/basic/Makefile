@@ -4,7 +4,9 @@ TARGETS = CommStats.class \
           BasicMonitor.class \
           ProbeHandler.class \
 
-include ../../../Makefile.in
+PROJECT_DIR=../../../..
+
+include $(PROJECT_DIR)/Classes/Makefile.in
 
 clean::
 	rm *.class

@@ -14,8 +14,9 @@ The version of IPcept bundled with Conductor should only be used for
 2.0 kernels.
 
 You must obtain and install IPcept.  In particular, the Java classes
-must be in your CLASSPATH and the supporting NJI libraries must be in
-a location known to the dynamic loader.
+must be in /usr/local/JavaClasses (or in your CLASSPATH) and the supporting 
+JNI libraries must be in a location known to the dynamic loader (ie, named 
+in /etc/ld.so.conf).
 
 Conductor does not need the UDP facilities that have been added to
 IPcept.  You may, therefore, wish to build a version with TCP_ONLY
@@ -50,16 +51,6 @@ as described below.
 
 Make sure that javac and java are in your path.  Typically, they live
 in /usr/local/java/bin, so add this to your PATH.
-
-You must also ensure that Linux can find Conductor's dynamically
-loadable libraries.  Add ~/Conductor/lib to your LD_LIBRARY_PATH
-environment variable.
-
-Conductor classes are part of the FMG.Conductor package.  The class
-directory will be created automatically by the BuildAll script.  So,
-run that the first time you build Conductor (see instructions below).
-To ensure that Java can find these classes, put ~/Conductor/JavaClasses
-in your CLASSPATH.
 
 2.  The file hierarchy
 

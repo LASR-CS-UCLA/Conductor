@@ -1,4 +1,5 @@
 JAVAC_OPTS = -g
+CLASS_PATH=$(PROJECT_DIR)/JavaClasses:/usr/local/JavaClasses:$(CLASSPATH)
 
 .SUFFIXES: .java .class
 
@@ -18,4 +19,6 @@ clean:: cleanlocal
 	done
 
 .java.class:
-	javac $(JAVAC_OPTS) $<
+	@echo "javac $(JAVAC_OPTS) $<"
+	@(export CLASSPATH=$(CLASS_PATH); \
+	  javac $(JAVAC_OPTS) $<)

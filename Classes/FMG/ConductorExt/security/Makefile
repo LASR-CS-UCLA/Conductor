@@ -3,4 +3,6 @@ SUBDIRS = cert messages util chain tree
 
 TARGETS = 
 
-include ../../Makefile.in
+PROJECT_DIR = ../../..
+
+include $(PROJECT_DIR)/Classes/Makefile.in

@@ -11,4 +11,6 @@ TARGETS = KeySerializer.class \
           MakeKeys.class \
 
 
-include ../../../Makefile.in
+PROJECT_DIR=../../../..
+
+include $(PROJECT_DIR)/Classes/Makefile.in
