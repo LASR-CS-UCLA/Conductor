@@ -23,7 +23,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.41 $
+ * @version $Revision: 1.42 $
  */
 public class RawIO extends IO {
 
@@ -82,6 +82,26 @@ public class RawIO extends IO {
 
    /** Messages read from the socket before the data stream has been set up. */
    MessageQueue preStartQueue = new MessageQueue();
+
+
+   /*
+    * For measurement use only!!!
+    */
+
+   /** Number of bytes so far in the current segment.  Measurement use only! */
+   int bytesInCurrentSegment = 0;
+
+   /** Number of block segments received.  Measurement use only! */
+   int numBlockSegments = 0;
+
+   /** Total size of received block segments.  Measurement use only! */
+   int totalBlockSegmentSize = 0;
+
+   /** Total size of the original stream.  Measurement use only! */
+   int originalStreamLen = 0;
+
+   /** Number of single-byte segments received.  Measurement use only! */
+   int numSingleSegments = 0;
 
 
    /**
@@ -313,6 +333,17 @@ public class RawIO extends IO {
             Debug.println(Debug.DATAFLOW, Debug.MOREINFO,
                           "** RawIO: output handler ended");
          }
+
+         if (Measure.on && ((Measure.mask & Measure.SEGMENTATION) != 0)) {
+            Measure.println("Original stream length: " + 
+                                                      originalStreamLen);
+            Measure.println("Number of one-byte segments: " + 
+                                                      numSingleSegments);
+            Measure.println("Number of block segments: " + 
+                                                      numBlockSegments);
+            Measure.println("Total bytes received in block segments: " + 
+                                                      totalBlockSegmentSize);
+         }
       }
       manager.connectionEnded(dir.isDown());
    }
@@ -439,6 +470,24 @@ public class RawIO extends IO {
     *         to the user.
     */
    public boolean handleEventEntry(DataFragment df) {
+
+      if (Measure.on && ((Measure.mask & Measure.SEGMENTATION) != 0)) {
+
+         bytesInCurrentSegment += df.length();
+
+         if (df.isEndOfSegment()) {
+            if (df.isBlock()) {
+               numBlockSegments++;
+               totalBlockSegmentSize += bytesInCurrentSegment;
+            } else {
+               numSingleSegments += bytesInCurrentSegment;
+            }
+
+            originalStreamLen = df.segmentID();
+            bytesInCurrentSegment = 0;
+         }
+      }
+
       if (df.isEndOfSegment()) {
          if (ack != null) {
             throw new RuntimeException("Unexpected event");

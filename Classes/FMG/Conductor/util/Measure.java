@@ -18,7 +18,7 @@ import FMG.Conductor.Conductor;
  * whether or not this is more efficient than System.getTimeMillis().
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  */
 
 public final class Measure {
@@ -40,6 +40,11 @@ public final class Measure {
     * code. 
     */
    public static final long DATAFLOW = 0x2;
+
+   /**
+    * The mask for turning on measurement of semantic segmentation.
+    */
+   public static final long SEGMENTATION = 0x4;
 
    /** 
     * A mask with all measurement turned on.  This is the default mask value.
