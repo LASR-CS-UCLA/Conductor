@@ -30,7 +30,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.29 $
+ * @version $Revision: 1.30 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ServerSocket
@@ -183,16 +183,15 @@ public class ConductorIO extends IO {
 
                if (m != null) {
                   if (s!=null) {
-//Debug.timedPrintln("ConductorIO, writing message: " + m);
+
                      os.writeMessage(m);
-//Debug.timedPrintln("ConductorIO, done writing message: " + m);
                      flushNeeded = true;
                   }
                   ((Recyclable) m).recycle();
                }
             }
             os.flush();
-            s.close();
+            closeSocket();
 
             if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
                Debug.println("** ConductorIO: output handler closed socket");
@@ -207,22 +206,16 @@ public class ConductorIO extends IO {
 
                System.err.println("** ConductorIO(output): ending on " + 
                                   "close or error");
-               try {
-                  s.close();
-               } catch (IOException ignore) {}
+               closeSocket();
                manager.connectionEnded(false);
                return;
             }
 
             System.err.println("ConductorIO(output): " + e);
-            try {
-               envMonitor.unregisterOutputStream(os);
-               envMonitor.unregisterDatapath(connID, nextNode);
-               os.flush();
-               s.close();
-               s = null;
-               socketSet = false;
-            } catch (IOException ignore) {}
+            envMonitor.unregisterOutputStream(os);
+            envMonitor.unregisterDatapath(connID, nextNode);
+            os.flush();
+            closeSocket();
             handleOutputStream();   /* wait to re-establish socket */
          }
       }
@@ -256,6 +249,11 @@ public class ConductorIO extends IO {
             while ((! upstreamClosed) || (! downstreamClosed)) {
                Message m = is.readMessage();
 
+               if (upstreamClosed && downstreamClosed) {
+                  throw new RuntimeException("Got a message when we should " +
+                                             "be shut down");
+               }
+
 //               if (m.isEndOfSegment()) {
 //                  prevSegmentID = m.segmentID();
 //               }
@@ -281,11 +279,7 @@ public class ConductorIO extends IO {
             if ((! upstreamClosed) || (! downstreamClosed)) {
                System.err.println("ConductorIO(input): " + e);
                manager.connectionFailed();
-               try {
-                  s.close();
-               } catch (IOException ignore) {}
-               s = null;
-               socketSet = false;
+               closeSocket();
 // TODO: cancel downstream partials
 // NOTE: Partial may already be combining with something else (making it also
 //       a partial).  Need to retransmit starting after the last comlete
@@ -299,9 +293,7 @@ public class ConductorIO extends IO {
                                   "close or error");
                }
 
-               try {
-                  s.close();
-               } catch (IOException ignore) {}
+               closeSocket();
                return;
             }
          }
@@ -344,10 +336,8 @@ public class ConductorIO extends IO {
                /* nope! */
                Debug.println("Re-connecting data socket");
                envMonitor.unregisterDatapath(sp.connID, nextNode);
-               try {
-                  os.flush();
-                  s.close();
-               } catch (IOException e) {}
+               os.flush();
+               closeSocket();
 
                /* create socket and streams */
                setSocket(new Socket(newNextNode.getAddress(), 
@@ -434,6 +424,25 @@ public class ConductorIO extends IO {
          os.flush();
          flushNeeded = false;
       }
+   }
+
+   protected synchronized void closeSocket() {
+      if (s == null) {
+         return;
+      }
+      is.close();
+      os.close();
+
+      try {
+         s.close();
+      } catch (IOException ignore) {}
+
+      s = null;
+      socketSet = false;
+   }
+
+   public String toString() {
+      return "ConductorIO@" + hashCode() + "[" + connID + "," + dir + "]";
    }
 
 }

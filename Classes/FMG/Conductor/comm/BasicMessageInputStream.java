@@ -23,7 +23,7 @@ import FMG.Conductor.util.Debug;
  * TODO: should this still be abstract?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  * @see FMG.Conductor.comm.MessageInputStream
  * @see FMG.Conductor.comm.BasicMessageOutputStream
  */
@@ -44,7 +44,6 @@ public abstract class BasicMessageInputStream extends MessageInputStream {
 
    /** The number of dynamic types assigned so far. */
    private static int numDynamicTypes = 0;
-
 
    /** The input stream to read messages from */
    protected DataInputStream is;
@@ -175,5 +174,11 @@ public abstract class BasicMessageInputStream extends MessageInputStream {
          System.err.println("Caught exception shutting down message " + 
                             "input stream: " + e);
       }
+   }
+
+   public synchronized void close() {
+      try {
+         is.close();
+      } catch (IOException ignore) {}
    }
 }

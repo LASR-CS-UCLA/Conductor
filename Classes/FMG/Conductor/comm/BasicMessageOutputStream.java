@@ -24,7 +24,7 @@ import FMG.Conductor.Conductor;
  * TODO: should this still be abstract?
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  * @see FMG.Conductor.comm.BasicMessageInputStream
  * @see FMG.Conductor.comm.MessageOutputStream
  */
@@ -148,6 +148,12 @@ public abstract class BasicMessageOutputStream extends MessageOutputStream {
          System.err.println("Caught exception shutting down " + 
                             "MessageOutputStream: " + e);
       }
+   }
+
+   public synchronized void close() {
+      try {
+         os.close();            
+      } catch (IOException ignore) {}
    }
 
    /**
