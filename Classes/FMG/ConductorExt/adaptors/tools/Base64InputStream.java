@@ -20,12 +20,12 @@ public class Base64InputStream extends FilterInputStream {
    // bytes that were decoded but not delivered
    byte[] outBuf = new byte[3];
 
-   Base64InputStream(InputStream is, int bufferSize) {
+   public Base64InputStream(InputStream is, int bufferSize) {
       super(is);
       inBuf = new byte[bufferSize];
    }
 
-   Base64InputStream(InputStream is) {
+   public Base64InputStream(InputStream is) {
       this(is, DEFAULT_BUFFER_SIZE);
    }
 
