@@ -115,7 +115,7 @@ class AttrCompList {
             valueMods[i]=mods[i].getMod(n);
          }
 
-         if (! ((ValueComp) comps.get(n)).test(values, valueMods)) {
+         if (! ((AttrComp) comps.get(n)).valueComp.test(values, valueMods)) {
             return false;
          }
       }
@@ -129,7 +129,7 @@ class AttrCompList {
       while (names.hasMoreElements()) {
          String n = (String) names.nextElement();
 
-         if (! ((ValueComp) comps.get(n)).test(attrs.getValue(n))) {
+         if (! ((AttrComp) comps.get(n)).valueComp.test(attrs.getValue(n))) {
             return false;
          }
       }

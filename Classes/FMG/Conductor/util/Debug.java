@@ -9,7 +9,7 @@ package FMG.Conductor.util;
  * output.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.16 $
+ * @version $Revision: 1.17 $
  */
 
 public final class Debug {
@@ -44,6 +44,8 @@ public final class Debug {
    public static final int DATA_DETAIL = 6;
       /** The level above which security actions are reported */
    public static final int SECURITY = 2;
+      /** The level above which major plan formulation events are reported */
+   public static final int PLANNING_INFO = 1;
       /** The level above which warning messages are produced */
    public static final int WARNING = 0;
 

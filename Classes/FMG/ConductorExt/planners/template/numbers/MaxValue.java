@@ -1,6 +1,6 @@
 package FMG.Conductor.extensions.planners.template.numbers;
 
-public abstract class MaxValue extends AggregateValue {
+public class MaxValue extends AggregateValue {
 
    void includeValue(Value target, ValueMod mod) {
       int incomingType;

@@ -1,6 +1,6 @@
 package FMG.Conductor.extensions.planners.template.numbers;
 
-public abstract class AverageValue extends SumValue {
+public class AverageValue extends SumValue {
 
    int numNumbers = 0;
 

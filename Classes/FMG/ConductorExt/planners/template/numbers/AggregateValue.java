@@ -2,7 +2,7 @@ package FMG.Conductor.extensions.planners.template.numbers;
 
 public abstract class AggregateValue extends Value {
 
-   AggregateValue() {
+   public AggregateValue() {
       super(0);
    }
 

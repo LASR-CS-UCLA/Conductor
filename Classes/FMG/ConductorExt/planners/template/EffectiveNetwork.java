@@ -2,18 +2,19 @@ package FMG.Conductor.extensions.planners.template;
 
 import FMG.Conductor.planning.messages.PlanDistro;
 import FMG.Conductor.util.Direction;
+import FMG.Conductor.util.Debug;
 
 class EffectiveNetwork {
 
-   int numNetworkNodes;
-   int numTemplateNodes;
+   protected int numNetworkNodes;
+   protected int numTemplateNodes;
 
-   int nodeToTemplateNode[];
-   int templateNodeToNode[];
-   int linkToTemplateLink[];
+   protected int nodeToTemplateNode[];
+   protected int templateNodeToNode[];
+   protected int linkToTemplateLink[];
 
-   NetworkModel network;
-   Template template;
+   protected NetworkModel network;
+   protected Template template;
 
    EffectiveNetwork(NetworkModel net, Template t, int nodeAssignments[]) {
       numNetworkNodes = net.getNumNodes();
@@ -113,10 +114,17 @@ class EffectiveNetwork {
        * minimum score.
        */
       if (! hasSufficientNodeResources()) {
+         if (Debug.level > Debug.PLANNING_INFO) {
+            Debug.println(this + " rejected due to insufficient " + 
+                                 "node resources");
+         }
          return Integer.MIN_VALUE;
       }
 
       if (! meetsUserRequirements(requirements)) {
+         if (Debug.level > Debug.PLANNING_INFO) {
+            Debug.println(this + " rejected for not meeting user requirements");
+         }
          return Integer.MIN_VALUE;
       }
 
@@ -151,5 +159,23 @@ class EffectiveNetwork {
                       template.getDownAdaptorsForNode(i).getItems(),
                       Direction.down);
       }
+   }
+
+   Template getTemplate() {
+      return template;
+   }
+
+   public String toString() {
+      StringBuffer sb = new StringBuffer(template.toString());
+      sb.append("{");
+      for (int i=0; i<numTemplateNodes; i++) {
+         sb.append(templateNodeToNode[i]);
+         if (i != numTemplateNodes-1) {
+            sb.append(",");
+         }
+      }
+      sb.append("}");
+
+      return sb.toString();
    }
 }

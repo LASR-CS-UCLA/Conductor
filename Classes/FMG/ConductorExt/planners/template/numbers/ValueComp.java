@@ -27,27 +27,27 @@ public class ValueComp {
    };
 
    public static CompFunc CMP_GT = dummy. new CompFunc() {
-      boolean test(boolean x1, boolean x2) { return x1; };
-      boolean test(long x1, long x2) { return (x1 > x2); };
-      boolean test(double x1, double x2) { return (x1 > x2); };
+      boolean test(boolean x1, boolean x2) { return x2; };
+      boolean test(long x1, long x2) { return (x2 > x1); };
+      boolean test(double x1, double x2) { return (x2 > x1); };
    };
 
    public static CompFunc CMP_GE = dummy. new CompFunc() {
-      boolean test(boolean x1, boolean x2) { return (x1 | !x2); };
-      boolean test(long x1, long x2) { return (x1 >= x2); };
-      boolean test(double x1, double x2) { return (x1 >= x2); };
+      boolean test(boolean x1, boolean x2) { return (x2 | !x1); };
+      boolean test(long x1, long x2) { return (x2 >= x1); };
+      boolean test(double x1, double x2) { return (x2 >= x1); };
    };
 
    public static CompFunc CMP_LT = dummy. new CompFunc() {
       boolean test(boolean x1, boolean x2) { return x2; };
-      boolean test(long x1, long x2) { return (x1 < x2); };
-      boolean test(double x1, double x2) { return (x1 < x2); };
+      boolean test(long x1, long x2) { return (x2 < x1); };
+      boolean test(double x1, double x2) { return (x2 < x1); };
    };
 
    public static CompFunc CMP_LE = dummy. new CompFunc() {
-      boolean test(boolean x1, boolean x2) { return (x2 | !x1); };
-      boolean test(long x1, long x2) { return (x1 <= x2); };
-      boolean test(double x1, double x2) { return (x1 <= x2); };
+      boolean test(boolean x1, boolean x2) { return (x1 | !x2); };
+      boolean test(long x1, long x2) { return (x2 <= x1); };
+      boolean test(double x1, double x2) { return (x2 <= x1); };
    };
 
    private ValueComp() { }
@@ -67,6 +67,10 @@ public class ValueComp {
    }
 
    public boolean test(Value[] targets, ValueMod[] mods) {
+      if (aggregatorClass == null) {
+         throw new RuntimeException("This shouldn't happen");
+      }
+
       try {
          AggregateValue aggValue = (AggregateValue) 
                                           aggregatorClass.newInstance();

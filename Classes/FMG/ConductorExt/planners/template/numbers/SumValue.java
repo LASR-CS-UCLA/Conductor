@@ -1,6 +1,6 @@
 package FMG.Conductor.extensions.planners.template.numbers;
 
-public abstract class SumValue extends AggregateValue {
+public class SumValue extends AggregateValue {
 
    void includeValue(Value target, ValueMod mod) {
       int incomingType;

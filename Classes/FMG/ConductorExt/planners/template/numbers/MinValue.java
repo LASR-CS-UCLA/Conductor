@@ -1,6 +1,6 @@
 package FMG.Conductor.extensions.planners.template.numbers;
 
-public abstract class MinValue extends AggregateValue {
+public class MinValue extends AggregateValue {
 
    void includeValue(Value target, ValueMod mod) {
       int incomingType;

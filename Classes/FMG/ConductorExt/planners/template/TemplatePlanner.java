@@ -83,7 +83,7 @@ e.printStackTrace();
    }
 
    public PlanDistro formulatePlan() {
-      if (sortPlanningInfo(infoList)) {
+      if (! sortPlanningInfo(infoList)) {
          throw new RuntimeException("This shouldn't happen");
       }
 
@@ -110,13 +110,25 @@ e.printStackTrace();
       for (int i=0; i<availableTemplates.length; i++) {
          Template t = availableTemplates[i];
 
+         if (Debug.level > Debug.PLANNING_INFO) {
+            Debug.println("TemplatePlanner: Evaluating template: " + t);
+         }
+
          // Does the current protocol match?
          if (! t.handlesProtocol(protocol)) {
+            if (Debug.level > Debug.PLANNING_INFO) {
+               Debug.println("TemplatePlanner: template doesn't support " + 
+                             "protocol " + protocol);
+            }
             continue;
          }
 
          // Are there any unacceptable data mods in this template?
          if (! requirements.hasAcceptableDataMods(t)) {
+            if (Debug.level > Debug.PLANNING_INFO) {
+               Debug.println("TemplatePlanner: template uses unacceptable " + 
+                             "data mods protocol " + protocol);
+            }
             continue;
          }
 
@@ -129,6 +141,12 @@ e.printStackTrace();
                       (EffectiveNetwork) effectiveNets.nextElement();
 
             int score = effNet.evaluate(requirements);
+
+            if (Debug.level > Debug.PLANNING_INFO) {
+                Debug.println("TemplatePlanner: score for " + effNet + 
+                              " was " + score);
+            }
+
             if (score > bestScore) {
                bestEffNet = effNet;
                bestScore = score;
@@ -148,6 +166,16 @@ e.printStackTrace();
       // if first node in downstream direction isn't the client, add it
       addEndpointIfNotPresent(plan, serverNode, Direction.up);
 
+      if (Debug.level > Debug.PLANNING_INFO) {
+         if (bestEffNet == null) {
+            Debug.println("TemplatePlanner: Found no matching plans!!!");
+         } else {
+            Debug.println("TemplatePlanner: Selected plan from template: " + 
+                          bestEffNet.getTemplate());
+         }
+         Debug.println(plan.toString());
+      }
+
       return plan;
    }
 
@@ -157,9 +185,10 @@ e.printStackTrace();
 
       Enumeration nodes = plan.getNodes(dir.opposite());
 
-      if (! nodeID.equals(nodes.nextElement())) {
+      if ((! nodes.hasMoreElements()) || 
+          (! nodeID.equals(nodes.nextElement()))) {
           plan.addNode(nodeID, emptyList, dir);
-          plan.insertNode(nodeID, emptyList, dir);
+          plan.insertNode(nodeID, emptyList, dir.opposite());
       }
    }
 }

@@ -14,13 +14,16 @@ public class Value {
    public Value (String text) {
       long multiplier = 1;
 
-      switch (text.charAt(text.length())) {
+      switch (text.charAt(text.length()-1)) {
          case 'k':
          case 'K': { multiplier = 1000; break; }
          case 'm':
          case 'M': { multiplier = 1000000; break; }
          case 'g':
          case 'G': { multiplier = 1000000000; break; }
+      }
+      if (multiplier > 1) {
+         text = text.substring(0, text.length()-1);
       }
 
       if (text.equals("true")) {               // boolean true specified
@@ -74,5 +77,20 @@ public class Value {
 
    int dataType() {
       return dataType;
+   }
+
+   public String toString() {
+      switch (dataType) {
+         case TYPE_UNASSIGNED:
+            return("unassigned");
+         case TYPE_BOOL:
+            return ((longValue != 0) ? "true" : "false");
+         case TYPE_LONG:
+            return ("" + longValue);
+         case TYPE_DOUBLE:
+            return ("" + doubleValue);
+         default:
+            throw new RuntimeException("This should never happen");
+      }
    }
 }

@@ -31,6 +31,8 @@ class Template {
       }
    }
 
+   String name;
+
    ItemList dataMods;
 
    RangeList protocols;
@@ -41,6 +43,8 @@ class Template {
    LinkInfo[] linkList;
 
    Template(File templateFile) throws IOException, BadTemplateException {
+      name = templateFile.getName();
+
       Properties source = new Properties();
 
       source.load(new FileInputStream(templateFile));
@@ -124,5 +128,9 @@ class Template {
 
    AttrCompList getNodeRequirements(int n) {
       return nodeList[n].nodeRequirements;
+   }
+
+   public String toString() {
+      return name;
    }
 }
