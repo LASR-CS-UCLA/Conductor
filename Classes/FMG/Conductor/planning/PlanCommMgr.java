@@ -18,10 +18,10 @@ public class PlanCommMgr {
       (new PathAcceptor()).start();
    }
 
-   protected MessageSync connectTo(InetAddress addr) {
+   protected MessageSync connectTo(NodeID addr) {
       MessageSync mq = new MessageSync();
       outQueues.put(addr, mq);
-      (new PlanCommOut(mq, addr)).start();
+      (new PlanCommOut(mq, addr.getAddress())).start();
       return mq;
    }
 
@@ -33,7 +33,7 @@ public class PlanCommMgr {
 System.out.println("Got a new connection from " + s.getInetAddress());
    }
 
-   MessageSync getOutboundQueue(InetAddress addr) {
+   MessageSync getOutboundQueue(NodeID addr) {
       MessageSync mq = (MessageSync) outQueues.get(addr);
 
       if (mq == null) {
@@ -43,8 +43,8 @@ System.out.println("Got a new connection from " + s.getInetAddress());
       return mq;
    }
 
-   public void seekPath(ConnID connID, InetAddress source, 
-                        InetAddress targetAddr, int targetPort) {
+   public void seekPath(ConnID connID, NodeID source, 
+                        NodeID targetAddr, int targetPort) {
       try {
          pathFinder.sendPathRequest(connID, source, targetAddr, targetPort);
       } catch (IOException e) {

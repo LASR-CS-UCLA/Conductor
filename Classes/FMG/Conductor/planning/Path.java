@@ -17,17 +17,17 @@ public class Path implements Timeable {
    static Hashtable pathList = new Hashtable();
    static Timer timer = Timer.createTimer();
    static PlanCommMgr commMgr;
-   static InetAddress localhost;
    static DataCommMgr dcm = DataCommMgr.getDataCommMgr();
+   static NodeID localhost = NodeID.getNewLocalID();
 
-   ConnID connID;
-   InetAddress source;
-   InetAddress targetAddr;
+   ConnID connID = new ConnID();
+   NodeID source = new NodeID();
+   NodeID targetAddr = new NodeID();
    int targetPort;
    MessageSync outCQ;       /* outbound queue -> client */
    MessageSync outSQ;       /* outbound queue -> server */
-   InetAddress prevNode;
-   InetAddress nextNode;
+   NodeID prevNode = new NodeID();
+   NodeID nextNode = new NodeID();
    MessageQueue pendingFromC=new MessageQueue(); /* delayed msgs from client */
    MessageQueue pendingFromS=new MessageQueue(); /* delayed msgs from server */
 
@@ -36,15 +36,7 @@ public class Path implements Timeable {
 
    PlanDistro plan;          /* plan being formulated by planner */
 
-   static {
-      try {
-         localhost = InetAddress.getLocalHost();
-      } catch (UnknownHostException e) {
-         throw new RuntimeException("Couldn't get local host address: " + e);
-      }
-   }
-
-   public Path(ConnID connID, InetAddress source, InetAddress targetAddr, 
+   public Path(ConnID connID, NodeID source, NodeID targetAddr, 
                                  int targetPort) {
       if (targetAddr.equals(localhost)) {
          // establish local connection
@@ -58,8 +50,8 @@ public class Path implements Timeable {
          timer.signalAfter(UDP_TIMEOUT, this);
       }
 
+      this.connID.copy(connID);
       this.source = source;
-      this.connID = connID;
       this.targetAddr = targetAddr;
       this.targetPort = targetPort;
 
@@ -124,10 +116,11 @@ public class Path implements Timeable {
  */
       if (m instanceof RootStartup) {
          System.out.println("Path: Doing root startup");
+         m.reclaimMessage();
          isRootNode = true;
          try {
-            sendS(new PlanningInfo(connID, localhost));
-            sendS(new PlanningDone(connID));
+            sendS(PlanningInfo.getNewMessage(connID, localhost));
+            sendS(PlanningDone.getNewMessage(connID));
          } catch (MessageFlowClosed e) {
             pendingFromC.enqueue(m);
          }
@@ -137,12 +130,14 @@ public class Path implements Timeable {
          /* record identity of previous node */
          prevNode = ((PathRequest)m).prevNode;
 
+         m.reclaimMessage();
+
          /* get the queue for existing or new connection to prev node */
          outCQ = commMgr.getOutboundQueue(prevNode);
 
          /* send init to that prev node */
          try {
-            sendC(new PlanPathInitMessage(connID, localhost));
+            sendC(PlanPathInitMessage.getNewMessage(connID, localhost));
 
             // handle pending messages
             while (!pendingFromS.isEmpty()) {
@@ -152,6 +147,7 @@ public class Path implements Timeable {
 
       } else if (m instanceof PlanPathInitMessage) {
          System.out.println("Path: got path init (connected)");
+         m.reclaimMessage();
 
          /* record the identity of the next node */
          nextNode = ((PlanPathInitMessage) m).nextNode;
@@ -168,9 +164,10 @@ public class Path implements Timeable {
          if (isPlannerNode) {
             // add info toward plan
             if (plan == null) {
-               plan = new PlanDistro(connID);
+               plan = PlanDistro.getNewMessage(connID);
             }
             plan.addNode(((PlanningInfo) m).node);
+            m.reclaimMessage();
          } else {
             // forward info to planner
             try {
@@ -183,6 +180,7 @@ public class Path implements Timeable {
          System.out.println("Path: got planning done");
          try {
             if (isPlannerNode) {
+               m.reclaimMessage();
                // complete and distribute plan
                plan.addNode(localhost);
                System.out.println("Planner sending plan");
@@ -190,14 +188,19 @@ public class Path implements Timeable {
                plan = null;
             } else {
                // send local info and forward done message
-               sendS(new PlanningInfo(connID, localhost));
+               sendS(PlanningInfo.getNewMessage(connID, localhost));
                sendS(m);
             }
          } catch (MessageFlowClosed e) {
+// TODO: is this the right action in both cases?
             pendingFromC.enqueue(m);
          }
       } else if (m instanceof PlanDistro) {
          System.out.println("Path: got plan distro");
+
+         // make a local copy to avoid reclaimation 
+         PlanDistro plan = ((PlanDistro) m).duplicate();
+
          if (! isRootNode) {
             try {
                sendC(m);
@@ -206,15 +209,13 @@ public class Path implements Timeable {
             }
          }
 
-         PlanDistro plan = (PlanDistro) m;
-
          // create and/or hook up data handler
          Flow.createIfNeeded(plan.connID);
          Enumeration nodes = plan.getNodes();
          while (nodes.hasMoreElements() && 
-                ! ((InetAddress) nodes.nextElement()).equals(localhost)) { }
+                ! ((NodeID) nodes.nextElement()).equals(localhost)) { }
          if (nodes.hasMoreElements()) {
-            InetAddress nextNode = (InetAddress) nodes.nextElement();
+            NodeID nextNode = (NodeID) nodes.nextElement();
             dcm.connectTo(plan.connID, nextNode);
          } else {
             System.out.println("Couldn't get next node from plan");

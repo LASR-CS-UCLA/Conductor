@@ -39,7 +39,7 @@ public class PathAcceptor extends Thread {
                                    new ByteArrayInputStream(pack.getData(), 0, 
                                                             pack.getLength()));
 
-      return new PathRequest(is);
+      return (PathRequest) PathRequest.getNewMessage(is);
    }
 
    public void run() {
@@ -59,6 +59,7 @@ public class PathAcceptor extends Thread {
             }
 
             path.handleMessage(pr);
+            pr.reclaimMessage();
 
             System.out.println("Request Handled");
 

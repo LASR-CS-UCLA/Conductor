@@ -4,19 +4,13 @@ import java.io.*;
 import java.net.*;
 
 import FMG.Conductor.planning.messages.PathRequest;
-import FMG.Conductor.comm.ConnID;
+import FMG.Conductor.comm.*;
 
 public class PathFinder {
    DatagramSocket out;
-   InetAddress localAddress;
+   NodeID localAddress = NodeID.getNewLocalID();
 
    public PathFinder() {
-      /* initialize localAddress */
-      try {
-         localAddress = InetAddress.getLocalHost();
-      } catch (UnknownHostException e) {
-         throw new RuntimeException("Couldn't get local host info: " + e);
-      }
 
       /* set up outgoing socket */
       try {
@@ -33,7 +27,7 @@ public class PathFinder {
 
       try {
          DataOutputStream os = new DataOutputStream(baos);
-         pr.writeToStream(os);
+         pr.sendSelf(os);
          os.flush();
       } catch (IOException e) {
          System.out.println("Error writing packetizing PathRequest: " + e);
@@ -42,14 +36,16 @@ public class PathFinder {
 
       /* put buf in a packet and return */
       return new DatagramPacket(buf, buf.length, 
-                                pr.targetAddr, PathAcceptor.ACCEPTOR_PORT);
+                                pr.targetAddr.getAddress(), 
+                                PathAcceptor.ACCEPTOR_PORT);
    }
 
-   public synchronized void sendPathRequest(ConnID connID, InetAddress source, 
-                                     InetAddress targetAddr, int targetPort) 
+   public synchronized void sendPathRequest(ConnID connID, NodeID source, 
+                                     NodeID targetAddr, int targetPort) 
                                                throws IOException {
-      PathRequest pr = new PathRequest(connID, source, 
+      PathRequest pr = (PathRequest) PathRequest.getNewMessage(connID, source, 
                                        targetAddr, targetPort, localAddress);
       out.send(makePacket(pr));
+      pr.reclaimMessage();
    }
 }
