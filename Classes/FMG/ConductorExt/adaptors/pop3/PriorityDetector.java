@@ -135,8 +135,7 @@ public class PriorityDetector extends Pop3ResponseAdaptor {
       // get access to the local mailbox and look for match
       StorageAccess.ReadAccess mboxAccess = null;
       try {
-         mboxAccess = storageAccess.readWorkingFile(MAIL_SPOOL_DIR + "/" + 
-                                                                 username);
+         mboxAccess = storageAccess.readFile(MAIL_SPOOL_DIR + "/" + username);
       } catch (FileNotFoundException e) { }
 
       if (mboxAccess == null) {
