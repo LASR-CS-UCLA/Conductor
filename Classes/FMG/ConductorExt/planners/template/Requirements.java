@@ -60,7 +60,7 @@ class Requirements {
       sb.append(badDataMods.toString());
       sb.append("netReqs:");
       sb.append(netRequirements.toString());
-      sb.append("[");
+      sb.append("]");
       return sb.toString();
    }
 

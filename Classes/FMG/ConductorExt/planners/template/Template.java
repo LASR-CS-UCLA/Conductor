@@ -95,7 +95,11 @@ class Template {
             nodeList[i] = new NodeInfo(source, i);
          }
 
-         linkList = new LinkInfo[numNodes-1];
+         if (numNodes > 0) {
+            linkList = new LinkInfo[numNodes-1];
+         } else {
+            linkList = null;
+         }
 
          for (int i=0; i<numNodes-1; i++) {
             linkList[i] = new LinkInfo(source, i);
