@@ -25,10 +25,14 @@ import FMG.Conductor.security.SecurityCoordinator;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.26 $
+ * @version $Revision: 1.27 $
  */
 
 public class Conductor {
+   /** The default name for the properties file. */
+   private static final String DEFAULT_PROPERTIES_FILE = 
+                                          "Conductor.properties";
+
    /** The list of properties read from the properties file */
    private static Properties props = new Properties();
 
@@ -131,15 +135,25 @@ public class Conductor {
     * Reads the properties file into the <code>props</code> variable.
     * If the file is not found or is inaccessible, no properties are loaded
     * and no warning occurs.
+    * @param filename The name of the file to read the properties from.
     * @return No return value.
     */
-   private static void readPropertiesFile() {
+   private static void readPropertiesFile(String filename) {
+      /* if the user specified a null filename, don't read any properties */
+      if (filename.length() == 0) {
+         return;
+      }
+
       /* read the properties file */
       try {
-         File propFile = new File("Conductor.properties");
+         File propFile = new File(filename);
          FileInputStream fis = new FileInputStream(propFile);
          props.load(fis);
-      } catch (IOException e) { }
+      } catch (IOException e) { 
+         // Verbosity is not set yet, so just go ahead and warn the user
+         System.err.println("Warning: error reading properties file (" + 
+                            e + ")");
+      }
    }
 
    /**
@@ -169,7 +183,7 @@ public class Conductor {
     */
    private void usage() {
       System.out.println("Usage:  Conductor [-v] [-m] [-?] " + 
-                         "[-Dpropanme=value] [<port>]");
+                         "[-P<propsfile>] [-D<propanme>=<value>] [<port>]");
       System.out.println("");
       System.out.println("Notes:");
       System.out.println("     <port> is the port number to intercept.");
@@ -180,8 +194,29 @@ public class Conductor {
       System.out.println("           - more v's give more verbosity");
       System.out.println("     -m: measurement mode");
       System.out.println("     -?: get this message");
+      System.out.println("     -P: set the name of the properties file");
+      System.out.println("           - for no properties file, use -P alone");
       System.out.println("     -D: set a given property to the given value");
       System.out.println("           - overrides properties file settings");
+   }
+
+   /**
+    * Determine the name of the file containing the application properties.
+    * If a filename is specified as an option on the command line, it will be
+    * returned, otherwise, the default file name will be returned.
+    * @param args The arguments passed to the application at startup.
+    * @return The name of the file containing the application properties
+    */
+   private String getPropsFilename(String[] args) {
+      String propsFilename = DEFAULT_PROPERTIES_FILE;
+
+      for (int i=0; i < args.length; i++) {
+         if (args[i].startsWith("-P")) {
+            propsFilename = args[i].substring(2,args[i].length());
+         }
+      }
+
+      return propsFilename;
    }
 
    /**
@@ -198,13 +233,16 @@ public class Conductor {
       int debugLevel = 0;
       boolean measure = false;
 
-      readPropertiesFile();
+      readPropertiesFile(getPropsFilename(args));
 
       /* look for options */
       while ((i < args.length) && args[i].startsWith("-")) {
 
          if (args[i].startsWith("-D")) {
             updateProperty(args[i].substring(2, args[i].length()));
+
+         } else if (args[i].startsWith("-P")) {
+            // ignore this option, it was handled above
 
          } else {
             char[] buf = new char[args[i].length()-1];

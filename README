@@ -190,6 +190,13 @@ the port number is only required on the client.
 
 4.1  Overriding the properties file
 
+A different properites file can be specified using the -P option.  For
+instance, to use the file myproperties, invoke
+
+	Conductor -Pmyproperties
+
+To avoid using any properties file, use -P alone.
+
 To override a property in the properties file, use the -D option.  For
 instance, to set the SecurityConfig property, invoke
 
