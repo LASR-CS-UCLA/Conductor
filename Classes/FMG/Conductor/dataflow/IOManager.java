@@ -199,12 +199,15 @@ System.out.println("Connection failed, triggering planning");
       Enumeration e = downList.keys();
       while (e.hasMoreElements()) {
          IOManager manager = (IOManager) upList.get((ConnID) e.nextElement());
-         System.out.println(">>>> " + manager.connID);
-         System.out.print("downstream flow: ");
-         manager.upstreamBoundary.printList();
-         System.out.print("upstream flow:   ");
-         manager.downstreamBoundary.printReverseList();
-         System.out.println("");
+         // make sure it didn't get deleted
+         if (manager != null) {
+            System.out.println(">>>> " + manager.connID);
+            System.out.print("downstream flow: ");
+            manager.upstreamBoundary.printList();
+            System.out.print("upstream flow:   ");
+            manager.downstreamBoundary.printReverseList();
+            System.out.println("");
+         }
       }
            
    }
