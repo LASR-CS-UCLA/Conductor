@@ -13,7 +13,9 @@ class PlanningInputStream {
 
    private static Class[] recognizedMessages = {
       PathRequest.class,
-      PlanPathInitMessage.class };
+      PlanPathInitMessage.class,
+      PlanningInfo.class,
+      PlanningDone.class };
 
    private static Constructor[] construc = 
                            new Constructor[PlanningMessage.MAX_MESSAGE_TYPES];

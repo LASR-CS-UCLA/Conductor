@@ -3,12 +3,14 @@ package FMG.Conductor.planning;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.util.Hashtable;
+import java.io.IOException;
 
 import FMG.Conductor.planning.comm.*;
 
 public class PlanCommMgr {
 
    protected Hashtable outQueues = new Hashtable();
+   protected PathFinder pathFinder = new PathFinder();
 
    public PlanCommMgr() {
       (new PlanCommServer(this)).start();
@@ -38,5 +40,15 @@ System.out.println("Got a new connection from " + s.getInetAddress());
       }
 
       return mq;
+   }
+
+   public void seekPath(PathID pathID, InetAddress source, 
+                        InetAddress targetAddr, int targetPort) {
+      try {
+         pathFinder.sendPathRequest(pathID, source, targetAddr, targetPort);
+      } catch (IOException e) {
+         System.err.println("Exception sending path request: " + e);
+         System.exit(1);
+      }
    }
 }

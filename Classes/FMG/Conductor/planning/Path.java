@@ -13,7 +13,6 @@ public class Path implements Timeable {
    static final long UDP_TIMEOUT = 10000;  /* in millisec */
 
    static Hashtable pathList = new Hashtable();
-   static PathFinder pathFinder = new PathFinder();
    static Timer timer = Timer.createTimer();
    static PlanCommMgr commMgr;
    static InetAddress localhost;
@@ -22,14 +21,15 @@ public class Path implements Timeable {
    InetAddress source;
    InetAddress targetAddr;
    int targetPort;
-   MessageQueue CmQ;       /* outbound queue -> client */
-   MessageQueue SmQ;       /* outbound queue -> server */
+   MessageQueue outCQ;       /* outbound queue -> client */
+   MessageQueue outSQ;       /* outbound queue -> server */
    InetAddress prevNode;
    InetAddress nextNode;
+   MessageQueue pendingCQ = new MessageQueue();  /* delayed msgs from client */
+   MessageQueue pendingSQ = new MessageQueue();  /* delayed msgs from server */
 
    boolean isRootNode = false;
    boolean isPlannerNode = false;
-   boolean connected = false;  /* connected to next node */
 
    static {
       try {
@@ -46,15 +46,8 @@ public class Path implements Timeable {
          // TODO: establish local connection here
          isPlannerNode = true;
       } else {
-         try {
-            // TODO: should this be done through the comm mgr?
-            pathFinder.sendPathRequest(pathID, source, targetAddr, 
-                                       targetPort);
-            timer.signalAfter(UDP_TIMEOUT, this);
-         } catch (IOException e) {
-            System.err.println("Exception sending path request: " + e);
-            System.exit(1);
-         }
+         commMgr.seekPath(pathID, source, targetAddr, targetPort);
+         timer.signalAfter(UDP_TIMEOUT, this);
       }
 
       this.source = source;
@@ -77,46 +70,93 @@ public class Path implements Timeable {
       return (Path) pathList.get(pathID);
    }
 
-   protected void sendC(PlanningMessage m) {
-      if (CmQ == null) {
-/* If this creates a new connection, is this the right thing to do here? */
-         CmQ = commMgr.getOutboundQueue(prevNode);
+   protected void sendC(PlanningMessage m) throws PathClosed {
+      if (outCQ == null) {
+         throw new PathClosed("Attempted send with no connection");
       }
 
       try {
-         CmQ.enqueue(m);
+         outCQ.enqueue(m);
       } catch (PathClosed e) {
-         CmQ = null;
+         outCQ = null;
+         throw e;
+      }
+   }
+
+   protected void sendS(PlanningMessage m) throws PathClosed {
+      if (outSQ == null) {
+         throw new PathClosed("Attempted send with no connection");
+      }
+
+      try {
+         outSQ.enqueue(m);
+      } catch (PathClosed e) {
+         outSQ = null;
+         commMgr.seekPath(pathID, source, targetAddr, targetPort);
+         timer.signalAfter(UDP_TIMEOUT, this);
+         throw e;
       }
    }
 
    public synchronized void timeExpired() {
-       if (connected) {
+       if (outSQ == null) {
           return;
        }
 
-       try {
-          pathFinder.sendPathRequest(pathID, source, targetAddr, targetPort);
-       } catch (IOException e) {
-          System.err.println("Exception sending path request: " + e);
-          System.exit(1);
-       }
+       commMgr.seekPath(pathID, source, targetAddr, targetPort);
        timer.signalAfter(UDP_TIMEOUT, this);
    }
 
-   public synchronized void setRoot() {
-      isRootNode = true;
-   }
-
    public synchronized void handleMessage(PlanningMessage m) {
-      if (m instanceof PathRequest) {
+/*
+ * TODO: should we instead just send a messag to the message object which
+ * tells it to call the appropriate method call on this path?
+ * Could even take this further and never even call handleMessage ... CommIn
+ * can just determine the right path and call a message method.
+ */
+      if (m instanceof RootStartup) {
+         isRootNode = true;
+         try {
+            outSQ.enqueue(new PlanningInfo(pathID, localhost));
+            outSQ.enqueue(new PlanningDone(pathID));
+         } catch (PathClosed e) {
+            pendingCQ.enqueue(m);
+         }
+      } else if (m instanceof PathRequest) {
+
+         /* record identity of previous node */
          prevNode = ((PathRequest)m).prevNode;
-         sendC(new PlanPathInitMessage(pathID, localhost));
+
+         /* get the queue for existing or new connection to prev node */
+         outCQ = commMgr.getOutboundQueue(prevNode);
+
+         /* send init to that prev node */
+         try {
+            sendC(new PlanPathInitMessage(pathID, localhost));
+
+            // handle pending messages
+            while (!pendingSQ.empty()) {
+               try {
+                  handleMessage(pendingSQ.dequeue());
+               } catch (InterruptedException e) {}
+            }
+         } catch (PathClosed e) {}
+
       } else if (m instanceof PlanPathInitMessage) {
-System.out.println("Got connected");
-         connected = true;
+         System.out.println("Got connected");
+
+         /* record the identity of the next node */
          nextNode = ((PlanPathInitMessage) m).nextNode;
-         SmQ = commMgr.getOutboundQueue(nextNode);
+
+         /* record the approriate queue */
+         outSQ = commMgr.getOutboundQueue(nextNode);
+
+         // handle pending messages
+         while (!pendingCQ.empty()) {
+            try {
+               handleMessage(pendingCQ.dequeue());
+            } catch (InterruptedException e) {}
+         }
       }
    }
 }

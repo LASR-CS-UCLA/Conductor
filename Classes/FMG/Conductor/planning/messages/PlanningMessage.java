@@ -13,7 +13,7 @@ public abstract class PlanningMessage {
    public PathID pathID;
 
    static {
-      type = 1;
+      type = 0;
    }
 
    protected PlanningMessage(PathID pathID) {
