@@ -11,8 +11,7 @@ public final class Recycler {
    protected int instanceCount = 0;
 
    // for debugging only
-   private int debugCount = 0;
-   private int debug100s = 0;
+   private int numInstantiated = 0;
 
    public Recycler(Class objectClass) {
       if (Debug.level > Debug.SANITY_CHECK) {
@@ -39,10 +38,9 @@ public final class Recycler {
 
          // for debugging only
          if (Debug.level >= Debug.RECYCLING) {
-            if (++debugCount >= 100) {
-               debugCount=0;
-               debug100s++;
-               Debug.println("" + debug100s + "00 instances of " +
+            numInstantiated++;
+            if ((numInstantiated % 100) == 0) {
+               Debug.println("" + numInstantiated + " instances of " +
                                   objectClass + " created");
             }
          }

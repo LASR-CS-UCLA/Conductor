@@ -11,12 +11,6 @@ public class DataFragment extends StreamElem implements Message {
 
    private static Recycler recycler = new Recycler(DataFragment.class);
 
-   /* For debugging only */
-   private static int tensSent = 0;
-   private static int numSent = 0;
-   private static int tensReceived = 0;
-   private static int numReceived = 0;
-
    DataBlock data;
 // TODO: these really should be short's
    int first; /* position of first byte */
@@ -160,15 +154,6 @@ public class DataFragment extends StreamElem implements Message {
       /* get the data */
       int len = (int) is.readShort();
 
-      if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
-         numReceived++;
-         if (numReceived == 10) {
-            numReceived=0;
-            tensReceived++;
-            System.out.println("Received " + tensReceived + "0 messages");
-         }
-      }
-
       if (len < 0) {
          throw new RuntimeException("This shouldn't happen");
       }
@@ -181,15 +166,6 @@ public class DataFragment extends StreamElem implements Message {
    public void sendSelf(DataOutputStream os) throws IOException {
       byte flags = (byte) ((endOfSegment ? IS_EOS : 0) | 
                            (blockSegment ? IS_BLOCKSEG : 0));
-
-      if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
-         numSent++;
-         if (numSent == 10) {
-            numSent=0;
-            tensSent++;
-            System.out.println("Sent " + tensSent + "0 messages");
-         }
-      }
 
       os.writeByte(flags);
 

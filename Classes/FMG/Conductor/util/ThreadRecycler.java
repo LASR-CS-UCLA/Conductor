@@ -28,8 +28,10 @@ public final class ThreadRecycler {
     */
    protected static Vector ready = new Vector();
 
-   private static int count = 0;
-   private static int tens = 0;
+   /**
+    * The number of threads created.  For debugging use only.
+    */
+   private static int numInstantiated = 0;
 
    /**
     * Lock which protects the ready list.
@@ -70,12 +72,11 @@ public final class ThreadRecycler {
 
       synchronized (lock) {
          if (ready.isEmpty()) {
-            if (++count > 9) {
-               count = 0;
-               tens++;
-               if (Debug.level > Debug.RECYCLING) {
-                  Debug.println("ThreadRecycler created " + tens + 
-                                "0 threads");
+            if (Debug.level > Debug.RECYCLING) {
+               numInstantiated++;
+               if ((numInstantiated % 10) == 0) {
+                  Debug.println("ThreadRecycler created " + numInstantiated + 
+                                " threads");
                }
             }
             rthread = new RecyclableThread();
