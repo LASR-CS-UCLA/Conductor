@@ -1,4 +1,5 @@
-TARGETS = Timeable.class \
+TARGETS = Measure.class \
+          Timeable.class \
           Timer.class \
           Recyclable.class \
           Recycler.class \
