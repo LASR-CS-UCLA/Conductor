@@ -11,14 +11,27 @@ import java.io.*;
  * mask is included, nn bits are considered significant.  If the mask is 
  * omitted, the entire address is significant.  If the "!" is specified, this
  * address is explicitly not included in the specified set.
+ *
+ * When testing a particular address, entries are processed in order.  The 
+ * first match returns true if it was a positive entry and false if it was 
+ * a negative entry (ie, if it begins with '!').  If no matches are found, 
+ * false is returned.  To return true in the "not found" case, add
+ * "0.0.0.0/0" as the last entry.
  */
 public class AddressList {
 
    protected class Entry {
       protected byte[] address = new byte[4];
       protected byte[] mask = new byte[4];
+      protected boolean inclusiveEntry = true;
 
       protected Entry(String entry) throws NumberFormatException {
+
+         if (entry.charAt(0) == '!') {
+            entry = entry.substring(1, entry.length());
+            inclusiveEntry = false;
+         }
+
          int slashPos = entry.indexOf('/');
 
          String addrStr = (slashPos == -1 ? entry : 
@@ -72,8 +85,14 @@ public class AddressList {
          return true;
       }
 
+      protected boolean isInclusiveEntry() {
+         return inclusiveEntry;
+      }
+
       public String toString() {
          StringBuffer sb = new StringBuffer();
+
+         sb.append(inclusiveEntry ? '+' : '-');
 
          for (int i=0; i<4; i++) {
             sb.append((int) address[i] & 0xFF);
@@ -97,11 +116,9 @@ public class AddressList {
       }
    }
 
-   protected Entry[] positiveEntries;
-   protected Entry[] negativeEntries;
+   protected Entry[] entries;
 
-   private Vector negativeVector = new Vector();
-   private Vector positiveVector = new Vector();
+   private Vector entryVector = new Vector();
 
    public AddressList() {
    }
@@ -127,64 +144,38 @@ public class AddressList {
    }
 
    public void addEntry(String s) {
-      if (s.charAt(0) == '!') {
-         negativeVector.addElement(new Entry(s.substring(1, s.length())));
-         negativeEntries = null;
-      } else {
-         positiveVector.addElement(new Entry(s));
-         positiveEntries = null;
+      entryVector.addElement(new Entry(s));
+      entries = null;
+   }
+
+   private final void populateArray() {
+      if (entries == null) {
+         entries = new Entry[entryVector.size()];
+         entryVector.copyInto(entries);
       }
    }
 
-   private void populateArrays() {
-      if (negativeEntries == null) {
-         negativeEntries = new Entry[negativeVector.size()];
-         negativeVector.copyInto(negativeEntries);
-      }
-      if (positiveEntries == null) {
-         positiveEntries = new Entry[positiveVector.size()];
-         positiveVector.copyInto(positiveEntries);
-      }
-   }
+   public boolean isIncludedAddress(byte[] targetAddr) {
+      populateArray();
 
-   public boolean isInList(byte[] targetAddr) {
-      populateArrays();
-
-      // check for explicit negatives
-      for (int i=0; i<negativeEntries.length; i++) {
-         if (negativeEntries[i].isMatch(targetAddr)) {
-            return false;
+      for (int i=0; i<entries.length; i++) {
+         if (entries[i].isMatch(targetAddr)) {
+            return entries[i].isInclusiveEntry();
          }
       }
 
-      // check for explicit positives
-      for (int i=0; i<positiveEntries.length; i++) {
-         if (positiveEntries[i].isMatch(targetAddr)) {
-            return true;
-         }
-      }
-
-      // not listed as positive
+      // non entries are excluded (change by having 0.0.0.0/0 as last entry)
       return false;
    }
 
    public String toString() {
       StringBuffer sb = new StringBuffer("AddressList[");
 
-      populateArrays();
+      populateArray();
 
-      for (int i=0; i<positiveEntries.length; i++) {
-         sb.append("+");
-         sb.append(positiveEntries[i].toString());
+      for (int i=0; i<entries.length; i++) {
+         sb.append(entries[i].toString());
          sb.append(",");
-      }
-   
-      for (int i=0; i<negativeEntries.length; i++) {
-         sb.append("-");
-         sb.append(negativeEntries[i].toString());
-         if (i != positiveEntries.length - 1) {
-            sb.append(",");
-         }
       }
 
       sb.append(']');

@@ -35,3 +35,9 @@ address.
 The optional mask specifier follows the address and a slash.  It specifies
 the number of bits that are significant in the address.  If the mask
 specifier is omitted, all bits are significant.
+
+When testing a particular address, entries are checked in order.  The first
+match (whether a positive entry or negative) determines the result.  If no
+matches are found, the result is negative.  To make the default (ie, 
+"no entry" result be positive, append the entry "0.0.0.0/0" to the end of 
+the configuration file.
