@@ -36,7 +36,7 @@ installlocal:: $(TARGETS) $(PROJECT_DIR)/java_home
 	@echo "Creating symlink for the selected version of java ..."
 	@# Dont' use "ln -sf" or the link target will get touched (why?)
 	rm -f $(HOME_INSTALL_DIR)/java_home
-	ln -s `readlink java_home` $(HOME_INSTALL_DIR)/java_home
+	ln -s `perl -e 'print readlink("java_home")'` $(HOME_INSTALL_DIR)/java_home
 	@echo ""
 	@echo  -n "Installing Conductor.properties.example in "
 	@echo     "$(HOME_INSTALL_DIR) ..."
