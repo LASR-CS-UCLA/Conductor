@@ -16,7 +16,7 @@ import java.util.Hashtable;
  * by a call to readSelf() or copy()!
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.15 $
+ * @version $Revision: 1.16 $
  *
  * @see java.net.InetAddress
  */
@@ -98,7 +98,7 @@ public class NodeID {
             pos++;
             continue;
          }
-         address[pos] <<= 8;
+         address[pos] *= 10;
          address[pos] += buf[i] - '0';
       }
    }
