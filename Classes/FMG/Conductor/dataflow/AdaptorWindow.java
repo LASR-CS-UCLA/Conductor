@@ -146,16 +146,15 @@ public class AdaptorWindow {
       }
    }
 
-   // Move until the given character is found
-   public int expand(char targetChar) throws AsyncEventException, 
+   // Move until the given byte is found
+   public int expand(byte targetByte) throws AsyncEventException, 
                                              InterruptedException {
       int bytesAdded = 0;
       StreamElem seen;
-      byte targetByte = (byte) targetChar;
-
-      lockMonitor.lockAll();
 
       seen = tail.next(Direction.down);
+
+      lockMonitor.lockAll();
 
       try {
          while (true) {
@@ -166,10 +165,10 @@ public class AdaptorWindow {
 
             /* Look at newly encorporated bytes.  Are we done? */
             while (seen.next(Direction.up)!=tail) {
+               seen = seen.next(Direction.up);
                if (seen.containsByte(targetByte)) {
                   return bytesAdded;
                }
-               seen = seen.next(Direction.up);
             }
 
             checkForDownwardEvent();
