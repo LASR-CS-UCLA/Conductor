@@ -1,24 +1,38 @@
-move files into external directory structure:
-	external/
-		planner/
-			sosp/
-		monitor
-			basic/
-		adaptors
-			sosp/
-			test/
-		security/
+performance
+	what's with the 30ms delay?
+	should we finalize some objects and methods
+x		Lock
+x		LockCore
+x		LockMonitor
+x		LLElem.next()
+x		LLElem.prev()
+x		Direction
+x		StreamElem.next()
+x		StreamElem.prev()
+x		Recycler
+x		Recyclable.recycle()
+	only call Thread.currentThread() LockCore 
+		when Debug.level > SANITY_CHECK
+	introduce a direction of lock notification?
+	put a timer on Lock.lock()
+		print stacktrace for any locks that take more than x amount
+		of time to obtain
+
+Handle short-lived connections
+	separate connection close from connection shutdown
+	keep connections "alive" for a while after close
+		- put them in a pool for re-use
+		- reset adaptors
+	on connection set-up, check pool for an existing connection
+		- no planning required
 
 Reliable recovery protocol
 Installation of replacement plans
 	- particularly adaptor removal
 GUI
-	- at least a quit function
+x	- at least a quit function
 	- it would be nice to have a readout of planning paths, data
 	  connections, and deployed adaptors
-performance
-	what's with the 30ms delay?
-
 Fix IO shutdown bug
 
 Build interface for security protocol
