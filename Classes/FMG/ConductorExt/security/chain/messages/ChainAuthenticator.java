@@ -3,7 +3,6 @@ package FMG.Conductor.extensions.security.chain.messages;
 import  java.io.*;
 import  java.net.*;
 import  java.util.*;
-import  java.security.SecureRandom;
 
 import  FMG.Conductor.comm.*;
 import  FMG.Conductor.util.*;
@@ -24,7 +23,7 @@ import  FMG.Conductor.extensions.security.chain.*;
  * certificates in a separate list certifying the local certificate server.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */ 
 
 public class ChainAuthenticator extends PlanningMessage {
@@ -37,6 +36,9 @@ public class ChainAuthenticator extends PlanningMessage {
 
     /** The certificates useful for forming or updating the ChainAuthenticator */
     private static Hashtable  localCerts = new Hashtable();
+
+    /** the negative cache */
+    private static Hashtable  negativeCache = new Hashtable();
 
     /** The recycler used for messages of this type */
     private static Recycler   recycler = new Recycler(ChainAuthenticator.class);
@@ -59,9 +61,6 @@ public class ChainAuthenticator extends PlanningMessage {
     /** The list of certificates certifying the local certificate server */
     private CertificateList   serverCerts;
 
-    /** The random number associated with this node in this session */
-    private int               random;
-    
     /**
      * Register a prototype of this message class with the BasicMessageInputStream.
      * @return No return value.
@@ -105,7 +104,6 @@ public class ChainAuthenticator extends PlanningMessage {
      * @param pkeyAlgo The public key algorithm to use
      * @param signAlgo The signing algorithm to use
      * @param certServer The NodeID of the certificate server
-     * @param random The random number associated with this  node during this planning
      * @return A new (or recycled) and initialized ChainAuthenticator message.
      */
 
@@ -113,10 +111,9 @@ public class ChainAuthenticator extends PlanningMessage {
                                                    Direction dir,
                                                    String pkeyAlgo,
                                                    String signAlgo,
-                                                   String certServer,
-                                                   int random) {
+                                                   String certServer) {
         ChainAuthenticator m = (ChainAuthenticator) recycler.getOne();
-        m.init(connID, dir, pkeyAlgo, signAlgo, certServer, random);
+        m.init(connID, dir, pkeyAlgo, signAlgo, certServer);
         return m;
     }
 
@@ -153,7 +150,6 @@ public class ChainAuthenticator extends PlanningMessage {
       certServer  = new String(BytesReader.getFrom(is));
       nodeCerts   = CertificateList.make(is);
       serverCerts = CertificateList.make(is);
-      random      = is.readInt();
     }
 
     /**
@@ -178,8 +174,6 @@ public class ChainAuthenticator extends PlanningMessage {
        nodeCerts.writeSelf(os);
 
        serverCerts.writeSelf(os);
-
-       os.writeInt(random);
     }
 
     /**
@@ -257,16 +251,6 @@ public class ChainAuthenticator extends PlanningMessage {
 	return allCerts.elements();
     }
 
-
-    /** Gets the random number associated with the node during this
-     *  planning session    
-     *
-     * @return the random number from this ChainAuthenticator
-     */
-    public int getRandom() {
-        return random;
-    }
-
     /**
      * Determine the direction of motion for this object.
      * @return returns <code>Direction.up</code> if towards the server;
@@ -290,7 +274,7 @@ public class ChainAuthenticator extends PlanningMessage {
      * @return the string representation of this ChainAuthenticator
      */    
     public String toString() {
-        return "ChainAuthenticator("+node+" BY "+certServer+" random="+random+")";
+        return "ChainAuthenticator("+node+" BY "+certServer+")";
     }
 
     
@@ -323,15 +307,13 @@ public class ChainAuthenticator extends PlanningMessage {
      * @param pkeyAlgo The public key algorithm to use
      * @param signAlgo The signing algorithm to use
      * @param certServer The NodeID of the certificate server
-     * @param random The random number associated with this  node during this planning
      * @return no return value.
      */
     private void init(ConnID connID, 
                       Direction dir, 
                       String pkeyAlgo,
                       String signAlgo, 
-                      String certServer, 
-                      int random) {
+                      String certServer) {
         initMessage(connID);
         
         this.direction   = dir;
@@ -341,7 +323,6 @@ public class ChainAuthenticator extends PlanningMessage {
 
         this.nodeCerts   = CertificateList.create();
         this.serverCerts = CertificateList.create();
-        this.random      = random;
         
 	addNodeCert(getCertificate(this.node, pkeyAlgo, signAlgo));
     }
@@ -375,8 +356,13 @@ public class ChainAuthenticator extends PlanningMessage {
     private Certificate getCertificate(String aNode, 
 				       String pkeyAlgo, 
 				       String signAlgo) {
-
 	Certificate cert = getLocalCertificate(aNode, pkeyAlgo, signAlgo);
+
+	if ( cert == null ) {
+	    if ( unavailable(aNode, pkeyAlgo, signAlgo) ) {
+		return null;
+	    }
+	}
 
 	if ( cert == null ) {
 	    try {
@@ -386,8 +372,11 @@ public class ChainAuthenticator extends PlanningMessage {
 		throw new RuntimeException("ChainAuthenticator: Certificate I/O Error" + e);
 	    }
 
-	    if ( cert != null )
+	    if ( cert != null ) {
 		addLocalCertificate(cert, pkeyAlgo, signAlgo);
+	    } else {
+		addNegativeCache(aNode, pkeyAlgo, signAlgo);
+	    }
 	}
 
 	if ( cert != null )
@@ -407,6 +396,49 @@ public class ChainAuthenticator extends PlanningMessage {
 	}
     }
     
+    synchronized private static boolean unavailable(String theNode, 
+						    String pkeyAlgo, 
+						    String signAlgo) {
+	String format = new String(pkeyAlgo+signAlgo);
+	Vector list;
+
+	if ( ! certCacheEnabled )
+	    return false;
+       
+	list =  (Vector)negativeCache.get(format);
+	if ( list == null )
+	    return false;
+
+        Enumeration nodes = list.elements();
+        
+        while (nodes.hasMoreElements()) {
+            String aNode = (String) nodes.nextElement();
+            if (aNode.equals(theNode)) {
+		return true;
+            }
+        }
+
+	return false;
+    }
+
+
+    synchronized private static void addNegativeCache(String aNode, 
+						      String pkeyAlgo, 
+						      String signAlgo) {
+	String format = new String(pkeyAlgo+signAlgo);
+	Vector list;
+
+	if ( ! certCacheEnabled )
+	    return;
+
+	list =  (Vector)negativeCache.get(format);
+	if ( list == null ) {
+	    list = new Vector();
+	    negativeCache.put(format, list);
+	}
+	list.addElement(aNode);
+    }
+
     synchronized private static Certificate getLocalCertificate(String principal,
 								String pkeyAlgo,
 								String signAlgo) {
