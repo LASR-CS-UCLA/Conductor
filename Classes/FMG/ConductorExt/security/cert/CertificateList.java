@@ -11,7 +11,7 @@ import FMG.Conductor.util.*;
  * This CertificateList class handles a list of Certificates. 
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  *
  * @see Certificate
  */
@@ -23,11 +23,9 @@ public class CertificateList extends Recyclable {
     /** The recycler used for this CertificateList class */
     private static Recycler recycler = new Recycler(CertificateList.class);
     
-    /*
     public static CertificateList create() {
-	return (CertificateList)recycler.getOne();
+        return (CertificateList)recycler.getOne();
     }
-    */
     
     /**
      * Returns a new(or recycled) CertificateList by reading from stream
@@ -36,11 +34,11 @@ public class CertificateList extends Recyclable {
      * @return a new(or recycled) CertificateList
      */
     public static CertificateList make(DataInputStream is) 
-	throws IOException {
+        throws IOException {
 
-	CertificateList cl = (CertificateList)recycler.getOne();
-	cl.readSelf(is);
-	return cl;
+        CertificateList cl = (CertificateList)recycler.getOne();
+        cl.readSelf(is);
+        return cl;
     }
     
     /**
@@ -49,7 +47,7 @@ public class CertificateList extends Recyclable {
      * @return a enumertation of all certificate elements
      */
     public Enumeration getAll() {
-	return list.elements();
+        return list.elements();
     }
     
     /**
@@ -59,10 +57,10 @@ public class CertificateList extends Recyclable {
      * @return no return value
      */
     public void addCertificate(Certificate cert) {
-	if (cert != null) {
-	    list.addElement(cert);
-	    // TODO: duplicate checking
-	}
+        if (cert != null) {
+            list.addElement(cert);
+            // TODO: duplicate checking
+        }
     }
     
     /**
@@ -72,17 +70,36 @@ public class CertificateList extends Recyclable {
      * @return all certificates certifying this node
      */
     public Enumeration findCertsForNode(NodeID node) {
-	Vector sublist = new Vector();
-	Enumeration certs = list.elements();
-	
-	while (certs.hasMoreElements()) {
-	    Certificate c = (Certificate) certs.nextElement();
-	    if (c.getNode().equals(node)) {
-		sublist.addElement(c);
-	    }
-	}
-	
-	return sublist.elements();
+        Vector sublist = new Vector();
+        Enumeration certs = list.elements();
+        
+        while (certs.hasMoreElements()) {
+            Certificate c = (Certificate) certs.nextElement();
+            if (c.getNode().equals(node)) {
+                sublist.addElement(c);
+            }
+        }
+        
+        return sublist.elements();
+    }
+    
+    /**
+     * Finds one certificate associated with a specific node.
+     *
+     * @param node the id of the node whose certificates to be retrieved
+     * @return the certificate for this specific node in the list
+     */
+    public Certificate findCertForNode(NodeID node) {
+        Enumeration certs = list.elements();
+        
+        while (certs.hasMoreElements()) {
+            Certificate c = (Certificate) certs.nextElement();
+            if (c.getNode().equals(node)) {
+                return c;
+            }
+        }
+        
+        return null;
     }
     
     /**
@@ -95,11 +112,11 @@ public class CertificateList extends Recyclable {
      *                                stream.
      */
     public void readSelf(DataInputStream is) throws IOException {
-	int size= is.readInt();
-	for ( int i=0; i< size; i++ ) {
-	    Certificate c = Certificate.make(is);
-	    addCertificate(c);
-	}
+        int size= is.readInt();
+        for ( int i=0; i< size; i++ ) {
+            Certificate c = Certificate.make(is);
+            addCertificate(c);
+        }
     }
     
     /**
@@ -110,13 +127,13 @@ public class CertificateList extends Recyclable {
      * @return no return value
      */
     public void writeSelf(DataOutputStream os) throws IOException {
-	os.writeInt(list.size());
-	
-	Enumeration certs = list.elements();
-	while (certs.hasMoreElements()) {
-	    Certificate c = (Certificate) certs.nextElement();
-	    c.writeSelf(os);
-	}
+        os.writeInt(list.size());
+        
+        Enumeration certs = list.elements();
+        while (certs.hasMoreElements()) {
+            Certificate c = (Certificate) certs.nextElement();
+            c.writeSelf(os);
+        }
     }
     
     /**
@@ -125,13 +142,13 @@ public class CertificateList extends Recyclable {
      * @return no return value
      */
     public String toString() {
-	String s="";
-	Enumeration certs = list.elements();
-	while (certs.hasMoreElements()) {
-	    Certificate c = (Certificate) certs.nextElement();
-	    s += c.toString() + "\n";
-	}
-	return s;
+        String s="";
+        Enumeration certs = list.elements();
+        while (certs.hasMoreElements()) {
+            Certificate c = (Certificate) certs.nextElement();
+            s += c.toString() + "\n";
+        }
+        return s;
     }
     
     /**
@@ -143,7 +160,12 @@ public class CertificateList extends Recyclable {
      * @see FMG.Conductor.util.Recycler
      */
     public void recycling() {
-	super.recycling();
-	list.removeAllElements();
+        super.recycling();
+        Enumeration certs = list.elements();
+        while (certs.hasMoreElements()) {
+            Certificate c = (Certificate) certs.nextElement();
+	    c.recycle();
+	}
+        list.removeAllElements();
     }
 }
