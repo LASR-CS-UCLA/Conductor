@@ -22,7 +22,7 @@ import FMG.Conductor.dataflow.comm.IO;
  *       this object to enter a window.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.13 $
+ * @version $Revision: 1.14 $
  */
 
 public class InterfaceControl extends StreamElem implements Message {
@@ -185,7 +185,8 @@ public class InterfaceControl extends StreamElem implements Message {
          }
          unlink();
          recycle();
+         return false;
       }
-      return false;
+      return true;
    }
 }
