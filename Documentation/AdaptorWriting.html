@@ -2,7 +2,7 @@
 <title>Writing Adaptors for Conductor</title>
 <body>
 <h1>Writing Adaptors for Conductor 
-            <font size=1>(Last updated: $Date: 2000/11/30 01:33:44 $)</font> </h1>
+            <font size=1>(Last updated: $Date: 2000/12/14 23:41:04 $)</font> </h1>
 <h2>1. Introduction</h2>
 
 Adaptors operate on one direction of data flow.  Each adaptors should be
@@ -45,13 +45,13 @@ You can think of this as the adaptor window moving along the data stream
 </pre>
 
 Several flavors of <code>expand()</code> are provided: 
-<a href="Classes/FMG/Conductor/dataflow/AdaptorWindow.html#expand()")
+<a href="Classes/FMG/Conductor/dataflow/AdaptorWindow.html#expand()">
 <code>expand()</code></a>, 
-<a href="Classes/FMG/Conductor/dataflow/AdaptorWindow.html#expand(int)")
+<a href="Classes/FMG/Conductor/dataflow/AdaptorWindow.html#expand(int)">
 <code>expand(<var>int</var>)</code></a>, 
-<a href="Classes/FMG/Conductor/dataflow/AdaptorWindow.html#expand(char)")
+<a href="Classes/FMG/Conductor/dataflow/AdaptorWindow.html#expand(char)">
 <code>expand(<var>char</var>)</code></a>, 
-<a href="Classes/FMG/Conductor/dataflow/AdaptorWindow.html#expand(byte)")
+<a href="Classes/FMG/Conductor/dataflow/AdaptorWindow.html#expand(byte)">
 <code>expand(<var>byte</var>)</code></a>.  
 With no arguments, expand will block until at least one byte is available
 and then expand as far as possible.  If an integer option is specified,
@@ -273,7 +273,7 @@ Each <code>IAC</code> object provides the following operations:
    <dd>Remove an object stored under a particular key.</dd>
 </dl>
 
-<h2>6. Supporting Standard Interfaces</h2>
+<h2>6. Support for Standard Interfaces</h2>
 
 Converting tools and existing code to operate on an adaptor window can be
 tricky.  If the code in question uses the <code>InputStream</code>. and
@@ -287,7 +287,32 @@ results back to the window.  However, since Conductor cannot determine
 what modifications (if any) were performed on the data, all data processed
 in this way becomes a single semantic segment.
 
-<h2>7. Security Adaptors</h2>
+<h2>7. Controlling Downstream Buffering</h2>
+
+Data written by adaptors is buffered downstream before it is transmitted
+over the physical chanel.  Conductor provides buffering between adaptors
+and between each adaptor and the module that writes messages to a socket.
+Sockets themselves also have internal buffers for data written to the
+socket but not yet physically sent.
+<p>
+Some adaptors may which to control the amount of buffering allowed
+downstream.  For instance, an adaptor that wishes to stop the flow of
+data (perhaps in defference to a higher proiority stream) can only do
+so properly if downstream buffering is limited.
+<p>
+The <code>AdaptorWindow</code> method 
+<a href="Classes/FMG/Conductor/dataflow/AdaptorWindow.html#requestDownstreamBuffering(int)">
+<code>requestDownstreamBuffering(<var>int</var>)</code></a> allows an adaptor
+to specify a change in the buffering downstream from that adaptor.  The change
+is effective for all data contracted out of the window following the request.
+The argument specifies the desired level of buffering.  Acceptable values
+are <code>MAX_BUFFERING</code>, <code>MIN_BUFFERING</code>, and
+<code>DEFAULT_BUFFERING</code>.
+<p>
+<b>Note</b>: This method has only been tested for use in the last adaptor
+on a particular node.  Use with care.
+
+<h2>8. Security Adaptors</h2>
 
 Conductor can provide a secure planning mechanism.  When secure planning
 is used, Conductor can also provide key distribution for encryption and
