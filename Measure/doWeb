@@ -25,7 +25,7 @@ elif [ "$site" = "small" ]; then
 elif [ "$site" = "med" ]; then
    url="http://five/exp/PhotoGallery/med.html"
 elif [ "$site" = "large" ]; then
-   url="http://five/exp/PhotoGallery/large.html"
+   url="http://five/exp/PhotoGallery/big.html"
 else
    echo "unknown site: $site"
    exit 1
