@@ -13,6 +13,9 @@ import FMG.Conductor.planning.messages.*;
 import FMG.ConductorExt.security.util.*;
 import FMG.ConductorExt.security.messages.*;
 
+// be specific here, so there's no confusion with java.net.Authenticator
+import FMG.ConductorExt.security.messages.Authenticator;
+
 import FMG.Conductor.Conductor;
 
 public abstract class ExtensionSecurityBox extends SecurityBox {

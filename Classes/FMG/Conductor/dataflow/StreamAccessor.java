@@ -3,6 +3,9 @@ package FMG.Conductor.dataflow;
 import FMG.Conductor.util.Direction;
 import FMG.Conductor.dataflow.messages.*;
 
+// Be specific to avoid confusion with java.lang.Shutdown
+import FMG.Conductor.dataflow.messages.Shutdown;
+
 /**
  * The StreamAccessor class provides a skeleton for an object that
  * has access to the data stream.  A StreamAccessor has two associated
@@ -14,7 +17,7 @@ import FMG.Conductor.dataflow.messages.*;
  * the StreamAccessor is notified.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  *
  * @see FMG.Conductor.dataflow.Boundary
  */

@@ -4,6 +4,9 @@ import FMG.Conductor.util.*;
 import FMG.Conductor.comm.ConnID;
 import FMG.Conductor.dataflow.messages.*;
 
+// Be specific to avoid confusion with java.lang.Shutdown
+import FMG.Conductor.dataflow.messages.Shutdown;
+
 /**
  * The AdaptorWindow provides an adaptor with a window into a unidirection
  * portion of the data stream.  A set of operators are provided for 
@@ -33,7 +36,7 @@ import FMG.Conductor.dataflow.messages.*;
  * that it falls on segment boundaries.  How transparent is this?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.27 $
+ * @version $Revision: 1.28 $
  */
 
 public class AdaptorWindow extends StreamAccessor {

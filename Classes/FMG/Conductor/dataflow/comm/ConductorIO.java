@@ -8,6 +8,9 @@ import FMG.Conductor.monitor.*;
 import FMG.Conductor.Conductor;
 import FMG.Conductor.net.SocketOps;
 
+// Be specific to avoid confusion with java.lang.Shutdown
+import FMG.Conductor.dataflow.messages.Shutdown;
+
 import java.net.*;
 import java.io.*;
 
@@ -32,7 +35,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.37 $
+ * @version $Revision: 1.38 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ConductorServer

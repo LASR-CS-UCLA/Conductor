@@ -7,6 +7,9 @@ import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.messages.*;
 
+// Be specific to avoid confusion with java.lang.Shutdown
+import FMG.Conductor.dataflow.messages.Shutdown;
+
 import java.net.*;
 import java.io.*;
 
@@ -20,7 +23,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.27 $
+ * @version $Revision: 1.28 $
  */
 public class RawIO extends IO {
 
