@@ -27,7 +27,7 @@ import FMG.Conductor.dataflow.comm.*;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.36 $
+ * @version $Revision: 1.37 $
  */
 
 public class Conductor {
@@ -349,6 +349,13 @@ public class Conductor {
 
       if (measure) {
          if (Debug.on) {
+            Debug.println("*******************************************");
+            Debug.println("WARNING!!! WARNING!!! WARNING!!! WARNING!!!");
+            Debug.println("Do not take measurements with Debug mode on.");
+            Debug.println("Turn debugging off in FMG.Conductor.util.Debug");
+            Debug.println("and recompile!!!");
+            Debug.println("*******************************************");
+         } else {
             Debug.println("Measurement mode is ON");
          }
          Measure.turnOn();
