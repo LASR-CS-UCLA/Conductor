@@ -74,11 +74,18 @@ public class PlanCommMgr {
 
    public void seekPath(ConnID connID, NodeID sourceAddr, int sourcePort,
                         NodeID targetAddr, int targetPort) {
-      try {
-         pathFinder.sendPathRequest(connID, sourceAddr, sourcePort, 
-                                            targetAddr, targetPort);
-      } catch (IOException e) {
-         throw new RuntimeException("Exception sending path request: " + e);
+      // Try twice.  The first error may be from a previous request.
+      for (int i = 0; i < 2; i++) {
+         try {
+            pathFinder.sendPathRequest(connID, sourceAddr, sourcePort, 
+                                               targetAddr, targetPort);
+            // success, we're done
+            break;
+         } catch (IOException e) {
+            if (Debug.level > Debug.WARNING) {
+               Debug.println("Exception sending path request: " + e);
+            }
+         }
       }
    }
 }
