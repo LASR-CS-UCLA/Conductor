@@ -23,7 +23,8 @@ public class PLAN extends Planner{
     public int PVBuilt;
     public Hashtable HT;
 
-    public PLAN(ConnID connID) {
+    public PLAN(ConnID connID, NodeID sourceAddr, int sourcePort, 
+                               NodeID destAddr, int destPort) {
         super(connID);
 
 	PVBuilt=0;

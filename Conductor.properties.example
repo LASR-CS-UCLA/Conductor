@@ -23,4 +23,5 @@ BasicMonitor.SampleFreq=5000
 
 # Properties for StaticPlanner
 StaticPlanner.ConfigFile=./adaptors.cfg
+StaticPlanner.ConfigFile.80=./adaptors.cfg.www
 StaticPlanner.IncludeAllNodes=true

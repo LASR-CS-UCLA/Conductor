@@ -42,13 +42,24 @@ import FMG.Conductor.Conductor;
  * user-friendly.  Use it at your own risk.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $
+ * @version $Revision: 1.10 $
  */
 
 public class StaticPlanner extends Planner {
 
+   /**
+    * This class is a container for a planning configuration that has been
+    * read out of a configuration file.  Two vectors are provided, one for
+    * each direction of flow.  Each vector element is an array of strings
+    * specifying the adaptors to execute on a given node.
+    */
+   private class PlanningConfig {
+      Vector upConfig = new Vector();
+      Vector downConfig = new Vector();
+   }
+
    /** The name of the configuration file for this class. */
-   private static final String CONFIG_FILE = 
+   private static final String DEFAULT_CONFIG_FILE = 
            Conductor.getProperty("StaticPlanner.ConfigFile", "./adaptors.cfg");
 
    /** 
@@ -68,30 +79,40 @@ public class StaticPlanner extends Planner {
    /** A count of the number of nodes we have added in addInfo(). */
    private int nodeNum;
 
-   /**
-    * A vector of adaptor lists for the upstream direction.  Each element of 
-    * each list is an array of strings.  Each string is the name of one of 
-    * the adaptors to install on a node.
-    */
-   static Vector upConfig = new Vector();
+   /** The config to use for this instance of the planner. */
+   protected PlanningConfig config;
+
+   /** The defalt config to use if no specific config was specified */
+   static PlanningConfig defaultConfig;
+
+   /** An table containing previously read configurations. */
+   static SparseTable configurations = new SparseTable();
 
    /**
-    * A vector of adaptor lists for the downstream direction.  Each element 
-    * of each list is an array of strings.  Each string is the name of one of 
-    * the adaptors to install on a node.
+    * Create a StaticPlanner.  Obtain the configuration for this object.
     */
-   static Vector downConfig = new Vector();
-
-   static {
-      readConfigFile();
-   }
-
-   /**
-    * Create a StaticPlanner.  Record the connection ID and read the 
-    * configuration file for this class.
-    */
-   public StaticPlanner(ConnID connID) {
+   public StaticPlanner(ConnID connID, NodeID sourceAddr, int sourcePort, 
+                                       NodeID destAddr, int destPort) {
       super(connID);
+
+      config = (PlanningConfig) configurations.get(destPort);
+
+      if (config == null) {
+         String configFileName = Conductor.getProperty(
+                                    "StaticPlanner.ConfigFile." + destPort);
+
+         if (configFileName != null) {
+            config = readConfigFile(configFileName);
+         } else {
+            if (defaultConfig == null) {
+               defaultConfig = readConfigFile(DEFAULT_CONFIG_FILE);
+            }
+
+            config = defaultConfig;
+         }
+
+         configurations.put(destPort, config);
+      }
    }
 
    /**
@@ -129,30 +150,34 @@ public class StaticPlanner extends Planner {
     * called!!!
     * @return No return value.
     */
-   private static void readConfigFile() {
+   private PlanningConfig readConfigFile(String fileName) {
+      PlanningConfig config = new PlanningConfig();
+
       try {
-         BufferedReader config = new BufferedReader(
-                                  new FileReader(CONFIG_FILE));
+         BufferedReader in = new BufferedReader(new FileReader(fileName));
          int numNodes = 0;
 
-         while (config.read() == '+') {
+         while (in.read() == '+') {
             numNodes++;
-            readAdaptorsForNode(config, upConfig);
+            readAdaptorsForNode(in, config.upConfig);
          }
 
          for (int i = 0; i<numNodes; i++) {
             if (i > 0) {
-               config.read();
+               in.read();
             }
-            readAdaptorsForNode(config, downConfig);
+            readAdaptorsForNode(in, config.downConfig);
          }
 
-         config.close();
+         in.close();
+
       } catch (IOException e) {
          System.err.println("Error reading config file (" +
-                            CONFIG_FILE + "): " + e);
+                            fileName + "): " + e);
          System.exit(1);
       }
+
+      return config;
    }
 
    /**
@@ -174,8 +199,9 @@ public class StaticPlanner extends Planner {
          nodeNum = 0;
       }
 
-      String[] upAdaptors = (String[]) upConfig.elementAt(nodeNum);
-      String[] downAdaptors = (String[]) downConfig.elementAt(nodeNum++);
+      String[] upAdaptors = (String[]) config.upConfig.elementAt(nodeNum);
+      String[] downAdaptors = (String[]) config.downConfig.
+                                                       elementAt(nodeNum++);
 
       // TODO: once we can handle different nodes in each direction 
       //       (reliably), we really should consider each direction 

@@ -5,7 +5,7 @@ import java.lang.reflect.*;
 import FMG.Conductor.util.Debug;
 import FMG.Conductor.Conductor;
 import FMG.Conductor.planning.messages.*;
-import FMG.Conductor.comm.ConnID;
+import FMG.Conductor.comm.*;
 
 /**
  * The abstract Planner class is a template and support structure for
@@ -32,7 +32,7 @@ import FMG.Conductor.comm.ConnID;
  * calling <code>createPlanner()</code>.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  *
  * @see FMG.Conductor.planning.StaticPlanner
  */
@@ -81,13 +81,20 @@ public abstract class Planner {
     * @param connID The id of the connection that needs a new planner.
     * @return A new planner object for this connection.
     */
-   public static Planner createPlanner(ConnID connID) {
+   public static Planner createPlanner(ConnID connID, 
+                                       NodeID sourceAddr, int sourcePort, 
+                                       NodeID destAddr, int destPort) {
       if (plannerConstructor == null) {
-         return new StaticPlanner(connID);
+         return new StaticPlanner(connID, sourceAddr, sourcePort, 
+                                          destAddr, destPort);
       } else {
          try {
-            Object[] args = new Object[1];
+            Object[] args = new Object[5];
             args[0] = connID;
+            args[1] = sourceAddr;
+            args[2] = new Integer(sourcePort);
+            args[3] = destAddr;
+            args[4] = new Integer(destPort);
 
             return (Planner) plannerConstructor.newInstance(args);
          } catch (Exception e) {
@@ -108,8 +115,12 @@ public abstract class Planner {
     */
    private static void setPlannerClass(Class plannerClass) {
       try {
-         Class[] args = new Class[1];
+         Class[] args = new Class[5];
          args[0] = ConnID.class;
+         args[1] = NodeID.class;
+         args[2] = int.class;
+         args[3] = NodeID.class;
+         args[4] = int.class;
 
          plannerConstructor = plannerClass.getConstructor(args);
       } catch (Exception e) {
