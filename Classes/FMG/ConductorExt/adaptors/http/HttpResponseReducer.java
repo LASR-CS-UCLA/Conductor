@@ -192,7 +192,6 @@ System.out.println("Original title len is " + titleLen);
    // assumes we're adjacent to the tag
    boolean testTagName(DataAccessPointer p, String name) 
                                                 throws AsyncEventException {
-System.out.println("Testing for tag: " + name);
       // ensure we know the case of the name
       name = name.toLowerCase();
 
@@ -209,7 +208,6 @@ System.out.println("Testing for tag: " + name);
 
       // check the size
       if (name.length() > tagLen) {
-System.out.println("Tag was too short: " + tagLen);
          return false;
       }
 
@@ -217,14 +215,11 @@ System.out.println("Tag was too short: " + tagLen);
       byte[] nameBytes = name.getBytes();
 
       for (int i=0; i<nameBytes.length; i++) {
-System.out.println("testing " + nameBytes[i] + " =?= " + p.getByte(i+1));
          if (nameBytes[i] != toLowerCase(p.getByte(i+1))) {
-System.out.println("test failed");
             return false;
          }
       }
 
-System.out.println("test succeeded");
       return true;
    }
 
