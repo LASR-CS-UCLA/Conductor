@@ -7,13 +7,16 @@ import FMG.Conductor.planning.messages.PlanningInfo;
 import FMG.Conductor.util.Recycler;
 
 public class PlanInfo extends PlanningInfo {
+
+   private static Recycler recycler = new Recycler(PlanInfo.class);
+
    ProblemVectorNode PVN;
 
    public static PlanInfo getNewMessage(ConnID connID, NodeID addr, 
                                         NodeID prev, NodeID next, 
                                         boolean isPlanner, boolean isRoot,
                                         ProblemVectorNode pvn) {
-      PlanInfo pi = new PlanInfo();
+      PlanInfo pi = (PlanInfo) recycler.getOne();
       pi.initMessage(connID, addr, prev, next, isPlanner, isRoot);
       pi.PVN = pvn;
       return pi;
@@ -21,7 +24,7 @@ public class PlanInfo extends PlanningInfo {
 
    public static PlanningInfo getNewMessage(DataInputStream is) 
                                                       throws IOException {
-      PlanInfo pi = new PlanInfo();
+      PlanInfo pi = (PlanInfo) recycler.getOne();
       pi.receiveSelf(is);
       return pi;
    }
@@ -35,9 +38,6 @@ public class PlanInfo extends PlanningInfo {
    public void sendSelf(DataOutputStream os) throws IOException {
       super.sendSelf(os);
       PVN.sendSelf(os);
-   }
-
-   public void recycle() {
    }
 
    public String toString() {
