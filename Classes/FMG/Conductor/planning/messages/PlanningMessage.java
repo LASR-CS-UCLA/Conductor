@@ -1,6 +1,7 @@
 package FMG.Conductor.planning.messages;
 
 import java.io.*;
+import java.util.*;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
@@ -22,7 +23,7 @@ import FMG.Conductor.util.*;
  * to handle input and output of these additional data items.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  */
 
 public abstract class PlanningMessage extends Recyclable implements Message {
@@ -83,5 +84,46 @@ public abstract class PlanningMessage extends Recyclable implements Message {
     * @return True iff the Path object understands messages of this type.
     */
    public abstract boolean handledByPath();
+
+   /**
+    * Write data from a hashtable to an output stream.
+    * @param is The output stream to write to.
+    * @param table The hash table to write data from.
+    * @return no return value.
+    * @exception java.io.IOException if an error occurs while writing to 
+    *                                the stream.
+    */
+   protected void writeHashTable(DataOutputStream os, Hashtable table)
+                                                          throws IOException {
+      os.writeInt(table.size());
+
+      Enumeration keys = table.keys();
+      while (keys.hasMoreElements()) {
+         String aKey = (String) keys.nextElement();
+         os.writeUTF(aKey);
+         os.writeUTF((String) table.get(aKey));
+      }
+   }
+ 
+   /**
+    * Add data to a hashtable from an input stream.  NOTE: the table is
+    * not cleared.  Clear it ahead of time if you want the table to contain
+    * only the data read from the stream.
+    * @param is The input stream to read from.
+    * @param table The hash table to add read data to.
+    * @return no return value.
+    * @exception java.io.IOException if an error occurs while reading from
+    *                                the stream.
+    */
+   protected void readHashTable(DataInputStream is, Hashtable table)
+                                                        throws IOException {
+      int size = is.readInt();
+ 
+      for (int i=0; i < size; i++) {
+         String aKey = is.readUTF(); 
+         String aValue = is.readUTF();
+         table.put(aKey, aValue);
+      }
+   }
 
 }

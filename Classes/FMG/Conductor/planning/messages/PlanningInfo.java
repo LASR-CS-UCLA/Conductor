@@ -1,6 +1,7 @@
 package FMG.Conductor.planning.messages;
 
 import java.io.*;
+import java.util.*;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
@@ -21,7 +22,7 @@ import FMG.Conductor.util.*;
  * The PlanningInfo object is fully recyclable.
  *  
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.13 $
+ * @version $Revision: 1.14 $
  * 
  * @see FMG.Conductor.comm.BasicMessageInputStream
  * @see FMG.Conductor.monitor.EnvMonitor
@@ -47,6 +48,9 @@ public class PlanningInfo extends PlanningMessage {
 
    /** The node's previous neighbor */
    public NodeID prevNode = new NodeID();
+
+   /** Planning info from this node */
+   public Hashtable info = new Hashtable();
 
    /** The message id assigned to messages of this type */
    private static int messageID = -1;
@@ -139,6 +143,15 @@ public class PlanningInfo extends PlanningMessage {
       nextNode.copy(next);
       this.isPlanner = isPlanner;
       this.isRoot = isRoot;
+      info.clear();
+   }
+
+   public void copyInfo(Hashtable newInfo) {
+      Enumeration keys = newInfo.keys();
+      while (keys.hasMoreElements()) {
+         String aKey = (String) keys.nextElement();
+         info.put(aKey, newInfo.get(aKey));
+      }
    }
 
    /**
@@ -157,6 +170,8 @@ public class PlanningInfo extends PlanningMessage {
       nextNode.readSelf(is);
       isRoot = is.readBoolean();
       isPlanner = is.readBoolean();
+      info.clear();
+      readHashTable(is, info);
    }
 
    /**
@@ -175,6 +190,7 @@ public class PlanningInfo extends PlanningMessage {
       nextNode.writeSelf(os);
       os.writeBoolean(isRoot);
       os.writeBoolean(isPlanner);
+      writeHashTable(os, info);
    }
 
    /** 

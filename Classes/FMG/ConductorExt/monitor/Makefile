@@ -1,6 +1,6 @@
 SUBDIRS = basic
 
-TARGETS = 
+TARGETS = StaticMonitor.class
 
 PROJECT_DIR = ../../..
 
