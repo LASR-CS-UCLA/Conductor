@@ -4,7 +4,7 @@ package FMG.Conductor.util;
  * This class provides an element for a linked list.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  */
 
 public class LLElem extends Recyclable {
@@ -149,7 +149,8 @@ public class LLElem extends Recyclable {
    public void recycling() {
       if ((Debug.on) && (Debug.getLevel() > Debug.SANITY_CHECK)) {
          if ((next != null) || (prev != null)) {
-            throw new RuntimeException("This shouldn't happen");
+            throw new RuntimeException("Shouldn't recycle linked objects (" + 
+                                       this + ")!!!");
          }
       }
    }
