@@ -28,10 +28,11 @@ import FMG.Conductor.util.Debug;
  * TODO: Is it safe to store handles to comm objs given that there may
  *       be more than one connection between nodes?  Perhaps we should
  *       just fix the real problem here (see next TODO).
+ * <p>
  * TODO: See the race condition outlined in the description of getCommObj().
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.14 $
+ * @version $Revision: 1.15 $
  */
 
 public class PlanCommMgr {

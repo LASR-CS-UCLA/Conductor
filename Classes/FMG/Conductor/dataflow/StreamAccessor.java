@@ -3,20 +3,57 @@ package FMG.Conductor.dataflow;
 import FMG.Conductor.util.Direction;
 import FMG.Conductor.dataflow.messages.*;
 
+/**
+ * The StreamAccessor class provides a skeleton for an object that
+ * has access to the data stream.  A StreamAccessor has two associated
+ * boundary objects which divide the stream, giving the StreamAccessor
+ * exclusive access to a portion.
+ * <p>
+ * The StreamAccessor works in conjunction with the boundaries.  Whenever
+ * a stream element moves adjacent to one of the boundaries, and is stopped,
+ * the StreamAccessor is notified.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.3 $
+ *
+ * @see FMG.Conductor.dataflow.Boundary
+ */
+
 public class StreamAccessor {
 
-   /* WARNING: it is important that we not ask the boundary to do anything
-      for us, or we could get lock inversion! */
-
+   /** The boundary from which data will flow down.  */
    protected UpstreamBoundary upstreamBoundary;
+
+   /** The boundary from which data will flow up. */
    protected DownstreamBoundary downstreamBoundary;
+
+   /** The upstream boundary has a new adjacent element of interest. */
    protected boolean upNeedsService = false;
+
+   /** The downstream boundary has a new adjacent element of interest. */
    protected boolean downNeedsService = false;
+
+   /** The upstream boundary is closed. */
    protected boolean upstreamClosed = false;
+
+   /** The downstream boundary is closed. */
    protected boolean downstreamClosed = false;
 
+   /**
+    * The synchronization object used to wait for data to become available
+    * and to notify waiting threads when it does.  <b>WARNING</b>, it is
+    * important that we not ask a boundary to do anything while holding
+    * this lock, or we will get lock inversion!
+    */
    private Object sync = new Object();
 
+   /**
+    * Create a new StreamAccessor with the given boundaries.
+    * @param upstreamBoundary The boundary from which downward flowing 
+    *                         elements will come.
+    * @param downstreamBoundary The boundary from which upward flowing 
+    *                           elements will come.
+    */
    protected StreamAccessor(UpstreamBoundary upstreamBoundary, 
                   DownstreamBoundary downstreamBoundary) {
       if (upstreamBoundary != null) {
@@ -28,6 +65,12 @@ public class StreamAccessor {
       }
    }
 
+   /**
+    * Revise the upstream boundary.  Assume that there may be
+    * interesting stream elements next to this boundary.
+    * @param newBound The new boundary to use as the upstream boundary.
+    * @return no return value.
+    */
    public void setUpstreamBoundary(UpstreamBoundary newBound) {
       upstreamBoundary = newBound;
       if (newBound != null) {
@@ -36,6 +79,12 @@ public class StreamAccessor {
       }
    }
 
+   /**
+    * Revise the downstream boundary.  Assume that there may be
+    * interesting stream elements next to this boundary.
+    * @param newBound The new boundary to use as the downstream boundary.
+    * @return no return value.
+    */
    public void setDownstreamBoundary(DownstreamBoundary newBound) {
       downstreamBoundary = newBound;
       if (newBound != null) {
@@ -44,17 +93,20 @@ public class StreamAccessor {
       }
    }
 
+   /**
+    * Record the fact that there are interesting stream elements adjacent
+    * to the given boundary.  Notify any waiting threads.
+    * @param b The boundary that is now next to interesting stream elements.
+    */
    void needsService(Boundary b) {
       synchronized (sync) {
          if (upstreamBoundary==b) {
             upNeedsService = true;
-//            sync.notify();
             sync.notifyAll();
             return;
          }
          if (downstreamBoundary==b) {
             downNeedsService = true;
-//            sync.notify();
             sync.notifyAll();
             return;
          }
@@ -62,17 +114,23 @@ public class StreamAccessor {
       }
    }
 
+   /**
+    * Record the fact that there are no interesting stream elements adjacent
+    * to this boundary.
+    * <p>
+    * Notice that this should be called by the Boundary while holding
+    * the boundary lock.  Otherwise, a race condition is possible.
+    * @param b The boundary in question.
+    */
    void serviceComplete(Boundary b) {
       synchronized (sync) {
          if (upstreamBoundary==b) {
             upNeedsService = false;
-//            sync.notify();
             sync.notifyAll();
             return;
          }
          if (downstreamBoundary==b) {
             downNeedsService = false;
-//            sync.notify();
             sync.notifyAll();
             return;
          }
@@ -80,6 +138,15 @@ public class StreamAccessor {
       }
    }
 
+   /**
+    * Wait for interesting information to move adjacent to one of the 
+    * boundaries.  This call will return immediately if this object has
+    * already been notified of an interesting stream element
+    * adjacent to one of the boundaries.  This call will block until
+    * shuch notification comes or until the stream is closed in both
+    * directions.
+    * @return No return value.
+    */
    protected void waitForServiceRequest() {
       synchronized (sync) {
          while (true) {
@@ -98,6 +165,14 @@ public class StreamAccessor {
       }
    }
 
+   /**
+    * Close the data flow in the given direction.  This call notifies
+    * blocked threads, in case both directions become closed.
+    * <p>
+    * TODO: should notifyAll() only be called if both directions are closed?
+    * @param dir The direction to close, either up or down.
+    * @return No return value.
+    */
    protected void close(Direction dir) {
       synchronized (sync) {
          if (dir.isUp()) {
@@ -110,53 +185,159 @@ public class StreamAccessor {
       }
    }
 
-   /* return value is true if the event still exists on return */
+   /**
+    * Handle the case in which a DataFragment message has just been
+    * swapped into this StreamAccessor's portion of the stream.  Note
+    * that this must be defined here in order for the correct method
+    * to be called in a subclass.
+    * <p>
+    * Note that unlike the other message types, this method is not
+    * always called for a DataFragment.
+    * @param se The DataFragment message in question.
+    * @return True iff the event is still present in the stream upon return.
+    *         In this base class, true is always returned.
+    */
    public boolean handleEventEntry(DataFragment se) {
       return true;
    }
 
+   /**
+    * Handle the case in which a EOF message has just been
+    * swapped into this StreamAccessor's portion of the stream.  Note
+    * that this must be defined here in order for the correct method
+    * to be called in a subclass.
+    * @param eof The EOF message in question.
+    * @return True iff the event is still present in the stream upon return.
+    *         In this base class, true is always returned.
+    */
    public boolean handleEventEntry(EOF eof) {
       return true;
    }
 
+   /**
+    * Handle the case in which a Shutdown message has just been
+    * swapped into this StreamAccessor's portion of the stream.  Note
+    * that this must be defined here in order for the correct method
+    * to be called in a subclass.
+    * @param sd The Shutdown message in question.
+    * @return True iff the event is still present in the stream upon return.
+    *         In this base class, true is always returned.
+    */
    public boolean handleEventEntry(Shutdown sd) {
       return true;
    }
 
+   /**
+    * Handle the case in which a InterfaceControl message has just been
+    * swapped into this StreamAccessor's portion of the stream.  Note
+    * that this must be defined here in order for the correct method
+    * to be called in a subclass.
+    * @param se The InterfaceControl message in question.
+    * @return True iff the event is still present in the stream upon return.
+    *         In this base class, true is always returned.
+    */
    public boolean handleEventEntry(InterfaceControl se) {
       return true;
    }
 
+   /**
+    * Handle the case in which a SegmentAck message has just been
+    * swapped into this StreamAccessor's portion of the stream.  Note
+    * that this must be defined here in order for the correct method
+    * to be called in a subclass.
+    * @param se The SegmentAck message in question.
+    * @return True iff the event is still present in the stream upon return.
+    *         In this base class, true is always returned.
+    */
    public boolean handleEventEntry(SegmentAck se) {
       return true;
    }
 
+   /**
+    * Handle the case in which a SwitchPlan message has just been
+    * swapped into this StreamAccessor's portion of the stream.  Note
+    * that this must be defined here in order for the correct method
+    * to be called in a subclass.
+    * @param se The SwitchPlan message in question.
+    * @return True iff the event is still present in the stream upon return.
+    *         In this base class, true is always returned.
+    */
    public boolean handleEventEntry(SwitchPlan se) {
       setUpstreamBoundary((UpstreamBoundary) se.next(Direction.down));
       return true;
    }
 
-   /* return value is true if we must ensure exit is not closed */
+   /**
+    * Handle the case in which a DataFragment message is about to be
+    * swapped out of the window.  Note that this method must be defined
+    * here in order for the correct method to be called in a subclass.
+    * <p>
+    * Note that unlike the other message types, this method is not
+    * always called for a DataFragment.
+    * @param se The DataFragment message in question.
+    * @return True iff the caller should check that the direction of
+    *         flow is not closed before swappin the message past the boundary.
+    */
    public boolean handleEventExit(DataFragment se) {
       return true;
    }
 
+   /**
+    * Handle the case in which a EOF message is about to be
+    * swapped out of the window.  Note that this method must be defined
+    * here in order for the correct method to be called in a subclass.
+    * @param eof The EOF message in question.
+    * @return True iff the caller should check that the direction of
+    *         flow is not closed before swappin the message past the boundary.
+    */
    public boolean handleEventExit(EOF eof) {
       return false;
    }
 
+   /**
+    * Handle the case in which a Shutdown message is about to be
+    * swapped out of the window.  Note that this method must be defined
+    * here in order for the correct method to be called in a subclass.
+    * @param sd The Shutdown message in question.
+    * @return True iff the caller should check that the direction of
+    *         flow is not closed before swappin the message past the boundary.
+    */
    public boolean handleEventExit(Shutdown sd) {
       return false;
    }
 
+   /**
+    * Handle the case in which a InterfaceControl message is about to be
+    * swapped out of the window.  Note that this method must be defined
+    * here in order for the correct method to be called in a subclass.
+    * @param se The InterfaceControl message in question.
+    * @return True iff the caller should check that the direction of
+    *         flow is not closed before swappin the message past the boundary.
+    */
    public boolean handleEventExit(InterfaceControl se) {
       return true;
    }
 
+   /**
+    * Handle the case in which a SegmentAck message is about to be
+    * swapped out of the window.  Note that this method must be defined
+    * here in order for the correct method to be called in a subclass.
+    * @param se The SegmentAck message in question.
+    * @return True iff the caller should check that the direction of
+    *         flow is not closed before swappin the message past the boundary.
+    */
    public boolean handleEventExit(SegmentAck se) {
       return true;
    }
 
+   /**
+    * Handle the case in which a SwitchPlan message is about to be
+    * swapped out of the window.  Note that this method must be defined
+    * here in order for the correct method to be called in a subclass.
+    * @param se The SwitchPlan message in question.
+    * @return True iff the caller should check that the direction of
+    *         flow is not closed before swappin the message past the boundary.
+    */
    public boolean handleEventExit(SwitchPlan se) {
       return true;
    }

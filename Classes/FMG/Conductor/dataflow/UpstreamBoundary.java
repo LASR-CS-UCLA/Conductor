@@ -4,8 +4,24 @@ import FMG.Conductor.util.Direction;
 import FMG.Conductor.util.IntP;
 import FMG.Conductor.dataflow.messages.DataFragment;
 
+/**
+ * The UpstreamBoundary is intended to be one of a pair of boundaries that
+ * constists of an UpstreamBoundary and a DownstreamBoundary.  Each of these
+ * specialized boundaries includes particular operations that are applicable
+ * to each.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.5 $
+ *
+ * @see FMG.Conductor.dataflow.DownstreamBoundary
+ */
+
 public class UpstreamBoundary extends Boundary {
 
+   /**
+    * Create a new UpstreamBoundary with an associated DownstreamBoundary.
+    * The two are linked together in a linked list.
+    */
    public UpstreamBoundary() {
       super();
       lockDir = Direction.up;
@@ -13,10 +29,21 @@ public class UpstreamBoundary extends Boundary {
       safeInsert(pair, Direction.up);
    }
 
+   /**
+    * Create an UpstreamBoundary that is linked to and paired with the given
+    * DownstreamBoundary.  This method is normally called by the 
+    * DownstreamBoundary constructor.
+    * @param other The DownstreamBoundary to link this object to.
+    * @see FMG.Conductor.dataflow.DownstreamBoundary#DownstreamBoundary()
+    */
    public UpstreamBoundary(DownstreamBoundary other) {
       super(other);
    }
 
+   /**
+    * Obtain the pair to this boundary.
+    * @return The DownstreamBoundary that is paired with this object.
+    */
    public DownstreamBoundary pair() {
       return (DownstreamBoundary) pair;
    }
@@ -26,7 +53,15 @@ public class UpstreamBoundary extends Boundary {
 //      throw new RuntimeException("Operation not permitted");
 //   }
 
-   /* used by expand */
+   /**
+    * Used during expand operations, this method moves the boundary past 
+    * all upstream data objects.  Motion stops when any non-data stream 
+    * element is encountered.
+    * @return The number of bytes passed.
+    * @see FMG.Conductor.dataflow.AdaptorWindow#expand()
+    * @see FMG.Conductor.dataflow.AdaptorWindow#expand(int)
+    * @see FMG.Conductor.dataflow.AdaptorWindow#expand(byte)
+    */
    public int movePastBytes() {
       Object origLock = lock;
       synchronized (lock) {
@@ -51,7 +86,12 @@ public class UpstreamBoundary extends Boundary {
       }
    }
    
-   /* used by expand (for forward events) */
+   /**
+    * Obtain the next downward flowing or neutral event from the stream and
+    * move past it.  If none is available, return null.
+    * @return The next appropriate event or null.
+    * @see FMG.Conductor.dataflow.AdaptorWindow#checkForDownwardEvent()
+    */
    public StreamElem getAnEvent() {
       Object origLock = lock;
       synchronized (lock) {
@@ -80,6 +120,12 @@ public class UpstreamBoundary extends Boundary {
       }
    }
 
+   /** Called by the IO object, this method obtains the next downward or 
+    * neutral traveling message from the stream, if one is availabel.  
+    * The element is swapped past the boundary and a handle is returned.
+    * @return A handle to the next element or null if none is available.
+    * @see FMG.Conductor.dataflow.comm.IO#getAMessage()
+    */
    public StreamElem getOne() {
       Object origLock = lock;
       synchronized (lock) {

@@ -4,16 +4,49 @@ import FMG.Conductor.util.*;
 import FMG.Conductor.comm.ConnID;
 import FMG.Conductor.dataflow.messages.*;
 
+/**
+ * The AdaptorWindow provides an adaptor with a window into a unidirection
+ * portion of the data stream.  A set of operators are provided for 
+ * moving the window across the data stream, allowing an adaptor to perform
+ * operations on that data (using a different set of objects).
+ * <p>
+ * Each AdaptorWindow has an associated Adaptor, which is created when the
+ * AdaptorWindow is instantiated.  The AdaptorWindow is passed as an argument
+ * to the Adaptor's constructor.
+ * <p>
+ * The window consists of an upstream boundary, a downstream boundary, and
+ * a chunk of the stream in between.  The adaptor has exclusive control
+ * over the portion of the stream between the boundaries and partial control
+ * over the boundaries.  The adaptor can modify the data in this portion 
+ * of the stream without obtaining any locks.  The window can also be 
+ * expanded and contracted, but locks for the adjacent area of the stream 
+ * must first be obtained.  Some window operations may block until data 
+ * becomes available.  The window includes a notification system allowing
+ * the stream to notify the blocked operation of available data.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.20 $
+ */
+
 public class AdaptorWindow extends StreamAccessor {
 
-/* head was downstream, tail was upstream */
-
+   /** The ID for this connection. */
    protected ConnID connID;
 
-// TODO: replace with upstreamClosed and downstreamClosed
-
+   /** 
+    * The name of this adaptor as called for in the plan from which it was
+    *  deployed. 
+    */
    String adaptorName;
 
+   /**
+    * Create a new AdaptorWindow and instantiate the associated adaptor.
+    * @param adaptor The name of the adaptor to create.  Currently this is
+    *                the full class name of the adaptor.
+    * @param connID The id of this connection.
+    * @param upstreamBoundary The boundary in which data will flow.
+    * @param downstreamBoundary The boundary out of which data will flow.
+    */
    public AdaptorWindow(String adaptor, ConnID connID, 
                         UpstreamBoundary upstreamBoundary, 
                         DownstreamBoundary downstreamBoundary) {
@@ -26,10 +59,22 @@ public class AdaptorWindow extends StreamAccessor {
       Adaptor.createNewAdaptor(adaptor, this);
    }
 
+   /**
+    * Obtain the id of the connection to which this window is associated.
+    * @param The connection id of the associated connection.
+    */
    ConnID getConnID() {
       return connID;
    }
 
+   /**
+    * Look to see if there is an event downstream that is trying to move
+    * upstream, into this window.  If there is, move it in and handle it.
+    * @exception FMG.Conductor.dataflow.AsyncEventException is thrown if an
+    *                             event is present, but is not fully handled
+    *                             by this routine.
+    * @return No return value.
+    */
    protected void checkForUpwardEvent() throws AsyncEventException {
 
       for (StreamElem se = downstreamBoundary.getAnEvent();
@@ -42,6 +87,14 @@ public class AdaptorWindow extends StreamAccessor {
       }
    }
 
+   /**
+    * Handle the case in which a SwitchPlan message has just entered the
+    * window.  In particular, any adaptors required prior to this adaptor
+    * should be installed.  Also, if this adaptor is slated to be removed,
+    * that should be handled here as well.
+    * @param sp The SwitchPlan message that just entered the window.
+    * @return Always true, indicating that the message must still be handled.
+    */
    public boolean handleEventEntry(SwitchPlan sp) {
       // TODO: handle deletions
       sp.installAdaptors(adaptorName);
@@ -50,12 +103,30 @@ public class AdaptorWindow extends StreamAccessor {
       return true;
    }
 
+   /**
+    * Handle the case in which a SegmentAck message has just entered the
+    * window.  The fact that this ack has been received must be recorded
+    * so the adaptor can free any associated state.  The ack is pushed out
+    * the other side of the window.
+    * @param ack The SegmentAck message that just entered the window.
+    * @return Always false, indicating that no further message handling is 
+    *         required.
+    */
    public boolean handleEventEntry(SegmentAck ack) {
       ack.removeSelf();
       upstreamBoundary.putOneOut(ack);
       return false;
    }
 
+   /**
+    * Handle the case in which an EOF message has just entered the window.
+    * Notice that this can occur from either direction.  The direction from
+    * which the EOF message came is marked as closed.  An exception will be
+    * thrown to the Adaptor.
+    * @param eof The EOF message that entered the window.
+    * @return Always true indicating that more handling is required.  
+    *         In particular, an exception will be thrown to the adaptor.
+    */
    public boolean handleEventEntry(EOF eof) {
       if (eof.flowDir().isUp()) {
          close(Direction.down);
@@ -68,6 +139,14 @@ public class AdaptorWindow extends StreamAccessor {
       return true;   /* still need to throw an exception */
    }
 
+   /**
+    * Handle the case in which a Shutdown message enters the window.  This
+    * should only happen after both sides of data flow have closed.  It
+    * indicates that both endpoints are aware of the closure, and no more
+    * messages should flow on the stream.
+    * @param sd The Shutdown message that was received.
+    * @return Always true indicating that further handling is required.
+    */
    public boolean handleEventEntry(Shutdown sd) {
       sd.removeSelf();
       if (sd.flowDir().isUp()) {
@@ -78,6 +157,14 @@ public class AdaptorWindow extends StreamAccessor {
       return true;
    }
 
+   /**
+    * Check to see if there is an event upstream of the window that is 
+    * trying to flow into the window.  If so, move it in and handle it.
+    * @exception FMG.Conductor.dataflow.AsyncEventException is thrown
+    *                   if an event enters the window and is not
+    *                   completely handled within this call.
+    * @return No return value.
+    */
    protected void checkForDownwardEvent() throws AsyncEventException {
       StreamElem se = upstreamBoundary.getAnEvent();
 
@@ -89,12 +176,26 @@ public class AdaptorWindow extends StreamAccessor {
       }
    }
 
-   /* waits for a byte and then moves until it would block */
+   /**
+    * Wait for a byte to become available upstream and then move all
+    * available bytes into the window.
+    * @exception FMG.Conductor.dataflow.AsyncEventException is thrown
+    *                   if an event enters the window and is not
+    *                   completely handled within this call.
+    * @return The number of bytes moved into the window.
+    */
    public int expand() throws AsyncEventException {
       return expand(1);
    }
 
-   /* moves at least bytesDesired bytes */
+   /**
+    * Wait for some number of bytes to become available upstream and then 
+    * move all available bytes into the window.
+    * @exception FMG.Conductor.dataflow.AsyncEventException is thrown
+    *                   if an event enters the window and is not
+    *                   completely handled within this call.
+    * @return The number of bytes moved into the window.
+    */
    public int expand(int bytesDesired) throws AsyncEventException {
       int bytesAdded = 0;
 
@@ -121,7 +222,14 @@ public class AdaptorWindow extends StreamAccessor {
       }
    }
 
-   // Move until the given byte is found
+   /**
+    * Wait for a particular byte to appear upstream and then 
+    * move all available bytes into the window.
+    * @exception FMG.Conductor.dataflow.AsyncEventException is thrown
+    *                   if an event enters the window and is not
+    *                   completely handled within this call.
+    * @return The number of bytes moved into the window.
+    */
    public int expand(byte targetByte) throws AsyncEventException {
       int bytesAdded = 0;
       StreamElem seen;
@@ -154,6 +262,14 @@ public class AdaptorWindow extends StreamAccessor {
       }
    }
 
+   /**
+    * Move the SwitchPlan message out of the window.  It must be the
+    * case that the SwitchPlan message is immediately adjacent to the 
+    * downstream boundary.  In other words, all data in the window prior
+    * to receiving the exception must have already been contracted out
+    * of the window.
+    * @return No return value.
+    */
    public void advanceSwitchPlan() {
       if (downstreamBoundary.next(Direction.up) instanceof SwitchPlan) {
          downstreamBoundary.swapEventOut();
@@ -163,42 +279,89 @@ public class AdaptorWindow extends StreamAccessor {
       }
    }
 
+   /**
+    * Contract out the entire contents of the window.
+    * @return No return value.
+    */
    public void contract() {
       contract(upstreamBoundary);
    }
 
+   /**
+    * Contracte out all data downstream of the given pointer.  After this
+    * operation, the pointer will be inside the window, adjacent to the 
+    * donwstream boundary.
+    * @param p The pointer that indicates where to contract to.
+    * @return No return value.
+    */
    public void contract(Pointer p) {
       downstreamBoundary.moveToPointer(p);
    }
 
+   /**
+    * Contract the given number of bytes out of the window.
+    * @param n The number of bytes to push out of the window.
+    * @return No return value.
+    */
    public void contract(int n) {
       downstreamBoundary.advance(n);
    }
 
+   /**
+    * Insert a pointer into the window.  The pointer will be put immediately
+    * upstream of the downstream boundary.
+    * @param p The pointer to insert.
+    * @return No return value.
+    */
    public void insertPointer(Pointer p) {
       downstreamBoundary.insertPointer(p);
    }
 
+   /**
+    * Determine where the boundary is located in the window.
+    * @return The number of data bytes in the window downstream of the 
+    *         pointer.
+    */
    public int getPosition(Pointer p) {
       return p.distanceTo(downstreamBoundary, Direction.down);
    }
 
+   /**
+    * Determine the distance from the pointer to the begining of the window.
+    * @return The number of data bytes in the window upstream of the pointer.
+    */
    public int countRemaining(Pointer p) {
       return p.distanceTo(upstreamBoundary, Direction.up);
    }
 
+   /**
+    * Determine the size (in bytes) of the window.
+    * @return The number of bytes in the window.
+    */
    public int size() {
       return upstreamBoundary.distanceTo(downstreamBoundary, Direction.down);
    }
 
+   /**
+    * Determine if the upstream (input) end of the window is closed.
+    * @return True iff the input endpoint is closed.
+    */
    public boolean inputClosed() {
       return upstreamClosed;
    }
 
+   /**
+    * Determine if the downstream (output) end of the window is closed.
+    * @return True iff the output endpoint is closed.
+    */
    public boolean outputClosed() {
       return downstreamClosed;
    }
 
+   /**
+    * Determine if a SwitchPlan message is in the window.
+    * @return True iff a SwitchPlan message is present in the window.
+    */
    public boolean switchPlanInWindow() {
       for (StreamElem se = downstreamBoundary; 
            se != upstreamBoundary; 
@@ -211,6 +374,11 @@ public class AdaptorWindow extends StreamAccessor {
       return false;
    }
 
+   /**
+    * Close the input endpoint.  After this call, the window can no longer
+    * be expanded.
+    * @return No return value.
+    */
    public void closeInput() {
       /* create EOF and push it up */
       close(Direction.up);
@@ -220,6 +388,11 @@ public class AdaptorWindow extends StreamAccessor {
       upstreamBoundary.swapEventOut();
    }
 
+   /**
+    * Close the output endpoint.  After this call, the window can no longer
+    * be contracted.
+    * @return No return value.
+    */
    public void closeOutput() {
       /* create an EOF and contract it out */
       EOF eof = EOF.getNewMessage(Direction.neutral);
@@ -229,7 +402,11 @@ public class AdaptorWindow extends StreamAccessor {
       downstreamBoundary.swapEventOut();
    }
 
-   /* called only after an adaptor returns */
+   /**
+    * This method is called after an adaptor's main code returns.  This
+    * window is removed from the stream.
+    * @return No return value.
+    */
    void removeSelf() {
       /* empty the window */
       if (downstreamClosed) {
@@ -255,6 +432,13 @@ if (upstreamBoundary.safeNext(Direction.down) != downstreamBoundary) {
       upstreamBoundary.merge(downstreamBoundary);
    }
 
+   /**
+    * Obtain a string containing a human-readable representation of this 
+    * window and the portion of the stream it contains.  This method should
+    * be used for deubgging only.
+    * @return A new string containing a human-readable representation of 
+    *         this window.
+    */
    public String toString() {
       StringBuffer sb = new StringBuffer();
 

@@ -4,23 +4,80 @@ import FMG.Conductor.Conductor;
 import FMG.Conductor.util.Direction;
 import FMG.Conductor.util.IntP;
 
+/**
+ * The Boundary class provides a StreamElement that blocks other
+ * StreamElments from moving past.  A pair of Boundary deliniate a portion
+ * of the stream that is protected from access by a lock.  Access to
+ * the protected segment is provided only through the boundary, which
+ * obtains the lock before allowing access.  Notice that this lock also
+ * obtains access to the "inner" half of each boundary.
+ * <p>
+ * Boundaries also interact with StreamAccessor objects.  Each Boundary
+ * is associated with a StreamAccessor that controls the adjacent territory.
+ * When a StreamElement is blocked by a Boundary, the associated Stream
+ * accessor is notified.
+ * <p>
+ * Finally, a pair of boundaries implements a queuing limit.  A maximum
+ * number of data objects may be moved within a pair of boundaries.  Beyond
+ * this amount, the operation will block until data is retreived by the
+ * downstream boundary.  The queuing limit is controled by the 
+ * <i>DataQueuingLimit</i> property in the Conductor properties file.  The
+ * default value is <code>Integer.MAX_VALUE</code>
+ * <p>
+ * To prevent accidental operations on the shared portion of the stream,
+ * operations such as <code>insert()</code>, <code>swap()</code>, and
+ * <code>next()</code> are partially or completely disabled.  Internally,
+ * <code>safeInsert()</code>, <code>safeSwap()</code>, and 
+ * <code>safeNext()</code> are used, instead.  Externally, only the
+ * higher-level operations should be used.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.7 $
+ */
+
 public class Boundary extends Pointer {
 
+   /** 
+    * The maximum number of data objects that may be queued between a 
+    * pair of boundaries.  The limit may be set using the 
+    * <i>DataQueuingLimit</i> property.  The default value is 
+    * <code>Integer.MAX_VALUE</code>
+    */
    private static int queuingLimit = 
              Conductor.getIntProperty("DataQueuingLimit", Integer.MAX_VALUE);
 
+   /** The boundary object paired with this one.  */
    protected Boundary pair;
-   protected StreamAccessor accessor;
-   protected Object lock;
-   protected Direction lockDir; /* direction of actions that require locking */
 
+   /** The StreamAccessor object associated with this boundary. */
+   protected StreamAccessor accessor;
+
+   /** The lock file used to protect the data between the boundaries. */
+   protected Object lock;
+
+   /** The side of the boundary that requires locking. */
+   protected Direction lockDir;
+
+   /** 
+    * The amount of queuing space available.  Initially set to 
+    * <code>queuingLimit</code>.
+    */
    protected IntP spaceRemaining;
 
+   /**
+    * Create a new boundary object.
+    */
    protected Boundary() {
       lock = new Object();
       spaceRemaining = new IntP(queuingLimit);
    }
 
+   /**
+    * Create a new boundary object and pair it with an existing one.
+    * Both will share a lock and a common handle to 
+    * <code>spaceRemaining</code>.
+    * @param pair An existing boundary to pair with this one.
+    */
    protected Boundary(Boundary pair) {
       this.pair = pair;
       lock = pair.lock;
@@ -28,22 +85,33 @@ public class Boundary extends Pointer {
       spaceRemaining = pair.spaceRemaining;
    }
 
+   /**
+    * Set the StreamAccessor object for this boundary.
+    * @param sa the new StreamAccessor.
+    */
    void setAccessor(StreamAccessor sa) {
       accessor = sa;
    }
 
-   /* the lock must already be held when this is called !!! */
+   /**
+    * Wait for some queue space to become available.  <b>Note</b>, the lock
+    * must already be held before this call!
+    * @return No return value.
+    */
    protected final void waitForQueueSpace() {
       while (spaceRemaining.val <= 0) {
-//System.out.println("Waiting for queue space");
          try {
             lock.wait();
          } catch (InterruptedException e) {}
        }
-//System.out.println("Got some");
    }
 
-   /* the lock must already be held when this is called !!! */
+   /**
+    * Adjusts the remaining queue space by the given value.  Notify waiting
+    * threads if space has been freed up.  <b>Note</b>, the lock
+    * must already be held before this call!
+    * @return No return value.
+    */
    protected final void adjustQueueSize(int adjustment) {
       if (adjustment == 0) {
          return;
@@ -57,7 +125,14 @@ public class Boundary extends Pointer {
       }
    }
 
-   /* only to be used for insertion in unlocked portion of the stream */
+   /**
+    * Insert a stream element next to this object.  This method will not
+    * allow insertion on the shared portion of the stream.  Instead, a
+    * RuntimeException will be thrown.
+    * @param p The stream element to insert.
+    * @paramm dir The direction, relative to this object, for insertion.
+    * @return No return value.
+    */
    public void insert(StreamElem p, Direction dir) {
       if (dir.equals(lockDir)) {
          /* Nobody should be doing this.  Danger of violating locking. */
@@ -67,12 +142,22 @@ public class Boundary extends Pointer {
       }
    }
 
-   /* Nobody should be doing this.  Danger of violating locking. */
+   /**
+    * This operation is disallowed for this object as it will violate
+    * locking.  A RuntimeException will be thrown. 
+    */
    public void swap(Direction dir) {
       throw new RuntimeException("Operation not permitted");
    }
 
-   /* only to be used to access the unlocked portion of the stream */
+   /**
+    * Determine the adjacent stream object in a particular direction.  This 
+    * method will not allow access to the shared portion of the stream.  
+    * Instead, a RuntimeException will be thrown.
+    * @param p The stream element to insert.
+    * @paramm dir The direction, relative to this object, for insertion.
+    * @return No return value.
+    */
    public StreamElem next(Direction dir) {
       if (dir.equals(lockDir)) {
          /* Nobody should be doing this.  Danger of violating locking. */
@@ -82,12 +167,22 @@ public class Boundary extends Pointer {
       }
    }
 
-   /* to be used only when it's already safe (we already have the lock) */
+   /**
+    * Obtain a handle for the adjacent stream element in the given direction.
+    * This method may only be used when the lock is held.
+    * @param dir The direction of the object we're interested in.
+    * @return A handle to an adjacent object.
+    */
    protected StreamElem safeNext(Direction dir) {
       return super.next(dir);
    }
 
-   /* to be used only when it's already safe (we already have the lock) */
+   /**
+    * Swap this stream element with the adjacent element.
+    * This method may only be used when the lock is held.
+    * @param dir The direction to swap.
+    * @return No return value.
+    */
    protected void safeSwap(Direction dir) {
       StreamElem target = safeNext(dir);
 
@@ -107,12 +202,22 @@ public class Boundary extends Pointer {
       safeInsert(target,dir.opposite());
    }
 
-   /* to be used only when it's already safe (we already have the lock) */
+   /**
+    * Insert an element adjacent to this one.
+    * This method may only be used when the lock is held.
+    * @param se The stream element to insert.
+    * @param dir The side on which to insert the new stream element.
+    * @return No return value.
+    */
    protected void safeInsert(StreamElem se, Direction dir) {
       super.insert(se, dir);
    }
 
-   /* used to push events out of a window */
+   /**
+    * Swap one event out of the window.  This operation can be down
+    * for either a downstream boundary or an upstream boundary.
+    * @return no return value.
+    */
    public void swapEventOut() {
       Object origLock = lock;
       synchronized (lock) {
@@ -125,7 +230,11 @@ public class Boundary extends Pointer {
       }
    }
 
-   /* used by the input handler */
+   /**
+    * Put a new stream element into the shared portion of the stream.
+    * @param se The element to insert.
+    * @return No return value.
+    */
    public void putOneOut(StreamElem se) {
       Object origLock = lock;
       synchronized (lock) {
@@ -141,19 +250,41 @@ public class Boundary extends Pointer {
       }
    }
 
+   /**
+    * The distance to any byte is always -1.  This prevents searches for
+    * bytes from straying beyond boundaries.
+    * @param targetByte The byte to look for.
+    * @return Always -1.
+    */
    public int distanceTo(byte targetByte) {
       return -1;
    }
 
+   /**
+    * Determine if this is a boundary.
+    * @return Always return true.
+    */
    public boolean isBoundary() {
       return true;
    }
 
+   /**
+    * Determine the flow direction of this object.
+    * @return Alwasy returns <code>Direction.up</code>.
+    */
    public Direction flowDir() {
       return Direction.up;
    }
 
-   /* if something new bumps into us from outside, signal the accessor */
+   /**
+    * This method is called whenver an object in motion stops next to this
+    * boundary.  If the object is on the shared part of the stream, record
+    * the fact that there may be work waiting and notify any waiting threads.
+    * @param dir The direction from which the element arrived.
+    * @param se The element that is now adjacent to this one.
+    * @return An adjustment to the number of data objects as a result
+    *         of this operation.  Always 0.
+    */
    public int handleNewAdjacent(Direction dir, StreamElem se) {
       /*
        * Note: if the accessor is null, then setUp/DownstreamBoundary() 
@@ -166,6 +297,19 @@ public class Boundary extends Pointer {
       return 0;
    }
 
+   /**
+    * Merge this boundary with another one.  The other boundary must
+    * belong to an adjacent pair.  This operation is used when an object
+    * with exclusive control over a portion of the data stream (ie, a 
+    * StreamAccessor) gives up that control.  This leads to two directly
+    * adjacent portions of the stream that are controlled by boundaries.
+    * these boundary pairs must be merged, leaving one lock and one 
+    * handle to spaceRemaining.  Note that the changes in locks is
+    * handled entirely internally to this class.  Callers need not
+    * take any action.
+    * @param other The adjacent boundary to merge.
+    * @return No return value.
+    */
    public void merge(Boundary other) {
       Object origLock = lock;
       Object otherOrigLock = other.lock;

@@ -11,14 +11,15 @@ import java.io.*;
 
 /**
  * The ConductorIO class provides a mechanism for moving data from the data
- * path on one node, across the net, to the data path on another node.  It
+ * path on one node, across the net, to the data path on another node.  Hence
+ * it manages a connection to a neighboring node that is either in the 
+ * direction of the server or the client node.  A ConductorIO 
  * manages a single socket which allows two way communication with a 
- * neighboring node.  Each ConductorIO is capable of handling one datapaths 
- * or two datapaths, one in each direction.  Recall that an IOManager 
- * controls the input and output for one end of two data flows (one in each 
- * direction).  When the node's neighbor is another Conductor node, a
- * ConductorIO handles the data.  If a different neighbor exists for each
- * data path, two ConductorIO objects are needed.
+ * neighboring node.  Each ConductorIO can communicate with one adjacent
+ * neighbor, and can handle either one datapath or two datapaths (one in 
+ * each direction of data flow).  If a different neighbor exists for each 
+ * data path, two ConductorIO objects are needed.  This can occur for
+ * asymmetric channels or during plan installation.
  * <p>
  * A ConductorIO object is initially unconnected.  It will become connected
  * if either 
@@ -29,7 +30,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.24 $
+ * @version $Revision: 1.25 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ServerSocket

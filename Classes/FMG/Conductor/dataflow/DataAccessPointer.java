@@ -4,8 +4,35 @@ import FMG.Conductor.dataflow.messages.DataFragment;
 import FMG.Conductor.dataflow.messages.InterfaceControl;
 import FMG.Conductor.util.*;
 
+/**
+ * The DataAccessPointer is a user-level pointer that helps an adaptor
+ * operate on the data stream.  The DataAccessPointer points to a
+ * position within the window.  A set of operations for moving the
+ * pointer are provided.  The user can then read and modify
+ * the data stream by providing an index relative to the pointer.
+ * <p>
+ * To use this object, an adaptor should insert it into the window
+ * using AdaptorWindow.insertPointer()
+ * <p>
+ * Many of the operations provided affect the segmentation of the data stream.
+ * The rules of segmentation are automatically preserved by these operators.
+ * The adaptor need not participate in segmentation at this level.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.6 $
+ *
+ * @see FMG.Conductor.dataflow.AdaptorWindow#insertPointer
+ */
+
 public class DataAccessPointer extends Pointer {
 
+   /**
+    * Obtain a byte from the stream at a position relative to the pointer.
+    * Attempting to access a byte outside the window will result in a
+    * runtime exception.
+    * @param targetPos The relative position of the desired byte.
+    * @return The requested byte.
+    */
    public byte getByte(int targetPos) {
       StreamElem se = next(Direction.up);
       int pos = 0;
@@ -23,6 +50,12 @@ public class DataAccessPointer extends Pointer {
       throw new RuntimeException("getByte(): accessed data outside of window");
    }
 
+   /**
+    * Move the pointer to the first occurrance of the given byte.
+    * If the byte is not in the stream, a runtime exception will occur.
+    * @param b The byte to move to.
+    * @return No return value.
+    */
    public void moveToByte(byte b) {
       int dist = distanceTo(b);
       if (dist == -1) {
@@ -32,6 +65,13 @@ public class DataAccessPointer extends Pointer {
       }
    }
 
+   /**
+    * Move the pointer to the character after the first occurrance of 
+    * the given byte.
+    * If the byte is not in the stream, a runtime exception will occur.
+    * @param b The byte to move past.
+    * @return No return value.
+    */
    public void movePastByte(byte b) {
       int dist = distanceTo(b);
       if (dist == -1) {
@@ -41,6 +81,12 @@ public class DataAccessPointer extends Pointer {
       }
    }
 
+   /**
+    * Replace the byte at the given position relative to the position of the
+    * pointer.
+    * @param targetPos The position, relative to the pointer, to effect change.
+    * @param b The new value to record at the specified location.
+    */
    public void replaceByte(int targetPos, byte b) {
       StreamElem se = next(Direction.up);
       int pos = 0;
@@ -57,6 +103,16 @@ public class DataAccessPointer extends Pointer {
       throw new RuntimeException("getByte(): accessed data outside of window");
    }
 
+   /**
+    * Copy the specified bytes into a byte array.
+    * @param bytes The target array.
+    * @param targetPos The position in the array where the first byte 
+    *                  should be copied.
+    * @param start The position in the stream, relative to the pointer, 
+    *              of the first byte to copy
+    * @param len The number of bytes to copy.
+    * @return No return value.
+    */
    public void getBytes(byte[] bytes, int targetPos, int start, int len) {
       StreamElem se = next(Direction.up);
       int bytesCopied = 0;
@@ -97,7 +153,20 @@ public class DataAccessPointer extends Pointer {
       throw new RuntimeException("getByte(): accessed data outside of window");
    }
 
-   /* targetStart is relative to my position */
+   /**
+    * Replace the specified portion of the stream with a set of bytes
+    * from a byte array.  The pointer will move past the replaced bytes.
+    * <p>
+    * TODO: does this work properly if targetStart != 0 ???
+    * @param bytes The source array.
+    * @param sourceStart The index of the first byte to copy from the 
+    *                    source array.
+    * @param sourceLen The number of bytes to copy from the source array.
+    * @param targetStart The position in the stream, relative to the pointer, 
+    *                    to put the first byte
+    * @param len The number of bytes to replace in the stream.
+    * @return No return value.
+    */
    public void replaceBytes(byte[] bytes, int sourceStart, int sourceLen, 
                             int targetStart, int targetLen) {
       StreamElem se;
@@ -110,7 +179,7 @@ public class DataAccessPointer extends Pointer {
          return;
       }
 
-      if ((sourceLen < 0) && (targetLen < 0)) {
+      if ((sourceLen < 0) || (targetLen < 0)) {
          throw new RuntimeException("Bad argument");
       }
 
@@ -213,22 +282,45 @@ public class DataAccessPointer extends Pointer {
       }
    }
 
+   /**
+    * Insert a marker into the stream that tells the network interface to 
+    * turn on.
+    * @return No return value.
+    */
    public void interfaceOn() {
       insert(InterfaceControl.getNewMessage(true), Direction.down);
    }
 
+   /**
+    * Insert a marker into the stream that tells the network interface to 
+    * turn off.
+    * @return No return value.
+    */
    public void interfaceOff() {
       insert(InterfaceControl.getNewMessage(false), Direction.down);
    }
 
+   /**
+    * Determine if this is a boundary.
+    * @return Always returns false.
+    */
    public boolean isBoundary() {
       return false;
    }
 
+   /**
+    * Determine if this is a user-level object.  Because it is, this object
+    * can never be moved (even accidentally) out of the window.
+    * @return Always returns true.
+    */
    public boolean isUserLevel() {
       return true;
    }
 
+   /**
+    * Determine the direction of flow of this object.
+    * @return Always returns Direction.neutral
+    */
    public Direction flowDir() {
       return Direction.neutral;
    }

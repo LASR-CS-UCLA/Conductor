@@ -3,14 +3,50 @@ package FMG.Conductor.dataflow;
 import FMG.Conductor.dataflow.messages.DataFragment;
 import FMG.Conductor.util.Direction;
 
-// TODO: deal with segment numbering issues
+/**
+ * The BlockModPointer is a special type of DataAccessPointer that allows
+ * modifications to be made that semantically extend across multiple 
+ * operations.  Among other things, this allows modifications to extend
+ * beyond what might otherwise be placed in a window at one time.  Also,
+ * this allows an adaptor to describe semantically contiguous sets of
+ * operations, which preserves proper semantic segmentation without requiring
+ * explicit adaptor knowledge of segmentation.
+ * <p>
+ * The BlockModPointer has two modes.  When in normal mode, this object
+ * behaves like a DataAccessPointer.  When in block modification mode,
+ * all modifications and movement lead to data that is in one large
+ * segment.
+ * <p>
+ * An adaptor should create and insert the BlockModPointer in the same way
+ * as a DataAccessPointer.  Before performing multiple operations that
+ * are semantically related, the adaptor should call 
+ * <code>blockModStart()</code> all data that is changed, and subsequently
+ * moved past the pointer are then combined into the same segment.
+ * Once the related operations are complete and the pointer has moved past
+ * the modified data, the adaptoer should call <code>blockModEnd()</code>.
+ * <p>
+ * TODO: deal with segment numbering issues
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.5 $
+ */
 
 public class BlockModPointer extends DataAccessPointer {
 
+   /** Are we currently performing a block modification. */
    boolean blockModMode = false;
+
+   /** Did we just pass the end of the segment? */
    boolean atEOS = true;
+
+   /** The current segment ID, when in block mod mode. */
    int segmentId;
 
+   /**
+    * Start a block modification operation.  This method must not be called
+    * when already in block mod mode.
+    * @return No return value.
+    */
    public void blockModStart() {
       if (blockModMode) {
          throw new RuntimeException("Operation not permitted in block mode");
@@ -19,6 +55,12 @@ public class BlockModPointer extends DataAccessPointer {
       atEOS = true;
    }
 
+   /**
+    * End a block modification operation.  This method can only be called 
+    * while in block mod mode.  The current segment is finished off and
+    * numbered appropriately.
+    * @return No return value.
+    */
    public void blockModEnd() {
       if (!blockModMode) {
          throw new RuntimeException("Operation only permitted in block mode");
@@ -35,6 +77,13 @@ public class BlockModPointer extends DataAccessPointer {
       blockModMode = false;
    }
 
+   /**
+    * Insert a set of bytes downstream of the pointer.
+    * @param bytes The array containing the bytes to insert.
+    * @param sourceStart The frist byte to copy from the source array.
+    * @param sourceLen The number of bytes to insert.
+    * @return No return value.
+    */
    public void insertBytes(byte[] bytes, int sourceStart, int sourceLen) {
       if (!blockModMode) {
          throw new RuntimeException("Operation only permitted in block mode");
@@ -50,6 +99,11 @@ public class BlockModPointer extends DataAccessPointer {
       }
    }
 
+   /**
+    * Delete a set of bytes prior to (upstream of) the pointer.
+    * @param len The numbe of bytes to delete
+    * @return No return value.
+    */
    public void deleteBytes(int len) {
       if (len == 0) {
          return;
@@ -71,6 +125,20 @@ public class BlockModPointer extends DataAccessPointer {
       }
    }
 
+   /**
+    * Replace the specified portion of the stream with a set of
+    * bytes from a byte array.  The pointer will move past the
+    * replaced bytes.  This method should not be used for deletion (ie
+    * sourceLen == 0).
+    * @param bytes The source array.
+    * @param sourceStart The index of the first byte to copy from the
+    *                    source array.
+    * @param sourceLen The number of bytes to copy from the source array.
+    * @param targetStart The position in the stream, relative to the pointer,
+    *                    to put the first byte
+    * @param len The number of bytes to replace in the stream.
+    * @return No return value.
+    */
    public void replaceBytes(byte[] bytes, int sourceStart, int sourceLen, 
                             int targetStart, int targetLen) {
       if ((sourceLen == 0) && blockModMode) {
@@ -81,6 +149,13 @@ public class BlockModPointer extends DataAccessPointer {
       }
    }
 
+   /**
+    * Advance this pointer until it passes a given number of bytes.  Notice
+    * that the bytes past will be combined into the current segment if block
+    * modification mode is on.
+    * @param distance The number of bytes to advance past.
+    * @return No return value.
+    */
    public void advance(int distance) {
       if (blockModMode) {
          // remember the boundary of what was already downstream
