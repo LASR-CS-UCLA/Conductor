@@ -19,7 +19,7 @@ import FMG.Conductor.util.*;
  * The adaptor need not participate in segmentation at this level.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  *
  * @see FMG.Conductor.dataflow.AdaptorWindow#insertPointer
  */
@@ -189,6 +189,10 @@ public class DataAccessPointer extends Pointer {
          throw new RuntimeException("Bad argument");
       }
 
+      if (targetLen == 0) {
+         throw new RuntimeException("Insertion is now allowed");
+      }
+
       /* find first segment */
       for (se = next(Direction.up); (!se.isBoundary()); 
                                               se = se.next(Direction.up)) {
@@ -261,6 +265,10 @@ public class DataAccessPointer extends Pointer {
       StreamElem first = next(Direction.up);
       while (! (first instanceof DataFragment)) {
          first = next(Direction.up);
+      }
+
+      if (first.distanceTo(postP, Direction.up) == 0) {
+         throw new RuntimeException("Insertion is not allowed");
       }
 
       // make sure we're next to some data
