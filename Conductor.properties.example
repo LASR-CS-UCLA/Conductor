@@ -53,8 +53,10 @@
 #
 # Properties for StaticMonitor
 #
-#StaticMonitor.ConfigFile=./config/NodeInfo
-#StaticMonitor.ConfigFile.22=./config/NodeInfo.ssh
+#StaticMonitor.UserPrefsFile=./config/UserPrefs
+#StaticMonitor.UserPrefsFile.22=./config/UserPrefs.ssh
+#StaticMonitor.NodeInfoFile=./config/NodeInfo
+#StaticMonitor.LinkInfoFile=./config/LinkInfo
 
 #
 # Properties for BasicMonitor

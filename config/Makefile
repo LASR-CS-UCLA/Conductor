@@ -6,8 +6,13 @@ include ../Makefile.in
 
 installlocal::
 	install -d $(HOME_INSTALL_DIR)/config
-	install NodeInfo.example.StaticPlanner $(HOME_INSTALL_DIR)/config
+	install UserPrefs.example.StaticPlanner $(HOME_INSTALL_DIR)/config
 	install NodeInfo.example.TemplatePlanner $(HOME_INSTALL_DIR)/config
+	install UserPrefs.example.TemplatePlanner $(HOME_INSTALL_DIR)/config
+	install LinkInfo.example.TemplatePlanner $(HOME_INSTALL_DIR)/config
+	install LinkInfo.modem.example.TemplatePlanner \
+	        $(HOME_INSTALL_DIR)/config
+	install LinkInfo.lan.example.TemplatePlanner $(HOME_INSTALL_DIR)/config
 	install security.cfg.example $(HOME_INSTALL_DIR)/config
 	@# add a workable default configuration for edge nodes
 	@if [ ! -f $(HOME_INSTALL_DIR)/config/ConductorNet ]; then \

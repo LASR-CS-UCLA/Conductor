@@ -1,13 +1,4 @@
 #
-# user prefs
-#
-
-#UserPrefs.DataMods.Preferred.0=
-#UserPrefs.DataMods.Bad.0=
-
-UserPrefs.LinkRequirement.0="bw.min>5"
-
-#
 # node info
 #
 
@@ -16,7 +7,3 @@ NodeProps.Adaptor.0=FMG.ConductorExt.adaptors.fake.Compressor
 NodeProps.Adaptor.1=FMG.ConductorExt.adaptors.fake.Decompressor
 NodeProps.Adaptor.2=FMG.ConductorExt.adaptors.fake.Filter
 NodeProps.Adaptor.3=FMG.ConductorExt.adaptors.NullAdaptor
-
-# link info
-
-NextLinkProps.Quality.0="bw=3"

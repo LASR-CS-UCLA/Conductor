@@ -2,7 +2,7 @@
 <title>Configuring Conductor's Template-based Planner</title>
 <body>
 <h1>Configuring Conductor's Template-based Planner 
-                  <font size=1>(Last updated: $Date: 2001/05/23 18:28:51 $)</font> </h1>
+    <font size=1>(Last updated: $Date: 2001/06/18 18:55:29 $)</font> </h1>
 
 <h2>1. Introduction</h2>
 
@@ -23,15 +23,35 @@ to real Conductor-enabled nodes in the network.  If there are more
 Conductor-enabled nodes in the network than there are nodes in the
 template, there may be many ways to apply a given template.
 <p>
-The best template, and the best applicaiton of that template to a given
+The best template, and the best application of that template to a given
 network, is determined by examining the characteristics of the network,
 available node resources, and the user's preferences.  The user is able to
 specify what effective network characteristics (on an end-to-end basis)
 are desired and what modifications to the data characteristics are most
 (or least) desired.
 
+<h2>2. High-level Configuration</h2>
 
-<h2>2. Attributes</h2>
+The following properties can appear in <code>Conductor.properties</code>
+to configure the overall behavior of the TemplatePlanner.
+
+<table width=90% align=center border>
+   <tr>
+      <td valign=top>TemplatePlanner.TemplateDir</td>
+      <td valign=top>filename</td>
+      <td valign=top>./config/templates</td>
+      <td valign=top>The directory where templates are located.</td>
+   </tr>
+   <tr>
+      <td valign=top>TemplatePlanner.VerifyAdaptors</td>
+      <td valign=top>boolean</td>
+      <td valign=top>true</td>
+      <td>Should we verify the presence of adaptors on a node before allowing
+          that adaptor to be deployed on that node?</td>
+   </tr>
+</table>
+
+<h2>3. Attributes</h2>
 
 Node and link characteristics are specified in terms of attributes.
 Each attribute has a name and a value.  These attributes are specified
@@ -87,7 +107,7 @@ those in the planning information, so they must be consistent.
 </ul>
 
 
-<h2>3. Templates</h2>
+<h2>4. Templates</h2>
 
 Each template is stored in an individual file.  The files are stored in
 a directory given by the Conductor property 
@@ -100,7 +120,7 @@ form <code><var>property</var>=<var>value</var></code>,
 one per line.  Some properties require lists of values.
 In this case, several properties are used in the form
 <code><var>property</var>.<var>&lt;n&gt;</var>=<var>value</var></code>,
-Where <var>&lt;n&gt;</var> is replaced with sequential numbers starting
+where <var>&lt;n&gt;</var> is replaced with sequential numbers starting
 at 0 (<var>&lt;i&gt;</var> is also used below).
 <p>
 A special property, <code>IncludeDefaults</code>, can be used to specify
@@ -189,19 +209,51 @@ properties (and lists of properties) can be omited when no value(s)
 are required.
 <p>
 A sample template can be found in 
-<code>Conductor/config/templates/ImageCompression.t.example</code>.
+<a href=../config/templates/ImageCompression.t.example>
+Conductor/config/templates/ImageCompression.t.example</a>.
 <p>
 
 
-<h2><a NAME=SEC4>4. Node Input</a></h2>
+<h2><a NAME=SEC5>5. User Preferences</a></h2>
 
-During the planning process, each node provides local information to the
-centralized planner.  This local planning information is provided by the
-<em>monitor</em> module in each Conductor node.  The StaticMonitor is
-one easy way to specify this information at each node.
+During the planning process, the client node should provide the user's
+preferences to the planner.  The user preferences should be specified in
+the following properties:
+
 <p>
 
-Each node should provide the following properties:
+<table width=90% align=center border>
+   <tr>
+      <td valign=top>
+       UserPrefs.DataMods.Preferred.<var>&lt;i&gt;</var>=<var>string</var></td>
+      <td>A list of data modifications preferred by the user.  These
+      modifications should match those specified in the template.  The list
+      should be specified in order of the user's preference.</td>
+   </tr>
+   <tr>
+      <td valign=top>
+        UserPrefs.DataMods.Bad.<var>&lt;i&gt;</var>=<var>string</var></td>
+      <td>A list of data modifications unacceptable to the user.  These 
+      modifications should match those specified in the template.</td>
+   </tr>
+   <tr>
+      <td valign=top>UserPrefs.LinkRequirements.<var>&lt;i&gt;</var>=<var>Aggregated-Attribute-Comparison</var></td>
+      <td>A list of user requirements for the effective characteristics (after
+      the effects of adaptation) of the end-to-end network.</td>
+   </tr>
+</table>
+<p>
+A sample configuration file for specifying user preferences using
+the <a href=StaticMonitor.html>StaticMonitor</a> can be found in
+<a href=../config/UserPrefs.example.TemplatePlanner>
+Conductor/config/UserPrefs.example.TemplatePlanner</a>.  Note that
+the StaticMonitor also allows user preferences to be specified on
+a per-protocol basis.
+
+<h2><a NAME=SEC6>6. Node Properties</a></h2>
+
+During the planning process each node should describe its local resources
+to the planner using the following properties:
 <p>
 
 <table width=90% align=center border>
@@ -219,6 +271,21 @@ Each node should provide the following properties:
       <code>TemplatePlanner.VerifyAdaptors</code> is set to false in the 
       Conductor properties file.</td>
    </tr>
+</table>
+<p>
+A sample configuration file for specifying node properties using
+the <a href=StaticMonitor.html>StaticMonitor</a> can be found in
+<a href=../config/NodeInfo.example.TemplatePlanner>
+Conductor/config/NodeInfo.example.TemplatePlanner</a>.
+
+<h2><a NAME=SEC7>7. Link properties</a></h2>
+
+During the planning process, each node should provide a description of
+the adjacent upstream and downstream links to the planner using the
+following properties:
+<p>
+
+<table width=90% align=center border>
    <tr>
       <td valign=top>
           NextLinkProps.Priority</var>=<var>int</var></td>
@@ -255,39 +322,19 @@ specify link properties.  This conflict is resolved via the <var>Priority</var>
 property of <var>NextLinkProps</var> and <var>PrevLinkProps</var>.  If the 
 priorities are equal, the <var>NextLink</var> properties are preferred 
 (ie, the node nearest the client specifies the link characteristics).
-
-<h2><a NAME=SEC5>5. User Input</a></h2>
-
-The planning information provided by the client node should also provide
-the user's preferences specified in the following properties:
 <p>
+An example for specifying link properties using the template planner is
+provided in the following files:
+<a href=../config/LinkInfo.example.TemplatePlanner>
+Conductor/config/LinkInfo.example.TemplatePlanner</a>,
+<a href=../config/LinkInfo.lan.example.TemplatePlanner>
+Conductor/config/LinkInfo.lan.example.TemplatePlanner</a>, and
+<a href=../config/LinkInfo.modem.example.TemplatePlanner>
+Conductor/config/LinkInfo.modem.example.TemplatePlanner</a>
+Note that the prefixes <var>PrevLinkProps</var> and <var>NextLinkProps</var>
+are automatically added by the StaticMonitor for each link.
 
-<table width=90% align=center border>
-   <tr>
-      <td valign=top>
-       UserPrefs.DataMods.Preferred.<var>&lt;i&gt;</var>=<var>string</var></td>
-      <td>A list of data modifications preferred by the user.  These
-      modifications should match those specified in the template.  The list
-      should be specified in order of the user's preference.</td>
-   </tr>
-   <tr>
-      <td valign=top>
-        UserPrefs.DataMods.Bad.<var>&lt;i&gt;</var>=<var>string</var></td>
-      <td>A list of data modifications unacceptable to the user.  These 
-      modifications should match those specified in the template.</td>
-   </tr>
-   <tr>
-      <td valign=top>UserPrefs.LinkRequirements.<var>&lt;i&gt;</var>=<var>Aggregated-Attribute-Comparison</var></td>
-      <td>A list of user requirements for the effective characteristics (after
-      the effects of adaptation) of the end-to-end network.</td>
-   </tr>
-</table>
-<p>
-A sample configuration file for specifying user and node information using
-the <a href=StaticMonitor.html>StaticMonitor</a> can be found in
-<code>Conductor/config/NodeInfo.example.TemplatePlanner</code>.
-
-<h2>6. The Planning Algorithm</h2>
+<h2>8. The Planning Algorithm</h2>
 
 The planning algorithm formulates a plan based on the templates, the
 node inputs, and the user inputs.  The algorithm takes each template,

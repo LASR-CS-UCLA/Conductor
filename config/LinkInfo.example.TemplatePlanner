@@ -1,0 +1,19 @@
+NumEntries=3
+
+# a node on the FMG LAN (note, this entry should have low priority)
+0.LocalNode=131.179.192.0/24
+0.NextNode=131.179.192.0/24
+0.LocalInterface=131.179.192.0/24
+0.File=./config/LinkInfo.lan
+
+# FMG dialup1
+1.LocalNode=0.0.0.0/0
+1.NextNode=0.0.0.0/0
+1.LocalInterface=131.179.192.185/32
+1.File=./config/LinkInfo.modem
+
+# FMG dialup2
+2.LocalNode=0.0.0.0/0
+2.NextNode=0.0.0.0/0
+2.LocalInterface=131.179.192.186/32
+2.File=./config/LinkInfo.modem

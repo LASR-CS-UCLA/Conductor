@@ -17,7 +17,7 @@ import FMG.Conductor.net.AddressEntry;
  * properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.13 $
+ * @version $Revision: 1.14 $
  */
 
 public class StaticMonitor extends EnvMonitor {
@@ -66,9 +66,9 @@ public class StaticMonitor extends EnvMonitor {
 
    protected static PropsLoader propsLoader;
 
-   protected static Properties defaultUserPrefs;
+   protected static Hashtable defaultUserPrefs;
 
-   protected static Properties nodeInfo;
+   protected static Hashtable nodeInfo;
 
    protected static LinkInfo[] linkInfo;
 
@@ -77,7 +77,7 @@ public class StaticMonitor extends EnvMonitor {
 
    protected static final String DEFAULT_USER_PREFS_FILE = 
                      Conductor.getFilenameProperty(
-                                 "StaticMonitor.DefaultUserPrefsFile", 
+                                 "StaticMonitor.UserPrefsFile", 
                                  "./config/UserPrefs");
 
    protected static final String NODE_INFO_FILE = 
@@ -93,29 +93,29 @@ public class StaticMonitor extends EnvMonitor {
       try {
          defaultUserPrefs = propsLoader.getProps(DEFAULT_USER_PREFS_FILE);
       } catch (IOException e) {
-         System.err.println("StaticMonitor: failed to load default "+
-                            "user prefs file '" + DEFAULT_USER_PREFS_FILE + 
-                            "' (" + e + ")");
-         System.exit(1);
+         Debug.println(Debug.WARNING, "WARNING: StaticMonitor failed to " + 
+                       "load default user preferences file '" + 
+                       DEFAULT_USER_PREFS_FILE + "' (" + e + ")");
+         defaultUserPrefs = new Hashtable();
       }
 
       try {
          nodeInfo = propsLoader.getProps(NODE_INFO_FILE);
       } catch (IOException e) {
-         System.err.println("StaticMonitor: failed to load node "+
-                            "info file '" + NODE_INFO_FILE + 
-                            "' (" + e + ")");
-         System.exit(1);
+         Debug.println(Debug.WARNING, "WARNING: StaticMonitor failed to " + 
+                       "load node information file '" + 
+                       NODE_INFO_FILE + "' (" + e + ")");
+         nodeInfo = new Hashtable();
       }
 
       try {
          Properties linkProps = propsLoader.getProps(LINK_INFO_FILE);
          linkInfo = processLinkInfo(linkProps);
       } catch (IOException e) {
-         System.err.println("StaticMonitor: failed to load link "+
-                            "info file '" + LINK_INFO_FILE + 
-                            "' (" + e + ")");
-         System.exit(1);
+         Debug.println(Debug.WARNING, "WARNING: StaticMonitor failed to " + 
+                       "load link information file '" + 
+                       LINK_INFO_FILE + "' (" + e + ")");
+         linkInfo = new LinkInfo[0];
       }
    }
 

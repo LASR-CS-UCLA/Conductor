@@ -1,0 +1,8 @@
+#
+# user prefs
+#
+
+#UserPrefs.DataMods.Preferred.0=
+#UserPrefs.DataMods.Bad.0=
+
+UserPrefs.LinkRequirement.0="bw.min>1M"

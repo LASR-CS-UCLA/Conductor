@@ -1,7 +1,7 @@
 <html>
 <title>Conductor Properties</title>
 <body>
-<h1>Conductor Properties  <font size=1>(Last updated: $Date: 2001/06/16 22:40:54 $)</font> </h1>
+<h1>Conductor Properties  <font size=1>(Last updated: $Date: 2001/06/18 18:55:29 $)</font> </h1>
 
 Conductor is configured using the properties file.  By default the name of
 the properties file is Conductor.properties, which should be located in the
@@ -12,7 +12,8 @@ Properties are listed in the properties file one per line.  Each line
 contains an attributed and a value, separated by an equals sign.
 Blank lines are ignored.  Comments follow a pound symbol ('#')
 on any line.  A sample <code>Conductor.properties</code> file can be 
-found in <code>Conductor/Conductor.properties.example</code>.
+found in <a href../Conductor.properties.example>
+Conductor/Conductor.properties.example</a>.
 <p>
 A special property, <code>IncludeDefaults</code>, can be used to specify
 the name of a file which contains a set of default properties.  The default
@@ -273,22 +274,6 @@ The following properties are interpreted by Conductor modules:
       <td>The socket port number on which to serve up an interface.</td>
    </tr>
    <tr>
-      <td>StaticMonitor.ConfigFile</td>
-      <td>filename</td>
-      <td>./config/NodeInfo</td>
-      <td>The default file from which planning information should be read from
-          for this node.</td>
-   </tr>
-   <tr>
-      <td>StaticMonitor.ConfigFile.<var>&lt;protocol&gt;</var></td>
-      <td>filename</td>
-      <td><em>none</em></td>
-      <td>The name of the file from which planning information should be 
-          read from for a given protocol. <var>&lt;protocol&gt;</var>
-          should be replaced with the well known port number for that
-          protocol.</td>
-   </tr>
-   <tr>
       <td>BasicMonitor.MonitorPort</td>
       <td>int</td>
       <td>4447</td>
@@ -310,4 +295,6 @@ The following properties are interpreted by Conductor modules:
 <p>
 
 Properties for other modules can be found in the documentation for that
-modules.  In particular, see <a href=StaticPlanner.html>StaticPlanner.html</a>.
+modules.  In particular, see 
+<a href=StaticPlanner.html>StaticPlanner.html</a>, and
+<a href=StaticMonitor.html>StaticMonitor.html</a>.
