@@ -19,7 +19,7 @@ public class RawDataOutputStream extends MessageOutputStream {
       this.autoFlush = autoFlush;
    }
 
-   public void writeMessage(Message m) throws IOException {
+   public final void writeMessage(Message m) throws IOException {
       m.writeToRaw(os);
       if (autoFlush) {
          os.flush();
@@ -34,6 +34,7 @@ public class RawDataOutputStream extends MessageOutputStream {
 
    public void shutdown() {
       try {
+         flush();
          SocketControl.shutdown(os);
       } catch (IOException e) {
          throw new RuntimeException("Unexpected exception during shutdown: " +

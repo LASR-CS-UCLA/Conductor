@@ -21,6 +21,15 @@ public class ConductorIO extends IO {
 
    protected boolean flushNeeded = false;
 
+   static {
+      SwitchPlan.registerSelf();
+      DataFragment.registerSelf();
+      EOF.registerSelf();
+      ConnectionInit.registerSelf();
+      SegmentAck.registerSelf();
+      Shutdown.registerSelf();
+   }
+
    public ConductorIO(ConnID connID, UpstreamBoundary upstreamBoundary,
                       Direction dir, IOManager manager) {
       super(upstreamBoundary, dir, manager);
@@ -81,7 +90,9 @@ public class ConductorIO extends IO {
 
                if (m != null) {
                   if (s!=null) {
+//Debug.timedPrintln("ConductorIO, writing message: " + m);
                      os.writeMessage(m);
+//Debug.timedPrintln("ConductorIO, done writing message: " + m);
                      flushNeeded = true;
                   }
                   ((Recyclable) m).recycle();
@@ -93,12 +104,20 @@ public class ConductorIO extends IO {
             if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
                Debug.println("** ConductorIO: output handler closed socket");
             }
+            manager.connectionEnded(false);
             return;
          } catch (IOException e) {
             if (upstreamClosed && downstreamClosed) {
                // connection is done, forget the failure
                EnvMonitor.getMonitor().unregisterOutputStream(os);
                EnvMonitor.getMonitor().unregisterDatapath(connID, nextNode);
+
+               System.err.println("** ConductorIO(output): ending on " + 
+                                  "close or error");
+               try {
+                  s.close();
+               } catch (IOException ignore) {}
+               manager.connectionEnded(false);
                return;
             }
 
@@ -135,6 +154,7 @@ public class ConductorIO extends IO {
          try {
             while ((! upstreamClosed) || (! downstreamClosed)) {
                Message m = is.readMessage();
+//Debug.timedPrintln("ConductorIO, Got a new message: " + m);
 
                /* establish a segment ID on non-block segments */
                if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
@@ -148,7 +168,6 @@ public class ConductorIO extends IO {
                   }
                }
                putAMessage(m);
-               currentThread.yield();
             }
             if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
                Debug.println("** ConductorIO: input handler ended");
@@ -157,7 +176,6 @@ public class ConductorIO extends IO {
          } catch (IOException e) {
             if ((! upstreamClosed) || (! downstreamClosed)) {
                System.err.println("ConductorIO(input): " + e);
-e.printStackTrace();
                manager.connectionFailed();
                try {
                   s.close();
@@ -165,8 +183,11 @@ e.printStackTrace();
                s = null;
                socketSet = false;
             } else {
-               System.err.println("ConductorIO(input): ending on " + 
+               System.err.println("** ConductorIO(input): ending on " + 
                                   "close or error");
+               try {
+                  s.close();
+               } catch (IOException ignore) {}
                return;
             }
          }
@@ -220,6 +241,24 @@ e.printStackTrace();
          socketSet = false;
       }
       return true;
+   }
+
+   public boolean handleEventEntry(Shutdown sd) {
+      if (sd.flowDir().isUp()) {
+         close(Direction.down);
+      } else {
+         close(Direction.up);
+      }
+      return true;
+   }
+
+   public boolean handleEventExit(Shutdown sd) {
+      if (sd.flowDir().isUp()) {
+         close(Direction.up);
+      } else {
+         close(Direction.down);
+      }
+      return false;
    }
 
    public void close(Direction dir) {

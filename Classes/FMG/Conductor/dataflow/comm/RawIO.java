@@ -24,7 +24,8 @@ public class RawIO extends IO {
    protected RawDataOutputStream os;
    protected RawDataInputStream is;
 
-   protected boolean flushNeeded = false;
+   // an ack waiting to be returned
+   private SegmentAck ack;
 
    /* create RawIO for client end */
    public RawIO(Socket s, ConnID id, UpstreamBoundary upstreamBoundary, 
@@ -49,7 +50,6 @@ public class RawIO extends IO {
    protected void createStreams() {
       try {
          os = new RawDataOutputStream(s.getOutputStream());
-         os.setAutoFlush(false);
          is = new RawDataInputStream(s.getInputStream());
       } catch (IOException e) {
          throw new RuntimeException(e.toString());
@@ -88,13 +88,13 @@ public class RawIO extends IO {
          Debug.println("** RawIO: input starting up");
       }
       try {
-         while (!downstreamClosed) {
+         while (is!=null) {
             Message m = is.readMessage();
+//Debug.timedPrintln("RawIO, Got a new message: " + m);
             if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
                Debug.println("RawIO: got " + m);
             }
             putAMessage(m);
-            currentThread.yield();
          }
          if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
             Debug.println("** RawIO: input handler ended");
@@ -133,9 +133,16 @@ public class RawIO extends IO {
                if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
                   Debug.println("RawIO: delivering " + m);
                }
+//Debug.timedPrintln("RawIO, writing message: " + m);
                os.writeMessage(m);
+
+               if (ack != null) {
+                  putAMessage(ack);
+                  ack = null;
+               }
+
+//Debug.timedPrintln("RawIO, done writing message: " + m);
                ((Recyclable) m).recycle();
-               flushNeeded = true;
             }
          }
       } catch (IOException e) {
@@ -145,6 +152,7 @@ public class RawIO extends IO {
             Debug.println("** RawIO: output handler ended");
          }
       }
+      manager.connectionEnded(dir.isDown());
    }
 
    public boolean handleEventEntry(SwitchPlan sp) {
@@ -158,7 +166,7 @@ public class RawIO extends IO {
    }
 
    public boolean handleEventEntry(SegmentAck ack) {
-     if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
+      if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
          Debug.println("RawIO: got ack: " + ack);
       }
       ack.removeSelf();
@@ -169,35 +177,61 @@ public class RawIO extends IO {
 
    public boolean handleEventEntry(DataFragment df) {
       if (df.isEndOfSegment()) {
-         SegmentAck ack = SegmentAck.getNewMessage(df.segmentID());
-         if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
-            Debug.println("RawIO: sending ack: " + ack);
+         if (ack != null) {
+            throw new RuntimeException("Unexpected event");
          }
-         putAMessage(ack);
+         ack = SegmentAck.getNewMessage(df.segmentID());
       }
       return true;
    }
 
    public boolean handleEventEntry(EOF eof) {
+      super.handleEventEntry(eof);
+
       if (eof.flowDir().isUp()) {
          if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
             Debug.println("** RawIO: shutdown(input) for reverse close");
          }
          is.shutdown();
-         eof.removeSelf();
-         eof.recycle();
-         return false;
+         putAMessage(Shutdown.getNewMessage(Direction.neutral));
+         return true;
       } else {
+         os.shutdown();
+         putAMessage(Shutdown.getNewMessage(Direction.up));
          return true;
       }
    }
 
-   public void prepareToBlock() {
-      // sync any outstanding messages
-      if (flushNeeded) {
-         os.flush();
-         flushNeeded = false;
+   public boolean handleEventEntry(Shutdown sd) {
+      if (sd.flowDir().isUp()) {
+         close(Direction.down);
+      } else {
+         close(Direction.up);
       }
+
+      sd.removeSelf();
+      sd.recycle();
+      return false;
+   }
+
+   public boolean handleEventExit(EOF eof) {
+      if (eof.flowDir().isNeutral()) {
+         is = null;
+      }
+      return true;
+   }
+
+   public boolean handleEventExit(Shutdown sd) {
+      if (sd.flowDir().isUp()) {
+         close(Direction.up);
+      } else {
+         close(Direction.down);
+      }
+
+      return false;
+   }
+
+   public void prepareToBlock() {
    }
 
 }

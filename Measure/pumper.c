@@ -90,6 +90,7 @@ void doServerProt(int s, int argc, char *argv[]) {
          exit(1);
       }
       bytesToGo -= bytesReceived;
+//printf("%ld bytes to go\n", bytesToGo);
    }
    gettimeofday(&end, 0);
 

@@ -11,6 +11,21 @@ public class PlanDistro extends PlanningMessage {
 
    public static final int MAX_ADAPTORS = 10;
 
+   private static int messageID = -1;
+   
+   public static void registerSelf() {
+      messageID = BasicMessageInputStream.
+                        registerMessagePrototype((Message) recycler.getOne());
+   }
+   
+   public int getMessageID() {
+      return messageID;
+   }
+
+   public Message readNewMessage(DataInputStream is) throws IOException {
+      return PlanDistro.getNewMessage(is);
+   }
+   
    public class NodePlan {
       NodeID node = new NodeID();
       int numAdaptors = 0;

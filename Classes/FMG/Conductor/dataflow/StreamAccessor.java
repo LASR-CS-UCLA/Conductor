@@ -48,12 +48,14 @@ public class StreamAccessor {
       synchronized (sync) {
          if (upstreamBoundary==b) {
             upNeedsService = true;
-            sync.notify();
+//            sync.notify();
+            sync.notifyAll();
             return;
          }
          if (downstreamBoundary==b) {
             downNeedsService = true;
-            sync.notify();
+//            sync.notify();
+            sync.notifyAll();
             return;
          }
          throw new RuntimeException("Unexpected event");
@@ -64,12 +66,14 @@ public class StreamAccessor {
       synchronized (sync) {
          if (upstreamBoundary==b) {
             upNeedsService = false;
-            sync.notify();
+//            sync.notify();
+            sync.notifyAll();
             return;
          }
          if (downstreamBoundary==b) {
             downNeedsService = false;
-            sync.notify();
+//            sync.notify();
+            sync.notifyAll();
             return;
          }
          throw new RuntimeException("Unexpected event");
@@ -82,6 +86,11 @@ public class StreamAccessor {
             if (upNeedsService || downNeedsService) {
                return;
             }
+
+            if (upstreamClosed && downstreamClosed) {
+               return;
+            }
+
             try {
                sync.wait();
             } catch (InterruptedException e) {}
@@ -90,10 +99,14 @@ public class StreamAccessor {
    }
 
    protected void close(Direction dir) {
-      if (dir.isUp()) {
-         upstreamClosed = true;
-      } else {
-         downstreamClosed = true;
+      synchronized (sync) {
+         if (dir.isUp()) {
+            upstreamClosed = true;
+         } else {
+            downstreamClosed = true;
+         }
+
+         sync.notifyAll();
       }
    }
 
@@ -103,12 +116,10 @@ public class StreamAccessor {
    }
 
    public boolean handleEventEntry(EOF eof) {
-      Direction dir = eof.flowDir();
-      if (dir.isUp()) {
-         close(Direction.down);
-      } else {
-         close(Direction.up);
-      }
+      return true;
+   }
+
+   public boolean handleEventEntry(Shutdown sd) {
       return true;
    }
 
@@ -131,12 +142,10 @@ public class StreamAccessor {
    }
 
    public boolean handleEventExit(EOF eof) {
-      Direction dir = eof.flowDir();
-      if (dir.isUp()) {
-         close(Direction.up);
-      } else {
-         close(Direction.down);
-      }
+      return false;
+   }
+
+   public boolean handleEventExit(Shutdown sd) {
       return false;
    }
 

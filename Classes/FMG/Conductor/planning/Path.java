@@ -46,6 +46,7 @@ public class Path extends Job implements Timeable {
    /* structures for path operations */
    Planner planner;
    PlanDistro currentPlan;
+   Object planSync = new Object();
    IOManager serverManager;
    NodeID prevNode = new NodeID();
    NodeID nextNode = new NodeID();
@@ -87,11 +88,15 @@ public class Path extends Job implements Timeable {
       commMgr = pcm;
    }
 
-   private static synchronized void addPath(Path path) {
+   private static void addPath(Path path) {
       pathList.put(path.connID, path);
    }
 
-   public static synchronized Path findPath(ConnID connID) {
+   private static void removePath(ConnID connID) {
+      pathList.remove(connID);
+   }
+
+   public static Path findPath(ConnID connID) {
       return (Path) pathList.get(connID);
    }
 
@@ -130,7 +135,7 @@ public class Path extends Job implements Timeable {
 
    // Cause init message to be sent to next node along path,
    // and set a timeout in case it's lost.
-   protected void requestPath(boolean force) {
+   protected synchronized void requestPath(boolean force) {
       if (force || !pathRequestOutstanding) {
          commMgr.seekPath(connID, sourceAddr, sourcePort, 
                                   targetAddr, targetPort);
@@ -155,7 +160,11 @@ public class Path extends Job implements Timeable {
       handleMessage(TriggerPlanning.getNewMessage(connID));
    }
 
-   public synchronized void handleMessage(PlanningMessage m) {
+   public void shutdownPath() {
+      handleMessage(PathClose.getNewMessage(connID));
+   }
+
+   public void handleMessage(PlanningMessage m) {
       try {
          incoming.putMessage(m);
       } catch (MessageFlowClosed e) {
@@ -166,7 +175,9 @@ public class Path extends Job implements Timeable {
    public void run() {
       try {
          while (true) {
-            processMessage((PlanningMessage) incoming.getMessage());
+            if (processMessage((PlanningMessage) incoming.getMessage())) {
+               return;
+            }
          }
       } catch (InterruptedException e) {
          throw new RuntimeException("This shouldn't happen");
@@ -175,7 +186,8 @@ public class Path extends Job implements Timeable {
       }
    }
 
-   public void processMessage(PlanningMessage m) {
+   // returns true iff we should shutdown the path
+   public boolean processMessage(PlanningMessage m) {
 
       if (Debug.level > Debug.PATH_DATA) {
          Debug.println("Path: handling " + m);
@@ -277,11 +289,11 @@ public class Path extends Job implements Timeable {
             if (!sendS(localInfo)) {
                localInfo.recycle();
                pendingOutS.enqueue(m);
-               return;
+               return false;
             }
             if (!sendS(m)) {
                pendingOutS.enqueue(m);
-               return;
+               return false;
             }
          }
       } else if (m instanceof PlanDistro) {
@@ -306,35 +318,47 @@ public class Path extends Job implements Timeable {
                pendingOutC.enqueue(m);
             }
          }
+      } else if (m instanceof PathClose) {
+         if ((! isPlannerNode) && (!sendS(m))) {
+            pendingOutS.enqueue(m);
+            return false;
+         }
+         removePath(m.connID);
+         return true;
       }
+      return false;
    }
 
    // install a new plan on the path
-   protected synchronized void setCurrentPlan(PlanDistro plan) {
-      // let go of the old plan
-      if (currentPlan!=null) {
-         currentPlan.recycle();
+   protected void setCurrentPlan(PlanDistro plan) {
+      synchronized (planSync) {
+         // let go of the old plan
+         if (currentPlan!=null) {
+            currentPlan.recycle();
+         }
+
+         // install this plan as the new one
+         currentPlan = plan;
+         currentPlan.retain();
+
+         // notify any waiting threads
+         planSync.notifyAll();
       }
-
-      // install this plan as the new one
-      currentPlan = plan;
-      currentPlan.retain();
-
-      // notify any waiting threads
-      notifyAll();
    }
 
    // wait for a plan with this version number, and return it
-   public synchronized PlanDistro getPlan(int version) {
-      while ((currentPlan == null) || (currentPlan.version != version)) {
-         try {
-            wait();
-         } catch (InterruptedException e) {}
+   public PlanDistro getPlan(int version) {
+      synchronized (planSync) {
+         while ((currentPlan == null) || (currentPlan.version != version)) {
+            try {
+               planSync.wait();
+            } catch (InterruptedException e) {}
+         }
+
+         // Prevent this message from being re-used until the caller is done
+         currentPlan.retain();
+
+         return currentPlan;
       }
-
-      // Prevent this message from being re-used until the caller is done
-      currentPlan.retain();
-
-      return currentPlan;
    }
 }

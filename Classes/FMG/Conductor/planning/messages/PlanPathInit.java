@@ -11,6 +11,21 @@ public class PlanPathInit extends PlanningMessage {
 
    public NodeID nextNode = new NodeID();
 
+   private static int messageID = -1;
+   
+   public static void registerSelf() {
+      messageID = BasicMessageInputStream.
+                        registerMessagePrototype((Message) recycler.getOne());
+   }
+   
+   public int getMessageID() {
+      return messageID;
+   }
+   
+   public Message readNewMessage(DataInputStream is) throws IOException {
+      return PlanPathInit.getNewMessage(is);
+   }
+   
    public static PlanPathInit getNewMessage(ConnID connID, NodeID addr) {
       PlanPathInit m = (PlanPathInit) recycler.getOne();
       m.initMessage(connID, addr);

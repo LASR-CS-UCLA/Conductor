@@ -6,7 +6,6 @@ import FMG.Conductor.util.IntP;
 
 /*
  * TODO:
- *   - add counter to control the number of queued data objects
  *   - ass ReplaceBoundary functionality for adaptor removal
  */
 
@@ -41,14 +40,20 @@ public class Boundary extends Pointer {
    /* the lock must already be held when this is called !!! */
    protected final void waitForQueueSpace() {
       while (spaceRemaining.val <= 0) {
+//System.out.println("Waiting for queue space");
          try {
             lock.wait();
          } catch (InterruptedException e) {}
        }
+//System.out.println("Got some");
    }
 
    /* the lock must already be held when this is called !!! */
    protected final void adjustQueueSize(int adjustment) {
+      if (adjustment == 0) {
+         return;
+      }
+
       int prevSpaceRemaining = spaceRemaining.val;
       spaceRemaining.val -= adjustment;
 
@@ -89,18 +94,20 @@ public class Boundary extends Pointer {
 
    /* to be used only when it's already safe (we already have the lock) */
    protected void safeSwap(Direction dir) {
+      StreamElem target = safeNext(dir);
 
-      /* adjust space remaining here for common case efficiency */
-      if (dir.equals(lockDir)) {
-         if (spaceRemaining.val == 0) {
-            lock.notifyAll();
+      if (! target.isEvent()) {
+         /* adjust space remaining here for common case efficiency */
+         if (dir.equals(lockDir)) {
+            if (spaceRemaining.val == 0) {
+               lock.notifyAll();
+            }
+            spaceRemaining.val++;
+         } else {
+            spaceRemaining.val--;
          }
-         spaceRemaining.val++;
-      } else {
-         spaceRemaining.val--;
       }
 
-      StreamElem target = safeNext(dir);
       target.removeSelf();
       safeInsert(target,dir.opposite());
    }
@@ -113,18 +120,19 @@ public class Boundary extends Pointer {
    /* used to push events out of a window */
    public void swapEventOut() {
       synchronized (lock) {
-         waitForQueueSpace();
          super.swap(lockDir.opposite());
-         adjustQueueSize(super.next(lockDir).proceed() + 1);
+         adjustQueueSize(super.next(lockDir).proceed());
       }
    }
 
    /* used by the input handler */
    public void putOneOut(StreamElem se) {
       synchronized (lock) {
-         waitForQueueSpace();
+         if (! se.isEvent()) {
+            waitForQueueSpace();
+         }
          super.insert(se, lockDir);
-         adjustQueueSize(se.proceed() + 1);
+         adjustQueueSize(se.proceed() + (se.isEvent()? 0 : 1));
       }
    }
 

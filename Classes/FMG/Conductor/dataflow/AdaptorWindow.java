@@ -59,11 +59,20 @@ public class AdaptorWindow extends StreamAccessor {
    }
 
    public boolean handleEventEntry(EOF eof) {
-      super.handleEventEntry(eof);
+      if (eof.flowDir().isUp()) {
+         close(Direction.down);
+      } else {
+         close(Direction.up);
+      }
 
       eof.removeSelf();
       eof.recycle();
-      return false;
+      return true;   /* still need to throw an exception */
+   }
+
+   public boolean handleEventEntry(Shutdown sd) {
+      throw new RuntimeException("not yet implemented");
+// TODO: finish!
    }
 
    protected void checkForDownwardEvent() throws AsyncEventException {

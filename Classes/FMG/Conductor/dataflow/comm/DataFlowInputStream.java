@@ -1,17 +1,14 @@
 package FMG.Conductor.dataflow.comm;
 
-import java.lang.reflect.*;
-import java.io.*;
+// TODO: get rid of this class!
 
 import FMG.Conductor.comm.*;
-import FMG.Conductor.dataflow.messages.*;
+import java.io.*;
 
 public class DataFlowInputStream extends BasicMessageInputStream {
 
-   private static Method[] carray = makeCreatorsArray(
-                               DataFlowOutputStream.recognizedMessages);
-
    public DataFlowInputStream(InputStream is) {
-      super(is, carray);
+      super(is);
    }
+
 }

@@ -2,7 +2,7 @@
 #include <unistd.h>
 
 #define WARMUP_RUNS 5
-#define TIMED_RUNS 100
+#define TIMED_RUNS 1000
 
 void doClientProt(int s, int argc, char *argv[]) {
    struct timeval start;

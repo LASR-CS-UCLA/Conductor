@@ -55,6 +55,13 @@ public class UpstreamBoundary extends Boundary {
             return null;
          } else if (target.isEvent()) {
             safeSwap(Direction.up);
+
+            // is there more work to do in the future?
+            StreamElem nextTarget = safeNext(Direction.up);
+            if ((nextTarget == null) || (nextTarget.flowDir().isUp())) {
+               accessor.serviceComplete(this);
+            }
+
             return target;
          } else {
             return null;  /* this won't normally happen */
@@ -66,9 +73,15 @@ public class UpstreamBoundary extends Boundary {
    public StreamElem getOne() {
       synchronized (lock) {
          StreamElem target = safeNext(Direction.up);
-         if ((target != null) && (! target.isBoundary()) && 
-                                 (! target.flowDir().isUp())) {
+         if ((target != null) && (! target.flowDir().isUp())) {
             safeSwap(Direction.up);
+
+            // is there more work to do in the future?
+            StreamElem nextTarget = safeNext(Direction.up);
+            if ((nextTarget == null) || (nextTarget.flowDir().isUp())) {
+               accessor.serviceComplete(this);
+            }
+
             return target;
          } else {
             accessor.serviceComplete(this);

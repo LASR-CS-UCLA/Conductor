@@ -15,6 +15,15 @@ public class PlanComm extends Job {
    PlanningOutputStream output;
    PlanCommMgr commMgr;
 
+   static {
+      PlanPathInit.registerSelf();
+      PlanDistro.registerSelf();
+      PlanningInfo.registerSelf();
+      PlanningDone.registerSelf();
+      TriggerPlanning.registerSelf();
+      PathClose.registerSelf();
+   }
+
    public PlanComm(InetAddress addr, PlanCommMgr commMgr) throws IOException {
       this.addr = addr;
       this.commMgr = commMgr;

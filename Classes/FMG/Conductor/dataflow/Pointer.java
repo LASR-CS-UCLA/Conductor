@@ -17,7 +17,8 @@ abstract class Pointer extends StreamElem {
       advancePointer(distance);
    }
 
-   /* returns the number of StreamElem objects put (either created or moved) 
+// TODO: is proceed() always OK to call? 
+   /* returns the number of non-event objects put (either created or moved) 
       downstream */
    protected int advancePointer(int distance) {
 
@@ -30,16 +31,14 @@ abstract class Pointer extends StreamElem {
 
             distance -= se.length();
             super.swap(Direction.up);
-            downCount += se.next(Direction.down).
-                            handleNewAdjacent(Direction.up, se) + 1;
+            downCount += se.proceed() + (se.isEvent() ? 0 : 1);
          } else {
             // This must be a data fragment!!!
             DataFragment df = (DataFragment) se;
             if (! df.migrateBytesTo(next(Direction.down), distance)) {
                df.split(distance);
                super.swap(Direction.up);
-               downCount += df.next(Direction.down).
-                               handleNewAdjacent(Direction.up, df) + 1;
+               downCount += df.proceed() + 1;
                distance = 0;
             }
          }

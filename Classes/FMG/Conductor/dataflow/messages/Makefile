@@ -6,6 +6,7 @@ TARGETS = \
           SwitchPlan.class \
           InterfaceControl.class \
           SegmentAck.class \
+          Shutdown.class \
 
 .SUFFIXES: .java .class
 

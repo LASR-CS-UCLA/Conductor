@@ -50,6 +50,13 @@ public class DownstreamBoundary extends Boundary {
          StreamElem target = safeNext(Direction.down);
          if ((! target.isBoundary()) && (target.flowDir().isUp())) {
             safeSwap(Direction.down);
+
+            // See if there will be more work to do in the future
+            StreamElem nextTarget = safeNext(Direction.down);
+            if ((nextTarget.isBoundary()) || (! nextTarget.flowDir().isUp())) {
+               accessor.serviceComplete(this);
+            }
+
             return target;
          } else {
             accessor.serviceComplete(this);

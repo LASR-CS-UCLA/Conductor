@@ -32,6 +32,20 @@ public final class Debug {
       System.out.println(msg);
    }
 
+   public static void timedPrintln(String msg) {
+      System.out.print("%% ");
+      System.out.print(System.currentTimeMillis());
+      System.out.print(": ");
+      System.out.println(msg);
+   }
+
+   public static void timedPrint(String msg) {
+      System.out.print("%% ");
+      System.out.print(System.currentTimeMillis());
+      System.out.print(": ");
+      System.out.print(msg);
+   }
+
    public static String printableString(byte[] bytes, int first, int last) {
       StringBuffer sb = new StringBuffer(last - first + 1);
       for (int i=first; i<=last; i++) {

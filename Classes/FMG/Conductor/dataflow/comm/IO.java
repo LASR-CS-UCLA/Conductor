@@ -65,6 +65,7 @@ public abstract class IO extends StreamAccessor {
    public Message getAMessage() {
       while (true) {
          StreamElem ret = null;
+
          if (upNeedsService) {
             ret = upstreamBoundary.getOne();
          }
@@ -73,17 +74,19 @@ public abstract class IO extends StreamAccessor {
             ret = downstreamBoundary.getAnEvent();
          }
 
-         if (ret != null) {
-            if (ret.handleEntry(this)) {
-               ret.removeSelf();
-               return (Message) ret;
-            } else {
-               continue;
-            }
+         if ((ret != null) && (ret.handleEntry(this))) {
+            ret.removeSelf();
+            return (Message) ret;
          }
 
-         prepareToBlock();
-         waitForServiceRequest();
+         if (upstreamClosed && downstreamClosed) {
+            return null;
+         }
+
+         if ((!upNeedsService) && (!downNeedsService)) {
+            prepareToBlock();
+            waitForServiceRequest();
+         }
       }
    }
 
@@ -95,10 +98,10 @@ public abstract class IO extends StreamAccessor {
          if (newElem.handleExit(this) && 
              ((upstreamBoundary == null) || (upstreamClosed))) {
 // TODO: figure out what to do here
-              newElem.recycle();
-System.out.println("WARNING: Strange case hit!!!!");
-              return;
-//            throw new RuntimeException("Case not handled");
+//              newElem.recycle();
+System.out.println("WARNING: Tried to send " + m + " along closed path!!");
+//              return;
+            throw new RuntimeException("Case not handled");
          }
 
          upstreamBoundary.putOneOut(newElem);

@@ -72,8 +72,7 @@ public abstract class StreamElem extends LLElem {
       return 0;
    }
 
-   /* returns false if the item had already been completely handled (and 
-      probably removed) */
+   /* returns true if this even still needs to be dealt with */
    public boolean handleEntry(StreamAccessor sa) {
       return true;
    }

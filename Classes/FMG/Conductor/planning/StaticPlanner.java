@@ -6,10 +6,12 @@ import java.io.*;
 import FMG.Conductor.planning.messages.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
+import FMG.Conductor.Conductor;
 
 public class StaticPlanner extends Planner {
 
-   private static final String CONFIG_FILE = "./adaptors.cfg";
+   private static final String CONFIG_FILE = 
+           Conductor.getProperty("StaticPlanner.ConfigFile", "./adaptors.cfg");
 
    protected PlanDistro plan;     /* plan being formulated */
    protected int version = 0;

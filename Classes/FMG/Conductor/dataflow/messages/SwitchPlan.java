@@ -24,6 +24,21 @@ public class SwitchPlan extends StreamElem implements Message {
 
    private RawIO lastRawIO = null;
 
+   private static int messageID = -1;
+
+   public static void registerSelf() {
+      messageID = BasicMessageInputStream.
+                        registerMessagePrototype((Message) recycler.getOne());
+   }
+   
+   public int getMessageID() {
+      return messageID;
+   }
+
+   public Message readNewMessage(DataInputStream is) throws IOException {
+      return SwitchPlan.getNewMessage(is);
+   }
+
    public static SwitchPlan getNewMessage(ConnID connID, int version) {  
       SwitchPlan m = (SwitchPlan) recycler.getOne();
       m.setConnID(connID);

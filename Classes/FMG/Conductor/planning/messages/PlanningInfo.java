@@ -15,6 +15,21 @@ public class PlanningInfo extends PlanningMessage {
    public NodeID nextNode = new NodeID();
    public NodeID prevNode = new NodeID();
 
+   private static int messageID = -1;
+   
+   public static void registerSelf() {
+      messageID = BasicMessageInputStream.
+                        registerMessagePrototype((Message) recycler.getOne());
+   }
+   
+   public int getMessageID() {
+      return messageID;
+   }
+   
+   public Message readNewMessage(DataInputStream is) throws IOException {
+      return PlanningInfo.getNewMessage(is);
+   }
+   
    public static PlanningInfo getNewMessage(ConnID connID, NodeID addr, 
                                             NodeID prev, NodeID next, 
                                             boolean isPlanner, boolean isRoot) {

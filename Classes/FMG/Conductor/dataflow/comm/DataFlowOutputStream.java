@@ -1,23 +1,13 @@
 package FMG.Conductor.dataflow.comm;
 
-import java.util.Hashtable;
-import java.io.*;
+// TODO: get rid of this class
 
 import FMG.Conductor.comm.*;
-import FMG.Conductor.dataflow.messages.*;
+import java.io.*;
 
 public class DataFlowOutputStream extends BasicMessageOutputStream {
-   static final Class[] recognizedMessages = {
-      SwitchPlan.class,
-      DataFragment.class,
-      EOF.class,
-      ConnectionInit.class,
-      SegmentAck.class
-   };
-
-   private static Hashtable table = makeIDTable(recognizedMessages);
-
    public DataFlowOutputStream(OutputStream os) {
-      super(os, table);
+      super(os);
    }
+
 }

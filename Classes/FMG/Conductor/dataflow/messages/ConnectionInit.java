@@ -13,6 +13,21 @@ public class ConnectionInit extends Recyclable implements Message {
 
    private static Recycler recycler = new Recycler(ConnectionInit.class);
 
+   private static int messageID = -1;
+
+   public static void registerSelf() {
+      messageID = BasicMessageInputStream.
+                        registerMessagePrototype((Message) recycler.getOne());
+   }
+
+   public int getMessageID() {
+      return messageID;
+   }
+
+   public Message readNewMessage(DataInputStream is) throws IOException {
+      return ConnectionInit.getNewMessage(is);
+   }
+   
    public static ConnectionInit getNewMessage(ConnID connID, Direction dir) {
       ConnectionInit m = (ConnectionInit) recycler.getOne();
       m.dir = dir;

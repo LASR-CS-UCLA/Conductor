@@ -4,12 +4,8 @@
 
 You must have Java installed on your machine to use Conductor.
 
-Currently, you get Java by adding your machine to JAVA_HOSTS in
-/usr/local/etc/distfiles/distfile.redhat on lever and running linux_rdist.
-This procedure has a tendency to change frequently; consult your sysadmin.
-
-You must also make sure that javac and java are in your path.  Typically,
-they live in /usr/local/java/bin, so add this to your PATH.
+The installation procedure has a tendency to change frequently; consult
+your sys-admin.
 
 1.2  Getting the Conductor code
 
@@ -21,63 +17,70 @@ The rest of this document will assume that you performed this command
 in your home directory, so you will now have the directory ~/Conductor.
 Make appropriate adjustments if needed.
 
-1.3  Setting up the FMG class structure
+1.3  Setting up your environment
 
-Conductor classes are part of the FMG.Conductor package.  To make java
-aware of this, you have to (1) set up a class directory, and (2) put
-this directory in your class path.
+You can build Conductor using the BuildAll script and run it without any
+changes in your environment.  However, if you want to be able to build
+individual code files using "make", you should set up your environment
+as described below.
 
-Perform the following commands in your home directory:
-
-	mkdir JavaClasses
-	cd JavaClasses
-	mkdir FMG
-	cd FMG
-	ln -s ~/Conductor/Classes Conductor
-
-Now you have to make sure that ~/JavaClasses is in your CLASSPATH
-environment variable.  For BASH, you might put
-
-	export CLASSPATH=~/JavaClasses
-
-in your .bash_profile.  Your mileage may vary.
-
-1.4  Preparing to load Conductor libs
+Make sure that javac and java are in your path.  Typically, they live
+in /usr/local/java/bin, so add this to your PATH.
 
 You must also ensure that Linux can find Conductor's dynamically
 loadable libraries.  Add ~/Conductor/lib to your LD_LIBRARY_PATH
 environment variable.
 
+Conductor classes are part of the FMG.Conductor package.  The class
+directory will be created automatically by the BuildAll script.  So,
+run that the first time you build Conductor (see instructions below).
+To ensure that Java can find these classes, put ~/Conductor/JavaClasses
+in your CLASSPATH.
+
+1.3  The file hierarchy
+
+Conductor/Classes
+
+	In this directory tree, you will find all of the Java source for
+	Conductor.  "make" in this directory will build Conductor.class
+	and all dependencies.  "make allclean" will remove all *.class
+	files.  Note that neither command will descend into the extensions
+	directory.
+
+Conductor/Classes/extensions
+
+	This directory tree contains all of the extensions upon which the
+	main Conductor code does NOT depend.  "make" in this directory
+	will build all extensions.
+
+Conductor/lib
+
+	This directory contains the native code used by conductor in the
+	form of dynamically loadable libraries.
+
+Conductor/IPcept
+
+	This directory contains the IPcept loadable kernel module used for
+	local connection interception and masquerading.
+
+Conductor/JavaClasses
+
+	This directory tree contains the directory structure needed to make
+	java believe that the Conductor source classes are part of the
+	FMG.Conductor package hierarchy.  This directory structure is build
+	by BuildAll.
+
+
 2.  Building Conductor
 
-2.1  Building the libraries
+The easiest way to build Conductor is to us the BuildAll script in the
+top level directory.  The "BuildAll" command will clean all parts of
+Conductor and then build the java class files, the libraries, the IPcept
+module, and the JavaClasses directory.
 
-To build Conductor's dynamically loadable libraries, do the following:
-
-	cd ~/Conductor/lib
-	make all links
-
-This will build libnetctl.so and create the symbolic links needed to
-allow Linux to find it.
-
-2.2  Building the IPcept module
-
-To build the IPcept loadable kernel module, do the following:
-
-	cd ~/Conductor/IPcept
-	make
-
-This will build IPcept.o which is needed in step 3.1
-
-2.3  Building Conductor
-
-To build Conductor, do the following:
-
-	cd ~/Conductor/Classes
-	make 
-
-If you modify Conductor, you may also find it useful to do a "make
-allclean" followed by "make all" before testing your changes..
+You should use "BuildAll" after you check out Conductor.  You can
+subsequently use "make" in any subdirectory to build sub-pieces of
+Conductor.
 
 
 3.  Running Conductor
@@ -89,12 +92,12 @@ Conductor-enabled nodes: the client and the server.  You can also have
 intermediate nodes.  See section 3.5 for dealing with more than two nodes.
 Each Conductor-enabled node will run a copy of the Conductor software.
 
-It will be easiest to run Conductor at each node if all of the nodes
-mount your home directory from one machine.  This is not required, but
-it is more convenient.  You may need to modify the amd configuration to
-arrange this.
+It will be easiest to run Conductor at each node if all of the nodes mount
+the Conductor directory from one machine (perhaps in your home directory).
+This is not required, but it is frequently convenient when debugging.
+You may need to modify the amd configuration to arrange this.
 
-3.2  Using IPcept
+3.2  Starting IPcept
 
 The client node must have the IPcept loadable kernel module installed
 when you run conductor.  To install IPcept, do the following:
@@ -114,6 +117,13 @@ You may be asked for your password.  If the operation fails, make sure
 that Conductor is not running.
 
 3.3  Config files
+
+The file Conductor.properties includes a set of values that can be
+adjusted to affect Conductor's behavior.  A sample version of this file
+is provided in Conductor.properties.example.  Uncomment and adjust any
+properties that you need.  In particular, you will probably want to
+configure the extensions you wish to use.  If the properites file is
+missing or empty, default property values will be used.
 
 The default planner requires that the configuration file adaptors.cfg
 be present in the Conductor directory.  There are several sample files
@@ -170,7 +180,25 @@ the port number is only required on the client.
 
 4.  Advanced Configuration
 
-4.1  Configuring StaticPlanner
+4.1  More command line args
+
+The following options control Conductor invocation and are not passed
+to the Conductor java code.  Only one of the following arguments may be
+used at a time, and the argument must appear first on the command line.
+
+To pass arguments to java, add the argument "-javaopts", followed by
+the arguments to pass to java, followed by the argument "--".  For
+example, to get verbose garbage collection messages, invoke
+
+	Conductor -javaopts -verbosegc -- -vvv
+
+To run Conductor in jdb, use -jdb.
+
+To run Conductor after it has been pre-compiled by towerj, use -towerj.
+
+To run Conductor in the jd debugger, use -jd.
+
+4.2  Configuring StaticPlanner
 
 The configuration file adaptors.cfg specifies which adaptors should
 be deployed on each node.  The file consists of two parts, upstream
@@ -193,7 +221,72 @@ section as there are in the upstream section.
 Experimentation will help you determine how the ordering of nodes and
 adaptors in the configuration file is reflected during deployment.
 
-4.2  Replacing StaticPlanner
+4.3  Configuring Conductor
+
+The following properites can be configured in the Conductor.properties file:
+
+Module configuration:
+
+	* PlannerClass
+	The class of the planner module to use.  Must be a sub-class of
+	FMG.Conductor.planning.Planner.
+	Default: FMG.Conductor.planning.StaticPlanner
+
+	* MonitorClass
+	The class of the environment monitor to use.  Must be a sub-class of
+	FMG.Conductor.monitor.EnvMonitor.
+	Default: FMG.Conductor.monitor.DefaultMonitor
+
+	* InterfaceClass
+	The class of the object that runs the interface.  Must be a sub-class
+	of FMG.Conductor.Interface.
+	Default: FMG.Conductor.Interface
+
+Conductor parameter configuration:
+
+	* AcceptorPort
+	The UDP port number used for path finding.
+	Default: 4444
+
+	* PlanningPort
+	The TCP port number used for planning path connections.
+	Default: 4445
+
+	* DataPort
+	The TCP port number used for datapath connections.
+	Default: 4446
+
+	* QueuingLimit
+	The number of data messages that are allowed to queue between
+	threads in the data path.
+	Default: Integer.MAX_VALUE
+
+Module configuration parameters:
+
+	* StaticPlanner.ConfigFile
+	The name of the configuration file that contains the static plan.
+	Default: ./adaptors.cfg
+
+	* BasicMonitor.MonitorPort
+	The UDP port number used for probes.
+	Default: 4447
+
+	* BasicMonitor.ProbeFreq
+	The frequency (in milliseconds) with which proves are sent.
+	Default: 20000
+
+	* BasicMonitor.SampleFreq
+	The frequency (in milliseconds) with which throughput is updated.
+	Default: 5000
+
+
+5. Writing extensions
+
+5.1  Writing Adaptors
+
+TBD
+
+5.2  Writing Planner and EnvMonitor modules
 
 The StaticPlanner can be replaced with a custom planner.  The custom
 planner should be a subclass of Planner.  Your planner will probably also
@@ -206,6 +299,17 @@ monitor using the Conductor.properties file.  A sample of this file is
 included in CVS.
 
 Finally, if you subclass the PlanningInfo object, you must call
-PlanningOutputStream.addMessageClass() to register your message class.
-This should probably be done in the static initializer of your sublcass
-of EnvMonitor.
+BasicMessageInputStream.registerMessagePrototype() to register a
+prototype of your message class.  This should normally be done from
+a static registerSelf() method in the message class which is called
+when your EnvMonitor subclass is loaded.
+
+TBD: revise and expand
+
+5.3 Extending the interface
+
+TBD
+
+5.4 Writing security modules
+
+TBD

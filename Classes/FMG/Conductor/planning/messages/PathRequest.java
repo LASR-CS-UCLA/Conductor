@@ -25,6 +25,14 @@ public class PathRequest extends PlanningMessage {
       return m;
    }
 
+   public Message readNewMessage(DataInputStream is) throws IOException {
+      return PathRequest.getNewMessage(is);
+   }
+
+   public int getMessageID() {
+      return -1;
+   }
+
    public static PathRequest getNewMessage(DataInputStream is) 
                                                       throws IOException {
       PathRequest m = (PathRequest) recycler.getOne();

@@ -13,6 +13,21 @@ public class InterfaceControl extends StreamElem implements Message {
 
    protected boolean turnOn;
 
+   private static int messageID = -1;
+
+   public static void registerSelf() {
+      messageID = BasicMessageInputStream.
+                        registerMessagePrototype((Message) recycler.getOne());
+   }
+   
+   public int getMessageID() {
+      return messageID;
+   }
+
+   public Message readNewMessage(DataInputStream is) throws IOException {
+      return InterfaceControl.getNewMessage(is);
+   }
+
    public static InterfaceControl getNewMessage(boolean turnOn) {
       InterfaceControl m = (InterfaceControl) recycler.getOne();
       m.turnOn = turnOn;
@@ -33,16 +48,7 @@ public class InterfaceControl extends StreamElem implements Message {
    }
 
    public void writeToRaw(OutputStream os) throws IOException {
-      if (Measure.on) {
-         long now = Measure.getTime();
-         if (turnOn == true) {
-            Measure.println("InterfaceControl Turning interface on at: " + 
-                            now + " ms");
-         } else {
-            Measure.println("InterfaceControl Turning interface off at: " + 
-                            now + " ms");
-         }
-      }
+      throw new RuntimeException("This shouldn't happen");
    }
 
    public Direction flowDir() {
@@ -59,5 +65,23 @@ public class InterfaceControl extends StreamElem implements Message {
 
    public int proceed() {
       return next(Direction.down).handleNewAdjacent(Direction.up, this);
+   }
+
+   public boolean handleEntry(StreamAccessor sa) {
+      if (sa instanceof IO) {
+         if (Measure.on) {
+            long now = Measure.getTime();
+            if (turnOn == true) {
+               Measure.println("InterfaceControl Turning interface on at: " + 
+                               now + " ms");
+            } else {
+               Measure.println("InterfaceControl Turning interface off at: " + 
+                               now + " ms");
+            }
+         }
+         removeSelf();
+         recycle();
+      }
+      return false;
    }
 }

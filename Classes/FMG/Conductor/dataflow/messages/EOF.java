@@ -13,6 +13,21 @@ public class EOF extends StreamElem implements Message {
 
    protected Direction dir;
 
+   private static int messageID = -1;
+
+   public static void registerSelf() {
+      messageID = BasicMessageInputStream.
+                        registerMessagePrototype((Message) recycler.getOne());
+   }
+
+   public int getMessageID() {
+      return messageID;
+   }
+
+   public Message readNewMessage(DataInputStream is) throws IOException {
+      return EOF.getNewMessage(is);
+   }
+
    public static EOF getNewMessage(Direction dir) {
       EOF m = (EOF) recycler.getOne();
       m.dir = dir;
@@ -35,12 +50,8 @@ public class EOF extends StreamElem implements Message {
    }
 
    public void writeToRaw(OutputStream os) throws IOException {
-      try {
-         SocketControl.shutdown(os);
-      } catch (IOException e) {
-         throw new RuntimeException("Unexpected exception during shutdown: " +
-                                    e);
-      }
+      /* the stream has already be closed, just return */
+      return;
    }
 
    public Direction flowDir() {
@@ -56,37 +67,50 @@ public class EOF extends StreamElem implements Message {
    }
 
    public int proceed() {
-      int adjustment = 0;
       if (dir.isUp()) {
+         int adjustment = 0;
          for (StreamElem se = next(Direction.up); 
-              !se.isBoundary(); 
+              !se.flowDir().isUp(); 
               se = next(Direction.up)) {
             if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
                Debug.println("Reverse EOF, destroying " + se);
             }
             se.removeSelf();
             se.recycle();
-            adjustment--;
+            if (!se.isEvent()) {
+               adjustment--;
+            }
          }
+         return next(Direction.up).
+                        handleNewAdjacent(Direction.down, this) + adjustment;
+      } else {
+         return next(Direction.down).handleNewAdjacent(Direction.up, this);
       }
-      return next(dir).handleNewAdjacent(dir.opposite(), this) + adjustment;
    }
 
    public int handleNewAdjacent(Direction dir, StreamElem se) {
-      int adjustment = 0;
       if (dir.equals(this.dir)) {
-         StreamElem myAdj = se.next(dir.opposite());
-         adjustment += proceed();
-         adjustment += se.handleNewAdjacent(dir, myAdj.next(dir.opposite()));
+         return proceed();
+      } else {
+         return 0;
       }
-      return adjustment;
    }
 
    public boolean handleEntry(StreamAccessor sa) {
+System.out.println(this + " entering " + sa);
       return sa.handleEventEntry(this);
    }
 
    public boolean handleExit(StreamAccessor sa) {
+System.out.println(this + " leaving " + sa);
       return sa.handleEventExit(this);
+   }
+
+   public String toString() {
+      StringBuffer sb = new StringBuffer();
+      sb.append("EOF(");
+      sb.append(dir.toString());
+      sb.append(")");
+      return sb.toString();
    }
 }

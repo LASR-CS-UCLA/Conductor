@@ -45,6 +45,21 @@ public class DataFragment extends StreamElem implements Message {
     */
    protected int segmentID;
 
+   private static int messageID = -1;
+
+   public static void registerSelf() {
+      messageID = BasicMessageInputStream.
+                        registerMessagePrototype((Message) recycler.getOne());
+   }
+
+   public int getMessageID() {
+      return messageID;
+   }
+
+   public Message readNewMessage(DataInputStream is) throws IOException {
+      return DataFragment.getNewMessage(is);
+   }
+
    public static DataFragment getNewMessage() throws IOException {
       DataFragment df = (DataFragment) recycler.getOne();
       df.data = DataBlock.getNewMessage();
@@ -133,6 +148,7 @@ public class DataFragment extends StreamElem implements Message {
    }
 
    public void receiveSelf(DataInputStream is) throws IOException {
+//System.out.println("DataFrag received at " + System.currentTimeMillis());
       byte flags = is.readByte();
 
       /* interpret flags, and decode related data */
@@ -164,6 +180,7 @@ public class DataFragment extends StreamElem implements Message {
    }
 
    public void sendSelf(DataOutputStream os) throws IOException {
+//System.out.println("DataFrag sending at " + System.currentTimeMillis());
       byte flags = (byte) ((endOfSegment ? IS_EOS : 0) | 
                            (blockSegment ? IS_BLOCKSEG : 0));
 
@@ -266,7 +283,17 @@ public class DataFragment extends StreamElem implements Message {
    }
 
    public int proceed() {
-      return next(Direction.down).handleNewAdjacent(Direction.up, this);
+      StreamElem prevNeighbor = null;
+      int ret = 0;
+
+
+      for (StreamElem neighbor = next(Direction.down);
+           (neighbor!=null) && (neighbor != prevNeighbor);
+           neighbor = next(Direction.down)) {
+         ret += neighbor.handleNewAdjacent(Direction.up, this);
+         prevNeighbor = neighbor;
+      }
+      return ret;
    }
 
    /* returns true iff nextFrag is the next fragment in my segment */
@@ -340,12 +367,16 @@ public class DataFragment extends StreamElem implements Message {
       return 0;
    }
 
-   public boolean handleEntry(IO io) {
-      return io.handleEventEntry(this);
+   /* Note: this only gets called when entering an IO */
+   public boolean handleEntry(StreamAccessor sa) {
+//System.out.println("DataFrag Entering " + sa + " at " + System.currentTimeMillis());
+      return sa.handleEventEntry(this);
    }
 
-   public boolean handleExit(IO io) {
-      return io.handleEventExit(this);
+   /* Note: this only gets called when exiting an IO */
+   public boolean handleExit(StreamAccessor sa) {
+//System.out.println("DataFrag Exiting " + sa + " at " + System.currentTimeMillis());
+      return sa.handleEventExit(this);
    }
 
    public void makeBlock() {
@@ -377,7 +408,8 @@ public class DataFragment extends StreamElem implements Message {
       }
    }
 
-   public void writeToRaw(OutputStream os) throws IOException {
-      data.writeBytes(os, first, last);
+   public final void writeToRaw(OutputStream os) throws IOException {
+      os.write(data.data, first, last - first + 1);
+//      data.writeBytes(os, first, last);
    }
 }

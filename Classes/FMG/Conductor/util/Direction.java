@@ -26,6 +26,10 @@ public final class Direction {
       return (dir == DOWN);
    }
 
+   public boolean isNeutral() {
+      return (dir == NEUTRAL);
+   }
+
    public Direction opposite() {
       return (dir == UP ? down : up);
    }

@@ -32,6 +32,14 @@ public class IOManager {
       }
    }
 
+   private static void removeFromList(ConnID connID, Direction dir) {
+      if (dir.isUp()) {
+         upList.remove(connID);
+      } else {
+         downList.remove(connID);
+      }
+   }
+
    private static void addToList(IOManager iomgr, ConnID connID, 
                                  Direction dir) {
       if (dir.isUp()) {
@@ -171,5 +179,14 @@ Debug.println("###########################################");
       if (dir.isUp()) {
          Path.findPath(connID).triggerPlanning();
       }
+   }
+
+   public void connectionEnded(boolean shutdownPlanningPath) {
+      if (shutdownPlanningPath) {
+System.out.println("IOManager(" + dir + "): shutting down path");
+         Path.findPath(connID).shutdownPath();
+      }
+System.out.println("IOManager(" + dir + "): going away");
+      removeFromList(connID, dir);
    }
 }

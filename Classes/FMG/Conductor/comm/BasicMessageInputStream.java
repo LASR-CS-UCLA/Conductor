@@ -1,88 +1,57 @@
 package FMG.Conductor.comm;
 
 import java.io.*;
-import java.lang.reflect.*;
 
 import FMG.Conductor.net.*;
+import FMG.Conductor.util.Debug;
 
 public abstract class BasicMessageInputStream extends MessageInputStream {
 
    private static final int MAX_MESSAGE_LEN = 10240;
-   private static final String creationMethodName = "getNewMessage";
-   private Object[] creationArgs = new Object[1];
-   protected Method[] creators;
+   private static final int MAX_MESSAGE_TYPES = 100;
+
+   private static Message[] prototypes = new Message[MAX_MESSAGE_TYPES];
+   private static int numRegisteredMessageTypes = 0;
+
    protected DataInputStream is;
    protected InputStream origIS;
 
-   protected BasicMessageInputStream(InputStream is, Method[] creators) {
+   protected BasicMessageInputStream(InputStream is) {
       origIS = is;
       this.is = new DataInputStream(new BufferedInputStream(is, 10240));
-      this.creators = creators;
-      creationArgs[0] = this.is;
    }
 
-   protected static Method[] makeCreatorsArray(Class[] recognizedMessages) {
-      Class[] argTypes = { DataInputStream.class };
-      Method[] carray = new Method[recognizedMessages.length];
-      int i = 0;
-
-      try {
-         for (i=0; i<recognizedMessages.length; i++) {
-            carray[i] = recognizedMessages[i].
-                                getMethod(creationMethodName, argTypes);
-         }
-      } catch (NoSuchMethodException e) {
-         throw new RuntimeException("Couldn't get method " +
-                                    creationMethodName + "(...) " +
-                                    "for class " +
-                                    recognizedMessages[i].getName());
-      }
-
-      return carray;
+   /*
+    * Message classes must call this method before they can be read and
+    * written.  The return value is the message's id, which must be returned
+    * when getMessageID() is called on that message.
+    */
+   public static int registerMessagePrototype(Message m) {
+      int newID = numRegisteredMessageTypes;
+      numRegisteredMessageTypes++;
+      prototypes[newID] = m;
+      return newID;
    }
 
    public synchronized Message readMessage() throws IOException {
-      is.mark(MAX_MESSAGE_LEN);
+      int type = is.read();
+//Debug.timedPrintln("Starting to receive message of type " + type);
 
-      try {
-         int type = is.read();
-
-         if (type<0) {
-            throw new IOException("Bad read");
-         }
-
-         if ((type >= creators.length) || (creators[type] == null)) {
-            throw new RuntimeException("Got message of unknown type:" + type);
-         } else {
-            try {
-               return (Message) creators[type].invoke(null, creationArgs);
-            } catch (InvocationTargetException e) {
-               Throwable origE = e.getTargetException();
-               if (origE instanceof IOException) {
-                  throw (IOException) origE;
-               } else if (origE instanceof RuntimeException) {
-                  throw (RuntimeException) origE;
-               } else {
-                  throw new RuntimeException(creationMethodName + 
-                                             " threw unexpected exception: " + 
-                                             origE);
-               }
-            } catch (Exception e) {
-               throw new RuntimeException("Error calling " + 
-                                          creationMethodName + 
-                                          " on object: " + e);
-            }
-         }
-      } catch (InterruptedIOException e) {
-         is.reset();
-         e.bytesTransferred=0;
-         throw e;
+      if (type<0) {
+         throw new IOException("Bad read");
       }
+
+      if ((type >= numRegisteredMessageTypes) || 
+          (prototypes[type] == null)) {
+         throw new RuntimeException("Got message of unknown type:" + type);
+      }
+
+      return prototypes[type].readNewMessage(is);
    }
 
    public synchronized void shutdown() {
       try {
-// TODO: This is wrong!  Both flows must cose first (in datacomm)!
+// TODO: This is wrong!  Both flows must close first (in datacomm)!
 //       implement in sublcass
          SocketControl.shutdown(origIS);
       } catch (IOException e) {

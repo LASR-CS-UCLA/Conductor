@@ -12,6 +12,21 @@ public class SegmentAck extends StreamElem implements Message {
 
    public int segmentID;
 
+   private static int messageID = -1;
+
+   public static void registerSelf() {
+      messageID = BasicMessageInputStream.
+                        registerMessagePrototype((Message) recycler.getOne());
+   }
+   
+   public int getMessageID() {
+      return messageID;
+   }
+
+   public Message readNewMessage(DataInputStream is) throws IOException {
+      return SegmentAck.getNewMessage(is);
+   }
+
    public static SegmentAck getNewMessage(int segmentID) {
       SegmentAck m = (SegmentAck) recycler.getOne();
       m.segmentID = segmentID;
@@ -26,6 +41,7 @@ public class SegmentAck extends StreamElem implements Message {
    }
 
    public void receiveSelf(DataInputStream is) throws IOException {
+//System.out.println("SegmentAck received at " + System.currentTimeMillis());
       segmentID = is.readInt();
    }
 
@@ -34,6 +50,7 @@ public class SegmentAck extends StreamElem implements Message {
    }
 
    public void sendSelf(DataOutputStream os) throws IOException {
+//System.out.println("SegmentAck sending at " + System.currentTimeMillis());
       os.writeInt(segmentID);
    }
 
@@ -50,35 +67,36 @@ public class SegmentAck extends StreamElem implements Message {
    }
 
    public int proceed() {
-      int adjustment = 0;
       StreamElem se = next(Direction.up);
       while (! se.isBoundary()) {
         if (se instanceof SegmentAck) {
            se.removeSelf();
            se.recycle();
-           adjustment --;
+//System.out.println("Did ack combination");
         } else {
            swap(Direction.up);
         }
         se = next(Direction.up);
       }
-      return next(Direction.up).handleNewAdjacent(Direction.down, this) + 
-             adjustment;
+      return se.handleNewAdjacent(Direction.down, this);
    }
 
    public int handleNewAdjacent(Direction dir, StreamElem se) {
-      int adjustment = 0;
       if (dir.isUp()) {
-         StreamElem myAdj = next(Direction.down);
-         adjustment += proceed();
-         adjustment += myAdj.handleNewAdjacent(Direction.up, 
-                                               next(Direction.up));
+         return proceed();
+      } else {
+         return 0;
       }
-      return adjustment;
    }
 
    public boolean handleEntry(StreamAccessor sa) {
+//System.out.println("SegmentAck Entering " + sa + " at " + System.currentTimeMillis());
       return sa.handleEventEntry(this);
+   }
+
+   public boolean handleExit(StreamAccessor sa) {
+//System.out.println("SegmentAck Exiting " + sa + " at " + System.currentTimeMillis());
+      return sa.handleEventExit(this);
    }
 
    public int distanceTo(byte b) {
