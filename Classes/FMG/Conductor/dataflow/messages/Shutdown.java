@@ -7,6 +7,20 @@ import FMG.Conductor.util.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.net.*;
 
+/**
+ * The Shutdown object is the last message that will flow in a particular
+ * direction of data flow.  This message is sent in response to an EOF
+ * message, and hence travels in the reverse direction form that object.  
+ * Notice that, like EOF, this message affects only half of the data stream,
+ * one direction of data flow.
+ * <p>
+ * This object is fully recyclable to prevent rapid re-creation of objects.
+ *
+ * @author Mark Yarvis
+ * @version $Revision: 1.3 $
+ * @see FMG.Conductor.dataflow.messages.EOF
+ */
+
 public class Shutdown extends StreamElem implements Message {
 
    private static Recycler recycler = new Recycler(Shutdown.class);

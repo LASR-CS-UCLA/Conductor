@@ -1,5 +1,5 @@
 all: clean
-	javadoc -author -private \
+	javadoc -author -version -private \
 		-sourcepath ../../JavaClasses:/usr/local/java/lib/classes.zip \
 		FMG.Conductor FMG.Conductor.util\
 		FMG.Conductor.comm FMG.Conductor.net \

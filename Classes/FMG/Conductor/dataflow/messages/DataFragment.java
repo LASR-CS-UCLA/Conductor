@@ -7,53 +7,133 @@ import FMG.Conductor.util.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.comm.IO;
 
+/**
+ * The DataFragment class is a pointer to a portion of a DataBlock.  It 
+ * doesn't actually store data, but it represents a particular chunk of 
+ * data traveling along the data path.  By using indirection, a block of
+ * data may be broken up and reassembled without doing any data copying.
+ * <p>
+ * This object also plays a crucial role in <i>semantic segmentation</i>.
+ * Care must be taken when combining adjacent DataFragments that proper
+ * segmentation is preserved.  Each chunk of data is also either a part of 
+ * a block-<i>segment</i> (when segment combination has already occurred) or 
+ * a bunch of one-byte <i>segments</i>.  So, this object must keep track of 
+ * which type of segment it is part of.  If the bytes are a part of a 
+ * block-<i>segment</i>, this object must also keep track of the id of
+ * the <i>segment</i> the bytes belong to and whether this is the last chunk 
+ * of that segment.  In actuality, we only keep track of the segment id 
+ * in the last chunk of the segment.  If the bytes are a bunch of one-byte 
+ * <i>segments</i>, we must keep track of the last byte of the segment.  
+ * <p>
+ * Note that for efficiency when transmitting a DataFragment, the segment 
+ * id is only transmitted in the last chunk of a block-<i>segment</i>.  It is
+ * assumed that chunks of one-byte <i>segments</i> begin with the next
+ * segment id after the previous chunk.  So, the receiver can keep
+ * track for those chunks.  Further, chunks that do not end a 
+ * block-<i>segment</i> do not require an id, since we only care about the
+ * id upon complete reception of a segment.
+ * <p>
+ * This object is fully recyclable to prevent frequent re-allocation.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.17 $
+ * @see FMG.Conductor.dataflow.messages.DataBlock
+ */
+
 public class DataFragment extends StreamElem implements Message {
 
+   /** The recycler for objects of this class */
    private static Recycler recycler = new Recycler(DataFragment.class);
 
+   /** The DataBlock object holding the data we're pointing to */
    DataBlock data;
-// TODO: these really should be short's
-   int first; /* position of first byte */
-   int last; /* position of last byte */
 
-   /* used for encoding and decoding booleans for transmission */
+   /**
+    * The index of the first byte in the DataBlock we're pointing to.<p>
+    * TODO: should this be a short?
+    */
+   int first;
+
+   /**
+    * The index of the last byte in the DataBlock we're pointing to.<p>
+    * TODO: should this be a short?
+    */
+   int last;
+
+   /** 
+    * This mask is used for encoding and deocding the blockSegment boolean 
+    * for transmission in a byte.
+    */
    private static final byte IS_BLOCKSEG = 0x1;
+
+   /** 
+    * This mask is used for encoding and deocding the endOfSegment boolean 
+    * for transmission in a byte.
+    */
    private static final byte IS_EOS      = 0x2;
 
-   /*
-    * True if this is a real segment.  False if this is a bunch of 
-    * unsegmented bytes.
+   /**
+    * True if this is a block-segment.  False if this is a bunch of 
+    * single-byte segments.
     */
    protected boolean blockSegment;
 
-   /*
-    * True if this is the last fragment in the segment.
-    */
+   /* True if this is the last fragment in a block-segment.  */
    protected boolean endOfSegment;
 
-   /* 
-    * ID of this segment 
-    *      for single segments, this is the id of the last combined segment
-    *        (but it's only valid when endOfSegment is true)
-    *      for unsegmented bytes, this is the id of the last byte.
+   /**
+    * The segment id for this bunch of bytes.  For block-segments, this is 
+    * the id of the last combined segment, but it is only valid when
+    * endOfSegment is true.  If these bytes are single-byte segments, this
+    * is the id of the last byte.
     */
    protected int segmentID;
 
+   /** The message id dynamicall assigned by BasicMessageInputStream */
    private static int messageID = -1;
 
+   /** 
+    * Register a prototype of this message class with BasicMessageInputStream
+    * so that messages of this type can be read and written.  Record the
+    * messageID to be returned by <code>getMessageID()</code>.
+    * @return No return value.
+    * @see FMG.Conductor.comm.BasicMessageInputStream
+    */
    public static void registerSelf() {
       messageID = BasicMessageInputStream.
                         registerMessagePrototype((Message) recycler.getOne());
    }
 
+   /**
+    * Get the id assiged to messages of this type by BasicMessageInputStream.
+    * @return The id of this message type.
+    * @see FMG.Conductor.comm.BasicMessageInputStream
+    */
    public int getMessageID() {
       return messageID;
    }
 
+   /**
+    * Read a message of this type from the input steram.  Presumably the
+    * message was written using <code>sendSelf()</code>.  This method is
+    * normally called on the prototype that was registered with
+    * BasicMessageInputStream.
+    * @param is The input stream to read from.
+    * @return A new message of type DataFragment that contains the data
+    *         read from the stream.
+    * @exception java.io.IOException if an error occurs while reading from the
+    *                                stream.
+    * @see FMG.Conductor.comm.BasicMessageInputStream
+    */
    public Message readNewMessage(DataInputStream is) throws IOException {
       return DataFragment.getNewMessage(is);
    }
 
+   /**
+    * Create an empty DataFragment object, pointing to no bytes in an
+    * uninitialized DataBlock.
+    * @return A new, empty, DataFragment.
+    */
    public static DataFragment getNewMessage() throws IOException {
       DataFragment df = (DataFragment) recycler.getOne();
       df.data = DataBlock.getNewMessage();
@@ -65,6 +145,15 @@ public class DataFragment extends StreamElem implements Message {
       return df;
    }
 
+   /**
+    * Read a DataFragment from the input stream.  Presumably the message
+    * was written using <code>sendSelf()</code>.
+    * @param is The input stream to read from.
+    * @return A new message of type DataFragment that contains the data
+    *         read from the stream.
+    * @exception java.io.IOException if an error occurs while reading from the
+    *                                stream.
+    */
    public static DataFragment getNewMessage(DataInputStream is)
                                                 throws IOException {
       DataFragment df = (DataFragment) recycler.getOne();
@@ -73,6 +162,22 @@ public class DataFragment extends StreamElem implements Message {
       return df;
    }
 
+   /**
+    * Get a new DataFragment object initialized with a portion of the
+    * contents of a byte array.  Note that, if the length of the source
+    * array is too large, the new DataFragment may only contain a part
+    * of the requested data.  You should call <code>length()</code> on
+    * the returned object to see how many bytes were actually copied. 
+    * <p>
+    * The new segment will be a block segment, but it will not be the end of 
+    * the segment.  To make it the end of a segment, call 
+    * <code>makeBlockEnd()</code>.
+    * @param bytes The byte array to copy data from.
+    * @param start The first byte in the source arry to copy.
+    * @param len The number of bytes to copy.
+    * @return A new DataFragment object containing as many of the requested
+    *         data bytes as would fit.
+    */
    public static DataFragment getNewMessage(byte[] bytes, int start, int len) {
       if ((len < 0) || (start < 0)) {
          throw new RuntimeException("This shouldn't happen");
@@ -89,10 +194,13 @@ public class DataFragment extends StreamElem implements Message {
       return df;
    }
 
-   /* 
-    *  Split a fragment into two.  This fragment will now consist of
-    *  the first "length" bytes.  A new fragment is returned containing
-    *  the tail bytes.
+   /**
+    * Split a fragment into two.  This fragment will now consist of
+    * the first <i>length</i> bytes.  A new fragment is returned containing
+    * the tail bytes.
+    * @param length The length to make the current object.
+    * @return A new DataFragment object containing the bytes removed from
+    *         the tail of this object.
     */
    public DataFragment split(int length) {
       if ((length <= 0) || (length >= last - first + 1)) {
@@ -126,10 +234,23 @@ public class DataFragment extends StreamElem implements Message {
       return df;
    }
 
+   /**
+    * Get the byte at a given position in this fragment.
+    * @param pos The index of the desired byte.
+    * @return The byte at the given index.
+    */
    public byte getByte(int pos) {
       return data.data[first + pos];
    }
 
+   /**
+    * Copy a bunch of bytes from this fragment into a byte array.
+    * @param bytes The target byte array.
+    * @param targetPos The position of the first byte to copy in the target.
+    * @param start The index of the first byte to copy from the DataFragment.
+    * @param len The number of bytes to copy.
+    * @return No return value.
+    */
    public void getBytes(byte[] bytes, int targetPos, int start, int len) {
       if (len > last - first + 1) {
          throw new RuntimeException("this shouldn't happen");
@@ -137,10 +258,24 @@ public class DataFragment extends StreamElem implements Message {
       data.getBytes(bytes, targetPos, start + first, len);
    }
 
+   /**
+    * Set the byte at the given position in the DataFragment to a new value.
+    * @param pos The index of the byte to modify.
+    * @param b The new value for the byte at the given position.
+    * @return No return value.
+    */
    public void setByte(int pos, byte b) {
       data.data[first + pos] = b;
    }
 
+   /**
+    * Initialize the data members of this object from the input steram.
+    * Presumably the data was written using <code>sendSelf()</code>.
+    * @param is The input stream to read from.
+    * @return No return value.
+    * @exception java.io.IOException if an error occurs while reading from the
+    *                                stream.
+    */ 
    public void receiveSelf(DataInputStream is) throws IOException {
       byte flags = is.readByte();
 
@@ -163,6 +298,14 @@ public class DataFragment extends StreamElem implements Message {
       last = len - 1;
    }
 
+   /**
+    * Write the data members of this object to the output stream.
+    * Presumably the data will be read using <code>receiveSelf()</code>.
+    * @param os The output stream to write to.
+    * @return No return value.
+    * @exception java.io.IOException if an error occurs while writing to the
+    *                                stream.
+    */
    public void sendSelf(DataOutputStream os) throws IOException {
       byte flags = (byte) ((endOfSegment ? IS_EOS : 0) | 
                            (blockSegment ? IS_BLOCKSEG : 0));
@@ -178,6 +321,15 @@ public class DataFragment extends StreamElem implements Message {
       data.writeBytes(os, first, last);
    }
 
+   /**
+    * Initialize this object by simply reading raw bytes from an input
+    * stream.  The DataFragment will be considered to be a collection of
+    * one-byte <i>segments</i>
+    * @param is The input stream to read bytes from.
+    * @return No return value.
+    * @exception java.io.IOException if an error occurs while reading from
+    *                                the stream.
+    */
    public void readRawBytes(InputStream is) throws IOException {
       first = 0;
       last = data.readBytes(is) - 1;
@@ -186,6 +338,11 @@ public class DataFragment extends StreamElem implements Message {
       endOfSegment = true;
    }
 
+   /**
+    * Generate a string representing the contents of this DataFragment.
+    * This method should only be used for debugging.
+    * @return A new string representing the DataFragment.
+    */
    public String toString() {
       /* create a string buffer of approximately the right size */
       StringBuffer sb = new StringBuffer(last - first + 20);
@@ -211,10 +368,21 @@ public class DataFragment extends StreamElem implements Message {
       return sb.toString();
    }
 
+   /**
+    * Find out how many bytes are in this DataFragment.
+    * @return The length of this fragment.
+    */
    public int length() {
       return last - first + 1;
    }
 
+   /**
+    * Determine if this fragment contains a particular byte value at any
+    * position.
+    * @param targetByte The byte value we're looking for.
+    * @return True iff one of the bytes within this fragment has the given 
+    *         value.
+    */
    public boolean containsByte(byte targetByte) {
       for (int i = first; i <= last; i++) {
          if (data.data[i] == targetByte) {
@@ -224,6 +392,15 @@ public class DataFragment extends StreamElem implements Message {
       return false;
    }
 
+   /**
+    * Determine the distance, from the start of this fragment, to the given
+    * byte.  If the byte is in this fragment, it's index will be returned.
+    * Otherwise, ask the next element in the stream to tell us how far away
+    * the byte is, and add our length to the return value.
+    * @param targetByte The byte value that we're looking for.
+    * @return The distance along the data path to that byte, or -1 if the byte
+    *         is not present before the next boundary.
+    */
    public int distanceTo(byte targetByte) {
       for (int i = first; i <= last; i++) {
          if (data.data[i] == targetByte) {
@@ -242,29 +419,72 @@ public class DataFragment extends StreamElem implements Message {
       }
    }
 
+   /**
+    * This method is called when the recycler is getting ready to
+    * recycle this object.  Perform cleanup by recycling the underlying
+    * DataBlock as well.
+    * @return No return value.
+    * @see FMG.Conductor.util.Recycler
+    */
    public void recycling() {
       super.recycling();
       data.recycle();
       data = null;
    }
 
+   /**
+    * Determine the direction this object flows along the stream.  Since
+    * the flow direction is measured relative to the data, by definition
+    * this object always has a neutral direction of flow.
+    * @return Always returns <code>Direction.neutral</code>.
+    * @see FMG.Conductor.util.Direction
+    */
    public Direction flowDir() {
       return Direction.neutral;
    }
 
+   /**
+    * Is this a boundary in the data stream?
+    * @return Alwasy returns <code>false</code>.
+    */
    public boolean isBoundary() {
       return false;
    }
 
+   /**
+    * Is this an event in the data stream?
+    * @return Alwasy returns <code>false</code>.
+    */
    public boolean isEvent() {
       return false;
    }
 
+   /**
+    * Proceed along the datapath under my own control.  Essentially, do
+    * the standard proceed functionality for neutral objects as defined
+    * by <code>neutralProceed()</code>.
+    * @return The net change in the number of DataFragment objects 
+    *         during this operation.
+    * @see FMG.Conductor.dataflow.StreamElem#neutralProceed
+    */
    public int proceed() {
       return neutralProceed();
    }
 
-   /* returns true iff nextFrag is the next fragment in my segment */
+   /**
+    * Determine the given DataFrag (representing the next one in sequence)
+    * can be combined with this one, without changing the way the data
+    * is segmented. <p>
+    * Essentially, return true as long as 
+    * <ul>
+    *   <li>both DataFrags are block segments we're not the last part of a 
+    *       block segment, or
+    *   <li>both DataFrags are chunks of one-byte segments and there is
+    *       not a gap in segment ids between the two
+    * @param nextFrag The next fragment in the stream, which we want to 
+    *                 combine with this one.
+    * @return True iff the given segment can be combined with this one.
+    */
    protected final boolean isNextSegmentFrag(DataFragment nextFrag) {
       return ((nextFrag.blockSegment && ! endOfSegment) || 
               (! nextFrag.blockSegment && ! blockSegment && 
@@ -272,9 +492,17 @@ public class DataFragment extends StreamElem implements Message {
                                                     nextFrag.first + 1))));
    }
 
-   /*
-    * Try to migrate "length" bytes from the end of our object to
-    * the begining of "se".  Return true if this is possible.
+   /**
+    * Migrate some number of bytes from the begining of this DataFragment
+    * to the end of the given one.  Such an operation frequently allows us
+    * to move a pointer that's between two DataFragment objects without
+    * creating or deleting any objects.  It is only permissable to do this
+    * if the two objects point to adjacent portions of the same underlying 
+    * DataBlock and the segmenting rules can be preserved.
+    * @param se The element to try to move some bytes to.
+    * @param length The number of bytes to move.
+    * @return True iff the operation succeeded.  If false is returned,
+    *         nothing happened.
     */
    public boolean migrateBytesTo(StreamElem se, int length) {
       if (! (se instanceof DataFragment)) {
@@ -304,6 +532,14 @@ public class DataFragment extends StreamElem implements Message {
       return true;
    }  
 
+   /**
+    * Deal with the fact that a new object has just been inserted next to us.
+    * If it's a DataFragment has been added upstream from us, we want to
+    * try to combine it with this one.  Otherwise, nothing is done.
+    * @param dir The position of the new object relative to us.
+    * @param se A pointer to the new object.
+    * @return The net change in the number of DataFragment objects.
+    */
    public int handleNewAdjacent(Direction dir, StreamElem se) {
       if (dir.isDown()) {
          return 0;
@@ -335,45 +571,106 @@ public class DataFragment extends StreamElem implements Message {
       return 0;
    }
 
-   /* Note: this only gets called when entering an IO */
+   /**
+    * This method is called immediately after this object is swapped into
+    * an area controlled by an IO object.  In this case, just call the
+    * StreamAccessor's method for handling this object.
+    * <p>
+    * Note: for other objects, this method is called for entry into the area
+    * controlled by any StreamAccessor.  This is not true for the DataFragment.
+    * This method is only called when this message enters an IO object. 
+    * @param sa The StreamAccessor that controls the part of the stream we 
+    *           just entered.
+    * @return True iff this object still needs to be dealt with upon return.
+    */
    public boolean handleEntry(StreamAccessor sa) {
       return sa.handleEventEntry(this);
    }
 
-   /* Note: this only gets called when exiting an IO */
+   /**
+    * This method is called immediately before this object is swapped out of
+    * an area controlled by an IO object.
+    * <p>
+    * Note: for other objects, this method is called before exiting any area
+    * controlled by any StreamAccessor.  This is not true for the DataFragment.
+    * This method is only called when this message exits an IO object. 
+    * @param sa The StreamAccessor that controls the part of the stream we 
+    *           are about to enter.
+    * @return True iff we should care whether the stream is already closed
+    *         before exiting.
+    */
    public boolean handleExit(StreamAccessor sa) {
       return sa.handleEventExit(this);
    }
 
+   /**
+    * Force this chunk of data to form part of a block segment.  It will 
+    * not, however be the end of the segment.
+    * @return No return value.
+    */
    public void makeBlock() {
       blockSegment = true;
       endOfSegment = false;
    }
 
+   /**
+    * Force this chunk of data to form the end of a block segment.  The
+    * given segment id will be assigned.
+    * @param segmentID The segment ID to assign to the segment we are ending.
+    * @return No return value.
+    */
    public void makeBlockEnd(int segmentID) {
       this.segmentID = segmentID;
       blockSegment = true;
       endOfSegment = true;
    }
 
+   /**
+    * Obtain the segment id of this segment.  Warning, the segment id is not
+    * defined on fragments block segments that are not the end of the segment.
+    * @return The assigned segment id.
+    */
    public int segmentID() {
       return segmentID;
    }
 
+   /**
+    * Is this the end of a segment?
+    * @return False iff this is a fragment that ends in the middle of a block 
+    *         segment.
+    */
    public boolean isEndOfSegment() {
       return endOfSegment;
    }
 
+   /**
+    * Is this a block segment?
+    * @return True iff this is part of a block segment.
+    */
    public boolean isBlock() {
       return blockSegment;
    }
 
+   /**
+    * Inform this fragment of the segment id of the last fragment.
+    * If this isn't a block segment, we can assign our segment id based
+    * on this segment id and the length of this fragment.
+    * @param The segment id of the segment before this fragment.
+    * @return no return value.
+    */
    public void informOfPreviousSegmentID(int prevSegmentID) {
       if (! blockSegment) {
          segmentID = prevSegmentID + last - first + 1;
       }
    }
 
+   /**
+    * Write the raw data of this fragment to a socket.  Presumably, the user
+    * will actually receive the resulting data.
+    * @param os The stream to write the bytes to.
+    * @return No return value.
+    * @exception java.io.IOException if an error occurs while writing the data.
+    */
    public final void writeToRaw(OutputStream os) throws IOException {
       os.write(data.data, first, last - first + 1);
    }
