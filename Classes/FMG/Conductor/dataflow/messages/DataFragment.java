@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.comm.IO;
  * This object is fully recyclable to prevent frequent re-allocation.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.24 $
+ * @version $Revision: 1.25 $
  * @see FMG.Conductor.dataflow.messages.DataBlock
  */
 
@@ -485,7 +485,7 @@ public class DataFragment extends StreamElem implements Message {
     * @return True iff the given segment can be combined with this one.
     */
    protected final boolean isNextSegmentFrag(DataFragment nextFrag) {
-      return ((nextFrag.blockSegment && ! endOfSegment) || 
+      return ((nextFrag.blockSegment && blockSegment && ! endOfSegment) || 
               (! nextFrag.blockSegment && ! blockSegment && 
                 (nextFrag.segmentID == (segmentID + nextFrag.last - 
                                                     nextFrag.first + 1))));
