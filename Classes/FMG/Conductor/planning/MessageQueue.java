@@ -6,20 +6,14 @@ import FMG.Conductor.planning.messages.PlanningMessage;
 
 public class MessageQueue {
    Vector messages = new Vector();
-   boolean closed = false;
 
-   public synchronized void enqueue(PlanningMessage m) throws PathClosed {
-      if (closed) {
-         throw new PathClosed("Cannot enqueue on closed path");
-      }
-
+   public synchronized void enqueue(PlanningMessage m) {
       messages.addElement(m);
-      notifyAll();
    }
 
-   public synchronized PlanningMessage dequeue() throws InterruptedException {
-      while (messages.isEmpty()) {
-         wait();
+   public synchronized PlanningMessage dequeue() {
+      if (messages.isEmpty()) {
+         return null;
       }
 
       PlanningMessage m = (PlanningMessage) messages.firstElement();
@@ -27,11 +21,7 @@ public class MessageQueue {
       return m;
    }
 
-   public synchronized boolean empty() {
+   public synchronized boolean isEmpty() {
       return messages.isEmpty();
-   }
-
-   public synchronized void close() {
-      closed = true;
    }
 }

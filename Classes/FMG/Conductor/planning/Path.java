@@ -21,15 +21,17 @@ public class Path implements Timeable {
    InetAddress source;
    InetAddress targetAddr;
    int targetPort;
-   MessageQueue outCQ;       /* outbound queue -> client */
-   MessageQueue outSQ;       /* outbound queue -> server */
+   MessageSync outCQ;       /* outbound queue -> client */
+   MessageSync outSQ;       /* outbound queue -> server */
    InetAddress prevNode;
    InetAddress nextNode;
-   MessageQueue pendingCQ = new MessageQueue();  /* delayed msgs from client */
-   MessageQueue pendingSQ = new MessageQueue();  /* delayed msgs from server */
+   MessageQueue pendingFromC=new MessageQueue(); /* delayed msgs from client */
+   MessageQueue pendingFromS=new MessageQueue(); /* delayed msgs from server */
 
    boolean isRootNode = false;
    boolean isPlannerNode = false;
+
+   PlanDistro plan;          /* plan being formulated by planner */
 
    static {
       try {
@@ -76,7 +78,7 @@ public class Path implements Timeable {
       }
 
       try {
-         outCQ.enqueue(m);
+         outCQ.putMessage(m);
       } catch (PathClosed e) {
          outCQ = null;
          throw e;
@@ -89,7 +91,7 @@ public class Path implements Timeable {
       }
 
       try {
-         outSQ.enqueue(m);
+         outSQ.putMessage(m);
       } catch (PathClosed e) {
          outSQ = null;
          commMgr.seekPath(pathID, source, targetAddr, targetPort);
@@ -99,7 +101,7 @@ public class Path implements Timeable {
    }
 
    public synchronized void timeExpired() {
-       if (outSQ == null) {
+       if (outSQ != null) {
           return;
        }
 
@@ -114,13 +116,15 @@ public class Path implements Timeable {
  * Could even take this further and never even call handleMessage ... CommIn
  * can just determine the right path and call a message method.
  */
+System.out.println("Handling message type " + m.getClass().getName());
       if (m instanceof RootStartup) {
+System.out.println("Doing root startup");
          isRootNode = true;
          try {
-            outSQ.enqueue(new PlanningInfo(pathID, localhost));
-            outSQ.enqueue(new PlanningDone(pathID));
+            sendS(new PlanningInfo(pathID, localhost));
+            sendS(new PlanningDone(pathID));
          } catch (PathClosed e) {
-            pendingCQ.enqueue(m);
+            pendingFromC.enqueue(m);
          }
       } else if (m instanceof PathRequest) {
 
@@ -135,10 +139,8 @@ public class Path implements Timeable {
             sendC(new PlanPathInitMessage(pathID, localhost));
 
             // handle pending messages
-            while (!pendingSQ.empty()) {
-               try {
-                  handleMessage(pendingSQ.dequeue());
-               } catch (InterruptedException e) {}
+            while (!pendingFromS.isEmpty()) {
+               handleMessage(pendingFromS.dequeue());
             }
          } catch (PathClosed e) {}
 
@@ -152,11 +154,48 @@ public class Path implements Timeable {
          outSQ = commMgr.getOutboundQueue(nextNode);
 
          // handle pending messages
-         while (!pendingCQ.empty()) {
-            try {
-               handleMessage(pendingCQ.dequeue());
-            } catch (InterruptedException e) {}
+         while (!pendingFromC.isEmpty()) {
+            handleMessage(pendingFromC.dequeue());
          }
+      } else if (m instanceof PlanningInfo) {
+         if (isPlannerNode) {
+            if (plan == null) {
+               plan = new PlanDistro(pathID);
+            }
+            plan.addNode(((PlanningInfo) m).node);
+         } else {
+            try {
+               sendS(m);
+            } catch (PathClosed e) {
+               pendingFromC.enqueue(m);
+            }
+         }
+      } else if (m instanceof PlanningDone) {
+         try {
+            if (isPlannerNode) {
+System.out.println("Planner sending plan");
+               sendC(plan);
+               plan = null;
+
+               // TODO: create and/or hook up data handler
+            } else {
+               sendS(new PlanningInfo(pathID, localhost));
+               sendS(m);
+            }
+         } catch (PathClosed e) {
+            pendingFromC.enqueue(m);
+         }
+      } else if (m instanceof PlanDistro) {
+System.out.println("Got plan");
+         if (! isRootNode) {
+            try {
+               sendC(m);
+            } catch (PathClosed e) {
+               pendingFromS.enqueue(m);
+            }
+         }
+
+         // TODO: create and/or hook up data handler
       }
    }
 }

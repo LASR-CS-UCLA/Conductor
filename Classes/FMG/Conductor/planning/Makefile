@@ -1,6 +1,7 @@
 TARGETS = PathClosed.class \
           PathID.class \
           MessageQueue.class \
+          MessageSync.class \
           PlanCommMgr.class \
           Path.class \
 

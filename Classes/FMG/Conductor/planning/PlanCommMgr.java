@@ -17,23 +17,23 @@ public class PlanCommMgr {
       (new PathAcceptor()).start();
    }
 
-   protected MessageQueue connectTo(InetAddress addr) {
-      MessageQueue mq = new MessageQueue();
+   protected MessageSync connectTo(InetAddress addr) {
+      MessageSync mq = new MessageSync();
       outQueues.put(addr, mq);
       (new PlanCommOut(mq, addr)).start();
       return mq;
    }
 
    public void acceptIncoming(Socket s) {
-      MessageQueue mq = new MessageQueue();
+      MessageSync mq = new MessageSync();
       /* TODO: what do we do if this address is already in the list? */
       outQueues.put(s.getInetAddress(), mq);
       (new PlanCommOut(mq, s)).start();
 System.out.println("Got a new connection from " + s.getInetAddress());
    }
 
-   MessageQueue getOutboundQueue(InetAddress addr) {
-      MessageQueue mq = (MessageQueue) outQueues.get(addr);
+   MessageSync getOutboundQueue(InetAddress addr) {
+      MessageSync mq = (MessageSync) outQueues.get(addr);
 
       if (mq == null) {
          mq = connectTo(addr);
