@@ -3,6 +3,7 @@ package FMG.Conductor.dataflow;
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.ConnID;
 import FMG.Conductor.dataflow.messages.*;
+import FMG.Conductor.Conductor;
 
 // Be specific to avoid confusion with java.lang.Shutdown
 import FMG.Conductor.dataflow.messages.Shutdown;
@@ -36,10 +37,18 @@ import FMG.Conductor.dataflow.messages.Shutdown;
  * that it falls on segment boundaries.  How transparent is this?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.36 $
+ * @version $Revision: 1.37 $
  */
 
 public class AdaptorWindow extends StreamAccessor {
+
+   /** 
+    * Specifies whether or not recovery should be initiated in response to 
+    * failure.  The value is controlled by the property InitiateRecovery and
+    * currently defaults to false (until testing is completed).
+    */
+   public static final boolean INITIATE_RECOVERY = 
+      Conductor.getBooleanProperty("InitiateRecovery", false);
 
    /** Specifies the maxumum level of buffering. */
    public static final int MAX_BUFFERING = BufferingControl.MAX_BUFFERING;
@@ -112,7 +121,7 @@ public class AdaptorWindow extends StreamAccessor {
     * should be installed.  Also, if this adaptor is slated to be removed,
     * that should be handled here as well.
     * @param sp The SwitchPlan message that just entered the window.
-    * @return Always true, indicating that the message must still be handled.
+    * @return Never returns ... an exception is always thrown.
     * @exception FMG.Conductor.dataflow.AsyncEventException 
     *                       Will always be thrown to alert the user to a 
     *                       change of plans.
@@ -123,6 +132,118 @@ public class AdaptorWindow extends StreamAccessor {
       setUpstreamBoundary((UpstreamBoundary) sp.next(Direction.up));
       sp.checkOffNextAdaptor();
       throw new PlanChangedException();
+   }
+
+   /**
+    * Handle the case in which we receive notification of a failure upstream.
+    * The message needs to proceed until it reaches the start of a complete 
+    * segment.  Either that occurs within our window or beyond it.  In the
+    * former case, it will become a <code>RetransRequest</code> and we then
+    * have to wait for a <code>RetransStart</code> message.  In the later
+    * case, we have to wait for the <code>RetransRequest</code> to be sent
+    * from downstream.
+    * @param sf The <code>SignalFailure</code> message that just entered 
+    *           our window.
+    * @return Doesn't ever return.
+    * @exception FMG.Conductor.dataflow.AsyncEventException 
+    *                       Will always be thrown to alert the user to a 
+    *                       change in the data stream.
+    */
+   public boolean handleEventEntry(SignalFailure sf) 
+                                    throws AsyncEventException {
+      if (Debug.on) {
+         Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                       adaptorName + ": Received SignalFailure");
+      }
+
+      sf.proceed();
+
+      if (downstreamBoundary.next(Direction.up) == sf) {
+         // it made it to the other side, so push it out
+         sf.unlink();
+         downstreamBoundary.putOneOut(sf);
+
+         // wait for RetransRequest
+         StreamElem rr = waitForMessage(Direction.down, RetransRequest.class);
+         rr.handleEntry(this);
+      } else {
+         // it must have come back as a RetransRequest
+         RetransRequest rr = 
+            (RetransRequest) upstreamBoundary.next(Direction.down);
+         rr.unlink();
+         upstreamBoundary.putOneOut(rr);
+
+         // wait for RetransStart
+         StreamElem rs = waitForMessage(Direction.up, RetransStart.class);
+         rs.handleEntry(this);
+      }
+
+      // the above calls to handleEntry() should have resulted in an exception
+      throw new RuntimeException("This shouldn't happen");
+   }
+
+   /**
+    * Handle the case in which we receive a retransmission request from
+    * downstream.  We currently assume that the adaptor is incapable of
+    * doing any retransmission itself.  Instead, we forward it along
+    * and wait for a <code>RetransStart</code>.
+    * @param rr The <code>RetransRequest</code> message that just entered 
+    *           our window.
+    * @return Doesn't ever return.
+    * @exception FMG.Conductor.dataflow.AsyncEventException 
+    *                       Will always be thrown to alert the user to a 
+    *                       change in the data stream.
+    */
+   public boolean handleEventEntry(RetransRequest rr) 
+                                  throws AsyncEventException {
+      if (Debug.on) {
+         Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                       adaptorName + ": Received RetransRequest");
+      }
+
+      rr.proceed();
+      rr.unlink();
+      upstreamBoundary.putOneOut(rr);
+
+      // wait for RetransStart
+      StreamElem rs = waitForMessage(Direction.up, RetransStart.class);
+      rs.handleEntry(this);
+
+      // the above call to handleEntry should result in an exception
+      throw new RuntimeException("This shouldn't happen");
+   }
+
+   /**
+    * Handle the case in which we receive the start of retransmission from
+    * upstream.  Let it keep going until it finds the point of the 
+    * retransmission request.
+    * @param rs The <code>RetransStart</code> message that just entered 
+    *           our window.
+    * @return Doesn't ever return.
+    * @exception FMG.Conductor.dataflow.AsyncEventException 
+    *                       Will always be thrown to alert the user to a 
+    *                       change in the data stream.
+    */
+   public boolean handleEventEntry(RetransStart rs) 
+                                                  throws AsyncEventException {
+      if (Debug.on) {
+         Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                       adaptorName + ": Received RetransStart");
+      }
+
+      rs.proceed();
+
+      // if it didn't self destruct, it has further to go, so push it out
+      if (downstreamBoundary.next(Direction.up) == rs) {
+         rs.unlink();
+         downstreamBoundary.putOneOut(rs);
+      }
+
+      // service anything we've been neglecting
+      needsService(upstreamBoundary);
+      needsService(downstreamBoundary);
+
+      throw new RollbackOccurredException();
    }
 
    /**
@@ -519,7 +640,10 @@ public class AdaptorWindow extends StreamAccessor {
     * @return No return value.
     */
    void removeSelf() {
-      if (upstreamBoundary.safeNext(Direction.down) != downstreamBoundary) {
+// TODO: are these the right conditions?
+      if ((upstreamBoundary.next(Direction.down) != downstreamBoundary) ||
+          (! upstreamBoundary.isBetweenSegments()) ||
+          (! downstreamBoundary.isBetweenSegments()) ) {
          /* window is not empty ... clean up! */
          if (Debug.on) {
             Debug.println(Debug.ADAPTOR, Debug.WARNING, 
@@ -527,13 +651,17 @@ public class AdaptorWindow extends StreamAccessor {
                           " left non-empty window.");
          }
 
-         /* push out data */
-         if (! downstreamClosed) {
-            contract();
-         }
-
          if (downstreamClosed && ! upstreamClosed) {
             closeInput();
+         }
+
+         if (! downstreamClosed) {
+            if (INITIATE_RECOVERY && Conductor.reliabilityEnabled()) {
+               doInitiateRecovery();
+            } else {
+               /* push out data */
+               contract();
+            }
          }
 
          /* destroy everything that's left */
@@ -545,12 +673,29 @@ public class AdaptorWindow extends StreamAccessor {
          }
       }
 
-      if (upstreamBoundary.safeNext(Direction.down) != downstreamBoundary) {
+      if (upstreamBoundary.next(Direction.down) != downstreamBoundary) {
          throw new RuntimeException("this shouldn't happen");
       }
 
       /* now merge away the boundaries */
       upstreamBoundary.merge(downstreamBoundary);
+   }
+
+   /**
+    * Start the recovery algorithm in the case that this associated 
+    * adaptor has failed and data loss was possible.
+    */
+   public void doInitiateRecovery() {
+      Debug.println("**** " + this + ": Initiating recovery!!!!!");
+
+      if (downstreamBoundary.isBetweenSegments()) {
+         RetransRequest rr = 
+            RetransRequest.getNewMessage(downstreamBoundary.lastSegmentID());
+         upstreamBoundary.putOneOut(rr);
+      } else {
+         SignalFailure sf = SignalFailure.getNewMessage();
+         downstreamBoundary.putOneOut(sf);
+      }
    }
 
    /**

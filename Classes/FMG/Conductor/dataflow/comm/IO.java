@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.messages.*;
  * ugly!
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.19 $
+ * @version $Revision: 1.20 $
  *
  * @see FMG.Conductor.dataflow.comm.InputJob
  * @see FMG.Conductor.dataflow.comm.OutputJob
@@ -253,6 +253,18 @@ public abstract class IO extends StreamAccessor {
    public boolean handleEventExit(DataFragment df) {
       df.informOfPreviousSegmentID(lastSegmentID);
       lastSegmentID = df.segmentID();
+      return true;
+   }
+
+   /**
+    * Handle the case in which the start of retransmission is leaving
+    * this IO object.  In this case, we need to record the segment id so
+    * we can attach the right segment id to the next message that comes 
+    * through.
+    * @param rs The retransmission message.
+    */
+   public boolean handleEventExit(RetransStart rs) {
+      lastSegmentID = rs.lastReceivedSegmentID();
       return true;
    }
 

@@ -8,7 +8,7 @@ import FMG.Conductor.dataflow.*;
  * This adaptor does nothing.  It simply passes the stream along.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 
 public class NullAdaptor extends Adaptor {
@@ -50,6 +50,9 @@ public class NullAdaptor extends Adaptor {
          } catch (PlanChangedException e) {
              window.contract();
              window.advanceSwitchPlan();
+         } catch (RollbackOccurredException e) {
+             Debug.println(this + " Rollback occurred.");
+             window.contract();
          } catch (AsyncEventException e) {
             throw new RuntimeException("Unexpected exception: " + e);
          }

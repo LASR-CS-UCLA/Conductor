@@ -2,10 +2,11 @@ package FMG.Conductor.dataflow;
 
 import java.util.Vector;
 
+import FMG.Conductor.util.Debug;
 import FMG.Conductor.util.Direction;
 import FMG.Conductor.dataflow.messages.*;
 
-public class Cache extends StreamElem {
+public class Cache extends Boundary {
    Vector cache = new Vector();
 
    public boolean isBoundary() {
@@ -42,15 +43,83 @@ public class Cache extends StreamElem {
    public int handleNewAdjacent(Direction dir, StreamElem se) {
       if (dir.isUp()) {
          if (se instanceof DataFragment) {
-            cacheData((DataFragment) se);
+            DataFragment df = (DataFragment) se;
+            cacheData(df);
+            recordSegmentation(df);
          }
+
       } else { /* dir is down */
+
+         // handle ack
          if (se instanceof SegmentAck) {
             handleAck(((SegmentAck) se).segmentID);
+
+         // handle retransmission request
+         } else if (se instanceof RetransRequest) {
+            // pull out retrans request and recycle it (save segment id)
+            int lastReceivedSegmentID = 
+                        ((RetransRequest) se).lastReceivedSegmentID();
+            se.unlink();
+            se.recycle();
+
+            // forward 
+            return retransmitData(lastReceivedSegmentID);
          }
-// Handle retransmission requests here (but return early!)
       }
       swap(dir);
       return se.proceed() + next(dir).proceed();
+   }
+
+   protected int retransmitData(int lastReceivedSegmentID) {
+      int adjustment = 0;
+
+      if (Debug.on) {
+         Debug.println(Debug.PLANNING, Debug.INFO, 
+                       this + ": Retransmission starting after segment " + 
+                       lastReceivedSegmentID);
+      }
+
+      RetransStart rs = RetransStart.getNewMessage(lastReceivedSegmentID);
+      insert(rs, Direction.down);
+      adjustment += rs.proceed();
+
+      int index = 0;
+      DataFragment df = null;
+
+      while (index < cache.size()) {
+         df = (DataFragment) cache.elementAt(index);
+         if (df.segmentID() > lastReceivedSegmentID) {
+            break;
+         }
+         index++;
+      }
+
+      // no data needed to be retransmitted
+      if (index == cache.size()) {
+         return adjustment;
+      }
+
+      df = df.duplicate();   // duplicate for retransmission
+      if (!df.isBlock() && 
+          (df.segmentID() - df.length() < lastReceivedSegmentID)) {
+         // split of the unnecessary part of the segment and throw it away
+//System.out.println("Splitting up segment " + df);
+         DataFragment tail = df.split(df.length() - df.segmentID() + 
+                                      lastReceivedSegmentID);
+         df.unlink();
+         df.recycle();
+         df = tail;
+      }
+//System.out.println("Retransmitting " + df);
+      insert(df, Direction.down);
+      adjustment++;
+
+      while (++index < cache.size()) {
+         df = ((DataFragment) cache.elementAt(index)).duplicate();
+         insert(df, Direction.down);
+         adjustment++;
+      }
+
+      return adjustment;
    }
 }

@@ -38,22 +38,31 @@ public class Dec extends Adaptor {
             }
             processWindow(len);
             window.contract(pointer);
-         } catch (AsyncEventException e) {
-            if (window.inputClosed() || window.outputClosed()) {
-               if (Debug.on) {
-                  Debug.print(Debug.ADAPTOR, Debug.INFO, ")");
-               }
-               pointer.removeSelf();
+         } catch (ClosureException e) {
+            if (Debug.on) {
+               Debug.print(Debug.ADAPTOR, Debug.INFO, ")");
+            }
+
+            pointer.removeSelf();
+
+            if (! window.outputClosed()) {
                window.contract();
-               window.closeOutput();
-               return;
             }
-            if (window.switchPlanInWindow()) {
+            window.closeOutput();
+            return;
+         } catch (PlanChangedException e) {
+            processWindow(window.size());
+            pointer.removeSelf();
+            window.advanceSwitchPlan();
+            window.insertPointer(pointer);
+         } catch (RollbackOccurredException e) {
+            Debug.println(this + " Rollback occurred.");
+            window.insertPointer(pointer);
+            if (window.size()!=0) {
                processWindow(window.size());
-               pointer.removeSelf();
-               window.advanceSwitchPlan();
-               window.insertPointer(pointer);
             }
+         } catch (AsyncEventException e) {
+            throw new RuntimeException("Unexpected exception: " + e);
          }
       }
    }

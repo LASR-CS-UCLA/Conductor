@@ -1,7 +1,7 @@
 <html>
 <title>Conductor Properties</title>
 <body>
-<h1>Conductor Properties  <font size=1>(Last updated: $Date: 2001/02/05 20:39:42 $)</font> </h1>
+<h1>Conductor Properties  <font size=1>(Last updated: $Date: 2001/03/06 01:01:01 $)</font> </h1>
 
 Conductor is configured using the properties file.  By default the name of
 the properties file is Conductor.properties, which should be located in the
@@ -120,6 +120,14 @@ The following properties are used to configure Conductor's behavior:
       <td>boolean</td>
       <td>true</td>
       <td>Controls whether the reliability features are turned on.</td>
+   </tr>
+   <tr>
+      <td>InitiateRecovery</td>
+      <td>boolean</td>
+      <td>false (for now)</td>
+      <td>Controls whether recovery is initiated when a failure occurs.  The
+          default will become <code>true</code> when the code receives more
+          testing.</td>
    </tr>
    <tr>
       <td>UseSecurePlanning</td>

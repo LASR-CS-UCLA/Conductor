@@ -16,6 +16,7 @@
 #DataQueuingLimit=200
 #ThreadCacheLimit=100
 #ReliabilityEnabled=true
+#InitiateRecovery=true
 #UseSecurePlanning=true
 #SecurityConfig=./config/security.cfg_${HOSTNAME}
 #MeasurementMask=0x1

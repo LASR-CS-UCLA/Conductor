@@ -23,7 +23,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.37 $
+ * @version $Revision: 1.38 $
  */
 public class RawIO extends IO {
 
@@ -68,9 +68,6 @@ public class RawIO extends IO {
 
    /** An ack waiting to be sent on its way */
    private SegmentAck ack = null;
-
-   /** Is message output processing inbetween segments? */
-   private boolean amBetweenSegments = true;
 
    /** A queue of messages yet to be delivered to the user. */
    private MessageQueue messageQueue = new MessageQueue();
@@ -239,6 +236,7 @@ public class RawIO extends IO {
     * @see FMG.Conductor.dataflow.comm.OutputJob
     */
    public void handleOutputStream() {
+      boolean messagesAreQueued = true;
       try {
          if (s == null) {   /* am I the server end? */
             try {
@@ -269,9 +267,14 @@ public class RawIO extends IO {
             Message m = getAMessage();
 
             if (m != null) {
-               if (amBetweenSegments) {
+               if (upstreamBoundary.isBetweenSegments() || 
+                   (! reliabilityEnabled)) {
 
-                  writeQueuedMessages();
+                  // if there might be messages queued, send them first
+                  if (messagesAreQueued) {
+                     writeQueuedMessages();
+                     messagesAreQueued = false;
+                  }
 
                   writeMessage(m);
 
@@ -281,6 +284,7 @@ public class RawIO extends IO {
                   }
                } else {
                   enqueueMessage(m);
+                  messagesAreQueued = true;
                }
             }
          }
@@ -319,17 +323,26 @@ public class RawIO extends IO {
     *                                data stream.
     */
    protected final void writeQueuedMessages() throws IOException {
-      if (Debug.on) {
-         if (! messageQueue.isEmpty()) {
-            Debug.println(Debug.DATAFLOW, Debug.DETAIL, 
-                          "RawIO: End of segment reached, " + 
-                          "sending queued messages.");
-         }
+      if (Debug.on && ! messageQueue.isEmpty()) {
+         Debug.println(Debug.DATAFLOW, Debug.DETAIL, 
+                       "RawIO: End of segment reached, " + 
+                       "sending queued messages.");
       }
 
       while (! messageQueue.isEmpty()) {
          Message m = messageQueue.dequeue();
          writeMessage(m);
+      }
+   }
+
+   /**
+    * Discard (and recycle) any message that were queued for delivery.
+    * @return no return value.
+    */
+   protected void clearQueuedMessages() {
+      while (! messageQueue.isEmpty()) {
+         Message m = messageQueue.dequeue();
+         ((Recyclable) m).recycle();
       }
    }
 
@@ -415,11 +428,6 @@ public class RawIO extends IO {
          if (reliabilityEnabled) {
             ack = SegmentAck.getNewMessage(df.segmentID());
          }
-         amBetweenSegments = true;
-      } else {
-         if (reliabilityEnabled) {
-            amBetweenSegments = false;
-         }
       }
       return true;
    }
@@ -473,6 +481,45 @@ public class RawIO extends IO {
       sd.unlink();
       sd.recycle();
       return false;
+   }
+
+   /**
+    * Handle the case in which a failure has been signaled from upstream.
+    * When this occurs, it must be the case that we have received part of
+    * a segment.  Throw away the partial segment and request retransmission
+    * starting after the last full segment received.  Then wait for the
+    * start of retransmission.
+    * @param sf The message signaling the failure.
+    * @return Always returns false indicating that the message has been 
+    *         handled.
+    */
+   public boolean handleEventEntry(SignalFailure sf) {
+      sf.unlink();
+      sf.recycle();
+
+      clearQueuedMessages();
+
+      RetransRequest rr = 
+         RetransRequest.getNewMessage(upstreamBoundary.lastSegmentID());
+
+      upstreamBoundary.putOneOut(rr);
+
+      // wait for RetransStart
+      StreamElem rs = waitForMessage(Direction.up, RetransStart.class);
+      rs.unlink();
+
+      // service anything we've been neglecting
+      needsService(upstreamBoundary);
+      needsService(downstreamBoundary);
+
+      return false;
+   }
+
+   /**
+    * A RawIO should never receive a RetransRequest message.
+    */
+   public boolean handleEventEntry(RetransRequest rr) {
+      throw new RuntimeException("This should never happen!");
    }
 
    /**

@@ -11,12 +11,12 @@ import FMG.Conductor.dataflow.messages.DataFragment;
  * to each.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  *
  * @see FMG.Conductor.dataflow.DownstreamBoundary
  */
 
-public class UpstreamBoundary extends Boundary {
+public class UpstreamBoundary extends AccessorBoundary {
 
    /**
     * Create a new UpstreamBoundary with an associated DownstreamBoundary.
@@ -66,6 +66,7 @@ public class UpstreamBoundary extends Boundary {
       Object origLock = lock;
       int distance = 0;
       StreamElem target;
+      StreamElem lastData = null;
 
       synchronized (lock) {
 
@@ -79,10 +80,17 @@ public class UpstreamBoundary extends Boundary {
                if (target.flowDir().isUp()) {
                   accessor.serviceComplete(this);
                }
+               if (lastData != null) {
+                  recordSegmentation((DataFragment) lastData);
+               }
                return distance;
             }
             safeSwap(Direction.up);
             distance += target.length();
+
+            if (target.isData()) {
+               lastData = target;
+            }
 
             /*
              * special case for 0-length blocks ...
@@ -94,6 +102,8 @@ public class UpstreamBoundary extends Boundary {
          }
    
       }
+
+      recordSegmentation((DataFragment) target);
 
       // we only get here in a special case ... see above!
       target.proceed();
@@ -151,6 +161,10 @@ public class UpstreamBoundary extends Boundary {
          StreamElem target = safeNext(Direction.up);
          if ((target != null) && (! target.flowDir().isUp())) {
             safeSwap(Direction.up);
+
+            if (target.isData()) {
+               recordSegmentation((DataFragment) target);
+            }
 
             // is there more work to do in the future?
             StreamElem nextTarget = safeNext(Direction.up);

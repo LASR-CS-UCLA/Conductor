@@ -11,12 +11,12 @@ import FMG.Conductor.dataflow.messages.DataFragment;
  * to each.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.14 $
+ * @version $Revision: 1.15 $
  *
  * @see FMG.Conductor.dataflow.UpstreamBoundary
  */
 
-public class DownstreamBoundary extends Boundary {
+public class DownstreamBoundary extends AccessorBoundary {
 
    /**
     * Create a new DownstreamBoundary with an associated UpstreamBoundary.
@@ -101,6 +101,8 @@ public class DownstreamBoundary extends Boundary {
                   df.unlink();
                   safeInsert(df, Direction.down);
 
+                  recordSegmentation(df);
+
                   downCount += df.proceed();
                }
                distToGo = 0;
@@ -141,6 +143,10 @@ public class DownstreamBoundary extends Boundary {
             if (target.isUserLevel()) {
                prevPos = target;
             } else {
+               if (target.isData()) {
+                  recordSegmentation((DataFragment) target);
+               }
+
                distance += target.length();
                target.unlink();
                safeInsert(target, Direction.down);

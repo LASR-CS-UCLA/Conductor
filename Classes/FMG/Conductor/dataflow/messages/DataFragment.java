@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.comm.IO;
  * This object is fully recyclable to prevent frequent re-allocation.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.32 $
+ * @version $Revision: 1.33 $
  * @see FMG.Conductor.dataflow.messages.DataBlock
  */
 
@@ -709,7 +709,7 @@ public class DataFragment extends StreamElem implements Message {
 
    /**
     * Obtain the segment id of this segment.  Warning, the segment id is not
-    * defined on fragments block segments that are not the end of the segment.
+    * defined on fragment block segments that are not the end of the segment.
     * @return The assigned segment id.
     */
    public int segmentID() {

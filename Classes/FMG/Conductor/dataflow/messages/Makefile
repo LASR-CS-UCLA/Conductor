@@ -8,6 +8,9 @@ TARGETS = \
           BufferingControl.class \
           SegmentAck.class \
           Shutdown.class \
+          SignalFailure.class \
+          RetransRequest.class \
+          RetransStart.class \
 
 PROJECT_DIR = ../../../../..
 

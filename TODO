@@ -1,3 +1,7 @@
+Adaptor ideas:
+	when fetching email, look for a signature ... when present drop any
+	e-mail with an invalid signature
+
 RSN:
 
         An adaptor that is first (or last?) in the stream that goes away 
@@ -23,7 +27,9 @@ RSN:
 			  must segment in a way that prevents data from
 			  being delivered (and acknowleged)
 
-	Implement Recovery
+	Extend recovery
+		Fail the pair of an adaptor that fails
+		Recover from link/node failures
 
 Performance
 

@@ -2,6 +2,7 @@ SUBDIRS =
 
 TARGETS = \
           PointerAdvance.class \
+          RandomFailure.class \
 
 PROJECT_DIR=../../../../..
 
