@@ -4,6 +4,7 @@ import FMG.Conductor.util.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.messages.*;
 import FMG.Conductor.comm.*;
+import FMG.Conductor.planning.*; 
 
 import java.net.*;
 import java.io.*;
@@ -58,6 +59,10 @@ System.out.println("ConductorIO: sending " + m);
                if (m != null) {
                   os.writeMessage(m);
                }
+	       if (m instanceof SwitchPlan) {
+		   Path.findPath(((SwitchPlan)m).connID).updateOutputStream(
+				 (DataFlowOutputStream)os);
+	       } 
             } catch (InterruptedException e) {}
          }
          s.close();
@@ -77,6 +82,10 @@ System.out.println("** Conductor input starting up");
          while ((inputEndpoint != null) || (outputEndpoint != null)) {
             Message m = is.readMessage();
 System.out.println("ConductorIO: receiving " + m);
+	    if (m instanceof SwitchPlan) {
+		Path.findPath(((SwitchPlan)m).connID).updateInputStream(
+			      (DataFlowInputStream)is);
+	    }
             putAMessage(m);
          }
       } catch (IOException e) {
