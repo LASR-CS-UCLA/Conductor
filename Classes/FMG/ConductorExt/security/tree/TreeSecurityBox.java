@@ -32,7 +32,7 @@ import FMG.Conductor.Conductor;
  * the public key algorithm and the signing algorithm;
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public class TreeSecurityBox extends SecurityBox {
@@ -66,9 +66,6 @@ public class TreeSecurityBox extends SecurityBox {
     /** The random number to prevent replay attack */
     private int                  random;
 
-    /** The certificate client connecting to a certificate server */
-    private CertClient           cc;
-
     /** The buffer of non-SignInfo planning messages */
     private Vector               pbuffer  = new Vector();
 
@@ -91,37 +88,19 @@ public class TreeSecurityBox extends SecurityBox {
     /**
      * Determines who is the certificate server.
      *
-     * @return  The identification of the certificate server
+     * @return  The name of the certificate server
      */
-    public static NodeID     getCertServer() {
-        InetAddress addr = null;
-        try {
-            addr = InetAddress.getByName(getProperty("CertServer"));
-        } catch ( UnknownHostException e ) {
-            System.err.println("Unknown cert server address");
-            System.exit(1);
-            return null;
-        }
-        
-        return new NodeID(addr);
+    public static String    getCertServer() {
+	return getProperty("CertServer");
     }
     
     /**
      * Determines who is the root of the certificate hierarchy.
      *
-     * @return  The identification of the root certificate server
+     * @return  The name of the root certificate server
      */
-    public static NodeID     getRootCertServer() {
-        InetAddress addr = null;
-        try {
-            addr = InetAddress.getByName(getProperty("RootCertServer"));
-        } catch ( UnknownHostException e ) {
-            System.err.println("Unknown root cert server address");
-            System.exit(1);
-            return null;
-        }
-        
-        return new NodeID(addr);
+    public static String    getRootCertServer() {
+	return getProperty("RootCertServer");
     }
 
     /**
@@ -139,9 +118,9 @@ public class TreeSecurityBox extends SecurityBox {
      *
      * @return <code>true</code> if trusted; <code>false</code> if not
      */
-    public static boolean trusted(NodeID node) {
+    public static boolean trusted(String node) {
         for (int i=0; i<trustedHosts.size(); i++) {
-            if (((InetAddress)trustedHosts.elementAt(i)).equals(node.getAddress())) {
+            if (((String)trustedHosts.elementAt(i)).equals(node)) {
                 return true;
             }
         }
@@ -160,7 +139,6 @@ public class TreeSecurityBox extends SecurityBox {
         setParameters(param);
         master = new MasterAuthenticator(this);
         random = (new SecureRandom()).nextInt();
-        cc     = new CertClient(getCertServer());
         boxCharacteristics = BoxCharacteristics.getNewMessage(
                                 coordinator.connectionID(),
                                 "FMG.Conductor.extensions.security.tree.TreeSecurityBox", 
@@ -343,10 +321,9 @@ public class TreeSecurityBox extends SecurityBox {
                                                                      Direction.up,
                                                                      getPubKeyAlgo(),
                                                                      getSignAlgo(),
-                                                                     cc,
                                                                      random);
             
-            // send authenticator, signature of own PlanningInfo, and the PlanningInfo
+            // send authenticator, the PlanningInfo and the signature of own PlanningInfo
             if ( ! coordinator.sendSToNet(auth)  ||
                  ! coordinator.sendSToNet(m)   ||
                  ! coordinator.sendSToNet(sig)       )    {
@@ -357,7 +334,7 @@ public class TreeSecurityBox extends SecurityBox {
             } else {
                 if ( Debug.level > Debug.SECURITY ) {
                     Debug.println("[secbox]  successfully sent out to the wire towards server:" );
-                    Debug.println(m+"\n"+sig+"\n"+auth);
+                    Debug.println(auth+"\n"+m+"\n"+sig);
                 }
             }
         } else {
@@ -414,7 +391,6 @@ public class TreeSecurityBox extends SecurityBox {
                                                    Direction.down,
                                                    getPubKeyAlgo(),
                                                    getSignAlgo(),
-                                                   cc,
                                                    0);// no random needed for reverse direction
             if ( !coordinator.sendCToNet(auth) ) {
                 if ( Debug.level > Debug.SECURITY )
@@ -604,7 +580,7 @@ public class TreeSecurityBox extends SecurityBox {
             FileInputStream fis = new FileInputStream(new File(filename));
         
             while ((hostname = readHostname(fis))!=null) {
-                trustedHosts.addElement(InetAddress.getByName(hostname));
+                trustedHosts.addElement(hostname);
             }
         } catch ( IOException e ) {
             System.err.println("Error when reading trusted hosts file");
