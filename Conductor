@@ -33,6 +33,9 @@ elif [ "$1" = "towerj" ]; then
 elif [ "$1" = "prof" ]; then
    shift
    PROG="java -prof FMG.Conductor.Conductor"
+elif [ "$1" = "native" ]; then
+   shift
+   PROG="java -native FMG.Conductor.Conductor"
 else
    PROG="java FMG.Conductor.Conductor"
 fi

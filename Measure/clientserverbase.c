@@ -8,9 +8,9 @@
  **                    code for the client                         **
  ********************************************************************/
 
-extern void doClientProt(int s);
+extern void doClientProt(int s, int argc, char *argv[]);
 
-void doClient(char *hostname, int port) {
+void doClient(char *hostname, int port, int argc, char *argv[]) {
    struct hostent *he = gethostbyname(hostname);
    struct sockaddr_in addr;
    int s;
@@ -36,16 +36,16 @@ void doClient(char *hostname, int port) {
       exit(1);
    }
 
-   doClientProt(s);
+   doClientProt(s, argc, argv);
 }
 
 /********************************************************************
  **                    code for the server                         **
  ********************************************************************/
 
-extern void doServerProt(int s);
+extern void doServerProt(int s, int argc, char *argv[]);
 
-void acceptClient(int serverSock) {
+void acceptClient(int serverSock, int argc, char *argv[]) {
    struct sockaddr_in addr;
    int len = sizeof(addr);
    int clientSock;
@@ -59,12 +59,13 @@ void acceptClient(int serverSock) {
 
    ret = vfork();
    if (ret == 0) { /* client */
-      doServerProt(clientSock);
+      doServerProt(clientSock, argc, argv);
       exit(0);
    } else if (ret < 0) {
       perror("vfork()");
       exit(1);
    } else {
+      close(clientSock);
       return;
    }
 }
@@ -75,7 +76,7 @@ void childDied(int signo) {
    return;
 }
 
-void doServer(int port) {
+void doServer(int port, int argc, char *argv[]) {
    int s;
    struct sockaddr_in addr;
 
@@ -102,18 +103,28 @@ void doServer(int port) {
    signal(SIGCHLD, childDied);
 
    while (1) {
-      acceptClient(s);
+      acceptClient(s, argc, argv);
    }
 }
 
+usage(char *progname) {
+   printf("Usage: %s -c serverhost port\n", progname);
+   printf("               or\n");
+   printf("       %s -s port\n", progname);
+}
+
 main(int argc, char *argv[]) {
-   if (argc == 3) {  /* client */
-      doClient(argv[1], atoi(argv[2]));
-   } else if (argc == 2) { /* server */
-      doServer(atoi(argv[1]));
+   if (argc < 3) {
+      usage(argv[0]);
+      exit(1);
+   }
+
+   if (strcmp(argv[1], "-c") == 0) {            /* client */
+      doClient(argv[2], atoi(argv[3]), argc-4, argv+4);
+   } else if (strcmp(argv[1], "-s") == 0) {       /* server */
+      doServer(atoi(argv[2]), argc-3, argv+3);
    } else {
-      printf("Usage: %s serverhost port\n", argv[0]);
-      printf("               or\n");
-      printf("       pingpong port\n");
+      usage(argv[0]);
+      exit(1);
    }
 }

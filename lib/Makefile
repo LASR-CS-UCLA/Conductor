@@ -1,4 +1,5 @@
 INCLUDES = -I/usr/local/java/include/ \
+           -I/usr/local/java/include/linux/ \
            -I/usr/local/java/include/genunix/
 
 NET_OBJS = FMG_Conductor_net_ServerSocketControl.o \

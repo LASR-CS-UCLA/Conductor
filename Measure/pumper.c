@@ -1,3 +1,4 @@
+#include <signal.h>
 #include <sys/time.h>
 #include <unistd.h>
 
@@ -6,20 +7,64 @@
 
 #define min(a,b) ((a) < (b) ? (a) : (b))
 
-void doClientProt(int s) {
+long getTime() {
+   struct timeval tv;
+   gettimeofday(&tv, 0);
+   return ((long) tv.tv_sec * 1000L) + ((long) tv.tv_usec / 1000L);
+}
+
+void handleSignal(int signo) {
+   printf("End time: %ld\n", getTime());
+   exit(0);
+}
+
+/* potential args: chunkSize (in bytes), delay (in msec) */
+void doClientProt(int s, int argc, char *argv[]) {
    char buf[BUFFER_SIZE];
    long bytesToGo = BYTES_TO_PUMP;
+   long delay = 0;
+   int chunkSize = BUFFER_SIZE;
+
+   printf("Start time: %ld\n", getTime());
+   signal(SIGINT, handleSignal);
+   signal(SIGTERM, handleSignal);
+
+   if (argc > 0) {
+      chunkSize = atoi(argv[0]);
+   }
+
+   if (argc > 1) {
+      delay = atol(argv[1]) * 1000;
+   }
+
+   if (argc > 2) {
+      bytesToGo = atol(argv[2]);
+   }
+
+printf("chunkSize is %d, delay is %ld\n",chunkSize, delay);
 
    write(s, buf, 1);
    while (bytesToGo > 0) {
-      bytesToGo -= write(s, buf, min(BUFFER_SIZE, bytesToGo));
+      int bytesWritten = write(s, buf, min(chunkSize, bytesToGo));
+      if (bytesWritten <= 0) {
+         printf("Closing on error or premature EOF\n");
+         close(s);
+         exit(1);
+      }
+      bytesToGo -= bytesWritten;
+printf("%ld bytes to go\n", bytesToGo);
+
+      if (delay > 0) {
+         usleep(delay);
+      }
    }
 
-   /* end handshake */
-//   read(s, buf, 1);
+   close(s);
+   printf("Start time: %ld\n", getTime());
+
 }
 
-void doServerProt(int s) {
+void doServerProt(int s, int argc, char *argv[]) {
    char buf[BUFFER_SIZE];
    long bytesToGo = BYTES_TO_PUMP;
    struct timeval start;
@@ -27,14 +72,23 @@ void doServerProt(int s) {
    double totalTime;
 
    printf("Server protocol starting\n");
+   printf("Start time: %ld\n", getTime());
 
    read(s, buf, 1);
    gettimeofday(&start, 0);
    while (bytesToGo > 0) {
-      bytesToGo -= read(s, buf, min(bytesToGo, BUFFER_SIZE));
+      int bytesReceived = read(s, buf, min(bytesToGo, BUFFER_SIZE));
+      if (bytesReceived <= 0) {
+         printf("Closing on error or premature EOF\n");
+         printf("End time: %ld\n", getTime());
+         close(s);
+         exit(1);
+      }
+      bytesToGo -= bytesReceived;
    }
    gettimeofday(&end, 0);
 
+   printf("End time: %ld\n", getTime());
    printf("Start time was %ld %ld\n", start.tv_sec, start.tv_usec);
    printf("End time was %ld %ld\n", end.tv_sec, end.tv_usec);
    totalTime = (double) (end.tv_sec - start.tv_sec) + 
@@ -44,6 +98,4 @@ void doServerProt(int s) {
    printf("Throughput was %lf Kbytes/sec\n", 
                                (BYTES_TO_PUMP / totalTime) / 1024);
 
-   /* end handshake */
-//   write(s, buf, 1);
 }

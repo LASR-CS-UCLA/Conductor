@@ -7,9 +7,9 @@ import FMG.Conductor.dataflow.*;
 public class NullAdaptor extends Adaptor {
 
    static int instances = 0;
-   static byte echochars[] = { '.', ',', ';', ':', '|'};
+   static char echochars[] = { '.', ',', ';', ':', '|'};
 
-   byte e;
+   char e;
 
    public NullAdaptor(AdaptorWindow window) {
       super(window);

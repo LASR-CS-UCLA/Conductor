@@ -38,17 +38,15 @@ public abstract class EnvMonitor {
                                              boolean isPlanner, 
                                              boolean isRoot);
 
-   public abstract synchronized void registerOutputStream(NodeID nextNode, 
+   public abstract void registerOutputStream(NodeID nextNode, 
                                     BasicMessageOutputStream outputStream);
 
-   public abstract synchronized void unregisterOutputStream(
+   public abstract void unregisterOutputStream(
                                     BasicMessageOutputStream outputStream);
 
-   public abstract synchronized void registerDatapath(ConnID connID, 
-                                                      NodeID nextNode, 
+   public abstract void registerDatapath(ConnID connID, NodeID nextNode, 
                                                       LinkParams request);
 
-   public abstract synchronized void unregisterDatapath(ConnID connID,  
-                                                        NodeID nextNode);
+   public abstract void unregisterDatapath(ConnID connID,  NodeID nextNode);
 
 }

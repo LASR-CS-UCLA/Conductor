@@ -4,7 +4,7 @@ import java.io.*;
 
 public abstract class MessageInputStream {
 
-   public abstract synchronized Message readMessage() throws IOException;
-   public abstract synchronized void shutdown();
+   public abstract Message readMessage() throws IOException;
+   public abstract void shutdown();
 
 }

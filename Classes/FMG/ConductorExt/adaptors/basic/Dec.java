@@ -7,9 +7,9 @@ import FMG.Conductor.dataflow.*;
 public class Dec extends Adaptor {
 
    static int instances = 0;
-   static byte echochars[] = { '.', ',', ';', ':', '|'};
+   static char echochars[] = { '.', ',', ';', ':', '|'};
 
-   byte e;
+   char e;
    DataAccessPointer pointer = new DataAccessPointer();
 
    public Dec(AdaptorWindow window) {

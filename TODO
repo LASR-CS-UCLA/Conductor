@@ -1,3 +1,14 @@
+move files into external directory structure:
+	external/
+		planner/
+			sosp/
+		monitor
+			basic/
+		adaptors
+			sosp/
+			test/
+		security/
+
 Reliable recovery protocol
 Installation of replacement plans
 	- particularly adaptor removal

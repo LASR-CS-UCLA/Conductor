@@ -3,7 +3,11 @@
 int getFDfromFileDes(JNIEnv *env, jobject fdes) {
    jclass fdesclass = env->GetObjectClass(fdes);
    jfieldID fdID = env->GetFieldID(fdesclass, "fd", "I");
+#ifdef JDK1_2
+   return env->GetIntField(fdes, fdID);
+#else
    return env->GetIntField(fdes, fdID) - 1;
+#endif
 }
 
 int getFDfromSocketImpl(JNIEnv *env, jobject impl) {

@@ -4,16 +4,18 @@
 #define WARMUP_RUNS 5
 #define TIMED_RUNS 100
 
-void doClientProt(int s) {
+void doClientProt(int s, int argc, char *argv[]) {
    struct timeval start;
    struct timeval end;
    long rtt;
    int i;
    char c;
+   char inc;
    double cumulative_rtt = 0;
 
    printf("Client protocol starting\n");
 
+   c = 'a';
    for (i=0; i < WARMUP_RUNS + TIMED_RUNS; i++) {
       if (i == WARMUP_RUNS) {
          printf("================================================\n");
@@ -21,11 +23,15 @@ void doClientProt(int s) {
          printf("================================================\n");
       }
 
-      c = 'a';
+      c = (c == 'z' ? 'a' : c+1);
       gettimeofday(&start, 0);
       write(s, &c, 1);
-      read(s, &c, 1);
+      read(s, &inc, 1);
       gettimeofday(&end, 0);
+      if (inc!=c) {
+         printf("ERROR: didn't get back what I sent!\n");
+         exit(1);
+      }
 
       rtt = ((end.tv_sec - start.tv_sec) * 1000000) + 
             end.tv_usec - start.tv_usec;
@@ -46,7 +52,7 @@ void doClientProt(int s) {
    exit(0);
 }
 
-void doServerProt(int s) {
+void doServerProt(int s, int args, char *argv[]) {
    char c;
 
    printf("Server protocol starting\n");

@@ -12,9 +12,9 @@ import FMG.Conductor.dataflow.*;
 public class SOSPPower1 extends SOSPAdaptor {
 
    static int instances = 0;
-   static byte echochars[] = { '.', ',', ';', ':', '|'};
+   static char echochars[] = { '.', ',', ';', ':', '|'};
 
-   byte e;
+   char e;
    int buflen = 1000000;
    byte[] inbuf = new byte[buflen];
    byte[] outbuf = new byte[buflen];

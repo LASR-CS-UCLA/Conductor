@@ -14,9 +14,9 @@ import FMG.Conductor.dataflow.*;
 public class SOSPDecompress extends SOSPAdaptor {
 
    static int instances = 0;
-   static byte echochars[] = { '.', ',', ';', ':', '|'};
+   static char echochars[] = { '.', ',', ';', ':', '|'};
 
-   byte e;
+   char e;
    Inflater inflater = new Inflater(true);
    int buflen = 1000000;
    byte[] inbuf = new byte[buflen];
