@@ -10,7 +10,7 @@ import FMG.Conductor.planning.messages.PlanningInfo;
  * This Signer class provides facilities in calculating and verifying signatures.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 public class Signer {
 
@@ -175,6 +175,7 @@ public class Signer {
 
         //Just making an object
         PlanningInfo pi = PlanningInfo.getNewMessage(new ConnID(),
+                                                     NodeID.getNewLocalID(),
                                                      NodeID.getNewLocalID(),
                                                      NodeID.getNewLocalID(),
                                                      NodeID.getNewLocalID(),
