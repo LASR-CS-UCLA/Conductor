@@ -9,6 +9,7 @@ import FMG.Conductor.Conductor;
 import FMG.Conductor.util.Debug;
 import FMG.Conductor.dataflow.Session;
 import FMG.Conductor.dataflow.SessionTable;
+import FMG.Conductor.comm.NodeID;
 
 /**
  * The PathAcceptor class implements a server thread that intercepts
@@ -28,7 +29,7 @@ import FMG.Conductor.dataflow.SessionTable;
  * <i>AcceptorPort</i> property in the Conductor properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.17 $
+ * @version $Revision: 1.18 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PathRequest
@@ -104,7 +105,22 @@ public class PathAcceptor extends Thread {
                                    new ByteArrayInputStream(pack.getData(), 0, 
                                                             pack.getLength()));
 
-      return (PathRequest) PathRequest.getNewMessage(is);
+      InetAddress source = pack.getAddress();
+      PathRequest pr = (PathRequest) PathRequest.getNewMessage(is);
+
+      /*
+       * Handle connections from nodes with interfaces that don't match 
+       * their notion of "localhost".
+       */
+      if (! pr.prevNode.getMappedAddress().equals(source)) {
+         NodeID.setMappedAddress(pr.prevNode, source);
+// TODO: To handle existing connections, kill the PlanComm for this NodeID.
+//       When this happens, make sure the PlanComm removes itself from the
+//       list and not its replacement!
+//       Also, do something for data paths as well.
+      }
+
+      return pr;
    }
 
    /**

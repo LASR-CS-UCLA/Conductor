@@ -29,7 +29,7 @@ import FMG.Conductor.dataflow.SessionTable;
  * node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.13 $
+ * @version $Revision: 1.14 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PlanningMessage
@@ -37,8 +37,8 @@ import FMG.Conductor.dataflow.SessionTable;
 
 public class PlanComm extends Job {
 
-   /** The address of the remote end of this connection. */
-   protected InetAddress addr;
+   /** The ID of the remote end of this connection. */
+   protected NodeID remoteNode;
 
    /** The socket used to communicate with the remote endpoint. */
    protected Socket s;
@@ -62,12 +62,13 @@ public class PlanComm extends Job {
     * @exception java.io.IOException if we fail to connect to the remote node.
     * @see FMG.Conductor.util.ThreadRecycler
     */
-   public PlanComm(InetAddress addr, PlanCommMgr commMgr, 
+   public PlanComm(NodeID node, PlanCommMgr commMgr, 
                    SessionTable sessionTable) throws IOException {
-      this.addr = addr;
+      this.remoteNode = node;
       this.commMgr = commMgr;
       this.sessionTable = sessionTable;
-      s = new Socket(addr, PlanCommServer.PLAN_COMM_SERVER_PORT);
+      s = new Socket(node.getMappedAddress(), 
+                     PlanCommServer.PLAN_COMM_SERVER_PORT);
 
       output = new PlanningOutputStream(s.getOutputStream());
 
@@ -86,12 +87,13 @@ public class PlanComm extends Job {
     *            ofthe socket or an output stream for the socket.
     * @see FMG.Conductor.util.ThreadRecycler
     */
-   public PlanComm(Socket s, PlanCommMgr commMgr, SessionTable sessionTable) 
+   public PlanComm(Socket s, NodeID node, PlanCommMgr commMgr, 
+                                     SessionTable sessionTable) 
                                                         throws IOException {
       this.s = s;
+      remoteNode = node;
       this.commMgr = commMgr;
       this.sessionTable = sessionTable;
-      addr = s.getInetAddress();
 
       output = new PlanningOutputStream(s.getOutputStream());
 
@@ -147,10 +149,11 @@ public class PlanComm extends Job {
       } catch (IOException e) {
          if (Debug.on) {
             Debug.println(Debug.PLANNING, Debug.INFO, 
-                          "PlanComm: input stream from " + addr + " failed");
+                          "PlanComm: input stream from " + remoteNode + 
+                          " failed");
          }
          // remove self from eligible list
-         commMgr.removeCommObj(new NodeID(addr));
+         commMgr.removeCommObj(remoteNode);
          try {
             s.close();
          } catch (IOException ignore) {}
@@ -184,7 +187,7 @@ public class PlanComm extends Job {
     */
    public void run() {
       if (Debug.on) {
-         currentThread.setName("PlanComm(" + addr.getHostAddress() + ")");
+         currentThread.setName("PlanComm(" + remoteNode + ")");
       }
       handleInput();
    }
