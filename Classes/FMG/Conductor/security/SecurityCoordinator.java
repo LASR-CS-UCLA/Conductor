@@ -40,7 +40,7 @@ import FMG.Conductor.util.Debug;
  *       This should be fixed.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 public final class SecurityCoordinator {
@@ -53,7 +53,7 @@ public final class SecurityCoordinator {
     * The name of the security configuration file.  The default name is 
     * "./security.cfg"
     */
-   private static String CONFIG_FILE = configFileName();
+   private static final String CONFIG_FILE = configFileName();
 
    /**
     * The class name of the default security box to use for new connections.
@@ -100,15 +100,25 @@ public final class SecurityCoordinator {
             for (String name = config.readLine(); name != null; 
                  name = config.readLine()) {
                try {
-                  Class boxClass = Class.forName(name);
-                  boxConstructors.put(name, 
-                                      boxClass.getConstructor(paramTypes));
-                  if (defaultBoxName == null) {
-                     defaultBoxName = name;  /* first is the default */
+                  if (! name.startsWith("#")) {  // skip comments
+                     /* Create the constructor and record it for future use */
+                     Class boxClass = Class.forName(name);
+                     boxConstructors.put(name, 
+                                         boxClass.getConstructor(paramTypes));
+
+                     /* Record the first one as the default */
+                     if (defaultBoxName == null) {
+                        defaultBoxName = name;
+                     }
                   }
                } catch (Exception e) {
                   Debug.println("Warning: Error loading SecurityBox class (" + 
                           name + ")");
+
+                  /* 
+                   * If there's no default yet, warn the user.  He thinks
+                   * the first one was going to be the default.
+                   */
                   if (defaultBoxName ==  null) {
                      Debug.println("         " + name + 
                                    " can't be made default!!!");
@@ -121,8 +131,13 @@ public final class SecurityCoordinator {
                Debug.println("Warning: Error reading security config file (" + 
                              CONFIG_FILE + ")");
             }
+            /* security will be disabled below */
          }
 
+         /*
+          * If there's no default, then no boxes were found, so disable 
+          * security.
+          */
          if (defaultBoxName == null) {
             if (Debug.level > Debug.WARNING) {
                Debug.println("Warning: No security boxes found.  " + 
@@ -179,18 +194,24 @@ public final class SecurityCoordinator {
     *         the user or the default value.
     */
    private static String configFileName() {
+      // Get the file name from the properties
       String basename = 
          Conductor.getProperty("SecurityConfig", "./security.cfg");
 
       int index = basename.indexOf("${HOSTNAME}");
 
-      if (index == -1) {
+      if (index == -1) {  // ${HOSTNAME} is not present in the file name
          return basename;
-      } else {
+
+      } else {  // ${HOSTNAME} is present in the requested file name
          try {
+            // Get the name of the local host
             String hostname = InetAddress.getLocalHost().getHostName();
+
+            // replace ${HOSTNAME} with the host name and return
             return basename.substring(0, index) + hostname + 
                    basename.substring(index + 11, basename.length());
+
          } catch (UnknownHostException e) {
             throw new RuntimeException("Unexpected error: " + e);
          }
@@ -222,6 +243,7 @@ public final class SecurityCoordinator {
          }
 
       } catch (Exception e) {
+         // The constructor failed!
          if (Debug.level > Debug.WARNING) {
             Debug.println("Warning: could not instantiate security box: " + 
                           boxName + " (" + e + ")");
@@ -256,13 +278,19 @@ public final class SecurityCoordinator {
       if (securityEnabled) {
 
          if (m instanceof SecuritySelector) {
+
             if (box == null) {
+               // Try to instantiate a new box
+
                String requestedBoxName = ((SecuritySelector) m).boxName;
+
+               // Is the requested box allowed?
                if (allowedBox(requestedBoxName)) {
                   if (Debug.level > Debug.SECURITY) {
                      Debug.println("Instantiating security box: " + 
                                    requestedBoxName);
                   }
+                  // instantiate the new box
                   box = createSecurityBox(requestedBoxName);
                } else {
                   if (Debug.level > Debug.WARNING) {
@@ -273,7 +301,7 @@ public final class SecurityCoordinator {
 
                if (! isPlanner) {
                   // Forward to the next node
-                  if (! path.sendSToNet(selector)) {
+                  if (! path.sendSToNet(m)) {
                      // If failure occurs, try again later
                      selector = (SecuritySelector) m;
                   }
@@ -289,23 +317,45 @@ public final class SecurityCoordinator {
                // normal case, security is in place, pass message to box
                box.handleIncoming(m);
 
-            } else {  // There is no security box.
-               if (m.handledByPath()) {   // Can we deliver to the Path?
-                  path.handleMessage(m);
-               } else {
-                  // Can't deliver to path, so forward to the next node
-                  if (m.flowDir().isUp()) {
-                     path.sendSToNet(m);
-                  } else {
-                     path.sendCToNet(m);
-                  }
-               }
+            } else {
+               /*
+                * There is no security box.  This only happens if no box
+                * has been requested (perhaps security is disabled on the 
+                * client) or if the requested box has been rejected.
+                */
+               deliverOrForward(m);
             }
          }
 
-      } else {
-         // no security in place, so deliver to Path object
+      } else {     // Security is disabled!
+         deliverOrForward(m);
+      }
+   }
+
+   /**
+    * Handle the case in which a message is received, but there is no
+    * security in place.  Such a message should either be delivered to
+    * the path object or, if the message is security-related, forwarded
+    * to the next node.
+    * <p>
+    * TODO: When forwarding messages, there is no reliability mechanism!
+    *       If sendSToNet() fails, we will never detect it!  But, this 
+    *       should only happen when some nodes are using security and others 
+    *       are not.
+    * @param m The message that has been received.
+    * @return No return value.
+    */
+   private void deliverOrForward(PlanningMessage m) {
+      if (m.handledByPath()) {   // Can we deliver to the Path?
          path.handleMessage(m);
+      } else {
+         // Can't deliver to path, so forward to the next node
+         if (m.flowDir().isUp()) {
+            // use local function in case we haven't sent the selector
+            sendSToNet(m);
+         } else {
+            path.sendCToNet(m);
+         }
       }
    }
 
@@ -332,7 +382,8 @@ public final class SecurityCoordinator {
       if (securityEnabled && (box != null)) {
          return box.handleOutgoingToServer(m);
       } else {
-         return path.sendSToNet(m);
+         // use local function in case we haven't yet sent the selector
+         return sendSToNet(m);
       }
    }
 
