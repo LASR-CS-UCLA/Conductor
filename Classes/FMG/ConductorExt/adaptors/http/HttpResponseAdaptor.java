@@ -12,7 +12,7 @@ import FMG.Conductor.util.*;
  * the content; override this method to write a useful adaptor.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.20 $      
+ * @version $Revision: 1.21 $      
  */
 
 public class HttpResponseAdaptor extends HttpAdaptor {
@@ -317,9 +317,14 @@ public class HttpResponseAdaptor extends HttpAdaptor {
             return;
          } catch (PlanChangedException e) {
             throw new RuntimeException("Case not handled.");
+         } catch (RollbackOccurredException e) {
+            firstTimeThrough = true;
+            if (Debug.on) {
+               Debug.println(this + ": rollback occurred.");
+            }
          } catch (AsyncEventException e) {
              Debug.println(Debug.ADAPTOR, Debug.WARNING,
-                           this + ": Got an unexpected exception");
+                           this + ": Got an unexpected exception: " + e);
              return;
          }
       }
