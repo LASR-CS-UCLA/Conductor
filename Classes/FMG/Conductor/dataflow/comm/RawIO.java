@@ -20,7 +20,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.24 $
+ * @version $Revision: 1.25 $
  */
 public class RawIO extends IO {
 
@@ -222,6 +222,7 @@ public class RawIO extends IO {
                if (Debug.on) {
                   Debug.println(Debug.WARNING,
                                 "Warning: Failed to masquerade as source");
+                  Debug.println(Debug.DATAFLOW_OPEN_CLOSE, "Error was: " + e);
                }
                setSocket(new Socket(destAddr, destPort));
             }

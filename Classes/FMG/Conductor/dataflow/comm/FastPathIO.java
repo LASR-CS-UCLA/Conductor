@@ -36,6 +36,7 @@ public class FastPathIO extends Job {
          if (Debug.on) {
             Debug.println(Debug.WARNING,
                           "Warning: Failed to masquerade as source");
+            Debug.println(Debug.DATAFLOW_OPEN_CLOSE, "Error was: " + e);
          }
          try {
             serverSocket = new Socket(destAddr, destPort);
