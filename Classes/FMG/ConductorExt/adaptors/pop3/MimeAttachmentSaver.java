@@ -5,6 +5,7 @@ import java.io.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.*;
 import FMG.Conductor.Conductor;
+import FMG.Conductor.comm.NodeID;
 
 import FMG.ConductorExt.adaptors.tools.*;
 
@@ -13,6 +14,9 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
    protected static final int SAVE_SIZE_THRESHOLD = 10240;
 
    protected static final String EMERGENCY_BASE_SAVE_PATH = "/tmp/Conductor";
+
+   protected static final String servername = 
+                              NodeID.getNewLocalID().getAddress().toString();
 
    protected File storageDir;
 
@@ -77,6 +81,8 @@ System.out.println("Skipping attachment due to unknown encoding: " +
       }
 
       WindowOutputStream wos = new WindowOutputStream(wis);
+      wos.setAutoFlush(false);
+      wos.setSupressFlush(true);
       // replace attachment with one of type message/external?
       try {
          replaceAttachment(header, wos, saveFile.getAbsolutePath());
@@ -145,10 +151,20 @@ System.out.println("Saving attachment in " + file.getAbsolutePath());
 
    protected void replaceAttachment(Header header, WindowOutputStream wos, 
                                     String filename) {
-// TODO: finish
-//     get rid of content encoding and content disposition
-//     replace content type
-//     write out the new contents
+      // remove all headers
+      header.deleteHeader("content-type");
+      header.deleteHeader("content-transfer-encoding");
+      header.deleteHeader("content-id");
+      header.deleteHeader("content-description");
+      header.deleteHeader("content-disposition");
+
+      // write out new contents
+      PrintStream ps = new PrintStream(wos);
+      ps.println("This attachment has been removed by Conductor and " + 
+                 "stored to a server.");
+      ps.println("You can retrieve this file from " + 
+                 servername + ":" + filename);
+      ps.flush();
    }
 
    protected void handleResponse(ReadOnlyRequest request,
