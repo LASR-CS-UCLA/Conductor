@@ -140,7 +140,9 @@ fi
 if [ "$DAEMON_MODE" = y ]; then
    $PRE_PROG $PROG $OPTS FMG.Conductor.Conductor $APP_OPTS &
    EXIT_VALUE=$?
-   echo $! > /var/run/conductor.pid
+   PID=$!
+   echo $PID > /var/run/conductor.pid
+   wait $PID
 else
    $PRE_PROG $PROG $OPTS FMG.Conductor.Conductor $APP_OPTS
    EXIT_VALUE=$?
