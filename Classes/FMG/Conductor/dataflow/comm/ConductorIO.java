@@ -35,7 +35,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.38 $
+ * @version $Revision: 1.39 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -346,7 +346,7 @@ public class ConductorIO extends IO {
       try {
          if (s == null) {
             /* create socket and streams */
-            setSocket(new Socket(newNextNode.getAddress(), 
+            setSocket(new Socket(newNextNode.getMappedAddress(), 
                                  ConductorServer.CONDUCTOR_PORT));
 
    /* TODO: should register actual link param desires (from plan) */
@@ -365,7 +365,7 @@ public class ConductorIO extends IO {
                closeSocket();
 
                /* create socket and streams */
-               setSocket(new Socket(newNextNode.getAddress(), 
+               setSocket(new Socket(newNextNode.getMappedAddress(), 
                                     ConductorServer.CONDUCTOR_PORT));
 
 /* TODO: should register actual link param desires (from plan) */
