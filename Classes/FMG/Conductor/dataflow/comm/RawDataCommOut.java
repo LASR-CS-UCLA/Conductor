@@ -44,7 +44,7 @@ public class RawDataCommOut extends Thread {
                Message m = sync.getMessage();
 
                if (m instanceof RawData) {
-                  ((RawData) m).writeToStream(os);
+                  os.write(((RawData) m).getData());
                } else if (m instanceof DataFlowClose) {
                   throw new EOFException();
                } else {

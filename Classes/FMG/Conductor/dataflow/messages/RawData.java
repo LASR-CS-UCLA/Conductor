@@ -4,33 +4,37 @@ import java.io.*;
 
 public class RawData extends DataFlowMessage {
 
-   private static final int MAX_SIZE = 900;
-
-   public byte[] data = new byte[MAX_SIZE];
-   int len;
+   byte[] data;
 
    protected RawData() {
       super();
    }
 
+   public RawData(byte[] buf, int offset, int len) throws IOException {
+      super();
+      setData(buf, offset, len);
+   }
+
    public RawData(DataInputStream is) throws IOException {
-      this((InputStream) is);
-   }
-
-   public RawData(InputStream is) throws IOException {
-      len = is.read(data,0,MAX_SIZE);
-   }
-
-   public void writeToStream(OutputStream os) throws IOException {
-      os.write(data,0,len);
+      super(is);
+      data = readBytes(is);
    }
 
    public void writeToStream(DataOutputStream os) throws IOException {
       super.writeToStream(os);
-      writeToStream((OutputStream) os);
+      writeBytes(os,data);
+   }
+
+   public void setData(byte[] bytes, int offset, int len) {
+      data = new byte[len];
+      System.arraycopy(bytes, offset, data, 0, len);
+   }
+
+   public byte[] getData() {
+      return data;
    }
 
    public String toString() {
-      return "RawData[" + new String(data,0,len) + "]";
+      return "RawData[" + new String(data) + "]";
    }
 }
