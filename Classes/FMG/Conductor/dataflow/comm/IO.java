@@ -116,6 +116,12 @@ public abstract class IO extends StreamAccessor {
       }
    }
 
+   public boolean handleEventEntry(SwitchPlan sp) {
+      sp.installAdaptors();
+      setUpstreamBoundary((UpstreamBoundary) sp.next(Direction.up));
+      return true;
+   }
+
    public boolean handleEventExit(DataFragment df) {
       df.informOfPreviousSegmentID(lastSegmentID);
       lastSegmentID = df.segmentID();

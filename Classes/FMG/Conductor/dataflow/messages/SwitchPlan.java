@@ -45,6 +45,7 @@ public class SwitchPlan extends StreamElem implements Message {
       m.version = version;
       m.secondLeg = false;
       m.plan = null;
+      m.adaptors = null;
       return m;
    }
    
@@ -195,21 +196,25 @@ public class SwitchPlan extends StreamElem implements Message {
          Debug.println(sa + ": got SwitchPlan");
       }
 
-      installAdaptors();
-      sa.setUpstreamBoundary((UpstreamBoundary) next(Direction.up));
+//      installAdaptors();
+//      sa.setUpstreamBoundary((UpstreamBoundary) next(Direction.up));
 
       // TODO: I should be able to determine that i'm done without 
       //       checking the class of sa
-      if ((sa instanceof RawIO) && (! nextLeg())) {
-         removeSelf();
-         recycle();
-         return false;
-      }
+//      if ((sa instanceof RawIO) && (! nextLeg())) {
+//         removeSelf();
+//         recycle();
+//         return false;
+//      }
 
       return sa.handleEventEntry(this);
    }
 
    public boolean handleExit(StreamAccessor sa) {
+      if (Debug.level > Debug.DATAFLOW_MESSAGE_INFO) {
+         Debug.println(sa + ": SwitchPlan exiting");
+      }
+
       if (sa instanceof RawIO) {
          lastRawIO = (RawIO) sa;
       }

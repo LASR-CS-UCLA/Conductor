@@ -1,15 +1,19 @@
-SN:
+RSN:
 	include developer info in README
 		- instructions on how to build adaptors
 		- instructions on how to build extensions
+	Prevent user-level objects from leaving the window
+		- or invalidate and remove them if they do
 
 Testing
-	SOSP adaptors
-	segmentation
-	re-connection protocolos
 
 Cleanup
 	Internal and external documentation!!!
+
+Think about:
+	Security integration
+	Plan versioning
+		- a single number is not enough when partitioning could occur
 
 New functionality:
 	recovery protocols

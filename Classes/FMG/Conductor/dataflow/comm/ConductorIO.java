@@ -194,6 +194,8 @@ public class ConductorIO extends IO {
    }
 
    public boolean handleEventEntry(SwitchPlan sp) {
+      super.handleEventEntry(sp);
+
       NodeID newNextNode = sp.getNextNode();
       try {
          if (s == null) {

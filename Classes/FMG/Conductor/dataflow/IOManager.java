@@ -180,6 +180,7 @@ Debug.println("###########################################");
    }
 
    public void connectionFailed() {
+System.out.println("Connection failed, triggering planning");
       if (dir.isUp()) {
          Path.findPath(connID).triggerPlanning();
       }

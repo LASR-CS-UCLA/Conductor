@@ -48,6 +48,7 @@ public class AdaptorWindow extends StreamAccessor {
 
    public boolean handleEventEntry(SwitchPlan sp) {
       // TODO: handle deletions
+      sp.installAdaptors(adaptorName);
       sp.checkOffNextAdaptor();
       return true;
    }
@@ -263,15 +264,18 @@ if (upstreamBoundary.safeNext(Direction.down) != downstreamBoundary) {
 
       sb.append("AdaptorWindow[");
       sb.append(adaptorName);
-      sb.append("]{");
-      for (StreamElem se = downstreamBoundary; 
-           (se != upstreamBoundary); 
-           se = se.next(Direction.up)) {
-         sb.append(se.toString());
-         sb.append(", ");
+      sb.append("]");
+      if (Debug.level > Debug.DATA_DETAIL) {
+         sb.append("{");
+         for (StreamElem se = downstreamBoundary; 
+              (se != upstreamBoundary); 
+              se = se.next(Direction.up)) {
+            sb.append(se.toString());
+            sb.append(", ");
+         }
+         sb.append(upstreamBoundary.toString());
+         sb.append("}");
       }
-      sb.append(upstreamBoundary.toString());
-      sb.append("}");
       return sb.toString();
    }
 }

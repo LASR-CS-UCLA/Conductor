@@ -408,6 +408,5 @@ public class DataFragment extends StreamElem implements Message {
 
    public final void writeToRaw(OutputStream os) throws IOException {
       os.write(data.data, first, last - first + 1);
-//      data.writeBytes(os, first, last);
    }
 }

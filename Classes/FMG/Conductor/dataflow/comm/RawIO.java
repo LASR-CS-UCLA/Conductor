@@ -155,12 +155,18 @@ public class RawIO extends IO {
    }
 
    public boolean handleEventEntry(SwitchPlan sp) {
+      super.handleEventEntry(sp);
+
       if (Debug.level > Debug.DATAFLOW_MESSAGE_INFO) {
          Debug.println("RawIO: turning around SwitchPlan");
       } 
 
       sp.removeSelf();
-      manager.forwardSwitchPlan(sp);
+      if (sp.nextLeg()) {
+         manager.forwardSwitchPlan(sp);
+      } else {
+         sp.recycle();
+      }
       return false;
    }
 
