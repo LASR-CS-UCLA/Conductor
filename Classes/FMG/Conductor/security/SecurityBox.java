@@ -6,6 +6,7 @@ import java.util.*;
 import FMG.Conductor.planning.messages.PlanDistro;
 import FMG.Conductor.planning.messages.PlanningMessage;
 import FMG.Conductor.comm.NodeID;
+import FMG.Conductor.dataflow.IAC;
 import FMG.Conductor.util.*;
 
 /**
@@ -56,7 +57,7 @@ import FMG.Conductor.util.*;
  * in the IAC object for that stream using the key label as the identifier.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  *
  * @see FMG.Conductor.security.SecurityCoordinator
  * @see FMG.Conductor.security.SessionKey
@@ -66,7 +67,7 @@ import FMG.Conductor.util.*;
 public abstract class SecurityBox {
 
    /** Our security coordinator. */
-   SecurityCoordinator coordinator;
+   protected SecurityCoordinator coordinator;
 
    /** Key labels previously obtained for given class names. */
    private Hashtable keyLabelCache = new Hashtable();
@@ -86,6 +87,10 @@ public abstract class SecurityBox {
          Debug.println("Security box " + this.getClass().getName() + 
                        " instantiated with parameter " + param);
       }
+   }
+
+   protected IAC getStreamIAC() {
+      return IAC.getStreamIAC(coordinator.connectionID());
    }
 
    /**

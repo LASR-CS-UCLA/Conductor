@@ -17,7 +17,7 @@ import java.util.Hashtable;
  * The IAC class keeps track of the stream-specific IAC objects.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 public class IAC {
 
@@ -39,7 +39,8 @@ public class IAC {
     * @param connID The connection id of the stream we're interested in.
     * @return The IAC object for the specified stream.
     */
-   static synchronized IAC getStreamIAC(ConnID connID) {
+   public static synchronized IAC getStreamIAC(ConnID connID) {
+// TODO: this should not be public!!!
       IAC ret = (IAC) IAClist.get(connID);
 
       if (ret == null) {
