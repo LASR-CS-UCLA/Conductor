@@ -14,7 +14,7 @@ public class HttpGifReducer extends HttpResponseAdaptor {
       super(window);
    }
 
-   public void handleFlow() {
+   public void handleHttpFlow() {
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
                        "HttpGifReducer: reading headers");
@@ -44,7 +44,7 @@ System.out.println("Content type is " + contentType);
          writeHeaders();
          forwardContent();
       } else if (contentType.equals("image/gif")) {
-         WindowInputStream in = new WindowInputStream(window, endOfHeaders);
+         WindowInputStream in = new WindowInputStream(window, currentPos);
          WindowOutputStream out = new WindowOutputStream(in);
 
          String contentLengthStr = getHeaderValue("Content-Length");

@@ -3,6 +3,7 @@ package FMG.ConductorExt.adaptors.http;
 import java.util.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.Direction;
+import FMG.Conductor.util.Debug;
 
 // TODO: when AsyncEventException is thrown, either make it possible to 
 //       restart, make it possible to clean up (any pointers that are left 
@@ -10,9 +11,11 @@ import FMG.Conductor.util.Direction;
 
 public abstract class HttpResponseAdaptor extends Adaptor {
 
-   // valid only after a call to readHeaders() and before a call to 
-   // writeHeaders()
-   protected DataAccessPointer endOfHeaders = null;
+   private static int lastInstance = 0;
+
+   protected int instanceNum = lastInstance++;
+
+   protected DataAccessPointer currentPos = new DataAccessPointer();
 
    private Vector headers = new Vector();
 
@@ -22,15 +25,44 @@ public abstract class HttpResponseAdaptor extends Adaptor {
 
    private class Line {
       protected DataAccessPointer preP;
-      protected DataAccessPointer postP;
+      protected DataAccessPointer postP = new DataAccessPointer();
       protected int len;
       protected byte[] bytes;
 
-      Line(DataAccessPointer preP, DataAccessPointer postP) {
-         this.preP = preP;
-         this.postP = postP;
+      Line(DataAccessPointer startPointer) throws AsyncEventException {
+         super();
+         try {
+            // insert boundary markers
+            preP = startPointer;
+            preP.insertPointer(postP);
 
-         len = preP.distanceTo(postP, Direction.up);
+            // move postP to end of line
+            findEndOfLine(postP);
+
+            len = preP.distanceTo(postP, Direction.up);
+         } catch (AsyncEventException e) {
+            postP.removeSelf();
+            throw e;
+         }
+      }
+
+      protected AdaptorWindow getWindow() {
+         return window;
+      }
+
+      protected void findEndOfLine(DataAccessPointer p) 
+                                              throws AsyncEventException {
+         int len = p.movePastByte((byte) '\n');
+         if (len == -1) {
+            // oops, no more end of lines in the window
+            window.expand('\n');   // expand window to at least eol
+
+            // this time, success is guaranteed
+            len = p.movePastByte((byte) '\n');
+            if (len == -1) {  
+               throw new RuntimeException("This shouldn't happen!");
+            }
+         }
       }
 
       DataAccessPointer getPrePointer() {
@@ -67,8 +99,8 @@ public abstract class HttpResponseAdaptor extends Adaptor {
       private byte[] code;
       private String reason;
 
-      StatusLine(DataAccessPointer preP, DataAccessPointer postP) {
-         super(preP, postP);
+      StatusLine(DataAccessPointer startPointer) throws AsyncEventException {
+         super(startPointer);
       }
 
       public String getVersion() {
@@ -144,13 +176,31 @@ public abstract class HttpResponseAdaptor extends Adaptor {
 
       private int colonPos;
 
-      HeaderLine(DataAccessPointer preP, DataAccessPointer postP) {
-         super(preP, postP);
+      HeaderLine(DataAccessPointer startPointer) throws AsyncEventException {
+         super(startPointer);
 
          colonPos = preP.distanceTo((byte) ':');
          if (colonPos >= len) {   // be sure it's within this header
             colonPos = -1;
          }
+      }
+
+      private boolean isWhitespace(byte b) {
+         return ((b == ' ') || (b == '\t'));
+      }
+
+      protected void findEndOfLine(DataAccessPointer p) 
+                                               throws AsyncEventException {
+         // the following line is a hack!
+         AdaptorWindow window = getWindow();
+
+         do {
+            super.findEndOfLine(p);
+            // make sure there's at least 1 byte available
+            if (window.countRemaining(p) < 1) {
+               window.expand(1);
+            }
+         } while (isWhitespace(p.getByte(0))); // handle continuation
       }
 
       String getName() {
@@ -221,57 +271,44 @@ public abstract class HttpResponseAdaptor extends Adaptor {
       super(window);
    }
 
-   private boolean isWhitespace(byte b) {
-      return ((b == ' ') || (b == '\t'));
-   }
-
-   private DataAccessPointer delimitLine(DataAccessPointer startP) 
-                                               throws AsyncEventException {
-      DataAccessPointer p = new DataAccessPointer();
-      startP.insertPointer(p);
-
-      do {
-         int len = p.movePastByte((byte) '\n');
-         if (len == -1) {
-            // oops, no more end of lines in the window
-            window.expand('\n');   // expand window to at least eol
-
-            // this time, success is guaranteed
-            len = p.movePastByte((byte) '\n');
-            if (len == -1) {  
-               throw new RuntimeException("This shouldn't happen!");
-            }
-         }
-         // make sure there's at least 1 byte so we can check for continuation
-         if (window.countRemaining(p) < 1) {
-            window.expand(1);
-         }
-      } while (isWhitespace(p.getByte(0))); // handle continuation
-
-      return p;
-   }
-
-   // endOfHeaders is now valid and points the the spot after the last
-   // \n or \r\n
+   // currentPos now points the the spot after the last \n or \r\n
    protected void readHeaders() throws AsyncEventException {
-      endOfHeaders = new DataAccessPointer();
-      window.insertPointer(endOfHeaders);
+      headers.removeAllElements();
 
-      // get status line
-      statusLine = new StatusLine(endOfHeaders, delimitLine(endOfHeaders));
-      endOfHeaders = statusLine.getPostPointer();
+      DataAccessPointer endOfPrevious = new DataAccessPointer();
+      currentPos.insertPointer(endOfPrevious);
 
-      // get headers
-      while (true) {
-         HeaderLine header = new HeaderLine(endOfHeaders, 
-                                            delimitLine(endOfHeaders));
-         endOfHeaders = header.getPostPointer();
+      try {
+         // get status line
+         statusLine = new StatusLine(endOfPrevious);
+         endOfPrevious = statusLine.getPostPointer();
+      } catch (AsyncEventException e) {
+         endOfPrevious.removeSelf();
+         throw e;
+      }
 
-         headers.addElement(header);
+byte[] code = statusLine.getCode();
+Debug.println(instanceNum + ": Status is " + (char) code[0] + (char) code[1] + (char) code[2]);
 
-         if (header.isEmptyLine()) {
-            break;
+      try {
+         // get headers
+         while (true) {
+            HeaderLine header = new HeaderLine(endOfPrevious);
+            endOfPrevious = header.getPostPointer();
+
+            headers.addElement(header);
+
+            if (header.isEmptyLine()) {
+               break;
+            }
+//Debug.println(instanceNum + ": Got header: " + header.getName());
          }
+
+         currentPos.removeSelf();
+         endOfPrevious.insertPointer(currentPos);
+      } catch (AsyncEventException e) {
+         cleanupPointers();
+         throw e;
       }
    }
 
@@ -285,19 +322,37 @@ public abstract class HttpResponseAdaptor extends Adaptor {
       statusLine.cacheSelf();
    }
 
-   // endOfHeaders is no longer valid
    protected void writeHeaders() {
+      DataAccessPointer endOfHeaders = statusLine.getPostPointer();
+
       // pull up all pre-pointers
       statusLine.getPrePointer().removeSelf();
       Enumeration e = headers.elements();
       while (e.hasMoreElements()) {
-         ((HeaderLine) e.nextElement()).getPrePointer().removeSelf();
+         HeaderLine h = (HeaderLine) e.nextElement();
+         h.getPrePointer().removeSelf();
+         endOfHeaders = h.getPostPointer();
       }
       
-      // advance to end pointer and pull it up too
+      // advance the window to the end pointer and pull it up too
       window.contract(endOfHeaders);
       endOfHeaders.removeSelf();
-      endOfHeaders = null;
+   }
+
+   protected void cleanupPointers() {
+      DataAccessPointer endOfHeaders = statusLine.getPostPointer();
+
+      // pull up all pre-pointers
+      statusLine.getPrePointer().removeSelf();
+      Enumeration e = headers.elements();
+      while (e.hasMoreElements()) {
+         HeaderLine h = (HeaderLine) e.nextElement();
+         h.getPrePointer().removeSelf();
+         endOfHeaders = h.getPostPointer();
+      }
+      
+      // pull out last post-pointer
+      endOfHeaders.removeSelf();
    }
 
 // ensure that all of the listed lines are in the same semantic segment
@@ -347,7 +402,7 @@ public abstract class HttpResponseAdaptor extends Adaptor {
       Enumeration e = headers.elements();
       while (e.hasMoreElements()) {
          HeaderLine h = (HeaderLine) e.nextElement();
-         if (h.getName().equals(name)) {
+         if (h.getName().equalsIgnoreCase(name)) {
             if (resultFound) {
                result.append(',');
             }
@@ -370,7 +425,7 @@ public abstract class HttpResponseAdaptor extends Adaptor {
       Enumeration e = headers.elements();
       while (e.hasMoreElements()) {
          HeaderLine h = (HeaderLine) e.nextElement();
-         if (h.getName().equals(name)) {
+         if (h.getName().equalsIgnoreCase(name)) {
             if (headersModified.size() == 0) {
                h.replaceValue(newValue);
             } else {
@@ -397,7 +452,7 @@ public abstract class HttpResponseAdaptor extends Adaptor {
       Enumeration e = headers.elements();
       while (e.hasMoreElements()) {
          HeaderLine h = (HeaderLine) e.nextElement();
-         if (h.getName().equals(name)) {
+         if (h.getName().equalsIgnoreCase(name)) {
             h.deleteProp();
             headersRemoved.addElement(h);
          }
@@ -413,4 +468,12 @@ public abstract class HttpResponseAdaptor extends Adaptor {
       }
       return (headersRemoved.size() != 0);
    }
+
+   public void handleFlow() {
+      window.insertPointer(currentPos);
+      handleHttpFlow();
+      currentPos.removeSelf();
+   }
+
+   protected abstract void handleHttpFlow();
 }
