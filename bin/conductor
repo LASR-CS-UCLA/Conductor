@@ -33,76 +33,90 @@ EXIT_VALUE=0
 
 case "$1" in
    start)
-      if [ -f $LOCK_FILE ]; then
-         echo "already running"
+      # see if it's running
+      if test -r /var/run/conductor.pid && \
+         kill -0 `cat /var/run/conductor.pid` 2> /dev/null ; then
+         echo "Conductor is already running."
          exit 1
-      fi
 
-      if [ -z "`lsmod | grep IPcept`" -a -f $IPCEPT_MODULE ]; then
-         echo -n "Loading IPcept module: "
-         insmod $IPCEPT_MODULE
-      fi
-
-      # which ports should I capture?
-      if [ -f $HOME_INSTALL_DIR/config/capture_ports ]; then
-         CAPTURE_PORTS=`cat $HOME_INSTALL_DIR/config/capture_ports`
-      fi
-
-      # deal with the log file
-      if [ -f $LOG_FILE ]; then
-         if [ "`ls -l $LOG_FILE | awk '{print $5}'`" -gt 20000 ]; then
-            age_log $LOG_FILE
-         fi
-      fi
-
-      echo -n "Starting Conductor: "
-      touch $LOCK_FILE
-      echo "`date`: Starting Conductor" >> $LOG_FILE
-      $CONDUCTOR -daemon -DInterfaceClass=FMG.Conductor.Interface \
-                 -v -E $CAPTURE_PORTS >> $LOG_FILE 2>&1
-
-      if [ $? -ne 0 ]; then
-         echo_failure
-         echo
-         rm -f $LOCK_FILE
-         EXIT_VALUE=1
       else
-         sleep 2
-         if kill -0 `cat /var/run/conductor.pid`; then
-            echo_success
-            echo
-            EXIT_VALUE=0
-         else
-            echo_failure
-            echo
-            rm -f $LOCK_FILE
+
+         if [ -z "`lsmod | grep IPcept`" -a -f $IPCEPT_MODULE ]; then
+            echo -n "Loading IPcept module: "
+            if insmod $IPCEPT_MODULE; then
+               echo_success; echo
+            else
+               echo_failure; echo
+            fi
+         fi
+
+         echo -n "Starting Conductor: "
+
+         # which ports should I capture?
+         if [ -f $HOME_INSTALL_DIR/config/capture_ports ]; then
+            CAPTURE_PORTS=`cat $HOME_INSTALL_DIR/config/capture_ports`
+         fi
+
+         # deal with the log file
+         if [ -f $LOG_FILE ]; then
+            if [ "`ls -l $LOG_FILE | awk '{print $5}'`" -gt 20000 ]; then
+               age_log $LOG_FILE
+            fi
+         fi
+
+         echo "`date`: Starting Conductor" >> $LOG_FILE
+         $CONDUCTOR -daemon -DInterfaceClass=FMG.Conductor.Interface \
+                    -v -E $CAPTURE_PORTS >> $LOG_FILE 2>&1
+
+         if [ $? -ne 0 ]; then
+            echo_failure; echo
             EXIT_VALUE=1
+         else
+            sleep 2
+            if test -r /var/run/conductor.pid && \
+               kill -0 `cat /var/run/conductor.pid` 2> /dev/null; then
+               echo_success; echo
+               touch $LOCK_FILE
+               EXIT_VALUE=0
+            else
+               echo_failure
+               echo
+               EXIT_VALUE=1
+            fi
          fi
       fi
       ;;
    stop)
-      if [ ! -f $LOCK_FILE ]; then
-         echo "not running"
-         exit 1
+      echo -n "Stopping Conductor: "
+      if [ -r /var/run/conductor.pid ]; then
+         PID=`cat /var/run/conductor.pid`
+      else
+         PID=""
       fi
 
-      echo -n "Stopping Conductor: "
+      if test -n "$PID" && kill -0 $PID 2> /dev/null ; then
 
-      if [ -f /var/run/conductor.pid ]; then
-         if kill `cat /var/run/conductor.pid`; then
-            rm -f /var/run/conductor.pid
-            rm -f $LOCK_FILE
-            echo_success
-            echo
-            EXIT_VALUE=0
-         else
-            echo_failure
-            echo
+         kill $PID 2> /dev/null
+         for n in 0 1 2 3 4 5 6 7 8 9; do
+            usleep 500000
+            if ! kill -0 $PID 2> /dev/null; then
+               # successfully killed
+               rm -f /var/run/conductor.pid
+               rm -f $LOCK_FILE
+               echo_success; echo
+               EXIT_VALUE=0
+               break
+            fi
+         done
+
+         if [ -f /var/run/conductor.pid ]; then
+            echo_failure; echo
             EXIT_VALUE=1
          fi
-      else
-         echo_failure
-         echo
+
+      else # wasn't running in the first pace
+         rm   -f /var/run/conductor.pid
+         echo_failure; echo
          EXIT_VALUE=1
       fi
 
