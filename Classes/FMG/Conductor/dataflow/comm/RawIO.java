@@ -23,7 +23,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.44 $
+ * @version $Revision: 1.45 $
  */
 public class RawIO extends IO {
 
@@ -73,6 +73,8 @@ public class RawIO extends IO {
 
    /** An ack waiting to be sent on its way */
    private SegmentAck ack = null;
+
+   private Thread myThread;
 
    /** A queue of messages yet to be delivered to the user. */
    private MessageQueue messageQueue = new MessageQueue();
@@ -292,6 +294,7 @@ public class RawIO extends IO {
     * @see FMG.Conductor.dataflow.comm.OutputJob
     */
    public void handleOutputStream() {
+      myThread = Thread.currentThread();
       boolean messagesAreQueued = true;
       try {
          if (s == null) {   /* am I the server end? */
@@ -333,11 +336,6 @@ public class RawIO extends IO {
                   }
 
                   writeMessage(m);
-
-                  if (ack != null) {
-                     putAMessage(ack);
-                     ack = null;
-                  }
                } else {
                   enqueueMessage(m);
                   messagesAreQueued = true;
@@ -534,7 +532,8 @@ public class RawIO extends IO {
 
       if (df.isEndOfSegment()) {
          if (ack != null) {
-            throw new RuntimeException("Unexpected event");
+            ack.recycle();
+            ack = null;
          }
          if (reliabilityEnabled) {
             ack = SegmentAck.getNewMessage(df.segmentID());
@@ -677,6 +676,11 @@ public class RawIO extends IO {
     * @return No return value.
     */
    public void prepareToBlock() {
+      if (ack != null) {
+         myThread.yield();
+         putAMessage(ack);
+         ack = null;
+      }
    }
 
 }
