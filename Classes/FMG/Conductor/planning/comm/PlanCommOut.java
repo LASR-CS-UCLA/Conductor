@@ -3,7 +3,7 @@ package FMG.Conductor.planning.comm;
 import java.io.*;
 import java.net.*;
 
-import FMG.Conductor.comm.MessageSync;
+import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.messages.*;
 
 public class PlanCommOut extends Thread {
@@ -44,6 +44,8 @@ public class PlanCommOut extends Thread {
 
       } catch (IOException e) {
          mq.close();
+System.out.println("Comm out going away");
+      } catch (MessageFlowClosed e) {
 System.out.println("Comm out going away");
       }
    }
