@@ -49,7 +49,7 @@ import FMG.Conductor.util.Debug;
  *       This should be fixed.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 
 public final class SecurityCoordinator {
@@ -133,9 +133,22 @@ public final class SecurityCoordinator {
                         defaultBoxDescription = line;
                      }
                   }
-               } catch (Exception e) {
+               } catch (Throwable e) {
                   Debug.println("Warning: Error loading SecurityBox for '" + 
                                 line + "'");
+
+                  // Help writers of security boxes find errors!
+                  if (Debug.level > Debug.SECURITY) {
+                     Debug.println("The above error was caused by:");
+
+                     if (e instanceof ExceptionInInitializerError) {
+                        ExceptionInInitializerError ee = 
+                                        (ExceptionInInitializerError) e;
+                        ee.getException().printStackTrace();
+                     } else {
+                        e.printStackTrace();
+                     }
+                  }
 
                   /* 
                    * If there's no default yet, warn the user.  He thinks
