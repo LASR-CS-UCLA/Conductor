@@ -19,7 +19,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $      
+ * @version $Revision: 1.11 $      
  */
 public class MimeAttachmentSaver extends Pop3MimeFilter {
 
@@ -52,7 +52,7 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
       int length = header.getPostPointer().distanceTo(endP);
       if (length < SAVE_SIZE_THRESHOLD) {
          if (Debug.on) {
-            Debug.println(Debug.ADAPTOR, Debug.MOREINFO,
+            Debug.println(Debug.ADAPTOR, Debug.INFO,
                           this + ": Skipping attachment due to small size: " + 
                           length);
          }
@@ -78,7 +78,7 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
          is = new Base64InputStream(wis);
       } else {
          if (Debug.on) {
-            Debug.println(Debug.ADAPTOR, Debug.MOREINFO, 
+            Debug.println(Debug.ADAPTOR, Debug.INFO, 
                           this + ": Skipping attachment due to unknown " + 
                           "encoding: " + contentEncoding);
          }
@@ -164,7 +164,7 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
                                  StorageAccess.WriteAccess saveAccess) 
                                                      throws IOException {
       if (Debug.on) {
-         Debug.println(Debug.ADAPTOR, Debug.MOREINFO, 
+         Debug.println(Debug.ADAPTOR, Debug.INFO, 
                        this + ": Saving attachment in " + 
                        saveAccess.filename);
       }
@@ -234,9 +234,11 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
                                         STORAGE_MODULE_NAME);
 
       if (Debug.on) {
-         Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                       this + ": Files will be saved in " + 
-                       storageAccess.baseDir());
+         if (storageAccess.isAuthenticated()) {
+            Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                          this + ": Successfully authenticated user " + 
+                          username);
+         }
       }
    }
 }
