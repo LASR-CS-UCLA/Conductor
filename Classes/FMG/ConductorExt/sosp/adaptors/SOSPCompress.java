@@ -155,6 +155,7 @@ public class SOSPCompress extends SOSPAdaptor {
                }
 
                if (window.outputClosed()) {
+                  pointer.removeSelf();
                   window.closeInput();
                   return;
                }
