@@ -22,7 +22,7 @@ import FMG.Conductor.util.*;
  * <code>handleFlow()</code> and ends when that method returns.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
  */
 
 public abstract class Adaptor extends Job {
@@ -76,7 +76,7 @@ public abstract class Adaptor extends Job {
       try {
          handleFlow();
       } catch (RuntimeException e) {
-         Debug.println("**** An adaptor failed: "); 
+         Debug.println("**** An adaptor (" + this + ") failed: "); 
          e.printStackTrace();
       }
       currentThread.yield();
