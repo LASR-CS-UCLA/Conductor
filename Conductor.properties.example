@@ -10,9 +10,9 @@
 #InterfaceClass=FMG.ConductorExt.iface.CommandLineInterface
 #PlannerClass=FMG.Conductor.planning.StaticPlanner
 #MonitorClass=FMG.ConductorExt.monitor.static.StaticMonitor
-#AcceptorPort=2000
-#PlanningPort=2001
-#DataPort=2002
+#AcceptorPort=4444
+#PlanningPort=4445
+#DataPort=4446
 #DataQueuingLimit=200
 #ThreadCacheLimit=100
 #ReliabilityEnabled=true
