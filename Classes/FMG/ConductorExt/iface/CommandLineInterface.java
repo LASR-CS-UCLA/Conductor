@@ -50,11 +50,16 @@ public class CommandLineInterface extends Interface {
             } else if (s.equals("datapaths")) {
                IOManager.dumpAllDatapaths();
 
+            } else if (s.equals("gc")) {
+               System.gc();
+               System.out.println("Garbage collection done.");
+
             } else if (s.startsWith("?") || s.startsWith("h")) {
                System.out.println("Available commands:");
                System.out.println("   v <level>    - set verbosity to <level>");
                System.out.println("   threads      - print threads");
                System.out.println("   datapaths    - dump datapaths");
+               System.out.println("   gc           - run garbage collection");
                System.out.println("   q (or quit)  - shutdown Conductor");
                System.out.println("   ? (or h)     - print this message");
 
