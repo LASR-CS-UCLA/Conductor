@@ -34,6 +34,7 @@ public class Prioritizer extends Pop3ResponseAdaptor {
 
                // set up the priority and handle the rest of the stream 
                preResponsePointer.removeSelf();
+               window.requestDownstreamBuffering(AdaptorWindow.MIN_BUFFERING);
                PriorityWriter priorityWriter = 
                       new PriorityWriter(window, priority, getNodeIAC());
                while(true) {
