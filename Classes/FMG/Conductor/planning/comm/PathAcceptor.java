@@ -29,7 +29,7 @@ import FMG.Conductor.comm.NodeID;
  * <i>AcceptorPort</i> property in the Conductor properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.18 $
+ * @version $Revision: 1.19 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PathRequest
@@ -105,20 +105,13 @@ public class PathAcceptor extends Thread {
                                    new ByteArrayInputStream(pack.getData(), 0, 
                                                             pack.getLength()));
 
-      InetAddress source = pack.getAddress();
       PathRequest pr = (PathRequest) PathRequest.getNewMessage(is);
 
       /*
-       * Handle connections from nodes with interfaces that don't match 
-       * their notion of "localhost".
+       * Remember where we got this from ... it's our neighbor's interface
+       * for talking with us.
        */
-      if (! pr.prevNode.getMappedAddress().equals(source)) {
-         NodeID.setMappedAddress(pr.prevNode, source);
-// TODO: To handle existing connections, kill the PlanComm for this NodeID.
-//       When this happens, make sure the PlanComm removes itself from the
-//       list and not its replacement!
-//       Also, do something for data paths as well.
-      }
+      pr.setSourceInterface(pack.getAddress());
 
       return pr;
    }

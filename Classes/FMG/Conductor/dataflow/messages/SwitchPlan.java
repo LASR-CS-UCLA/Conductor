@@ -25,7 +25,7 @@ import FMG.Conductor.planning.Path;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.20 $
+ * @version $Revision: 1.21 $
  * @see FMG.Conductor.dataflow.StreamAccessor
  * @see FMG.Conductor.planning.messages.PlanDistro
  */
@@ -311,12 +311,13 @@ public class SwitchPlan extends StreamElem implements Message {
    }
 
    /**
-    * Get the id of the next node after this one, as specified by the plan.
+    * Get the address of the interface for the next node after this one, 
+    * as specified by the plan.
     * @param session The session object for this stream.
     * @return The node id of the next node.
     */
-   public NodeID getNextNode(Session session) {
-      return getPlan(session).getNextNode(direction());
+   public NodeID getNextInterface(Session session) {
+      return getPlan(session).getNextInterface(direction());
    }
 
    /**

@@ -1,9 +1,10 @@
 package FMG.Conductor.planning;
 
 import java.lang.reflect.*;
-import java.util.Vector;
+import java.util.*;
 
 import FMG.Conductor.util.Debug;
+import FMG.Conductor.util.Direction;
 import FMG.Conductor.Conductor;
 import FMG.Conductor.planning.messages.*;
 import FMG.Conductor.comm.*;
@@ -34,7 +35,7 @@ import FMG.Conductor.comm.*;
  * calling <code>createPlanner()</code>.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.16 $
+ * @version $Revision: 1.17 $
  *
  * @see FMG.Conductor.planning.StaticPlanner
  */
@@ -221,6 +222,29 @@ public abstract class Planner {
       }
 
       return true;
+   }
+
+   /**
+    * Take a complete plan and account for the <code>interfaceToNext</code>
+    * field in <code>PlanningInfo</code> messages.  This method helps planners
+    * take into account the fact that some nodes have interfacs that do not
+    * correspond to their node id.
+    * @param plan The completed plan.
+    * @param infoList A vector of <code>PlanningInfo</code> message used 
+    *                 to generate the plan.
+    * @return No return value.
+    */
+   protected void setUpstreamAddresses(PlanDistro plan, Vector infoList) {
+      Enumeration e = infoList.elements();
+      while (e.hasMoreElements()) {
+         PlanningInfo pi = (PlanningInfo) e.nextElement();
+         // setting is somewhat expensive, so make sure we want to do it
+         if (! pi.interfaceToNext.isNull() && 
+             ! pi.interfaceToNext.equals(pi.node)) {
+            plan.setUpstreamAddress(pi.node, pi.interfaceToNext, 
+                                                Direction.down);
+         }
+      }
    }
 
 }

@@ -1,6 +1,7 @@
 package FMG.Conductor.planning.messages;
 
 import java.io.*;
+import java.net.InetAddress;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
@@ -20,7 +21,7 @@ import FMG.Conductor.util.*;
  * nodes as well as the identity of the previous hop.  
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  *
  * @see FMG.Conductor.planning.comm.PathFinder
  * @see FMG.Conductor.comm.BasicMessageInputStream
@@ -46,6 +47,12 @@ public class PathRequest extends PlanningMessage {
 
    /** The previous hop along the path (ie, the sender of this message). */
    public NodeID prevNode = new NodeID();
+
+   /** 
+    * The interface that the source node used to send me this message.  Do
+    * not transmit this value.  Instead set it upon reciept.
+    */
+   public NodeID sourceInterface = new NodeID();
 
    /**
     * Generate a new (or recycled) PathRequest message with the appropriate
@@ -160,6 +167,15 @@ public class PathRequest extends PlanningMessage {
       sourceAddr.writeSelf(os);
       os.writeInt(sourcePort);
       prevNode.writeSelf(os);
+   }
+
+   /**
+    * Set the interface this message was sent from.
+    * @param addr The address of the interface this message originated from.
+    * @return No return value.
+    */
+   public void setSourceInterface(InetAddress addr) {
+      sourceInterface.setBytes(addr.getAddress());
    }
 
    /** 

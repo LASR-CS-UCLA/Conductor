@@ -16,25 +16,12 @@ import java.util.Hashtable;
  * by a call to readSelf() or copy()!
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.13 $
+ * @version $Revision: 1.14 $
  *
  * @see java.net.InetAddress
  */
 
 public class NodeID {
-
-   /** 
-    * A map from InetAddress to NodeID.  Typically this will be used to 
-    * contain the ip address that the local node should use to contact that 
-    * node. 
-    */
-   protected static Hashtable addrToNodeMap = new Hashtable();
-
-   /**
-    * A map from NodeID to InetAddress.  Typically this will be used to
-    * map from an interface address to the id of the node with that address.
-    */
-   protected static Hashtable nodeToAddrMap = new Hashtable();
 
    /**
     * A cache of InetAddress objects that correspond to the address of
@@ -100,41 +87,6 @@ public class NodeID {
    }
 
    /**
-    * Obtain a NodeID that corresponds to the an interface specified by
-    * the given InetAddress.  The returned NodeID is a new object.
-    * @param addr The address for which we want the corresponding NodeID.
-    * @return A new NodeID object for the desired node.
-    */
-   public static synchronized NodeID getMappedNodeID(InetAddress addr) {
-      NodeID node = (NodeID) addrToNodeMap.get(addr);
-      if (node == null) {
-         node = new NodeID(addr);
-         addrToNodeMap.put(addr, node);
-         nodeToAddrMap.put(node, addr);
-      }
-
-      return node.duplicate();
-   }
-
-   /**
-    * Obtain the InetAddress that this node uses to connect to the given
-    * node.
-    * @param node The id of the node in question.
-    * @return An InetAddress object with the desired address.
-    */
-   public static synchronized InetAddress getMappedAddress(NodeID node) {
-      InetAddress addr = (InetAddress) nodeToAddrMap.get(node);
-      if (addr == null) {
-         addr = getAddress(node);
-         node = node.duplicate();
-         addrToNodeMap.put(addr, node);
-         nodeToAddrMap.put(node, addr);
-      }
-
-      return addr;
-   }
-
-   /**
     * Obtain an address object with the same address as the given NodeID.
     * If such an object is cached, it is retreived from the cache.  Otherwise,
     * one is created.
@@ -153,22 +105,6 @@ public class NodeID {
          }
       }
       return addr;
-   }
-
-   /**
-    * Set a NodeID to InetAddress mapping for the getMapped...() calls.
-    * This method is typically used to specify the InetAddress that is to
-    * be used to contact the node with the given ID.  This is particularly
-    * useful for nodes with interfaces that have different addresses from
-    * the NodeID that it believes is it's local address.
-    * @param node The id of the node to map.
-    * @param addr The address to record for that node.
-    * @return No return value.
-    */
-   public static synchronized void setMappedAddress(NodeID node, 
-                                                        InetAddress addr) {
-      addrToNodeMap.put(addr, node);
-      nodeToAddrMap.put(node, addr);
    }
 
    /**
@@ -252,10 +188,6 @@ public class NodeID {
       return getAddress(this);
    }
 
-   public InetAddress getMappedAddress() {
-      return getMappedAddress(this);
-   }
-
    /**
     * Update this NodeID with the address from the given input stream.  
     * Presumably this address was written by writeSelf().
@@ -331,6 +263,18 @@ public class NodeID {
       }
 
       return ret;
+   }
+
+   /**
+    * Set the value of this node id from an address in byte notation.
+    * @param addr An array of bytes representing the address.  It is expected 
+    *             to be exactly 4 bytes in length.
+    * @return No return value.
+    */
+   public void setBytes(byte[] addr) {
+      for (int i=0; i<4; i++) {
+         address[i] = addr[i];
+      }
    }
 
    /**

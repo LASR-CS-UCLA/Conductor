@@ -35,6 +35,7 @@ public class BasicMonitor extends EnvMonitor implements Runnable {
 
    public PlanningInfo getLocalInfo(ConnID connID, NodeID nodeID, 
                                     NodeID prevNode, NodeID nextNode, 
+                                    NodeID nextInterface,
                                     NodeID srcNode, int srcPort,
                                     NodeID dstNode, int dstPort,
                                     boolean isPlanner, boolean isRoot) {
@@ -59,7 +60,7 @@ public class BasicMonitor extends EnvMonitor implements Runnable {
       }
 
       return PlanningInfo.getNewMessage(connID, nodeID, prevNode, nextNode, 
-                                        isPlanner, isRoot);
+                                        nextInterface, isPlanner, isRoot);
    }
 
    public synchronized void registerOutputStream(NodeID nextNode, 

@@ -29,10 +29,12 @@ public class PlanInfo extends PlanningInfo {
 
    public static PlanInfo getNewMessage(ConnID connID, NodeID addr, 
                                         NodeID prev, NodeID next, 
+                                        NodeID interfaceToNext,
                                         boolean isPlanner, boolean isRoot,
                                         ProblemVectorNode pvn) {
       PlanInfo pi = (PlanInfo) recycler.getOne();
-      pi.initMessage(connID, addr, prev, next, isPlanner, isRoot);
+      pi.initMessage(connID, addr, prev, next, interfaceToNext, 
+                     isPlanner, isRoot);
       pi.PVN = pvn;
       return pi;
    }

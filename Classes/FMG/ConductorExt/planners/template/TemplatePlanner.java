@@ -32,16 +32,12 @@ public class TemplatePlanner extends Planner {
    protected static final String TEMPLATE_FILE_EXTENSION = ".t";
 
    static {
-try {
       Vector templates = new Vector();
       File templateDir = new File(Conductor.getFilenameProperty(
                                                TEMPLATE_DIRECTORY_PROP, 
                                                DEFAULT_TEMPLATE_DIR));
       String[] files = templateDir.list();
-if (files == null) {
-   System.out.println("files == null");
-   System.exit(1);
-}
+
       for (int i=0; i<files.length; i++) {
          try {
             if (files[i].endsWith(TEMPLATE_FILE_EXTENSION)) {
@@ -76,10 +72,6 @@ if (files == null) {
 
       availableTemplates = new Template[templates.size()];
       templates.copyInto(availableTemplates);
-} catch (RuntimeException e) {
-   System.out.println("" + e);
-e.printStackTrace();
-}
    }
 
    public TemplatePlanner(ConnID id, NodeID sourceAddr, int sourcePort, 
@@ -112,11 +104,24 @@ e.printStackTrace();
                        "TemplatePlanner: Requirements are " + requirements);
       }
 
+      PlanDistro plan = findBestPlan(requirements, network);
+
       for (int i=0; i<infoList.size(); i++) {
          ((PlanningInfo) infoList.elementAt(i)).recycle();
       }
 
-      return findBestPlan(requirements, network);
+      /**
+       * Post process: insert real addresses for nodes whose node id is not
+       * the same as the interface to use to contact them.
+       */
+      setUpstreamAddresses(plan, infoList);
+
+      if (Debug.on && (Debug.getLevel(Debug.PLANNING) > Debug.MOREINFO)) {
+         Debug.println(Debug.PLANNING, Debug.MOREINFO, 
+                       "TemplatePlanner: returning plan: " + plan);
+      }
+
+      return plan;
    }
 
 // TODO: cache the last EffectiveNetwork for each host/protocol.  First
@@ -208,7 +213,6 @@ e.printStackTrace();
             Debug.println("TemplatePlanner: Selected plan from template: " + 
                           bestEffNet.getTemplate());
          }
-         Debug.println(plan.toString());
       }
 
       return plan;

@@ -108,7 +108,7 @@ import FMG.Conductor.dataflow.comm.FastPathIO;
  * TODO: when a path dies, cancel outstanding timer events.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.54 $
+ * @version $Revision: 1.55 $
  */
 
 public class Path extends Job implements Timeable {
@@ -212,8 +212,17 @@ public class Path extends Job implements Timeable {
    /** The previous node along the path.  */
    protected NodeID prevNode = new NodeID();
 
+   /** 
+    * The interface to use to communicate with the previous node along 
+    * the path.
+    */
+   protected NodeID prevInterface = new NodeID();
+
    /** The next node along the path.  */
    protected NodeID nextNode = new NodeID();
+
+   /** The interface to use to communicate with the next node alont the path */
+   protected NodeID nextInterface = new NodeID();
 
    /** Is this the root node for the current planning operation? */
    protected boolean isRootNode = false;
@@ -617,8 +626,12 @@ public class Path extends Job implements Timeable {
             }
          }
       } else if (m instanceof PathRequest) {
+         PathRequest pr = (PathRequest) m;
          /* record identity of previous node */
-         prevNode.copy(((PathRequest)m).prevNode);
+         prevNode.copy(pr.prevNode);
+
+         /* record previous node's interface address */
+         prevInterface.copy(pr.sourceInterface);
 
          m.recycle();
 
@@ -628,10 +641,11 @@ public class Path extends Job implements Timeable {
          }
 
          /* get the queue for existing or new connection to prev node */
-         outC = commMgr.getCommObj(prevNode);
+         outC = commMgr.getCommObj(prevNode, prevInterface);
 
          /* send init to that prev node */
-         PlanPathInit ppi = PlanPathInit.getNewMessage(connID, localhost);
+         PlanPathInit ppi = PlanPathInit.getNewMessage(connID, localhost, 
+                                                          prevInterface);
          if (sendC(ppi)) {
 
             // put pending messages back into the queue for processing
@@ -648,8 +662,10 @@ public class Path extends Job implements Timeable {
          }
 
       } else if (m instanceof PlanPathInit) {
+         PlanPathInit ppi = (PlanPathInit) m;
          /* record the identity of the next node */
-         nextNode.copy(((PlanPathInit) m).nextNode);
+         nextNode.copy(ppi.nextNode);
+         nextInterface.copy(ppi.interfaceToNext);
 
          m.recycle();
 
@@ -683,6 +699,7 @@ public class Path extends Job implements Timeable {
          PlanningInfo localInfo = 
                          envMonitor.getLocalInfo(connID, localhost, 
                                                  prevNode, nextNode, 
+                                                 nextInterface,
                                                  sourceAddr, sourcePort,
                                                  targetAddr, targetPort,
                                                  isPlannerNode, isRootNode);
@@ -706,6 +723,7 @@ public class Path extends Job implements Timeable {
          }
       } else if (m instanceof PlanDistro) {
 
+System.out.println("Got PlanDistro");
          // as long as we're not re-handling, install this plan
          if ((currentPlan == null) || 
              (currentPlan.version != ((PlanDistro) m).version)) {  

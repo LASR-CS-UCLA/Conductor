@@ -33,7 +33,7 @@ import FMG.Conductor.util.Debug;
  * TODO: See the race condition outlined in the description of getCommObj().
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.19 $
+ * @version $Revision: 1.20 $
  */
 
 public class PlanCommMgr {
@@ -115,8 +115,14 @@ public class PlanCommMgr {
     * @param node The id of the node with which we want to communicate.
     * @return A PlanComm object connected to the requested node.
     */
-   synchronized PlanComm getCommObj(NodeID node) {
+   synchronized PlanComm getCommObj(NodeID node, NodeID address) {
       PlanComm co = (PlanComm) commObjs.get(node);
+
+// TODO: Notice when the interface address for a particular node id has
+//       changed.  When this occurs, get the PlanComm to reconnect.  If
+//       we simply replace it, make sure that when it removes itself that
+//       it removes itself, not its replacement.  We may also need to do
+//       something for datapaths!?!?!?
 
       if (co == null) {
          try {
@@ -125,7 +131,7 @@ public class PlanCommMgr {
                              "Creating new path to " + node);
             }
 
-            co = new PlanComm(node, this, sessionTable);
+            co = new PlanComm(address, this, sessionTable);
             commObjs.put(node, co);
          } catch (IOException e) {
             if (Debug.on) {

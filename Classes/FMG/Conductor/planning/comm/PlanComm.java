@@ -29,7 +29,7 @@ import FMG.Conductor.dataflow.SessionTable;
  * node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.14 $
+ * @version $Revision: 1.15 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PlanningMessage
@@ -38,7 +38,7 @@ import FMG.Conductor.dataflow.SessionTable;
 public class PlanComm extends Job {
 
    /** The ID of the remote end of this connection. */
-   protected NodeID remoteNode;
+   protected NodeID remoteAddress;
 
    /** The socket used to communicate with the remote endpoint. */
    protected Socket s;
@@ -62,12 +62,12 @@ public class PlanComm extends Job {
     * @exception java.io.IOException if we fail to connect to the remote node.
     * @see FMG.Conductor.util.ThreadRecycler
     */
-   public PlanComm(NodeID node, PlanCommMgr commMgr, 
+   public PlanComm(NodeID address, PlanCommMgr commMgr, 
                    SessionTable sessionTable) throws IOException {
-      this.remoteNode = node;
+      this.remoteAddress = address;
       this.commMgr = commMgr;
       this.sessionTable = sessionTable;
-      s = new Socket(node.getMappedAddress(), 
+      s = new Socket(address.getAddress(), 
                      PlanCommServer.PLAN_COMM_SERVER_PORT);
 
       output = new PlanningOutputStream(s.getOutputStream());
@@ -91,7 +91,7 @@ public class PlanComm extends Job {
                                      SessionTable sessionTable) 
                                                         throws IOException {
       this.s = s;
-      remoteNode = node;
+      remoteAddress = node;
       this.commMgr = commMgr;
       this.sessionTable = sessionTable;
 
@@ -149,11 +149,11 @@ public class PlanComm extends Job {
       } catch (IOException e) {
          if (Debug.on) {
             Debug.println(Debug.PLANNING, Debug.INFO, 
-                          "PlanComm: input stream from " + remoteNode + 
+                          "PlanComm: input stream from " + remoteAddress + 
                           " failed");
          }
          // remove self from eligible list
-         commMgr.removeCommObj(remoteNode);
+         commMgr.removeCommObj(remoteAddress);
          try {
             s.close();
          } catch (IOException ignore) {}
@@ -187,7 +187,7 @@ public class PlanComm extends Job {
     */
    public void run() {
       if (Debug.on) {
-         currentThread.setName("PlanComm(" + remoteNode + ")");
+         currentThread.setName("PlanComm(" + remoteAddress + ")");
       }
       handleInput();
    }

@@ -19,7 +19,7 @@ import FMG.Conductor.util.*;
  * The PlanPathInit object is fully recyclable.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  *
  * @see FMG.Conductor.comm.BasicMessageInputStream
  */
@@ -34,6 +34,12 @@ public class PlanPathInit extends PlanningMessage {
     * message). 
     */
    public NodeID nextNode = new NodeID();
+
+   /**
+    * The address of the interface that was used to send PathRequest 
+    * to this node (which is nextNode).
+    */
+   public NodeID interfaceToNext = new NodeID();
 
    /** The message id assigned to messages of this type */
    private static int messageID = -1;
@@ -78,11 +84,14 @@ public class PlanPathInit extends PlanningMessage {
     * data members initialized.
     * @param connID The id of the connection for which we are planning.
     * @param addr The id of the node sending the message
+    * @param interfaceToAddr The interface used by the receiver to reach 
+    *                        <code>addr></code>
     * @return A new (or recycled) and initialized PlanPathInit message.
     */
-   public static PlanPathInit getNewMessage(ConnID connID, NodeID addr) {
+   public static PlanPathInit getNewMessage(ConnID connID, NodeID addr,
+                                            NodeID interfaceToAddr) {
       PlanPathInit m = (PlanPathInit) recycler.getOne();
-      m.initMessage(connID, addr);
+      m.initMessage(connID, addr, interfaceToAddr);
       return m;
    }
 
@@ -105,12 +114,16 @@ public class PlanPathInit extends PlanningMessage {
     * This method is used to initialize the data elements of this object.
     * @param connID The id of the connection for which we are planning.
     * @param addr The id of the node sending the message
+    * @param interfaceToAddr The interface used by the receiver to reach 
+    *                        <code>addr></code>
     * @return No return value.
     */
-   protected void initMessage(ConnID connID, NodeID addr) {
+   protected void initMessage(ConnID connID, NodeID addr, 
+                              NodeID interfaceToAddr) {
       initMessage(connID);
 
       nextNode.copy(addr);
+      interfaceToNext.copy(interfaceToAddr);
    }
 
    /**
@@ -125,6 +138,7 @@ public class PlanPathInit extends PlanningMessage {
    public void receiveSelf(DataInputStream is) throws IOException {
       super.receiveSelf(is);
       nextNode.readSelf(is);
+      interfaceToNext.readSelf(is);
    }
 
    /**
@@ -139,6 +153,7 @@ public class PlanPathInit extends PlanningMessage {
    public void sendSelf(DataOutputStream os) throws IOException {
       super.sendSelf(os);
       nextNode.writeSelf(os);
+      interfaceToNext.writeSelf(os);
    }
 
    /** 

@@ -23,7 +23,7 @@ import FMG.Conductor.util.*;
  *       happens when a connection is partitioned and planning continues.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.18 $
+ * @version $Revision: 1.19 $
  *
  * @see FMG.Conductor.comm.BasicMessageInputStream
  */
@@ -45,6 +45,9 @@ public class PlanDistro extends PlanningMessage {
       /** The node id that this NodePlan pertains to */
       NodeID node = new NodeID();
 
+      /** The address to contact this node from upstream. */
+      NodeID upstreamAddress = new NodeID();
+
       /** The number of adaptors to deploy on this node */
       int numAdaptors = 0;
 
@@ -57,8 +60,9 @@ public class PlanDistro extends PlanningMessage {
        * @param node The node to which this NodePlan pertains.
        * @param adaptors a list of fully-qualified adaptor class names.
        */
-      NodePlan(NodeID node, String[] adaptors) {
+      NodePlan(NodeID node, NodeID upstreamAddress, String[] adaptors) {
          this.node.copy(node);
+         this.upstreamAddress.copy(upstreamAddress);
 
          if (adaptors == null) {
             numAdaptors = 0;
@@ -84,6 +88,7 @@ public class PlanDistro extends PlanningMessage {
        */
       NodePlan(DataInputStream is) throws IOException {
          node = new NodeID(is);
+         upstreamAddress = new NodeID(is);
          numAdaptors = is.readInt();
          for (int i = 0; i < numAdaptors; i++) {
             adaptors[i] = is.readUTF();
@@ -99,6 +104,7 @@ public class PlanDistro extends PlanningMessage {
        */
       public void writeSelf(DataOutputStream os) throws IOException {
          node.writeSelf(os);
+         upstreamAddress.writeSelf(os);
          os.writeInt(numAdaptors);
          for (int i = 0; i < numAdaptors; i++) {
             os.writeUTF(adaptors[i]);
@@ -113,7 +119,13 @@ public class PlanDistro extends PlanningMessage {
        *        human-readable format.
        */
       public String toString() {
-         StringBuffer s = new StringBuffer(node + "{");
+         StringBuffer s = new StringBuffer(node.toString());
+         if (! upstreamAddress.isNull() && ! upstreamAddress.equals(node)) {
+            s.append("[");
+            s.append(upstreamAddress.toString());
+            s.append("]");
+         }
+         s.append("{");
          for (int i=0; i<numAdaptors; i++) {
             s.append(adaptors[i]);
             if (i < (numAdaptors-1)) {
@@ -286,9 +298,34 @@ public class PlanDistro extends PlanningMessage {
 
    /**
     * Add a new part to the plan.  This new part consists of a node that
-    * will be participating and the complete list of adaptors that will be 
-    * required on that node.  This node is added to the <b>end</b> of the 
-    * list of nodes that will be present in the given direction of data flow.
+    * will be participating, an address at which that node can be contacted,
+    * and the complete list of adaptors that will be required on that node.
+    * This node is added to the <b>end</b> of the list of nodes that will be 
+    * present in the given direction of data flow.
+    * @param node The identity of the node that is to be added to the plan.
+    * @param upstreamAddress The address through which this node can be 
+    *                        contacted from upstream.
+    * @param adaptors An array of fully qualified adaptor class names to be 
+    *                 instantiated on the given node.
+    * @param direction The direction of flow to which this node specification
+    *                  will be added.
+    * @return No return value.
+    */
+   public void addNode(NodeID node, NodeID upstreamAddress, 
+                       String[] adaptors, Direction direction) {
+      if (direction.isUp()) {
+         upNodes.addElement(new NodePlan(node, upstreamAddress, adaptors));
+      } else {
+         downNodes.addElement(new NodePlan(node, upstreamAddress, adaptors));
+      }
+   }
+
+   /**
+    * Add a new part to the plan.  This new part consists of a node that
+    * will be participating and the complete list of adaptors that will 
+    * be required on that node.  This node is added to the <b>end</b> of 
+    * the list of nodes that will be present in the given direction of data 
+    * flow.
     * @param node The identity of the node that is to be added to the plan.
     * @param adaptors An array of fully qualified adaptor class names to be 
     *                 instantiated on the given node.
@@ -296,11 +333,34 @@ public class PlanDistro extends PlanningMessage {
     *                  will be added.
     * @return No return value.
     */
-   public void addNode(NodeID node, String[] adaptors, Direction direction) {
+   public void addNode(NodeID node, String[] adaptors, 
+                          Direction direction) {
+      addNode(node, node, adaptors, direction);
+   }
+
+   /**
+    * Add a new part to the plan.  This new part consists of a node that
+    * will be participating, an address for contacting that node, and the 
+    * complete list of adaptors that will be required on that node.  This 
+    * node is added to the <b>beginning</b> of the list of nodes that will 
+    * be present in the given direction of data flow.
+    * @param node The identity of the node that is to be added to the plan.
+    * @param upstreamAddress The address through which this node can be 
+    *                        contacted from upstream.
+    * @param adaptors An array of fully qualified adaptor class names to be 
+    *                 instantiated on the given node.
+    * @param direction The direction of flow to which this node specification
+    *                  will be added.
+    * @return No return value.
+    */
+   public void insertNode(NodeID node, NodeID upstreamAddress, 
+                          String[] adaptors, Direction direction) {
       if (direction.isUp()) {
-         upNodes.addElement(new NodePlan(node, adaptors));
+         upNodes.insertElementAt(new NodePlan(node, upstreamAddress, 
+                                                            adaptors), 0);
       } else {
-         downNodes.addElement(new NodePlan(node, adaptors));
+         downNodes.insertElementAt(new NodePlan(node, upstreamAddress, 
+                                                              adaptors), 0);
       }
    }
 
@@ -318,10 +378,29 @@ public class PlanDistro extends PlanningMessage {
     */
    public void insertNode(NodeID node, String[] adaptors, 
                           Direction direction) {
-      if (direction.isUp()) {
-         upNodes.insertElementAt(new NodePlan(node, adaptors), 0);
-      } else {
-         downNodes.insertElementAt(new NodePlan(node, adaptors), 0);
+      insertNode(node, node, adaptors, direction);
+   }
+
+   /**
+    * Modify a plan so that a different address is used to contact the given
+    * node when forming a data path.  Since the path is formed in a downstream
+    * manner, we need to know the upstream-facing address that corresponds
+    * to that node.
+    * @param node The node in question.
+    * @param upstreamAddress The address to use in contacting this node from 
+    *                        downstream.
+    * @param dir The direction of data flow to adjust.
+    */
+   public void setUpstreamAddress(NodeID node, NodeID upstreamAddress, 
+                                  Direction dir) {
+      Vector nodes = (dir.isUp() ? upNodes : downNodes);
+      int numNodes = nodes.size();
+
+      for (int i=0; i<numNodes; i++) {
+         NodePlan np = (NodePlan) nodes.elementAt(i);
+         if (np.node.equals(node)) {
+            np.upstreamAddress.copy(upstreamAddress);
+         }
       }
    }
 
@@ -339,6 +418,26 @@ public class PlanDistro extends PlanningMessage {
       for (int i=0; i<(num - 1); i++) {
          if (((NodePlan) nodes.elementAt(i)).node.isLocalNode()) {
             return ((NodePlan) nodes.elementAt(i+1)).node;
+         }
+      }
+
+      return null;
+   }
+
+   /**
+    * Get the interface address for contacting the node that follows this 
+    * one in the list of nodes for this direction of the plan.
+    * @param direction The direction of flow we care about.
+    * @return The interface address for the next node after us, as specified 
+    *         by the plan, in the requested direction of flow.
+    */
+   public NodeID getNextInterface(Direction direction) {
+      Vector nodes = (direction.isUp() ? upNodes : downNodes);
+
+      int num = nodes.size();
+      for (int i=0; i<(num - 1); i++) {
+         if (((NodePlan) nodes.elementAt(i)).node.isLocalNode()) {
+            return ((NodePlan) nodes.elementAt(i+1)).upstreamAddress;
          }
       }
 
