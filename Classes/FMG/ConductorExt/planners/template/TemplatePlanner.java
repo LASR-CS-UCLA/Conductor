@@ -133,15 +133,16 @@ public class TemplatePlanner extends Planner {
 
       PlanDistro plan = findBestPlan(requirements, network);
 
-      for (int i=0; i<infoList.size(); i++) {
-         ((PlanningInfo) infoList.elementAt(i)).recycle();
-      }
-
       /**
        * Post process: insert real addresses for nodes whose node id is not
        * the same as the interface to use to contact them.
        */
       setUpstreamAddresses(plan, infoList);
+
+      for (int i=0; i<infoList.size(); i++) {
+         ((PlanningInfo) infoList.elementAt(i)).recycle();
+      }
+      infoList.removeAllElements();
 
       if (Debug.on && (Debug.getLevel(Debug.PLANNING) > Debug.MOREINFO)) {
          Debug.println(Debug.PLANNING, Debug.MOREINFO, 
