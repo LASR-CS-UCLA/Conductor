@@ -37,7 +37,7 @@ class AttrModList {
                   break;
                case '/':
                   name = text.substring(0, equalsPos-1);
-                  mod = new ValueMod(value, ValueMod.FUNC_ASSIGN);
+                  mod = new ValueMod(value, ValueMod.FUNC_DIV);
                   break;
                default:
                   name = text.substring(0, equalsPos);
