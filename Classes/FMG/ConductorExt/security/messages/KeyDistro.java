@@ -22,7 +22,7 @@ import FMG.Conductor.extensions.security.util.*;
  *  secret key.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class KeyDistro extends PlanningMessage {
 
@@ -43,7 +43,7 @@ public class KeyDistro extends PlanningMessage {
 
     /**
      *  The key to distribute, encrypted by the public key of the
-     *	destination node 
+     *  destination node 
      */
     byte[]          encryptedKey;
     
@@ -59,8 +59,8 @@ public class KeyDistro extends PlanningMessage {
      * @see FMG.Conductor.comm.BasicMessageInputStream
      */
     public static void registerSelf() {
-	messageID = BasicMessageInputStream.
-	    registerMessagePrototype((Message) recycler.getOne());
+        messageID = BasicMessageInputStream.
+            registerMessagePrototype((Message) recycler.getOne());
     }
     
     /**
@@ -70,7 +70,7 @@ public class KeyDistro extends PlanningMessage {
      * @see FMG.Conductor.comm.BasicMessageInputStream
      */
     public int getMessageID() {
-	return messageID;
+        return messageID;
     }
     
     
@@ -85,7 +85,7 @@ public class KeyDistro extends PlanningMessage {
      * @see FMG.Conductor.comm.BasicMessageInputStream
      */
     public Message readNewMessage(DataInputStream is) throws IOException {
-	return KeyDistro.getNewMessage(is);
+        return KeyDistro.getNewMessage(is);
     }
     
 
@@ -107,16 +107,16 @@ public class KeyDistro extends PlanningMessage {
      * @return A new (or recycled) and initialized KeyDistro message.
      */
     public static KeyDistro getNewMessage(ConnID connID,
-					  NodeID node, 
-					  NodeID fromNode, 
-					  int    random,
-					  byte[] key,
-					  String keyLabel,
-					  String cipherName, 
-					  PublicKey epk) {
-	KeyDistro m = (KeyDistro)recycler.getOne();
-	m.init(connID, node, fromNode, random, key, keyLabel, cipherName, epk);
-	return m;
+                                          NodeID node, 
+                                          NodeID fromNode, 
+                                          int    random,
+                                          byte[] key,
+                                          String keyLabel,
+                                          String cipherName, 
+                                          PublicKey epk) {
+        KeyDistro m = (KeyDistro)recycler.getOne();
+        m.init(connID, node, fromNode, random, key, keyLabel, cipherName, epk);
+        return m;
     }
 
    /**
@@ -128,9 +128,9 @@ public class KeyDistro extends PlanningMessage {
     *                                the stream.
     */
      public static KeyDistro getNewMessage(DataInputStream is) throws IOException {
-	KeyDistro m = (KeyDistro) recycler.getOne();
-	m.receiveSelf(is);
-	return m;
+        KeyDistro m = (KeyDistro) recycler.getOne();
+        m.receiveSelf(is);
+        return m;
     }
  
     /**
@@ -139,7 +139,7 @@ public class KeyDistro extends PlanningMessage {
      * @return the destination node.
      */
     public NodeID getNode() {
-	return node;
+        return node;
     }
 
     /**
@@ -148,7 +148,7 @@ public class KeyDistro extends PlanningMessage {
      * @return the random number.
      */
     public int getRandom() {
-	return random;
+        return random;
     }
     
     /**
@@ -160,7 +160,7 @@ public class KeyDistro extends PlanningMessage {
      * @return the distributed secrey key.
      */
     public byte[] getKey(String cipherName, PrivateKey esk) {
-	return decrypt(encryptedKey, cipherName, esk);
+        return decrypt(encryptedKey, cipherName, esk);
     }
 
     /**
@@ -169,7 +169,7 @@ public class KeyDistro extends PlanningMessage {
      * @return the label identifying the type of the secret key.
      */
     public String getKeyLabel() {
-	return keyLabel;
+        return keyLabel;
     }
 
     /**
@@ -181,15 +181,15 @@ public class KeyDistro extends PlanningMessage {
      *                                stream.
      */
     public void sendSelf(DataOutputStream os) throws IOException {
-	super.sendSelf(os);
-	
-	node.writeSelf(os);
-	fromNode.writeSelf(os);
-	os.writeInt(random);
-	os.writeInt(encryptedKey.length);
-	os.write(encryptedKey, 0, encryptedKey.length);
-	os.writeInt(keyLabel.length());
-	os.write(keyLabel.getBytes());
+        super.sendSelf(os);
+        
+        node.writeSelf(os);
+        fromNode.writeSelf(os);
+        os.writeInt(random);
+        os.writeInt(encryptedKey.length);
+        os.write(encryptedKey, 0, encryptedKey.length);
+        os.writeInt(keyLabel.length());
+        os.write(keyLabel.getBytes());
     }
 
     /**
@@ -201,18 +201,18 @@ public class KeyDistro extends PlanningMessage {
      *                                the stream
      */
     public void receiveSelf(DataInputStream is) throws IOException {
-	super.receiveSelf(is);
+        super.receiveSelf(is);
 
-	node.readSelf(is);
-	fromNode.readSelf(is);
-	random = is.readInt();
-	int len = is.readInt();
-	encryptedKey = new byte[len];
-	is.readFully(encryptedKey, 0, len);
-	len = is.readInt();
-	byte[] buf = new byte[len];
-	is.readFully(buf, 0, len);
-	keyLabel = new String(buf);
+        node.readSelf(is);
+        fromNode.readSelf(is);
+        random = is.readInt();
+        int len = is.readInt();
+        encryptedKey = new byte[len];
+        is.readFully(encryptedKey, 0, len);
+        len = is.readInt();
+        byte[] buf = new byte[len];
+        is.readFully(buf, 0, len);
+        keyLabel = new String(buf);
     }
 
 
@@ -221,7 +221,7 @@ public class KeyDistro extends PlanningMessage {
      * @return always <code>Direction.down</code> since it flows towards the client.
      */
     public Direction flowDir() {
-	return Direction.down;
+        return Direction.down;
     }
 
     /**
@@ -229,7 +229,7 @@ public class KeyDistro extends PlanningMessage {
      * @return Always returns false.
      */
     public boolean handledByPath() {
-	return false;
+        return false;
     }
     
     /**
@@ -238,13 +238,13 @@ public class KeyDistro extends PlanningMessage {
      * @return the string representation of this KeyDistro
      */    
     public String toString() {
-	String s = "KeyDistro[random="+random+"\n";
-	s+=        "          node="+node+"\n";
-	s+=        "          fromNode="+fromNode+"\n";
-	s+=        "          encryptedKey="+
-	    Debug.printableString(encryptedKey, 0, encryptedKey.length-1) +"\n";
-	s+=        "          keyLabel="+keyLabel+"]\n";
-	return s;
+        String s = "KeyDistro[random="+random+"\n";
+        s+=        "          node="+node+"\n";
+        s+=        "          fromNode="+fromNode+"\n";
+        s+=        "          encryptedKey="+
+            Debug.printableString(encryptedKey, 0, encryptedKey.length-1) +"\n";
+        s+=        "          keyLabel="+keyLabel+"]\n";
+        return s;
     }
 
     /*
@@ -268,20 +268,20 @@ public class KeyDistro extends PlanningMessage {
      * @return A new (or recycled) and initialized KeyDistro message.
      */
     private void init(ConnID connID, 
-		      NodeID node, 
-		      NodeID fromNode, 
-		      int random,
-		      byte[] key, 
-		      String keyLabel, 
-		      String cipherName,
-		      PublicKey epk)  {
-	initMessage(connID);
-	
-	this.node.copy(node);
-	this.fromNode.copy(fromNode);
-	this.random = random;
-	this.keyLabel = keyLabel;
-	this.encryptedKey = encrypt(key, cipherName, epk);
+                      NodeID node, 
+                      NodeID fromNode, 
+                      int random,
+                      byte[] key, 
+                      String keyLabel, 
+                      String cipherName,
+                      PublicKey epk)  {
+        initMessage(connID);
+        
+        this.node.copy(node);
+        this.fromNode.copy(fromNode);
+        this.random = random;
+        this.keyLabel = keyLabel;
+        this.encryptedKey = encrypt(key, cipherName, epk);
     }
 
     /**
@@ -293,15 +293,15 @@ public class KeyDistro extends PlanningMessage {
      * @return a buffer with encrypted data.
      */
     private byte[] encrypt(byte[] cleartext, String cipherName, PublicKey pk) {
-	Cipher alg = getCipherAlg(cipherName);
-	try {
-	    alg.initEncrypt(pk);
-	} catch (KeyException e) {
-	    System.out.println("Key exception happens when initilizating a cipher for encryption");
-	    System.exit(1);
-	}
+        Cipher alg = getCipherAlg(cipherName);
+        try {
+            alg.initEncrypt(pk);
+        } catch (KeyException e) {
+            System.out.println("Key exception happens when initilizating a cipher for encryption");
+            System.exit(1);
+        }
 
-	return alg.crypt(cleartext, 0, cleartext.length);
+        return alg.crypt(cleartext, 0, cleartext.length);
     }
 
     /**
@@ -313,15 +313,15 @@ public class KeyDistro extends PlanningMessage {
      * @return a buffer with clear text.
      */
     private byte[] decrypt(byte[] ciphertext, String cipherName, PrivateKey sk) {
-	Cipher alg = getCipherAlg(cipherName);
-	try {
-	    alg.initDecrypt(sk);
-	} catch (KeyException e) {
-	    System.out.println("Key exception happens when initilizating a cipher for encryption");
-	    System.exit(1);
-	}
+        Cipher alg = getCipherAlg(cipherName);
+        try {
+            alg.initDecrypt(sk);
+        } catch (KeyException e) {
+            System.out.println("Key exception happens when initilizating a cipher for encryption");
+            System.exit(1);
+        }
 
-	return alg.crypt(ciphertext, 0, ciphertext.length);
+        return alg.crypt(ciphertext, 0, ciphertext.length);
     }
 
 
@@ -332,14 +332,14 @@ public class KeyDistro extends PlanningMessage {
      * @return the cipher algorithm of the cipher
      */
     private Cipher getCipherAlg(String cipherName) {
-	try {
-	    return Cipher.getInstance(cipherName);
-	} catch (NoSuchAlgorithmException e) {
-	    System.err.println("EncryptedKey: Couldn't get crypt alg " + cipherName
-			       + "[" + e + "]");
-	    System.exit(1);
-	    return null;    // Not reached. Needed for compile.
-	}
+        try {
+            return Cipher.getInstance(cipherName);
+        } catch (NoSuchAlgorithmException e) {
+            System.err.println("EncryptedKey: Couldn't get crypt alg " + cipherName
+                               + "[" + e + "]");
+            System.exit(1);
+            return null;    // Not reached. Needed for compile.
+        }
     }
 
 }

@@ -16,7 +16,7 @@ import FMG.Conductor.planning.messages.PlanningMessage;
  * conductor node that the planner is indeed deploying a security box that
  * it is supposed to.
  * @author Jun Li      ( lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class BoxCharacteristics extends PlanningMessage {
 
@@ -42,8 +42,8 @@ public class BoxCharacteristics extends PlanningMessage {
      * @see FMG.Conductor.comm.BasicMessageInputStream
      */
     public static void registerSelf() {
-	messageID = BasicMessageInputStream.
-	    registerMessagePrototype((Message) recycler.getOne());
+        messageID = BasicMessageInputStream.
+            registerMessagePrototype((Message) recycler.getOne());
     }
     
     /**
@@ -53,7 +53,7 @@ public class BoxCharacteristics extends PlanningMessage {
      * @see FMG.Conductor.comm.BasicMessageInputStream
      */
     public int getMessageID() {
-	return messageID;
+        return messageID;
     }
     
     
@@ -68,7 +68,7 @@ public class BoxCharacteristics extends PlanningMessage {
      * @see FMG.Conductor.comm.BasicMessageInputStream
      */
     public Message readNewMessage(DataInputStream is) throws IOException {
-	return BoxCharacteristics.getNewMessage(is);
+        return BoxCharacteristics.getNewMessage(is);
     }
     
 
@@ -81,11 +81,11 @@ public class BoxCharacteristics extends PlanningMessage {
      * @return a new(or recycled) initialized BoxCharacteristics message.
      */
     public static BoxCharacteristics getNewMessage(ConnID connID,
-						   String boxClassName,
-						   String parameter) {
-	BoxCharacteristics m = (BoxCharacteristics)recycler.getOne();
-	m.init(connID, boxClassName, parameter);
-	return m;
+                                                   String boxClassName,
+                                                   String parameter) {
+        BoxCharacteristics m = (BoxCharacteristics)recycler.getOne();
+        m.init(connID, boxClassName, parameter);
+        return m;
     }
 
     /**
@@ -97,9 +97,9 @@ public class BoxCharacteristics extends PlanningMessage {
      *                                the stream.
      */
     public static BoxCharacteristics getNewMessage(DataInputStream is) throws IOException {
-	BoxCharacteristics m = (BoxCharacteristics) recycler.getOne();
-	m.receiveSelf(is);
-	return m;
+        BoxCharacteristics m = (BoxCharacteristics) recycler.getOne();
+        m.receiveSelf(is);
+        return m;
     }
 
     
@@ -112,12 +112,12 @@ public class BoxCharacteristics extends PlanningMessage {
      *                                stream.
      */
     public void sendSelf(DataOutputStream os) throws IOException {
-	super.sendSelf(os);
+        super.sendSelf(os);
 
-	os.writeInt(boxClass.length());
-	os.write(boxClass.getBytes());
-	os.writeInt(parameter.length());
-	os.write(parameter.getBytes());
+        os.writeInt(boxClass.length());
+        os.write(boxClass.getBytes());
+        os.writeInt(parameter.length());
+        os.write(parameter.getBytes());
     }
 
     /**
@@ -129,10 +129,10 @@ public class BoxCharacteristics extends PlanningMessage {
      *                                the stream
      */
     public void receiveSelf(DataInputStream is) throws IOException {
-	super.receiveSelf(is);
+        super.receiveSelf(is);
 
-	boxClass  = new String(BytesReader.getFrom(is));
-	parameter = new String(BytesReader.getFrom(is));
+        boxClass  = new String(BytesReader.getFrom(is));
+        parameter = new String(BytesReader.getFrom(is));
     }
 
     /**
@@ -140,7 +140,7 @@ public class BoxCharacteristics extends PlanningMessage {
      * @return always <code>Direction.down</code> since it flows towards the client.
      */
      public Direction flowDir() {
-	return Direction.down;
+        return Direction.down;
     }
 
     /**
@@ -148,7 +148,7 @@ public class BoxCharacteristics extends PlanningMessage {
      * @return Always returns false.
      */
     public boolean handledByPath() {
-	return false;
+        return false;
     }
     
     /**
@@ -157,7 +157,7 @@ public class BoxCharacteristics extends PlanningMessage {
      * @return the string representation of this BoxCharacteristics.
      */    
     public String toString() {
-	return "BoxCharacteristics("+boxClass+" "+parameter+")";
+        return "BoxCharacteristics("+boxClass+" "+parameter+")";
     }
 
     /**
@@ -169,16 +169,16 @@ public class BoxCharacteristics extends PlanningMessage {
      *                  represents the same characteristics as this one.
      */
     public boolean equals(Object o) {
-	if ( o == null ) {
-	    return false;
-	}
+        if ( o == null ) {
+            return false;
+        }
 
-	if ( o instanceof BoxCharacteristics ) {
-	    BoxCharacteristics bc = (BoxCharacteristics) o;
-	    return ( this.boxClass.equals(bc.boxClass) &&
-		     this.parameter.equals(bc.parameter) );
-	} else
-	    return false;
+        if ( o instanceof BoxCharacteristics ) {
+            BoxCharacteristics bc = (BoxCharacteristics) o;
+            return ( this.boxClass.equals(bc.boxClass) &&
+                     this.parameter.equals(bc.parameter) );
+        } else
+            return false;
     }
 
     /*
@@ -194,11 +194,11 @@ public class BoxCharacteristics extends PlanningMessage {
      * @return no return value.
      */
     private void init(ConnID connID, 
-		      String boxClass, 
-		      String parameter) {
-	initMessage(connID);
-	this.boxClass = boxClass;
-	this.parameter = parameter;
+                      String boxClass, 
+                      String parameter) {
+        initMessage(connID);
+        this.boxClass = boxClass;
+        this.parameter = parameter;
     }
 
 }

@@ -13,7 +13,7 @@ import FMG.Conductor.extensions.security.util.Signer;
  * object. 
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class SignInfo extends PlanningMessage {
 
@@ -35,9 +35,9 @@ public class SignInfo extends PlanningMessage {
      * @see FMG.Conductor.comm.BasicMessageInputStream
      */
      public static void registerSelf() {
-	messageID =
-	    BasicMessageInputStream.registerMessagePrototype((Message)
-							     recycler.getOne());
+        messageID =
+            BasicMessageInputStream.registerMessagePrototype((Message)
+                                                             recycler.getOne());
     }
 
     /**
@@ -47,7 +47,7 @@ public class SignInfo extends PlanningMessage {
      * @see FMG.Conductor.comm.BasicMessageInputStream
      */
     public int getMessageID() {
-	return messageID;
+        return messageID;
     }
 
     /**
@@ -61,7 +61,7 @@ public class SignInfo extends PlanningMessage {
      * @see FMG.Conductor.comm.BasicMessageInputStream
      */
     public Message readNewMessage(DataInputStream is) throws IOException {
-	return SignInfo.getNewMessage(is);
+        return SignInfo.getNewMessage(is);
     }
     
     /**
@@ -76,13 +76,13 @@ public class SignInfo extends PlanningMessage {
      * @return A new (or recycled) and initialized SignInfo message.
      */
     public static SignInfo getNewMessage(ConnID connID, 
-					 Direction dir,
-					 Object o, 
-					 String sigName,
-					 PrivateKey sk ) {
-	SignInfo m = (SignInfo)recycler.getOne();
-	m.init(connID, dir, o, sigName, sk);
-	return m;
+                                         Direction dir,
+                                         Object o, 
+                                         String sigName,
+                                         PrivateKey sk ) {
+        SignInfo m = (SignInfo)recycler.getOne();
+        m.init(connID, dir, o, sigName, sk);
+        return m;
     }
 
    /**
@@ -94,9 +94,9 @@ public class SignInfo extends PlanningMessage {
     *                                the stream.
     */
     public static SignInfo getNewMessage(DataInputStream is) throws IOException {
-	SignInfo m = (SignInfo) recycler.getOne();
-	m.receiveSelf(is);
-	return m;
+        SignInfo m = (SignInfo) recycler.getOne();
+        m.receiveSelf(is);
+        return m;
     }
 
     /**
@@ -109,8 +109,8 @@ public class SignInfo extends PlanningMessage {
      *         <code>false</code> otherwise.
      */
     public boolean verify(Object o, String sigName, PublicKey pk) {
-	return Signer.verify(o, sig, sigName, pk);
-	
+        return Signer.verify(o, sig, sigName, pk);
+        
     }
 
     /**
@@ -122,11 +122,11 @@ public class SignInfo extends PlanningMessage {
      *                                the stream
      */
     public void receiveSelf(DataInputStream is) throws IOException {
-	super.receiveSelf(is);
-	dir = Direction.readDir(is);
-	int len = is.readInt();
-	sig = new byte[len];
-	is.readFully(sig, 0, len);
+        super.receiveSelf(is);
+        dir = Direction.readDir(is);
+        int len = is.readInt();
+        sig = new byte[len];
+        is.readFully(sig, 0, len);
     }
     
     /**
@@ -138,10 +138,10 @@ public class SignInfo extends PlanningMessage {
      *                                stream.
      */
     public void sendSelf(DataOutputStream os) throws IOException {
-	super.sendSelf(os);
-	dir.writeSelf(os);
-	os.writeInt(sig.length);
-	os.write(sig, 0, sig.length);
+        super.sendSelf(os);
+        dir.writeSelf(os);
+        os.writeInt(sig.length);
+        os.write(sig, 0, sig.length);
     }
 
     /**
@@ -150,7 +150,7 @@ public class SignInfo extends PlanningMessage {
      *                 <code>Direction.down</code> if towards the client.
      */
     public Direction flowDir() {
-	return dir;
+        return dir;
     }
 
     /**
@@ -158,7 +158,7 @@ public class SignInfo extends PlanningMessage {
      * @return Always returns false.
      */
     public boolean handledByPath() {
-	return false;
+        return false;
     }
     
     /**
@@ -167,7 +167,7 @@ public class SignInfo extends PlanningMessage {
      * @return the string representation of this SignInfo
      */    
     public String toString() {
-	return "SignInfo["+sig.length+"|"+Debug.printableString(sig, 0, sig.length-1)+"]";
+        return "SignInfo["+sig.length+"|"+Debug.printableString(sig, 0, sig.length-1)+"]";
     }
 
 
@@ -190,12 +190,12 @@ public class SignInfo extends PlanningMessage {
      * @return no return value.
      */
     private void init(ConnID connID,
-		      Direction dir,
-		      Object o, 
-		      String sigName,
-		      PrivateKey sk ) {
-	initMessage(connID);
-	this.dir = dir;
-	sig = Signer.calcSig(o, sigName, sk);
+                      Direction dir,
+                      Object o, 
+                      String sigName,
+                      PrivateKey sk ) {
+        initMessage(connID);
+        this.dir = dir;
+        sig = Signer.calcSig(o, sigName, sk);
     }
 }
