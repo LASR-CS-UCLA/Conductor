@@ -1,0 +1,42 @@
+#!/bin/sh
+
+dir=$1
+numRuns=105
+
+if [ -z "$dir" ]; then
+   echo "need an arg"
+   exit 1
+fi
+
+if [ -e "$dir" ]; then
+   echo "Directory $dir exists"
+   for a in 0 1 2 3 4 5 6 7 8 9; do
+      for b in 0 1 2 3 4 5 6 7 8 9; do
+         if [ ! -e ${dir}.${a}${b} ]; then
+            dir=${dir}.${a}${b}
+            echo "Using $dir"
+            break 2
+         fi
+      done
+   done
+fi
+
+mkdir $dir
+
+i=0
+while [ $i -lt $numRuns ]; do
+   if [ $i -lt 10 ]; then
+      j="00$i"
+   elif [ $i -lt 100 ]; then
+      j="0$i"
+   else
+      j="$i"
+   fi
+   echo $j
+
+   ./startup five 1234 10240 0 > $dir/run.$j
+
+   sleep 2
+
+   i=$(($i+1))
+done
