@@ -45,9 +45,17 @@ public class Pop3RequestAdaptor extends Pop3Adaptor {
    public void handleProtocol() {
       while (true) {
          try {
-System.out.println(this + " Looking for request");
+            if (Debug.on) {
+               Debug.println(Debug.ADAPTOR, Debug.EXTRAINFO, 
+                             this + " Looking for request");
+            }
+
             Request request = new Request(currentPos);
-System.out.println(this + " handling request: " + request);
+
+            if (Debug.on) {
+               Debug.println(Debug.ADAPTOR, Debug.MOREINFO, 
+                             this + " handling request: " + request);
+            }
 
             handleRequest(request);
 
@@ -56,7 +64,10 @@ System.out.println(this + " handling request: " + request);
             postP.insertPointer(currentPos);
             postP.removeSelf();
             window.contract(currentPos);
-System.out.println(this + " forwarded request");
+            if (Debug.on) {
+               Debug.println(Debug.ADAPTOR, Debug.EXTRAINFO, 
+                             this + " forwarded request");
+            }
          } catch (OutputClosedException e) {
             Debug.println(Debug.ADAPTOR, Debug.INFO,
                           this + ": output closed unexpectedly");

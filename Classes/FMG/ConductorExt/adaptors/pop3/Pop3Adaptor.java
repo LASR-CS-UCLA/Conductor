@@ -52,12 +52,18 @@ public abstract class Pop3Adaptor extends ProtocolAdaptor {
    }
 
    protected void shareRequest(ReadOnlyRequest request) {
-System.out.println(this + " Sharing request: " + request);
+      if (Debug.on) {
+         Debug.println(Debug.ADAPTOR, Debug.EXTRAINFO, 
+                       this + " Sharing request: " + request);
+      }
       iac.store(getCommTag(), request);
    }
 
    protected ReadOnlyRequest getRequest() {
-System.out.println(this + " Getting request");
+      if (Debug.on) {
+         Debug.println(Debug.ADAPTOR, Debug.EXTRAINFO, 
+                       this + " Getting request");
+      }
       return (ReadOnlyRequest) iac.lookup(getCommTag());
    }
 

@@ -70,7 +70,6 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
 
             // delineate entire message
             MultiLine data = new MultiLine(currentPos);
-System.out.println("Got the entire message");
 
             // recursively handle message
             Header header = new Header(data.getPrePointer());
@@ -90,8 +89,6 @@ System.out.println("Got the entire message");
 
             // write out all data
             window.contract(currentPos);
-
-System.out.println("Done with message");
 
             return;
          }
@@ -143,8 +140,11 @@ System.out.println("Done with message");
    protected void handleMultiPart(String boundaryStr, Header header, 
                                              DataAccessPointer endP) 
                                         throws AsyncEventException {
-System.out.println("Handling multi-part attachment with boundary " + 
-                                                          boundaryStr);
+      if (Debug.on) {
+         Debug.println(Debug.ADAPTOR, Debug.EXTRAINFO, this + 
+                       ": Handling multi-part attachment with boundary " + 
+                       boundaryStr);
+      }
       BoundaryFinder nextBound = new BoundaryFinder(header.getPostPointer(), 
                                                     boundaryStr);
       BoundaryFinder prevBound;

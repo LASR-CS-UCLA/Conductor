@@ -1,11 +1,11 @@
 package FMG.ConductorExt.adaptors.pop3;
 
 import java.io.*;
+import java.net.*;
 
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.*;
 import FMG.Conductor.Conductor;
-import FMG.Conductor.comm.NodeID;
 
 import FMG.ConductorExt.adaptors.tools.*;
 
@@ -15,8 +15,7 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
 
    protected static final String EMERGENCY_BASE_SAVE_PATH = "/tmp/Conductor";
 
-   protected static final String servername = 
-                              NodeID.getNewLocalID().getAddress().toString();
+   protected String servername;
 
    protected File storageDir;
 
@@ -28,12 +27,9 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
                                                throws AsyncEventException {
       String contentType = header.getHeaderValue("Content-Type");
 
-System.out.println("Found content type: " + contentType);
-
       // not interested in multipart content (take it appart first)
       if ((contentType != null) &&
           contentType.substring(0, 9).equalsIgnoreCase("multipart")) {
-System.out.println("Skipping multipart attachment");
          super.handleMessagePart(header, endP);
          return;
       }
@@ -41,7 +37,11 @@ System.out.println("Skipping multipart attachment");
       // not interested in small attachments
       int length = header.getPostPointer().distanceTo(endP);
       if (length < SAVE_SIZE_THRESHOLD) {
-System.out.println("Skipping attachment due to small size: " + length);
+         if (Debug.on) {
+            Debug.println(Debug.ADAPTOR, Debug.MOREINFO,
+                          this + ": Skipping attachment due to small size: " + 
+                          length);
+         }
          super.handleMessagePart(header, endP);
          return;
       }
@@ -63,8 +63,11 @@ System.out.println("Skipping attachment due to small size: " + length);
          wis = new WindowInputStream(window, header.getPostPointer(), length);
          is = new Base64InputStream(wis);
       } else {
-System.out.println("Skipping attachment due to unknown encoding: " + 
-                   contentEncoding);
+         if (Debug.on) {
+            Debug.println(Debug.ADAPTOR, Debug.MOREINFO, 
+                          this + ": Skipping attachment due to unknown " + 
+                          "encoding: " + contentEncoding);
+         }
          super.handleMessagePart(header, endP);
          return;
       }
@@ -135,7 +138,12 @@ System.out.println("Skipping attachment due to unknown encoding: " +
 
    protected void saveAttachment(InputStream is, File file) 
                                                      throws IOException {
-System.out.println("Saving attachment in " + file.getAbsolutePath());
+      if (Debug.on) {
+         Debug.println(Debug.ADAPTOR, Debug.MOREINFO, 
+                       this + ": Saving attachment in " + 
+                       file.getAbsolutePath());
+      }
+
       FileOutputStream os = new FileOutputStream(file);
       byte[] buf = new byte[10240];
 
@@ -151,6 +159,15 @@ System.out.println("Saving attachment in " + file.getAbsolutePath());
 
    protected void replaceAttachment(Header header, WindowOutputStream wos, 
                                     String filename) {
+      // get the local host name
+      if (servername == null) {
+         try {
+            servername = InetAddress.getLocalHost().getHostName();
+         } catch (UnknownHostException e) {
+            servername = "unknown";
+         }
+      }
+
       // remove all headers
       header.deleteHeader("content-type");
       header.deleteHeader("content-transfer-encoding");
@@ -162,8 +179,9 @@ System.out.println("Saving attachment in " + file.getAbsolutePath());
       PrintStream ps = new PrintStream(wos);
       ps.println("This attachment has been removed by Conductor and " + 
                  "stored to a server.");
-      ps.println("You can retrieve this file from " + 
+      ps.println("You can retrieve this file from \n  " + 
                  servername + ":" + filename);
+      ps.println();
       ps.flush();
    }
 
@@ -182,6 +200,10 @@ System.out.println("Saving attachment in " + file.getAbsolutePath());
 
    protected void setUsername(String username) {
       storageDir = Conductor.getWorkingDir(username, "MailAttachments");
-System.out.println("Files will be saved in " + storageDir);
+
+      if (Debug.on) {
+         Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                       this + ": Files will be saved in " + storageDir);
+      }
    }
 }
