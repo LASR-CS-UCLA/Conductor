@@ -29,9 +29,9 @@ import FMG.Conductor.util.*;
  * <p>
  * A SecurityBox may also implement key distribution to support security
  * adaptors.  For convenience of implementation, the method 
- * <code>getRequiredSessionKeys()</code> to get a list of keys expected by 
- * the deployed adaptors.  If this mechanism is used, each adaptor that 
- * requires a key must implement the following methods:<br>
+ * <code>getRequiredSessionKeys()</code> is provided to obtain a list of 
+ * keys expected by the deployed adaptors.  If this mechanism is used, each 
+ * adaptor that requires a key must implement the following methods:<br>
  * <ul>
  *    <li><code>public static String getKeyLabel()</code><br>
  *        <table width="90%" align=center><tr><td>
@@ -57,7 +57,7 @@ import FMG.Conductor.util.*;
  * in the IAC object for that stream using the key label as the identifier.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $
+ * @version $Revision: 1.10 $
  *
  * @see FMG.Conductor.security.SecurityCoordinator
  * @see FMG.Conductor.security.SessionKey
