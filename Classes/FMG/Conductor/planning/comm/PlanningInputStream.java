@@ -1,5 +1,8 @@
 package FMG.Conductor.planning.comm;
 
+import FMG.Conductor.comm.*;
+import java.io.*;
+
 /**
  * The PlanningInputStream is an implementation of the abstract class 
  * BasicMessageInputStream.  However, since BasicMessageInputStream now
@@ -12,14 +15,11 @@ package FMG.Conductor.planning.comm;
  * or make BasicMessageInputStream not abstract and get rid of this class.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  *
  * @see FMG.Conductor.comm.BasicMessageInputStream
  * @see FMG.Conductor.planning.comm.PlanningOutputStream
  */
-
-import FMG.Conductor.comm.*;
-import java.io.*;
 
 public class PlanningInputStream extends BasicMessageInputStream {
 

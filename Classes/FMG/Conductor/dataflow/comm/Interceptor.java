@@ -9,10 +9,40 @@ import FMG.Conductor.dataflow.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.Debug;
 
+/**
+ * The Interceptor class implements a thread that intercepts connections 
+ * from the local machine that are bound for a particular remote port.
+ * The IPcept mechanism is used to actually intercept connections.  This
+ * thread simply accepts connections from a properly configured socket
+ * and hands them off to the IOManager and Path objects.
+ * <p>
+ * There may be more than one Interceptor object in the system at a time.
+ * In particular, there will be one per port number being intercepted.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.15 $
+ *
+ * @see FMG.IPcept.ServerSocketControl
+ * @see FMG.Conductor.dataflow.IOManager
+ * @see FMG.Conductor.planning.Path
+ */
+
 public class Interceptor extends Thread {
+
+   /** The server socket upon which to accept connections */
    ServerSocket server;
+
+   /** The address of the local node */
    NodeID localhost = NodeID.getNewLocalID();
 
+   /**
+    * Create a new interceptor to grab connections bound for a specific
+    * remote port number.  A server socket is created and the IPcept
+    * classes are used to set up proxying of the desired port.  This 
+    * constructor should normally be called by <code>createAndStart()</code> 
+    * so that the thread is actually started up.
+    * @param port The number of the remote port of interest.
+    */
    protected Interceptor(int port) {
       if (Debug.level > Debug.DEBUG_AID) {
          setName("Interceptor(" + port + ")");
@@ -28,12 +58,24 @@ public class Interceptor extends Thread {
       }
    }
 
+   /**
+    * Create a new Interceptor thread and start it up.
+    * @param port The number of the remote port of interest.
+    * @return No return value.
+    */
    public static void createAndStart(int port) {
       Interceptor cept = new Interceptor(port);
       cept.setPriority(MIN_PRIORITY);
       cept.start();
    }
 
+   /**
+    * This method is the main loop for the interceptor thread.  For each 
+    * loop iteration, wait for a connection, give it a new unique id, 
+    * figure out where it came from, notify the IOManager, create a Path 
+    * object, and trigger planning.
+    * @return No return value.  In fact, it should never return.
+    */
    public void run() {
 
       ConnID id = new ConnID();
