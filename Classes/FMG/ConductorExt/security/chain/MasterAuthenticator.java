@@ -37,19 +37,9 @@ import FMG.Conductor.extensions.security.chain.messages.ChainAuthenticator;
  * maintained for later usage.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 public class MasterAuthenticator {
-    
-    public class VerifiedUnit {
-        PublicKey pkey;
-        int random;
-        VerifiedUnit(PublicKey pkey, int random) {
-            this.pkey = pkey;
-            this.random = random;
-        }
-    }
-
     /** The boolean whether to check the status of a certificate for verification*/
     private static final boolean checkCertStatus = true;
 
@@ -62,7 +52,7 @@ public class MasterAuthenticator {
     /** Gathered certs from all authenticators */
     private CertificateList  gatheredCerts      = new CertificateList();
 
-    /** Those public keys that are verified, and corresponding random number */
+    /** Those public keys that are verified */
     private Hashtable        verifiedPubkeyPool = new Hashtable();
 
     /** Indicateing whether the public key verification has been done */
@@ -100,10 +90,7 @@ public class MasterAuthenticator {
         if ( ! doneVerification ) 
             generateVerifiedPubkeys();
 
-        VerifiedUnit vu = (VerifiedUnit) verifiedPubkeyPool.get(node);
-        if ( vu==null)
-            return null;      // No verified public key is found
-        return vu.pkey;
+        return (PublicKey) verifiedPubkeyPool.get(node);
     }
 
     /**
@@ -129,14 +116,6 @@ public class MasterAuthenticator {
         /* The public key of the node */
         PublicKey pk       = getVerifiedPublicKey(node);
 
-        /*
-         * The random number is to prevent the replay attack. Otherwise,
-         * an attacker can replay a KeyDistro from previous time to cause
-         * different key distributed which the attacker knows from
-         * previous session.
-         */
-        int       rand     = getNodeRandom(node);
-
         if ( pk == null ) {
             /* 
              * No KeyDistro can be formed if the node has no verified public key. 
@@ -149,7 +128,7 @@ public class MasterAuthenticator {
         }
   
         return KeyDistro.getNewMessage(connID, node, NodeID.getNewLocalID(),
-                                       rand, skey, label,
+                                       skey, label,
                                        sbox.getCipherAlgo(), pk);
     }
 
@@ -210,13 +189,12 @@ public class MasterAuthenticator {
 
 
     /**
-     * Generates and store those verified public keys (and corresponding
-     * random numbers.
+     * Generates and store those verified public keys.
      * <p>
      * Looping through each authenticator received so far, if a chain of
      * certificates can be formed, the first certificate in the chain is
-     * authentic. Then the public key and random number of the node in
-     * question is stored based on this certificate.
+     * authentic. Then the public key of the node in question is stored
+     * based on this certificate.
      * <p>
      * At a planner node, this function generates a pool of verified public
      * keys; and at a non-planner node, it generates the verified public
@@ -243,9 +221,7 @@ public class MasterAuthenticator {
 
                 PublicKey pk   = KeySerializer.toPubKey(cert.getPubKey(), 
 							sbox.getPubKeyAlgo());
-                int       rand = auth.getRandom();
-
-                addVerifiedPubkey(node, pk, rand);
+                addVerifiedPubkey(node, pk);
                 if ( Debug.level > Debug.SECURITY) 
                     Debug.println("[secbox] pub key for "+node+" is authenticated and added");
             }
@@ -358,34 +334,15 @@ public class MasterAuthenticator {
 
 
     /**
-     * Adds a verified public key into the pool for authentic public keys,
-     * together with the random number.
+     * Adds a verified public key into the pool for authentic public keys.
      *
      * @param node the node whose public key is verified and being added   
      * @param pkey the verified public key of the specific node
-     * @param rand the random number associated with the specific node
      * @return no return value.
      */
-    private void addVerifiedPubkey(NodeID node, PublicKey pkey, int rand){
-        VerifiedUnit vu = new VerifiedUnit(pkey, rand);
-        verifiedPubkeyPool.put(node, vu);
+    private void addVerifiedPubkey(NodeID node, PublicKey pkey){
+        verifiedPubkeyPool.put(node, pkey);
     }
-    
-    /**
-     * Gets the random number associated with a specific node.
-     * 
-     * @param node the node whose random number is to be determined
-     * @return the random number associated with the node if it exists;
-     *         -1 is non-existing.
-     */
-    private int getNodeRandom(NodeID node) {
-        VerifiedUnit vu = (VerifiedUnit) verifiedPubkeyPool.get(node);
-        if ( vu == null)
-            return -1;  // A random number is >=0. -1 means non-existence.
-        return vu.random;
-    }
-    
-    
     
 }
 
