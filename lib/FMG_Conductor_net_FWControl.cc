@@ -2,12 +2,15 @@
 #include <sys/types.h>
 #include <sys/socket.h>
 #include <netinet/ip_fw.h>
+#include <string.h>
 
 #include "FMG_Conductor_net_FWControl.h"
 
 
 void controlProxy(JNIEnv *env, int op, int destPort, int proxyPort, int isTCP) {
    struct ip_fw firewall;
+
+   bzero(&firewall, sizeof(firewall));
 
    firewall.fw_src.s_addr = 0;
    firewall.fw_dst.s_addr = 0;
