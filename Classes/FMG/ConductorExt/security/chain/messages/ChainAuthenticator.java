@@ -6,12 +6,11 @@ import  java.util.*;
 
 import  FMG.Conductor.comm.*;
 import  FMG.Conductor.util.*;
-import  FMG.Conductor.planning.messages.PlanningMessage;
-
 
 import  FMG.Conductor.extensions.security.cert.*;
 import  FMG.Conductor.extensions.security.util.*;
 import  FMG.Conductor.extensions.security.chain.*;
+import  FMG.Conductor.extensions.security.messages.Authenticator;
 
 /**
  * The ChainAuthenticator class implements the authenticator used by the
@@ -23,19 +22,15 @@ import  FMG.Conductor.extensions.security.chain.*;
  * certificates in a separate list certifying the local certificate server.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */ 
 
-public class ChainAuthenticator extends PlanningMessage {
+public class ChainAuthenticator extends Authenticator {
+    /** Boolean indicating whether to cache certificates or not */
+    private static boolean    certCacheEnabled = ChainSecurityBox.certificateCacheEnabled();
     
     /** The certificate client connecting to the local certificate server */
     private static CertClient cc = new CertClient(ChainSecurityBox.getCertServer());
-
-    /** Boolean indicating whether to cache certificates or not */
-    private static boolean    certCacheEnabled = ChainSecurityBox.certificateCacheEnabled();
-
-    /** The certificates useful for forming or updating the ChainAuthenticator */
-    private static Hashtable  localCerts = new Hashtable();
 
     /** the negative cache */
     private static Hashtable  negativeCache = new Hashtable();
@@ -45,9 +40,6 @@ public class ChainAuthenticator extends PlanningMessage {
 
     /** The message id assigned to messages of this type */
     private static int        messageID = -1;
-
-    /** The direction that this ChainAuthenticator flows */
-    private Direction         direction;
 
     /** The NodeID of the owner of this ChainAuthenticator */
     private String            node;
@@ -144,8 +136,6 @@ public class ChainAuthenticator extends PlanningMessage {
     public void receiveSelf(DataInputStream is) throws IOException {
       super.receiveSelf(is);
 
-      direction   = Direction.readDir(is);
-
       node        = new String(BytesReader.getFrom(is));
       certServer  = new String(BytesReader.getFrom(is));
       nodeCerts   = CertificateList.make(is);
@@ -162,8 +152,6 @@ public class ChainAuthenticator extends PlanningMessage {
      */
     public void sendSelf(DataOutputStream os) throws IOException {
        super.sendSelf(os);
-
-       direction.writeSelf(os);
 
        os.writeInt(node.length());
        os.write(node.getBytes());
@@ -252,23 +240,6 @@ public class ChainAuthenticator extends PlanningMessage {
     }
 
     /**
-     * Determine the direction of motion for this object.
-     * @return returns <code>Direction.up</code> if towards the server;
-     *                 <code>Direction.down</code> if towards the client.
-     */
-    public Direction flowDir() {
-        return direction;
-    }
-    
-    /**
-     * Determine whether this object is understood by the Path object.
-     * @return Always returns false.
-     */
-    public boolean handledByPath() {
-        return false;
-    }
-
-    /**
      * Gets the string representation of this ChainAuthenticator
      * 
      * @return the string representation of this ChainAuthenticator
@@ -314,9 +285,7 @@ public class ChainAuthenticator extends PlanningMessage {
                       String pkeyAlgo,
                       String signAlgo, 
                       String certServer) {
-        initMessage(connID);
-        
-        this.direction   = dir;
+	super.init(connID, dir);
 
 	this.node        = localHostName();
         this.certServer  = new String(certServer);
