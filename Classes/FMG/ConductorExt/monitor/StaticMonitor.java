@@ -15,7 +15,7 @@ import FMG.Conductor.planning.messages.PlanningInfo;
  * properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 public class StaticMonitor extends EnvMonitor {
@@ -31,6 +31,7 @@ public class StaticMonitor extends EnvMonitor {
          File infoFile = new File(STATIC_INFO_FILE);
          FileInputStream fis = new FileInputStream(infoFile);
          staticInfo.load(fis);
+         fixQuotedValues(staticInfo);
       } catch (IOException e) {
          System.err.println("StaticMonitor: failed to load info file '" +
                             STATIC_INFO_FILE + "' (" + e + ")");
@@ -108,6 +109,21 @@ public class StaticMonitor extends EnvMonitor {
     */
    public synchronized void unregisterDatapath(ConnID connID,  
                                                    NodeID nextNode) {
+   }
+
+   private static void fixQuotedValues(Hashtable table) {
+      Enumeration keys = table.keys();
+      while (keys.hasMoreElements()) {
+         String k = (String) keys.nextElement();
+         String val = (String) table.get(k);
+
+         int len = val.length();
+      
+         if ((len > 1) && (val.charAt(0) == '"') &&
+                          (val.charAt(len-1) == '"')) {
+            table.put(k, val.substring(1, len-1));
+         }
+      }
    }
 
 }
