@@ -72,6 +72,9 @@ public class ValueComp {
                                           aggregatorClass.newInstance();
 
          for (int i=0; i<targets.length; i++) {
+            if (targets[i] == null) {
+               return false;
+            }
             aggValue.includeValue(targets[i], mods[i]);
          }
 
@@ -85,6 +88,10 @@ public class ValueComp {
    }
 
    public boolean test(Value target, ValueMod mod) {
+      if (target == null) {
+         return false;
+      }
+
       int type1 = value.dataType();
       int type2;
       if (mod != null) {
