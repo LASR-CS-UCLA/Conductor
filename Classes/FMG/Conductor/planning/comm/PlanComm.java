@@ -31,7 +31,7 @@ import FMG.Conductor.dataflow.Session;
  * node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.23 $
+ * @version $Revision: 1.24 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PlanningMessage
@@ -56,7 +56,7 @@ public class PlanComm extends Job {
                                          INACTIVITY_TIMEOUT * 1000;
 
    /** The ID of the node on the remote end of this connection. */
-   public NodeID node = new NodeID();
+   protected NodeID node = new NodeID();
 
    /** The address of the node we're connected to (may be != node) */
    protected NodeID address = new NodeID();
@@ -142,7 +142,7 @@ public class PlanComm extends Job {
       this.sessionTable = sessionTable;
 
       // get the interface address from the socket
-      this.address.setBytes(s.getInetAddress().getAddress());
+      address.setBytes(s.getInetAddress().getAddress());
 
       s.setKeepAlive(true);
 
@@ -154,10 +154,9 @@ public class PlanComm extends Job {
 
       /* on passive startup side, read local host id as first data */
       InputStream rawInput = s.getInputStream();
-      node = new NodeID(rawInput);
+      node.readSelf(rawInput);
 
       input = new PlanningInputStream(rawInput);
-
 
       output = new PlanningOutputStream(s.getOutputStream());
 
@@ -288,6 +287,10 @@ public class PlanComm extends Job {
             s.close();
          } catch (IOException ignore) {}
       }
+   }
+
+   public NodeID getRemoteNode() {
+      return node.duplicate();
    }
 
 }
