@@ -3,7 +3,6 @@ package FMG.Conductor.extensions.security.tree.messages;
 import  java.io.*;
 import  java.net.*;
 import  java.util.*;
-import  java.security.SecureRandom;
 
 import  FMG.Conductor.comm.*;
 import  FMG.Conductor.util.*;
@@ -21,10 +20,10 @@ import  FMG.Conductor.extensions.security.tree.*;
  * authenticator. A TreeAuthenticator mainly includes the direction if
  * flows, the name of the owner, the certificate certifying the node 
  * (the owner of the authenticator) by the associated certificate server,
- * and other certificates from the certificate hierardhy, and a random number.
+ * and other certificates from the certificate hierardhy.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */ 
 
 public class TreeAuthenticator extends PlanningMessage {
@@ -52,9 +51,6 @@ public class TreeAuthenticator extends PlanningMessage {
     /** The list of certificates from the cert hierarchy  */
     private CertificateList  serverCerts;
 
-    /** The random number associated with this node in this session */
-    private int              random;
-    
     /**
      * Register a prototype of this message class with the BasicMessageInputStream.
      * @return No return value.
@@ -98,17 +94,15 @@ public class TreeAuthenticator extends PlanningMessage {
      * @param pkeyAlgo The public key algorithm to use
      * @param signAlgo The signing algorithm to use
      * @param cc  The certificate client to asks for certificates
-     * @param random The random number associated with this  node during this planning
      * @return A new (or recycled) and initialized TreeAuthenticator message.
      */
 
     public static TreeAuthenticator getNewMessage(ConnID connID,
                                                   Direction dir,
                                                   String pkeyAlgo,
-                                                  String signAlgo,
-                                                  int random) {
+                                                  String signAlgo) {
         TreeAuthenticator m = (TreeAuthenticator) recycler.getOne();
-        m.init(connID, dir, pkeyAlgo, signAlgo, random);
+        m.init(connID, dir, pkeyAlgo, signAlgo);
         return m;
     }
 
@@ -144,7 +138,6 @@ public class TreeAuthenticator extends PlanningMessage {
       node        = new String(BytesReader.getFrom(is));
       nodeCert    = Certificate.make(is);
       serverCerts = CertificateList.make(is);
-      random      = is.readInt();
     }
 
     /**
@@ -165,7 +158,6 @@ public class TreeAuthenticator extends PlanningMessage {
 
        nodeCert.writeSelf(os);
        serverCerts.writeSelf(os);
-       os.writeInt(random);
     }
 
     /**
@@ -194,16 +186,6 @@ public class TreeAuthenticator extends PlanningMessage {
         return serverCerts;
     }
 
-
-    /** Gets the random number associated with the node during this
-     *  planning session    
-     *
-     * @return the random number from this TreeAuthenticator
-     */
-    public int getRandom() {
-        return random;
-    }
-
     /**
      * Determine the direction of motion for this object.
      * @return returns <code>Direction.up</code> if towards the server;
@@ -227,7 +209,7 @@ public class TreeAuthenticator extends PlanningMessage {
      * @return the string representation of this TreeAuthenticator
      */    
     public String toString() {
-        return "TreeAuthenticator("+node+" WITH "+nodeCert + "|" +serverCerts+" random="+random+")";
+        return "TreeAuthenticator("+node+" WITH "+nodeCert + "|" +serverCerts+")";
     }
     
     /**
@@ -255,14 +237,12 @@ public class TreeAuthenticator extends PlanningMessage {
      * @param signAlgo The signing algorithm to use
      * @param certServer The NodeID of the certificate server
      * @param cc  The certificate client to asks for certificates
-     * @param random The random number associated with this  node during this planning
      * @return no return value.
      */
     private void init(ConnID connID, 
                       Direction dir, 
                       String pkeyAlgo,
-                      String signAlgo, 
-                      int random) {
+                      String signAlgo) {
 	initMessage(connID);
 	this.direction   = dir;
 
@@ -272,7 +252,6 @@ public class TreeAuthenticator extends PlanningMessage {
 	    throw new RuntimeException("Unknown host exception");
 	}
 
-	this.random      = random;
 	this.nodeCert    = deriveNodeCert(pkeyAlgo, signAlgo);
 	this.serverCerts = deriveserverCerts(this.nodeCert.getAuthority(),
 					     this.nodeCert.getAuthorityForAuthority(),

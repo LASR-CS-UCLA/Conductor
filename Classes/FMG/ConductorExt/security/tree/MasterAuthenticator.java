@@ -40,24 +40,15 @@ import FMG.Conductor.extensions.security.tree.messages.TreeAuthenticator;
  * The verified public keys for each conductor node is maintained for later usage.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class MasterAuthenticator {
 
     /** The TreeSecurityBox object with which this MasterAuthenticator is associated */
     private TreeSecurityBox  sbox;
 
-    /** Those public keys that are verified, and corresponding random number */
+    /** Those public keys that are verified */
     private Hashtable        verifiedPubkeyPool = new Hashtable();
-
-    public class VerifiedUnit {
-        PublicKey pkey;
-        int random;
-        VerifiedUnit(PublicKey pkey, int random) {
-            this.pkey = pkey;
-            this.random = random;
-        }
-    }
 
     /** Create a new MasterAuthenticator associated with a TreeSecurityBox */
     public MasterAuthenticator(TreeSecurityBox sbox) {
@@ -91,9 +82,7 @@ public class MasterAuthenticator {
 
             PublicKey pk   = KeySerializer.toPubKey(cert.getPubKey(), 
                                                     sbox.getPubKeyAlgo());
-            int       rand = auth.getRandom();
-            
-            addVerifiedPubkey(node, pk, rand);
+            addVerifiedPubkey(node, pk);
             if ( Debug.level > Debug.SECURITY) 
                 Debug.println("[secbox] pub key for "+node+" is authenticated and added");
         } else {
@@ -105,17 +94,13 @@ public class MasterAuthenticator {
     /**
      * Gets the public key of a specific conductor.
      * The verified public keys are all kept in the hashtable
-     * <code>verifiedPubkeyPool</code>. If the verification is not done yet,
-     * the public key verification procedure will be started.
+     * <code>verifiedPubkeyPool</code>. 
      *
      * @param node The conductor node whose verified public key to be returned   
      * @return the public key of the conductor node
      */
     public PublicKey getVerifiedPublicKey(NodeID node) {
-        VerifiedUnit vu = (VerifiedUnit) verifiedPubkeyPool.get(node);
-        if ( vu==null)
-            return null;      // No verified public key is found
-        return vu.pkey;
+	return (PublicKey) verifiedPubkeyPool.get(node);
     }
 
 
@@ -142,14 +127,6 @@ public class MasterAuthenticator {
         /* The public key of the node */
         PublicKey pk       = getVerifiedPublicKey(node);
 
-        /*
-         * The random number is to prevent the replay attack. Otherwise,
-         * an attacker can replay a KeyDistro from previous time to cause
-         * different key distributed which the attacker knows from
-         * previous session.
-         */
-        int       rand     = getNodeRandom(node);
-
         if ( pk == null ) {
             /* 
              * No KeyDistro can be formed if the node has no verified public key. 
@@ -162,7 +139,7 @@ public class MasterAuthenticator {
         }
   
         return KeyDistro.getNewMessage(connID, node, NodeID.getNewLocalID(),
-                                       rand, skey, label,
+                                       skey, label,
                                        sbox.getCipherAlgo(), pk);
     }
 
@@ -241,30 +218,13 @@ public class MasterAuthenticator {
     }
 
     /**
-     * Adds a verified public key into the pool for authentic public keys,
-     * together with the random number.
+     * Adds a verified public key into the pool for authentic public keys.
      *
      * @param node the node whose public key is verified and being added   
      * @param pkey the verified public key of the specific node
-     * @param rand the random number associated with the specific node
      * @return no return value.
      */
-    private void addVerifiedPubkey(NodeID node, PublicKey pkey, int rand){
-        VerifiedUnit vu = new VerifiedUnit(pkey, rand);
-        verifiedPubkeyPool.put(node, vu);
-    }
-    
-    /**
-     * Gets the random number associated with a specific node.
-     * 
-     * @param node the node whose random number is to be determined
-     * @return the random number associated with the node if it exists;
-     *         -1 is non-existing.
-     */
-    private int getNodeRandom(NodeID node) {
-        VerifiedUnit vu = (VerifiedUnit) verifiedPubkeyPool.get(node);
-        if ( vu == null)
-            return -1;  // A random number is >=0. -1 means non-existence.
-        return vu.random;
+    private void addVerifiedPubkey(NodeID node, PublicKey pkey){
+        verifiedPubkeyPool.put(node, pkey);
     }
 }

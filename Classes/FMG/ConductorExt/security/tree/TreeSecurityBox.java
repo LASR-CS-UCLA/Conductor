@@ -32,11 +32,11 @@ import FMG.Conductor.Conductor;
  * the public key algorithm and the signing algorithm;
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 public class TreeSecurityBox extends SecurityBox {
-    /** TODO: The directory where all security related configuration information resides */
+    /** The directory where all security related configuration information resides */
     private static final String  CONFIG_DIR          = configDirName();
 
     /** The default name for the public key algorithm */
@@ -62,9 +62,6 @@ public class TreeSecurityBox extends SecurityBox {
 
     /** The object doing all detailed "security" work */
     private MasterAuthenticator  master;
-
-    /** The random number to prevent replay attack */
-    private int                  random;
 
     /** The buffer of non-SignInfo planning messages */
     private Vector               pbuffer  = new Vector();
@@ -138,7 +135,6 @@ public class TreeSecurityBox extends SecurityBox {
         super(coordinator, param);
         setParameters(param);
         master = new MasterAuthenticator(this);
-        random = (new SecureRandom()).nextInt();
         boxCharacteristics = BoxCharacteristics.getNewMessage(
                                 coordinator.connectionID(),
                                 "FMG.Conductor.extensions.security.tree.TreeSecurityBox", 
@@ -320,8 +316,7 @@ public class TreeSecurityBox extends SecurityBox {
             TreeAuthenticator auth = TreeAuthenticator.getNewMessage(coordinator.connectionID(),
                                                                      Direction.up,
                                                                      getPubKeyAlgo(),
-                                                                     getSignAlgo(),
-                                                                     random);
+                                                                     getSignAlgo());
             
             // send authenticator, the PlanningInfo and the signature of own PlanningInfo
             if ( ! coordinator.sendSToNet(auth)  ||
@@ -390,8 +385,7 @@ public class TreeSecurityBox extends SecurityBox {
             auth = TreeAuthenticator.getNewMessage(coordinator.connectionID(),
                                                    Direction.down,
                                                    getPubKeyAlgo(),
-                                                   getSignAlgo(),
-                                                   0);// no random needed for reverse direction
+                                                   getSignAlgo());
             if ( !coordinator.sendCToNet(auth) ) {
                 if ( Debug.level > Debug.SECURITY )
                     Debug.println("[secbox] failed");
@@ -830,11 +824,9 @@ public class TreeSecurityBox extends SecurityBox {
      *         </td></tr></table>
      *    <li> <code>KeyDistro</code><br>
      *         <table width="90%" aligh=center><tr><td>
-     *         The random number will be compared and the verification
-     *         will be done first. If not successful, the
-     *         <code>KeyDistro</code> will be dropped on the
-     *         floor. Otherwise, the distributed key will be stored in the
-     *         IAC(@see FMG.Conductor.dataflow.IAC) object.
+     *         The distributed key will be stored in the IAC(@see
+     *         FMG.Conductor.dataflow.IAC) object if destined to current
+     *         node and verified, and dropped on the floor otherwise.
      *         </td></tr></table>
      *    <li> <code>BoxCharacteristics</code><br>
      *         <table width="90%" aligh=center><tr><td>
@@ -844,20 +836,22 @@ public class TreeSecurityBox extends SecurityBox {
      *         it will be dropped on the floor.
      *         </td></tr></table>
      * </ul>
-     * <p> 
-     *  TODO: The bad thing is that a man in the middle can forge a SignInfo to
-     *  cause legal messages held in cache be purged.
      *
      * @return No return value
      */
     private void releaseBy(PlanningMessage m, SignInfo si) {
 
+	/* whose public key to use */
         NodeID theNode = ( m instanceof PlanningInfo ) ? ((PlanningInfo)m).node 
                                                        : coordinator.targetNode();
         PublicKey    pk = master.getVerifiedPublicKey(theNode);
 
         if ( pk == null ) {
             System.out.println("Warning: The public key of "+theNode+" can not be verified");
+            m.recycle();
+            si.recycle();
+        } else if (! m.connID.equals(coordinator.connectionID()) ) {
+	    System.out.println("Replay attack with message: "+m);
             m.recycle();
             si.recycle();
         } else if ( m instanceof PlanningInfo ) {
@@ -909,11 +903,12 @@ public class TreeSecurityBox extends SecurityBox {
                 }
             } else {
                 //get the session key if there
-                if ( kd.getRandom() == this.random )
-                    if ( si.verify(kd, getSignAlgo(), pk)) {
-                        getStreamIAC().store(kd.getKeyLabel(),
-                                             kd.getKey(getCipherAlgo(), getOwnPrivateKey()));
-                    }
+		if ( si.verify(kd, getSignAlgo(), pk)) {
+		    if ( Debug.level > Debug.SECURITY )
+			Debug.println("[secbox] Got authentic key distribution message");
+		    getStreamIAC().store(kd.getKeyLabel(),
+					 kd.getKey(getCipherAlgo(), getOwnPrivateKey()));
+		}
                 kd.recycle();
                 si.recycle();
             }
@@ -923,7 +918,3 @@ public class TreeSecurityBox extends SecurityBox {
         }
     }
 }
-
-
-
-
