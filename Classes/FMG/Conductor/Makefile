@@ -2,7 +2,6 @@ SUBDIRS = comm \
           dataflow \
           net \
           planning \
-	  sosp \
           util \
 
 TARGETS = Conductor.class \
