@@ -27,7 +27,7 @@ import FMG.Conductor.util.Direction;
  * with the Session object.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $ $Date: 1999/12/20 21:54:50 $
+ * @version $Revision: 1.2 $ $Date: 2000/03/29 22:33:02 $
  */
 
 final public class Session {
@@ -159,6 +159,10 @@ final public class Session {
     */
    public IAC getIAC() {
       return iac;
+   }
+
+   public String toString() {
+      return "Session[" + connID + "]";
    }
 
 }
