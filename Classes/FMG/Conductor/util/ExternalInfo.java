@@ -1,11 +1,26 @@
 package FMG.Conductor.util;
 
+/**
+ * Obtain system information or other information external to Conductor.
+ *
+ * @author Mark Yarvis (yarvis@fmg.c.sucla.edu)
+ * @version $Revision: 1.2 $
+ */
+
 public class ExternalInfo {
 
+   /**
+    * Load the utilities native library.
+    */
    static {
       System.loadLibrary("condutil");
    }
 
+   /**
+    * Is this string a number?
+    * @param s The string to test.
+    * @return True iff the sting only contains decimal digits.
+    */
    private static boolean isNumber(String s) {
       if (s.length() == 0) {
          return false;
@@ -22,6 +37,15 @@ public class ExternalInfo {
       return true;
    }
 
+   /**
+    * Obtain the port number associated with the given service name.  If 
+    * the given string contains only a number, the number is simply parsed
+    * and returned.  If any characters are in the name, it is looked up
+    * using doServiceLookup().
+    * @param name A string containint the name or number of a service port.
+    * @return Either the numeric port number of the given service name, or
+    *         -1 if no such service exists.
+    */
    public static int getServicePort(String name) {
       if (name.length() == 0) {
          return -1;
@@ -34,6 +58,13 @@ public class ExternalInfo {
       return doServiceLookup(name);
    }
 
+   /**
+    * Use the native library function getservbyname() to obtain the port 
+    * number for the given name.
+    * @param name The name of the desired service.
+    * @return Either the numeric port number of the given service name, or
+    *         -1 if no such service exists.
+    */
    private static native int doServiceLookup(String name);
 
 }
