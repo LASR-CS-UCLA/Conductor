@@ -2,7 +2,7 @@
 #include <unistd.h>
 
 #define BUFFER_SIZE 10240
-#define BYTES_TO_PUMP (BUFFER_SIZE * 100000)
+#define BYTES_TO_PUMP (BUFFER_SIZE * 10000)
 
 #define min(a,b) ((a) < (b) ? (a) : (b))
 
