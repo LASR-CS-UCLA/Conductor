@@ -1,0 +1,4 @@
+#!/bin/sh
+while :; do
+   wget http://four/exp/HugeFile -O /dev/null
+done
