@@ -100,7 +100,6 @@ public abstract class HttpAdaptor extends ProtocolAdaptor {
          if (colonPos == -1) {
             throw new RuntimeException("This shouldn't happen");
          }
-         int dataLen = len - (preP.getByte(len - 2) == '\r' ? 2 : 1);
          byte[] newBytes = newValue.getBytes();
 
          // ignore leading and trailing whitespace
