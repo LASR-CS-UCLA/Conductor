@@ -53,6 +53,7 @@
 # Properties for TemplatePlanner
 #
 #TemplatePlanner.TemplateDir=./config/templates
+#TemplatePlanner.VerifyAdaptors=true
 
 #
 # Properties for Adaptors

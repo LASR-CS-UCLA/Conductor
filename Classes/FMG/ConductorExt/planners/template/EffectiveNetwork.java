@@ -68,13 +68,15 @@ class EffectiveNetwork {
       // for each node in the template
       for (int i = 0; i<numTemplateNodes; i++) {
 
-         // verify required adaptors are present on this node
-         ItemList adaptors = 
-                      network.getAvailableAdaptors(templateNodeToNode[i]);
-         if (! (adaptors.containsAll(template.getUpAdaptorsForNode(i)) &&
-                adaptors.containsAll(template.getDownAdaptorsForNode(i)))
-            ) {
-               return false;
+         if (TemplatePlanner.VERIFY_ADAPTORS) {
+            // verify required adaptors are present on this node
+            ItemList adaptors = 
+                         network.getAvailableAdaptors(templateNodeToNode[i]);
+            if (! (adaptors.containsAll(template.getUpAdaptorsForNode(i)) &&
+                   adaptors.containsAll(template.getDownAdaptorsForNode(i)))
+               ) {
+                  return false;
+            }
          }
 
          // verify this node has sufficient resources

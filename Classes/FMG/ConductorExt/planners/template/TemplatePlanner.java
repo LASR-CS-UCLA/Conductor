@@ -55,6 +55,9 @@ public class TemplatePlanner extends Planner {
 
    protected static final String TEMPLATE_FILE_EXTENSION = ".t";
 
+   static final boolean VERIFY_ADAPTORS = 
+         Conductor.getBooleanProperty("TemplatePlanner.VerifyAdaptors", true);
+
    static {
       Vector templates = new Vector();
       File templateDir = new File(Conductor.getFilenameProperty(

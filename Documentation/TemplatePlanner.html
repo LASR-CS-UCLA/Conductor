@@ -2,7 +2,7 @@
 <title>Configuring Conductor's Template-based Planner</title>
 <body>
 <h1>Configuring Conductor's Template-based Planner 
-                  <font size=1>(Last updated: $Date: 2000/10/18 22:25:59 $)</font> </h1>
+                  <font size=1>(Last updated: $Date: 2001/01/29 22:03:40 $)</font> </h1>
 
 <h2>1. Introduction</h2>
 
@@ -215,7 +215,9 @@ Each node should provide the following properties:
       <td valign=top>
           NodeProps.Adaptor.<var>&lt;i&gt;</var>=<var>Class-Name</var></td>
       <td>A list of adaptors available on this node.  Each entry should be a
-      fully-qualified class name.</td>
+      fully-qualified class name.  This list is not required if 
+      <code>TemplatePlanner.VerifyAdaptors</code> is set to false in the 
+      Conductor properties file.</td>
    </tr>
    <tr>
       <td valign=top>
