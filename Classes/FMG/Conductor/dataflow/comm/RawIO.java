@@ -23,7 +23,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.34 $
+ * @version $Revision: 1.35 $
  */
 public class RawIO extends IO {
 
@@ -411,9 +411,11 @@ public class RawIO extends IO {
          }
          amBetweenSegments = true;
       } else {
+         if (reliabilityEnabled) {
 // Temporarily disable this functionality until it's fully debugged
-         amBetweenSegments = true;
-//         amBetweenSegments = false;
+            amBetweenSegments = true;
+//            amBetweenSegments = false;
+         }
       }
       return true;
    }
