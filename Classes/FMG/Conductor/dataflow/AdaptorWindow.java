@@ -200,7 +200,14 @@ System.out.println(this.toString());
    }
 
    public void contract(Pointer p) throws InterruptedException {
-      contract(getPosition(p));
+      downstreamLock.lock();
+
+      while (head.next(Direction.up) != p) {
+         head.swap(Direction.up);
+      }
+
+      downstreamLock.notifyMonitors();
+      downstreamLock.unlock();
    }
 
    public void contract(int n) throws InterruptedException {
