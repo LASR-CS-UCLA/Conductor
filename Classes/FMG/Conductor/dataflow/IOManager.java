@@ -40,7 +40,7 @@ import java.io.*;
  *       SwitchPlan message).
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.23 $
+ * @version $Revision: 1.24 $
  *
  * @see FMG.Conductor.dataflow.comm.Interceptor
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -315,7 +315,6 @@ public class IOManager {
     * @return No return value.
     */
    public void connectionFailed() {
-System.out.println("Connection failed, triggering planning");
       if (dir.isUp()) {
          session.path.triggerPlanning();
       }
@@ -349,7 +348,7 @@ System.out.println("Connection failed, triggering planning");
       boolean none = true;
       Enumeration e = sessionTable.getSessions();
       while (e.hasMoreElements()) {
-         IOManager manager = ((Session) e.nextElement()).upIOManager;
+         IOManager manager = ((Session) e.nextElement()).downIOManager;
          // make sure it didn't get deleted
          if (manager != null) {
             System.out.println(">>>> " + manager.session.connID);
