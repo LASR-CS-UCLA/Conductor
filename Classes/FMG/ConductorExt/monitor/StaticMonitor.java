@@ -8,6 +8,7 @@ import FMG.Conductor.monitor.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.messages.PlanningInfo;
 import FMG.Conductor.util.PropsLoader;
+import FMG.Conductor.util.Debug;
 
 /**
  * This class implements a static monitor.  No actual node monitoring 
@@ -16,12 +17,14 @@ import FMG.Conductor.util.PropsLoader;
  * properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 
 public class StaticMonitor extends EnvMonitor {
 
    static PropsLoader propsLoader;
+
+   static Properties defaultProps;
 
    static String PROT_SPECIFIC_CONFIG_FILE_PREFIX = 
                                 "StaticMonitor.ConfigFile.";
@@ -32,10 +35,12 @@ public class StaticMonitor extends EnvMonitor {
 
    static {
       try {
-         propsLoader = new PropsLoader(DEFAULT_INFO_FILE, true);
+         propsLoader = new PropsLoader(true);
+         defaultProps = propsLoader.getProps(DEFAULT_INFO_FILE);
       } catch (IOException e) {
-         System.err.println("StaticMonitor: failed to load info file '" +
-                            DEFAULT_INFO_FILE + "' (" + e + ")");
+         System.err.println("StaticMonitor: failed to load default "+
+                            "info file '" + DEFAULT_INFO_FILE + 
+                            "' (" + e + ")");
          System.exit(1);
       }
    }
@@ -69,12 +74,16 @@ public class StaticMonitor extends EnvMonitor {
       PlanningInfo pi = PlanningInfo.getNewMessage(connID, nodeID, 
                                                    prevNode, nextNode, 
                                                    isPlanner, isRoot);
-      String protSpecificName = PROT_SPECIFIC_CONFIG_FILE_PREFIX + dstPort;
+      String filename = Conductor.getFilenameProperty(
+                              PROT_SPECIFIC_CONFIG_FILE_PREFIX + dstPort, 
+                              DEFAULT_INFO_FILE);
 
       try {
-         pi.copyInfo(propsLoader.getProps(protSpecificName));
+         pi.copyInfo(propsLoader.getProps(filename));
       } catch (IOException e) {
-         throw new RuntimeException("This shouldn't happen");
+         Debug.println(Debug.WARNING, "Failed to load '" + filename + 
+                                      "', using previously loaded defaults.");
+         pi.copyInfo(defaultProps);
       }
 
       return pi;
