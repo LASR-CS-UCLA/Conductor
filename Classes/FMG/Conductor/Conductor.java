@@ -31,18 +31,26 @@ public class Conductor {
          Properties props = new Properties();
          props.load(fis);
 
-         Class plannerClass = Class.forName(props.getProperty("PlannerClass"));
-         Class monitorClass = Class.forName(props.getProperty("MonitorClass"));
+         Class plannerClass = 
+                Class.forName(props.getProperty("PlannerClass"));
+         Class monitorClass = 
+                Class.forName(props.getProperty("MonitorClass"));
          EnvMonitor monitor = (EnvMonitor) monitorClass.newInstance();
 
          Path.setEnvMonitor(monitor);
          Planner.setPlannerClass(plannerClass);
-      } catch (Exception e) {
+      } catch (IOException e) {
          if (Debug.level > Debug.WARNING) {
-            Debug.println("Using default environment monitor and planner");
+            Debug.println("No config file?  Using default " + 
+                          "environment monitor and planner");
             Path.setEnvMonitor(new EnvMonitor());
             Planner.setPlannerClass(StaticPlanner.class);
          }
+      } catch (Exception e) {
+         System.out.println("Failure loading environment monitor " + 
+                            "and planner ...");
+         e.printStackTrace();
+         System.exit(1);
       }
 
       /* Get ready to handle planning paths */
