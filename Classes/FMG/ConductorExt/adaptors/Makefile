@@ -1,6 +1,7 @@
 SUBDIRS = tools basic http fake test
 
-TARGETS = 
+TARGETS = NullAdaptor.class \
+          StreamSaver.class \
 
 PROJECT_DIR = ../../../..
 
