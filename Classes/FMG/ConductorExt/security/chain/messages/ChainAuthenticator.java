@@ -23,7 +23,7 @@ import  FMG.Conductor.extensions.security.chain.*;
  * certificates in a separate list certifying the local certificate server.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */ 
 
 public class ChainAuthenticator extends PlanningMessage {
@@ -58,8 +58,8 @@ public class ChainAuthenticator extends PlanningMessage {
      * @see FMG.Conductor.comm.BasicMessageInputStream
      */
     public static void registerSelf() {
-	messageID = BasicMessageInputStream.
-	    registerMessagePrototype((Message) recycler.getOne());
+        messageID = BasicMessageInputStream.
+            registerMessagePrototype((Message) recycler.getOne());
     }
 
     /**
@@ -69,7 +69,7 @@ public class ChainAuthenticator extends PlanningMessage {
      * @see FMG.Conductor.comm.BasicMessageInputStream
      */
     public int getMessageID() {
-	return messageID;
+        return messageID;
     }
     
     /**
@@ -83,7 +83,7 @@ public class ChainAuthenticator extends PlanningMessage {
      * @see FMG.Conductor.comm.BasicMessageInputStream
      */
     public Message readNewMessage(DataInputStream is) throws IOException {
-	return ChainAuthenticator.getNewMessage(is);
+        return ChainAuthenticator.getNewMessage(is);
     }
 
     /**
@@ -101,15 +101,15 @@ public class ChainAuthenticator extends PlanningMessage {
      */
 
     public static ChainAuthenticator getNewMessage(ConnID connID,
-						   Direction dir,
-						   String pkeyAlgo,
-						   String signAlgo,
-						   NodeID certServer,
-						   CertClient cc,
-						   int random) {
-	ChainAuthenticator m = (ChainAuthenticator) recycler.getOne();
-	m.init(connID, dir, pkeyAlgo, signAlgo, certServer, cc, random);
-	return m;
+                                                   Direction dir,
+                                                   String pkeyAlgo,
+                                                   String signAlgo,
+                                                   NodeID certServer,
+                                                   CertClient cc,
+                                                   int random) {
+        ChainAuthenticator m = (ChainAuthenticator) recycler.getOne();
+        m.init(connID, dir, pkeyAlgo, signAlgo, certServer, cc, random);
+        return m;
     }
 
 
@@ -122,7 +122,7 @@ public class ChainAuthenticator extends PlanningMessage {
     *                                the stream.
     */
     public static ChainAuthenticator getNewMessage(DataInputStream is) 
-	throws IOException {
+        throws IOException {
        ChainAuthenticator m = (ChainAuthenticator) recycler.getOne();
        m.receiveSelf(is);
        return m;
@@ -179,15 +179,15 @@ public class ChainAuthenticator extends PlanningMessage {
      * @param signAlgo the signing algorithm used for certificate retrieval
      */
     public void updateSelf(CertClient cc, String pkeyAlgo, String signAlgo) {
-	// Add more certificates for the owner and its associated cert server
-	try {
-	    addNodeCert(cc.getCertificate(certReq(node, pkeyAlgo, signAlgo)));
-	    addServerCert(cc.getCertificate(certReq(certServer, pkeyAlgo, signAlgo)));
-	} catch (IOException e) {
-	    System.err.println("ChainAuthenticator.updateSelf(): initialization failed" +
-			       e);
-	    System.exit(1);
-	}
+        // Add more certificates for the owner and its associated cert server
+        try {
+            addNodeCert(cc.getCertificate(certReq(node, pkeyAlgo, signAlgo)));
+            addServerCert(cc.getCertificate(certReq(certServer, pkeyAlgo, signAlgo)));
+        } catch (IOException e) {
+            System.err.println("ChainAuthenticator.updateSelf(): initialization failed" +
+                               e);
+            System.exit(1);
+        }
     }
 
     /**
@@ -196,7 +196,7 @@ public class ChainAuthenticator extends PlanningMessage {
      * @return the node associated with this ChainAuthenticator
      */
     public NodeID getNode() {
-	return node;
+        return node;
     }
 
     /** Gets the certificates certifying the node associated with this ChainAuthenticator
@@ -204,26 +204,26 @@ public class ChainAuthenticator extends PlanningMessage {
      * @return the enumeration of those certificates for the associated node
      */
     public Enumeration getNodeCerts() {
-	return nodeCerts.getAll();
+        return nodeCerts.getAll();
     }
     
     /** Gets the certificates certifying the certificate server associated
-     *	with this ChainAuthenticator
+     *  with this ChainAuthenticator
      *
      * @return the enumeration of those certificates for the associated
      *         certificate server
      */
     public Enumeration getServerCerts() {
-	return serverCerts.getAll();
+        return serverCerts.getAll();
     }
 
     /** Gets the random number associated with the node during this
-     *	planning session    
+     *  planning session    
      *
      * @return the random number from this ChainAuthenticator
      */
     public int getRandom() {
-	return random;
+        return random;
     }
 
     /**
@@ -232,7 +232,7 @@ public class ChainAuthenticator extends PlanningMessage {
      *                 <code>Direction.down</code> if towards the client.
      */
     public Direction flowDir() {
-	return direction;
+        return direction;
     }
     
     /**
@@ -240,7 +240,7 @@ public class ChainAuthenticator extends PlanningMessage {
      * @return Always returns false.
      */
     public boolean handledByPath() {
-	return false;
+        return false;
     }
 
     /**
@@ -249,24 +249,37 @@ public class ChainAuthenticator extends PlanningMessage {
      * @return the string representation of this ChainAuthenticator
      */    
     public String toString() {
-	return "ChainAuthenticator("+node+" BY "+certServer+" random="+random+")";
+        return "ChainAuthenticator("+node+" BY "+certServer+" random="+random+")";
+    }
+
+    
+    /**
+     * Perform cleanup before allowing recycling to occur.  This method
+     * is called by the Recycler. 
+     * @return No return value.
+     * @see FMG.Conductor.util.Recycler
+     */
+    public void recycling() {
+        super.recycling();
+	nodeCerts.recycle();
+	serverCerts.recycle();
     }
 
     /**
      * This is for test purpose only 
      */
     public static final void main(String[] args) {
-	if ( args.length != 1 ) {
-	    System.out.println("Usage:\n"+"java FMG.Conductor.extensions.security.chain.messages.ChainAuthenticator <certserver>");
-	    System.exit(1);
-	}
+        if ( args.length != 1 ) {
+            System.out.println("Usage:\n"+"java FMG.Conductor.extensions.security.chain.messages.ChainAuthenticator <certserver>");
+            System.exit(1);
+        }
 
-	try {
-	    self_test(args[0]);
-	} catch ( Exception e) {
-	    e.printStackTrace();
+        try {
+            self_test(args[0]);
+        } catch ( Exception e) {
+            e.printStackTrace();
 
-	}
+        }
     }
 
     /**
@@ -287,28 +300,28 @@ public class ChainAuthenticator extends PlanningMessage {
      * @return no return value.
      */
     private void init(ConnID connID, 
-		      Direction dir, 
-		      String pkeyAlgo,
-		      String signAlgo, 
-		      NodeID certServer, 
-		      CertClient cc,
-		      int random) {
+                      Direction dir, 
+                      String pkeyAlgo,
+                      String signAlgo, 
+                      NodeID certServer, 
+                      CertClient cc,
+                      int random) {
       initMessage(connID);
 
       this.direction   = dir;
 
       this.node        = NodeID.getNewLocalID();
       this.certServer  = certServer.duplicate();
-      this.nodeCerts   = new CertificateList();
-      this.serverCerts = new CertificateList();
+      this.nodeCerts   = CertificateList.create();
+      this.serverCerts = CertificateList.create();
       this.random      = random;
       
       try {
-	  addNodeCert(cc.getCertificate(certReq(node, pkeyAlgo, signAlgo)));
+          addNodeCert(cc.getCertificate(certReq(node, pkeyAlgo, signAlgo)));
       } catch (IOException e) {
-	  System.err.println("ChainAuthenticator: initialization failed" +
-			     e);
-	  System.exit(1);
+          System.err.println("ChainAuthenticator: initialization failed" +
+                             e);
+          System.exit(1);
       }
     }
 
@@ -323,7 +336,7 @@ public class ChainAuthenticator extends PlanningMessage {
      * return a certificate request for this node
      */
     private CertRequest certReq(NodeID aNode, String pkeyAlgo, String signAlgo) {
-	return CertRequest.make(aNode, pkeyAlgo, signAlgo);
+        return CertRequest.make(aNode, pkeyAlgo, signAlgo);
     }
 
     /** 
@@ -334,7 +347,7 @@ public class ChainAuthenticator extends PlanningMessage {
      */
     private void addNodeCert(Certificate cert) {
        if (cert != null) {
-	  nodeCerts.addCertificate(cert);
+          nodeCerts.addCertificate(cert);
        }
     }
   
@@ -347,7 +360,7 @@ public class ChainAuthenticator extends PlanningMessage {
      */
     private void addServerCert(Certificate cert) {
        if (cert != null) {
-	   serverCerts.addCertificate(cert);
+           serverCerts.addCertificate(cert);
        }
     }
     
@@ -359,28 +372,28 @@ public class ChainAuthenticator extends PlanningMessage {
      */
     private static void self_test(String serverName) {
 
-	InetAddress serverAddr = null;
-	CertClient  certClient;
-	int rand = (new SecureRandom()).nextInt();
+        InetAddress serverAddr = null;
+        CertClient  certClient;
+        int rand = (new SecureRandom()).nextInt();
 
-	try {
-	    serverAddr = InetAddress.getByName(serverName);
-	} catch ( UnknownHostException e ) {
-	    System.err.println("Unknown cert server address");
-	    System.exit(1);
-	}
+        try {
+            serverAddr = InetAddress.getByName(serverName);
+        } catch ( UnknownHostException e ) {
+            System.err.println("Unknown cert server address");
+            System.exit(1);
+        }
 
-	certClient = new CertClient(serverAddr);
+        certClient = new CertClient(new NodeID(serverAddr));
 
-	ChainAuthenticator auth = 
-	    ChainAuthenticator.getNewMessage(new ConnID(),
-					     Direction.up,
-					     "RSA",
-					     "SHA-1/RSA/PKCS#1",
-					     NodeID.getNewLocalID(),
-					     certClient,
-					     rand);
-	System.out.println("auth is " + auth );
-    }					     
-								   
+        ChainAuthenticator auth = 
+            ChainAuthenticator.getNewMessage(new ConnID(),
+                                             Direction.up,
+                                             "RSA",
+                                             "SHA-1/RSA/PKCS#1",
+                                             NodeID.getNewLocalID(),
+                                             certClient,
+                                             rand);
+        System.out.println("auth is " + auth );
+    }                                        
+                                                                   
 }
