@@ -15,7 +15,7 @@ import FMG.Conductor.util.Debug;
  * the certificate quest.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class CertClient {
 
@@ -34,22 +34,22 @@ public class CertClient {
      * 
      * @param serverAddr the address of the certificate server
      */
-    public CertClient(InetAddress serverAddr) {
-	try {
-	    Debug.println("[certclnt] Contacting certificate server "+
-			  serverAddr+"("+ CertServer.ACCEPTOR_PORT +")");
+    public CertClient(NodeID serverID) {
+        try {
+            Debug.println("[certclnt] Contacting certificate server "+
+                          serverID+"("+ CertServer.ACCEPTOR_PORT +")");
 
-	    s = new Socket(serverAddr, CertServer.ACCEPTOR_PORT);
-	    Debug.println("[certclnt] Conection establised: "+s);
+            s = new Socket(serverID.getAddress(), CertServer.ACCEPTOR_PORT);
+            Debug.println("[certclnt] Conection establised: "+s);
 
-	    dos = new DataOutputStream(s.getOutputStream());
-	    dis = new DataInputStream(s.getInputStream());
-	} catch (IOException e) {
-	    done();
-	    System.err.println("Can not establish connection with certificate server at " + 
-			       serverAddr + "[" + e + "]");
-	    System.exit(1); 
-	}
+            dos = new DataOutputStream(s.getOutputStream());
+            dis = new DataInputStream(s.getInputStream());
+        } catch (IOException e) {
+            done();
+            System.err.println("Can not establish connection with certificate server at " + 
+                               serverID + "[" + e + "]");
+            System.exit(1); 
+        }
     }
     
     /**
@@ -61,11 +61,12 @@ public class CertClient {
      */
     //TODO: make sure when the req can not be satisfied, a null can be returned.
     public Certificate getCertificate(CertRequest req ) 
-	throws IOException {
-	req.writeSelf(dos);
-	Certificate cc = Certificate.make(dis);
-	Debug.println("[certclnt] Get a certificate as "+cc);
-	return cc;
+        throws IOException {
+        req.writeSelf(dos);
+	req.recycle();       // recycling this certificate request
+        Certificate cc = Certificate.make(dis);
+        Debug.println("[certclnt] Get a certificate as "+cc);
+        return cc;
     }
     
     /**
@@ -74,40 +75,40 @@ public class CertClient {
      * @return no return value
      */
     public void done() {
-	try {
-	    if (s != null) {
-		s.close();
-	    }
-	} catch (IOException ignore) {}
+        try {
+            if (s != null) {
+                s.close();
+            }
+        } catch (IOException ignore) {}
     }
     
     /**
      * Tests the CertClient works correctly.
      */
     public static final void main(String[] args) {
-	String servername = null;
-	String testhost   = null;
+        String servername = null;
+        String testhost   = null;
 
         switch (args.length) {
-	case 1:
-	    servername = args[0];
-	    testhost   = "";
-	    break;
-	case 2:
-	    servername = args[0];
-	    testhost   = args[1];
-	    break;
-	default:
-	    System.out.println("Usage:\n" + "java FMG.Conductor.extensions.security.cert.CertClient <server> [ <test-host> ] ");
-	    System.exit(1);
-	}
+        case 1:
+            servername = args[0];
+            testhost   = "";
+            break;
+        case 2:
+            servername = args[0];
+            testhost   = args[1];
+            break;
+        default:
+            System.out.println("Usage:\n" + "java FMG.Conductor.extensions.security.cert.CertClient <server> [ <test-host> ] ");
+            System.exit(1);
+        }
 
-	try {
-	    self_test(servername, testhost);
-	} catch ( Exception e) {
-	    e.printStackTrace();
+        try {
+            self_test(servername, testhost);
+        } catch ( Exception e) {
+            e.printStackTrace();
 
-	}
+        }
     }
     
     /**
@@ -120,32 +121,32 @@ public class CertClient {
      *                                certificate from server
      */
     private static void self_test(String serverName, String testName)
-	throws IOException {
-	
-	String  TEST_KEY_ALGO = "RSA";
-	String  TEST_SIGN_ALGO = "SHA-1/RSA/PKCS#1";
-	
-	InetAddress serverAddr = null;
-	InetAddress testAddr = null;
-	CertClient  cc;
-	NodeID      testID;
+        throws IOException {
+        
+        String  TEST_KEY_ALGO = "RSA";
+        String  TEST_SIGN_ALGO = "SHA-1/RSA/PKCS#1";
+        
+        InetAddress serverAddr = null;
+        InetAddress testAddr = null;
+        CertClient  cc;
+        NodeID      testID;
 
-	try {
-	    serverAddr = InetAddress.getByName(serverName);
-	    if ( testName != "" )
-		testAddr = InetAddress.getByName(testName);
-	} catch ( UnknownHostException e ) {
-	    System.err.println("Unknown cert server address");
-	    System.exit(1);
-	}
+        try {
+            serverAddr = InetAddress.getByName(serverName);
+            if ( testName != "" )
+                testAddr = InetAddress.getByName(testName);
+        } catch ( UnknownHostException e ) {
+            System.err.println("Unknown cert server address");
+            System.exit(1);
+        }
 
-	cc = new CertClient(serverAddr);
-	if ( testName == "" ) 
-	    testID = NodeID.getNewLocalID();
-	else
-	    testID = new NodeID(testAddr);
+        cc = new CertClient(new NodeID(serverAddr));
+        if ( testName == "" ) 
+            testID = NodeID.getNewLocalID();
+        else
+            testID = new NodeID(testAddr);
 
-	cc.getCertificate(CertRequest.make(testID, TEST_KEY_ALGO, TEST_SIGN_ALGO));
-	
+        cc.getCertificate(CertRequest.make(testID, TEST_KEY_ALGO, TEST_SIGN_ALGO));
+        
     }
 }
