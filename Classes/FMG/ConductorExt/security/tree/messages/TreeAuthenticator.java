@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.tree.messages;
+package FMG.ConductorExt.security.tree.messages;
 
 import  java.io.*;
 import  java.net.*;
@@ -9,10 +9,10 @@ import  FMG.Conductor.util.*;
 import  FMG.Conductor.planning.messages.PlanningMessage;
 
 
-import  FMG.Conductor.extensions.security.cert.*;
-import  FMG.Conductor.extensions.security.util.*;
-import  FMG.Conductor.extensions.security.tree.*;
-import  FMG.Conductor.extensions.security.messages.Authenticator;
+import  FMG.ConductorExt.security.cert.*;
+import  FMG.ConductorExt.security.util.*;
+import  FMG.ConductorExt.security.tree.*;
+import  FMG.ConductorExt.security.messages.Authenticator;
 
 /**
  * The TreeAuthenticator class implements the authenticator used by the
@@ -24,7 +24,7 @@ import  FMG.Conductor.extensions.security.messages.Authenticator;
  * and other certificates from the certificate hierardhy.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */ 
 
 public class TreeAuthenticator extends Authenticator {

@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.util;
+package FMG.ConductorExt.security.util;
 
 import java.security.*;
 
@@ -10,7 +10,7 @@ import FMG.Conductor.planning.messages.PlanningInfo;
  * This Signer class provides facilities in calculating and verifying signatures.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class Signer {
 
@@ -99,7 +99,7 @@ public class Signer {
             break;
         default:
             System.out.println("Usage:");
-            System.out.println("      java FMG.Conductor.extensions.security.util.Signer [ signature-name public-key-name ]");
+            System.out.println("      java FMG.ConductorExt.security.util.Signer [ signature-name public-key-name ]");
         }
 
         self_test(sigName, keyName);

@@ -1,7 +1,7 @@
-package FMG.Conductor.extensions.planners.template;
+package FMG.ConductorExt.planners.template;
 
 import java.util.*;
-import FMG.Conductor.extensions.planners.template.numbers.*;
+import FMG.ConductorExt.planners.template.numbers.*;
 
 class AttrCompList {
 

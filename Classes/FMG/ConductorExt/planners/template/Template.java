@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.planners.template;
+package FMG.ConductorExt.planners.template;
 
 import java.io.*;
 import java.util.*;

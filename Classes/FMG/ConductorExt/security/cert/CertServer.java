@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.cert;
+package FMG.ConductorExt.security.cert;
 
 import java.security.*;
 import java.io.*;
@@ -6,7 +6,7 @@ import java.util.*;
 import java.net.*;
 
 import FMG.Conductor.comm.NodeID;
-import FMG.Conductor.extensions.security.util.*;
+import FMG.ConductorExt.security.util.*;
 
 /**
  * This CertServer class implements a certificate server as a running
@@ -23,7 +23,7 @@ import FMG.Conductor.extensions.security.util.*;
  * multiSigningMatrix).
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 
 public class CertServer extends Thread {

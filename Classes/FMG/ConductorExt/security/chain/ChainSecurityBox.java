@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.chain;
+package FMG.ConductorExt.security.chain;
 
 import java.util.*;
 import java.io.*;
@@ -10,9 +10,9 @@ import FMG.Conductor.security.*;
 
 import FMG.Conductor.Conductor;
 
-import FMG.Conductor.extensions.security.*;
-import FMG.Conductor.extensions.security.messages.*;
-import FMG.Conductor.extensions.security.chain.messages.*;
+import FMG.ConductorExt.security.*;
+import FMG.ConductorExt.security.messages.*;
+import FMG.ConductorExt.security.chain.messages.*;
 
 public class ChainSecurityBox extends ExtensionSecurityBox {
 
@@ -52,7 +52,7 @@ public class ChainSecurityBox extends ExtensionSecurityBox {
         master = new ChainMasterAuthenticator(this);
         boxCharacteristics = BoxCharacteristics.getNewMessage(
                                 coordinator.connectionID(),
-                                "FMG.Conductor.extensions.security.chain.ChainSecurityBox", 
+                                "FMG.ConductorExt.security.chain.ChainSecurityBox", 
                                 param);
     }
 

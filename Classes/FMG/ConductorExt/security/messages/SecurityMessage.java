@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.messages;
+package FMG.ConductorExt.security.messages;
 
 import FMG.Conductor.planning.messages.PlanningMessage;
 

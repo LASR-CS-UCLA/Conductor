@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.iface;
+package FMG.ConductorExt.iface;
 
 import java.io.*;
 

@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.cert;
+package FMG.ConductorExt.security.cert;
 
 import FMG.Conductor.comm.NodeID; 
 
@@ -6,7 +6,7 @@ import java.io.*;
 import java.net.InetAddress;
 
 import FMG.Conductor.util.*;
-import FMG.Conductor.extensions.security.util.*;
+import FMG.ConductorExt.security.util.*;
 
 /**
  * The CertificateData class manages the data part of a certificate, that
@@ -17,7 +17,7 @@ import FMG.Conductor.extensions.security.util.*;
  * The Certificate class is a subclass of Recyclable class.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 public class CertificateData extends Recyclable{
     /** the node whose public key is being certified */

@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.cert;
+package FMG.ConductorExt.security.cert;
 
 
 import java.net.*;
@@ -15,7 +15,7 @@ import FMG.Conductor.util.Debug;
  * the certificate quest.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 public class CertClient {
 
@@ -126,7 +126,7 @@ public class CertClient {
             testhost   = args[1];
             break;
         default:
-            System.out.println("Usage:\n" + "java FMG.Conductor.extensions.security.cert.CertClient <server> [ <test-host> ] ");
+            System.out.println("Usage:\n" + "java FMG.ConductorExt.security.cert.CertClient <server> [ <test-host> ] ");
             System.exit(1);
         }
 

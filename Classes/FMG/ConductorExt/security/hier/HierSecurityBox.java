@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.hier;
+package FMG.ConductorExt.security.hier;
 
 import java.io.*;
 import java.util.*;
@@ -11,10 +11,10 @@ import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
 import FMG.Conductor.dataflow.*;
 
-import FMG.Conductor.extensions.security.messages.*;
-import FMG.Conductor.extensions.security.util.*;
-import FMG.Conductor.extensions.security.cert.*;
-import FMG.Conductor.extensions.security.hier.messages.*;
+import FMG.ConductorExt.security.messages.*;
+import FMG.ConductorExt.security.util.*;
+import FMG.ConductorExt.security.cert.*;
+import FMG.ConductorExt.security.hier.messages.*;
 
 import FMG.Conductor.Conductor;
 
@@ -32,7 +32,7 @@ import FMG.Conductor.Conductor;
  * the public key algorithm and the signing algorithm;
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 
 public class HierSecurityBox extends SecurityBox {
@@ -163,7 +163,7 @@ public class HierSecurityBox extends SecurityBox {
         cc     = new CertClient(getCertServer());
         boxCharacteristics = BoxCharacteristics.getNewMessage(
                                 coordinator.connectionID(),
-                                "FMG.Conductor.extensions.security.hier.HierSecurityBox", 
+                                "FMG.ConductorExt.security.hier.HierSecurityBox", 
                                 param);
     }
     

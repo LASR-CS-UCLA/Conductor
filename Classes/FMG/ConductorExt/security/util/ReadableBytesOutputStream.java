@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.util;
+package FMG.ConductorExt.security.util;
 import java.io.*;
 
 /**
@@ -8,7 +8,7 @@ import java.io.*;
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
  * @author Jun  Li     ( lijun@fmg.cs.ucla.edu)  (mainly adding comments)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  * @see ReadableBytesInputStream
  */
 

@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.osdi.adaptors;
+package FMG.ConductorExt.osdi.adaptors;
 
 public class ExceptionWhileWriting extends Exception {
 

@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.messages;
+package FMG.ConductorExt.security.messages;
 
 import java.io.*;
 import java.net.*;
@@ -9,7 +9,7 @@ import cryptix.provider.key.*;
 import FMG.Conductor.planning.messages.PlanningMessage;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
-import FMG.Conductor.extensions.security.util.*;
+import FMG.ConductorExt.security.util.*;
 
 /**
  *  This KeyDistro class is used to distribute a secret key to a
@@ -20,7 +20,7 @@ import FMG.Conductor.extensions.security.util.*;
  *  with a label identifying the type of the secret key.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 public class KeyDistro extends SecurityMessage {
 

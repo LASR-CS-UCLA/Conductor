@@ -1,7 +1,7 @@
 //package adaptors.http.gif;
-package FMG.Conductor.extensions.adaptors.http;
+package FMG.ConductorExt.adaptors.http;
 
-import FMG.Conductor.extensions.adaptors.http.image.*;
+import FMG.ConductorExt.adaptors.http.image.*;
 //import image.GifImageStreamFilter;
 //import image.GifImageStreamConsumer;
 //import image.ImageStreamProducer;

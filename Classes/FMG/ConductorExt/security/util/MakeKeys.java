@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.util;
+package FMG.ConductorExt.security.util;
 
 import java.security.*;
 import java.io.*;
@@ -11,7 +11,7 @@ import java.io.*;
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
  * @author Jun Li      ( lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 public class MakeKeys {
     

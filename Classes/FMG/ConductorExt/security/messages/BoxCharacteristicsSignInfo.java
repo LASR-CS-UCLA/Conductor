@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.messages;
+package FMG.ConductorExt.security.messages;
 
 import java.io.*;
 import java.security.*;
@@ -12,7 +12,7 @@ import FMG.Conductor.util.*;
  * for a BoxCharacteristics message.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public class BoxCharacteristicsSignInfo extends SignInfo {

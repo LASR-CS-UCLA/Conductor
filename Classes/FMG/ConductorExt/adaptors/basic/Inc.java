@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.adaptors.basic;
+package FMG.ConductorExt.adaptors.basic;
 
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;

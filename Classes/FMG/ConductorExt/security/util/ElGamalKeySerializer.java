@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.util;
+package FMG.ConductorExt.security.util;
 
 import java.security.*;
 import java.io.*;
@@ -13,7 +13,7 @@ import FMG.Conductor.util.*;
  * stream, and writing ElGamal public or private key to a stream.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 public class ElGamalKeySerializer {
 

@@ -1,6 +1,6 @@
 ****** 0-no 1-yes 2-N/A *********************************
 Problem:COMPRESS
-AdapterID:FMG.Conductor.extensions.sosp.planner.Compressor1 FMG.Conductor.extensions.sosp.planner.Un_Compressor1
+AdapterID:FMG.ConductorExt.sosp.planner.Compressor1 FMG.ConductorExt.sosp.planner.Un_Compressor1
 Unary:2
 Modifies:1
 ReduceEnlargeData:0.8
@@ -34,7 +34,7 @@ Memory:10
 HD:10
 ***********************************************************
 Problem:ENCRYPT
-AdapterID:FMG.Conductor.extensions.sosp.planner.Encryptor1 FMG.Conductor.extensions.sosp.planner.Un_Encryptor1
+AdapterID:FMG.ConductorExt.sosp.planner.Encryptor1 FMG.ConductorExt.sosp.planner.Un_Encryptor1
 Unary:2
 Modifies:1
 ReduceEnlargeData:0
@@ -68,7 +68,7 @@ Memory:20
 HD:20
 ***********************************************************
 Problem:SCHEDULE
-AdapterID:FMG.Conductor.extensions.sosp.planner.Scheduler1 FMG.Conductor.extensions.sosp.planner.Un_Scheduler1 FMG.Conductor.extensions.sosp.planner.Extension_Scheduler1 FMG.Conductor.extensions.sosp.planner.Trigger_Scheduler1
+AdapterID:FMG.ConductorExt.sosp.planner.Scheduler1 FMG.ConductorExt.sosp.planner.Un_Scheduler1 FMG.ConductorExt.sosp.planner.Extension_Scheduler1 FMG.ConductorExt.sosp.planner.Trigger_Scheduler1
 Unary:4
 Modifies:1
 ReduceEnlargeData:1.0

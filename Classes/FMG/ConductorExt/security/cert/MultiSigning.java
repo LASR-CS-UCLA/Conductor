@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.cert;
+package FMG.ConductorExt.security.cert;
 
 import java.io.*;
 import java.net.*;
@@ -6,7 +6,7 @@ import java.util.*;
 import java.security.*;
 
 import FMG.Conductor.comm.NodeID;
-import FMG.Conductor.extensions.security.util.Signer; 
+import FMG.ConductorExt.security.util.Signer; 
 
 /**
  * This MultiSigning class is used by a certificate server to keep
@@ -16,7 +16,7 @@ import FMG.Conductor.extensions.security.util.Signer;
  * algorithm and signing algorithm to use. 
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 public class MultiSigning {
     /** The certificate data associated with this MultiSigning */

@@ -1,11 +1,11 @@
-package FMG.Conductor.extensions.security.messages;
+package FMG.ConductorExt.security.messages;
 
 import java.io.*;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
 
-import FMG.Conductor.extensions.security.util.*;
+import FMG.ConductorExt.security.util.*;
 import FMG.Conductor.planning.messages.PlanningMessage;
 
 /**
@@ -16,7 +16,7 @@ import FMG.Conductor.planning.messages.PlanningMessage;
  * conductor node that the planner is indeed deploying a security box that
  * it is supposed to.
  * @author Jun Li      ( lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class BoxCharacteristics extends PlanningMessage {
 

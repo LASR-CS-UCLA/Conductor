@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.hier.messages;
+package FMG.ConductorExt.security.hier.messages;
 
 import  java.io.*;
 import  java.net.*;
@@ -10,8 +10,8 @@ import  FMG.Conductor.util.*;
 import  FMG.Conductor.planning.messages.PlanningMessage;
 
 
-import  FMG.Conductor.extensions.security.cert.*;
-import  FMG.Conductor.extensions.security.hier.*;
+import  FMG.ConductorExt.security.cert.*;
+import  FMG.ConductorExt.security.hier.*;
 
 /**
  * The HierAuthenticator class implements the authenticator used by the
@@ -23,7 +23,7 @@ import  FMG.Conductor.extensions.security.hier.*;
  * and a random number.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */ 
 
 public class HierAuthenticator extends PlanningMessage {
@@ -229,7 +229,7 @@ public class HierAuthenticator extends PlanningMessage {
      */
     public static final void main(String[] args) {
         if ( args.length != 1 ) {
-            System.out.println("Usage:\n"+"java FMG.Conductor.extensions.security.hier.messages.HierAuthenticator <certserver>");
+            System.out.println("Usage:\n"+"java FMG.ConductorExt.security.hier.messages.HierAuthenticator <certserver>");
             System.exit(1);
         }
 

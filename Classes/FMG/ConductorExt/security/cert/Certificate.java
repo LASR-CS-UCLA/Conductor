@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.cert;
+package FMG.ConductorExt.security.cert;
 
 import java.io.*;
 import java.net.*;
@@ -7,8 +7,8 @@ import java.security.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
 
-import FMG.Conductor.extensions.security.util.*;
-import FMG.Conductor.extensions.security.util.Signer;
+import FMG.ConductorExt.security.util.*;
+import FMG.ConductorExt.security.util.Signer;
 
 /**
  * This Certificate class defines the format of the certificate used in
@@ -18,7 +18,7 @@ import FMG.Conductor.extensions.security.util.Signer;
  * The Certificate class is a subclass of Recyclable class.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 public class Certificate extends Recyclable {
     /** A status meaning the authenticity of a certificate is not known */
@@ -48,7 +48,7 @@ public class Certificate extends Recyclable {
      * @param certData the certificate data
      * @param sig the signature of the certificate data by a certificate server
      * @return a certificate composed of the given certificate data and signature
-     * @see FMG.Conductor.extensions.security.cert.CertificateData
+     * @see FMG.ConductorExt.security.cert.CertificateData
      */
     public static Certificate make(CertificateData certData, byte[] sig) {
         Certificate cert = (Certificate)recycler.getOne();

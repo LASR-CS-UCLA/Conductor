@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.adaptors;
+package FMG.ConductorExt.security.adaptors;
 
 import java.security.*;
 import java.io.*;

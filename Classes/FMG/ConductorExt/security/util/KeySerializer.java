@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.util;
+package FMG.ConductorExt.security.util;
 
 import java.security.*;
 import java.io.*;
@@ -16,7 +16,7 @@ import FMG.Conductor.util.*;
  * of the key algorithm name, such as "RSAKeySerilizer" or "ElGamalKeySerialier".
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 public class KeySerializer {
 
@@ -139,7 +139,7 @@ public class KeySerializer {
      */
     private static String getKeySerializerClassName(String type) {
 
-        return  "FMG.Conductor.extensions.security.util."+type + "KeySerializer";
+        return  "FMG.ConductorExt.security.util."+type + "KeySerializer";
     }
 
     /**

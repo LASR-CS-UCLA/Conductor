@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.planners.template;
+package FMG.ConductorExt.planners.template;
 
 import FMG.Conductor.planning.messages.PlanDistro;
 import FMG.Conductor.util.Direction;

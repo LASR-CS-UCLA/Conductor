@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security;
+package FMG.ConductorExt.security;
 
 import java.util.*;
 import java.net.*;
@@ -10,8 +10,8 @@ import FMG.Conductor.util.*;
 import FMG.Conductor.security.*;
 import FMG.Conductor.planning.messages.*;
 
-import FMG.Conductor.extensions.security.util.*;
-import FMG.Conductor.extensions.security.messages.*;
+import FMG.ConductorExt.security.util.*;
+import FMG.ConductorExt.security.messages.*;
 
 import FMG.Conductor.Conductor;
 

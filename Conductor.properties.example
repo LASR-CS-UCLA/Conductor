@@ -4,9 +4,9 @@
 #
 # Properties for the main Conductor code
 #
-#InterfaceClass=FMG.Conductor.extensions.iface.CommandLineInterface
+#InterfaceClass=FMG.ConductorExt.iface.CommandLineInterface
 #PlannerClass=FMG.Conductor.planning.StaticPlanner
-#MonitorClass=FMG.Conductor.extensions.monitor.static.StaticMonitor
+#MonitorClass=FMG.ConductorExt.monitor.static.StaticMonitor
 #AcceptorPort=2000
 #PlanningPort=2001
 #DataPort=2002

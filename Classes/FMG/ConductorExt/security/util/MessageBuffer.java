@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.util;
+package FMG.ConductorExt.security.util;
 
 import java.util.*;
 import java.security.*;
@@ -6,8 +6,8 @@ import java.security.*;
 import FMG.Conductor.planning.messages.*;
 import FMG.Conductor.comm.*;
 
-import FMG.Conductor.extensions.security.*;
-import FMG.Conductor.extensions.security.messages.*;
+import FMG.ConductorExt.security.*;
+import FMG.ConductorExt.security.messages.*;
 
 public class MessageBuffer {
     private Hashtable            buffer = new Hashtable();

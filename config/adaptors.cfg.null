@@ -1,10 +1,10 @@
-+ FMG.Conductor.extensions.adaptors.basic.NullAdaptor
-+ FMG.Conductor.extensions.adaptors.basic.NullAdaptor
-+ FMG.Conductor.extensions.adaptors.basic.NullAdaptor
++ FMG.ConductorExt.adaptors.basic.NullAdaptor
++ FMG.ConductorExt.adaptors.basic.NullAdaptor
++ FMG.ConductorExt.adaptors.basic.NullAdaptor
 +
 +
-- FMG.Conductor.extensions.adaptors.basic.NullAdaptor
-- FMG.Conductor.extensions.adaptors.basic.NullAdaptor
-- FMG.Conductor.extensions.adaptors.basic.NullAdaptor
+- FMG.ConductorExt.adaptors.basic.NullAdaptor
+- FMG.ConductorExt.adaptors.basic.NullAdaptor
+- FMG.ConductorExt.adaptors.basic.NullAdaptor
 -
 -

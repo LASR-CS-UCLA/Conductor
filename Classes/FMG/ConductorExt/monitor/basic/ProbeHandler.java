@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.monitor.basic;
+package FMG.ConductorExt.monitor.basic;
 
 import java.io.*;
 import java.net.*;

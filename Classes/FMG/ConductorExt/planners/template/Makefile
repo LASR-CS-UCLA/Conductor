@@ -13,7 +13,7 @@ TARGETS = FieldFormatException.class \
           EffectiveNetwork.class \
           TemplatePlanner.class \
 
-PROJECT_DIR = ../../../../../..
+PROJECT_DIR = ../../../../..
 
 include $(PROJECT_DIR)/Classes/Makefile.in
 

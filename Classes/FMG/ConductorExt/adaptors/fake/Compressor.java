@@ -1,7 +1,7 @@
-package FMG.Conductor.extensions.adaptors.fake;
+package FMG.ConductorExt.adaptors.fake;
 
 import FMG.Conductor.dataflow.AdaptorWindow;
-import FMG.Conductor.extensions.adaptors.basic.NullAdaptor;
+import FMG.ConductorExt.adaptors.basic.NullAdaptor;
 
 public class Compressor extends NullAdaptor {
    public Compressor(AdaptorWindow window) {

@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.chain;
+package FMG.ConductorExt.security.chain;
 
 import java.util.*;
 import java.net.*;
@@ -7,11 +7,11 @@ import java.security.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
 
-import FMG.Conductor.extensions.security.util.*;
-import FMG.Conductor.extensions.security.messages.*;
-import FMG.Conductor.extensions.security.cert.*;
-import FMG.Conductor.extensions.security.cert.Certificate;
-import FMG.Conductor.extensions.security.chain.messages.ChainAuthenticator;
+import FMG.ConductorExt.security.util.*;
+import FMG.ConductorExt.security.messages.*;
+import FMG.ConductorExt.security.cert.*;
+import FMG.ConductorExt.security.cert.Certificate;
+import FMG.ConductorExt.security.chain.messages.ChainAuthenticator;
 
 /**
  * The ChainMasterAuthenticator is the place where the public keys are
@@ -37,7 +37,7 @@ import FMG.Conductor.extensions.security.chain.messages.ChainAuthenticator;
  * maintained for later usage.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 public class ChainMasterAuthenticator {
     /** The boolean whether to check the status of a certificate for verification*/

@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.adaptors.http;
+package FMG.ConductorExt.adaptors.http;
 
 import java.util.*;
 import FMG.Conductor.dataflow.*;

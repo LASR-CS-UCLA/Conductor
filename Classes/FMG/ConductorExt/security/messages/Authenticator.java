@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.messages;
+package FMG.ConductorExt.security.messages;
 
 import  java.io.*;
 import  java.net.*;
@@ -7,11 +7,11 @@ import  java.util.*;
 import  FMG.Conductor.comm.*;
 import  FMG.Conductor.util.*;
 
-import  FMG.Conductor.extensions.security.*;
+import  FMG.ConductorExt.security.*;
 
 /**
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */ 
 
 public abstract class Authenticator extends SecurityMessage {

@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.messages;
+package FMG.ConductorExt.security.messages;
 
 import java.io.*;
 import java.security.*;
@@ -6,14 +6,14 @@ import java.security.*;
 import FMG.Conductor.planning.messages.PlanningMessage;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
-import FMG.Conductor.extensions.security.util.Signer;
+import FMG.ConductorExt.security.util.Signer;
 
 /**
  * This SignInfo class is a message containing the signature for a certain
  * object. 
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 public abstract class SignInfo extends SecurityMessage {
 

@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.planners.template.numbers;
+package FMG.ConductorExt.planners.template.numbers;
 
 public class AverageValue extends SumValue {
 

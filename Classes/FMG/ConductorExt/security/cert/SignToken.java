@@ -1,11 +1,11 @@
-package FMG.Conductor.extensions.security.cert;
+package FMG.ConductorExt.security.cert;
 
 import java.io.*;
 import java.util.*;
 import java.security.*;
 
 import FMG.Conductor.util.*;
-import FMG.Conductor.extensions.security.util.KeySerializer;
+import FMG.ConductorExt.security.util.KeySerializer;
 
 /**
  * This SignToken class defines how to sign a certificate, particularly it
@@ -13,7 +13,7 @@ import FMG.Conductor.extensions.security.util.KeySerializer;
  * algorithm, and the private key of the certificate server.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  *
  * @see MultiSigning
  */

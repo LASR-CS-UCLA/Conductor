@@ -32,6 +32,6 @@ TARGETS = Adaptation.class \
 	  Extension_Scheduler1.class
 
 
-PROJECT_DIR=../../../../../..
+PROJECT_DIR=../../../../..
 
 include $(PROJECT_DIR)/Classes/Makefile.in

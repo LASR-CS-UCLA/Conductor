@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.tree;
+package FMG.ConductorExt.security.tree;
 
 import java.util.*;
 import java.io.*;
@@ -10,13 +10,13 @@ import FMG.Conductor.security.*;
 
 import FMG.Conductor.Conductor;
 
-import FMG.Conductor.extensions.security.*;
-import FMG.Conductor.extensions.security.messages.*;
-import FMG.Conductor.extensions.security.tree.messages.*;
+import FMG.ConductorExt.security.*;
+import FMG.ConductorExt.security.messages.*;
+import FMG.ConductorExt.security.tree.messages.*;
 
 /**
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  */
 
 public class TreeSecurityBox extends ExtensionSecurityBox {
@@ -57,7 +57,7 @@ public class TreeSecurityBox extends ExtensionSecurityBox {
         master = new TreeMasterAuthenticator(this);
         boxCharacteristics = BoxCharacteristics.getNewMessage(
                                 coordinator.connectionID(),
-                                "FMG.Conductor.extensions.security.tree.TreeSecurityBox", 
+                                "FMG.ConductorExt.security.tree.TreeSecurityBox", 
                                 param);
     }
 

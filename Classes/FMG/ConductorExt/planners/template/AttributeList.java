@@ -1,8 +1,8 @@
-package FMG.Conductor.extensions.planners.template;
+package FMG.ConductorExt.planners.template;
 
 import java.util.*;
 
-import FMG.Conductor.extensions.planners.template.numbers.Value;
+import FMG.ConductorExt.planners.template.numbers.Value;
 
 class AttributeList {
    Hashtable attrs = new Hashtable();

@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.chain.messages;
+package FMG.ConductorExt.security.chain.messages;
 
 import  java.io.*;
 import  java.net.*;
@@ -7,10 +7,10 @@ import  java.util.*;
 import  FMG.Conductor.comm.*;
 import  FMG.Conductor.util.*;
 
-import  FMG.Conductor.extensions.security.cert.*;
-import  FMG.Conductor.extensions.security.util.*;
-import  FMG.Conductor.extensions.security.chain.*;
-import  FMG.Conductor.extensions.security.messages.Authenticator;
+import  FMG.ConductorExt.security.cert.*;
+import  FMG.ConductorExt.security.util.*;
+import  FMG.ConductorExt.security.chain.*;
+import  FMG.ConductorExt.security.messages.Authenticator;
 
 /**
  * The ChainAuthenticator class implements the authenticator used by the
@@ -22,7 +22,7 @@ import  FMG.Conductor.extensions.security.messages.Authenticator;
  * certificates in a separate list certifying the local certificate server.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */ 
 
 public class ChainAuthenticator extends Authenticator {

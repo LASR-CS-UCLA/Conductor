@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.sosp.adaptors;
+package FMG.ConductorExt.sosp.adaptors;
 
 import java.util.zip.*;
 

@@ -1,12 +1,12 @@
-package FMG.Conductor.extensions.adaptors.http;
+package FMG.ConductorExt.adaptors.http;
 
 import java.util.Enumeration;
 import java.io.*;
 
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.Debug;
-import FMG.Conductor.extensions.adaptors.http.image.*;
-import FMG.Conductor.extensions.adaptors.tools.*;
+import FMG.ConductorExt.adaptors.http.image.*;
+import FMG.ConductorExt.adaptors.tools.*;
 
 public class HttpGifReducer extends HttpResponseAdaptor {
 

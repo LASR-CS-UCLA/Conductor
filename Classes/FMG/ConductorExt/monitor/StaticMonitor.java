@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.monitor;
+package FMG.ConductorExt.monitor;
 
 import java.io.*;
 import java.util.*;
@@ -17,7 +17,7 @@ import FMG.Conductor.util.Debug;
  * properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  */
 
 public class StaticMonitor extends EnvMonitor {

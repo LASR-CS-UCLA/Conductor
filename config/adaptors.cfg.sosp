@@ -1,8 +1,8 @@
-+ FMG.Conductor.extensions.sosp.adaptors.SOSPCompress
-+ FMG.Conductor.extensions.sosp.adaptors.SOSPDecompress
++ FMG.ConductorExt.sosp.adaptors.SOSPCompress
++ FMG.ConductorExt.sosp.adaptors.SOSPDecompress
 +
 +
-- FMG.Conductor.extensions.sosp.adaptors.SOSPDecompress
-- FMG.Conductor.extensions.sosp.adaptors.SOSPCompress
+- FMG.ConductorExt.sosp.adaptors.SOSPDecompress
+- FMG.ConductorExt.sosp.adaptors.SOSPCompress
 -
 -

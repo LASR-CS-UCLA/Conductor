@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.util;
+package FMG.ConductorExt.security.util;
 
 import java.io.*;
 
@@ -6,7 +6,7 @@ import java.io.*;
  * This BytesReader class reads bytes from a stream into a buffer.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class BytesReader {
 

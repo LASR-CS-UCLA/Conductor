@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.util;
+package FMG.ConductorExt.security.util;
 
 import java.io.*;
 import java.lang.reflect.*;
@@ -9,7 +9,7 @@ import FMG.Conductor.comm.Message;
  * This ObjSerializer class serializes an object to byte array.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class ObjSerializer {
 

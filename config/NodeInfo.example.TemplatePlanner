@@ -12,10 +12,10 @@ UserPrefs.LinkRequirement.0="bw.min>5"
 #
 
 NodeProps.Resource.0="cpu=.8"
-NodeProps.Adaptor.0=FMG.Conductor.extensions.adaptors.fake.Compressor
-NodeProps.Adaptor.1=FMG.Conductor.extensions.adaptors.fake.Decompressor
-NodeProps.Adaptor.2=FMG.Conductor.extensions.adaptors.fake.Filter
-NodeProps.Adaptor.3=FMG.Conductor.extensions.adaptors.basic.NullAdaptor
+NodeProps.Adaptor.0=FMG.ConductorExt.adaptors.fake.Compressor
+NodeProps.Adaptor.1=FMG.ConductorExt.adaptors.fake.Decompressor
+NodeProps.Adaptor.2=FMG.ConductorExt.adaptors.fake.Filter
+NodeProps.Adaptor.3=FMG.ConductorExt.adaptors.basic.NullAdaptor
 
 # link info
 

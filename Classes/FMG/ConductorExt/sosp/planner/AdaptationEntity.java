@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.sosp.planner;
+package FMG.ConductorExt.sosp.planner;
 
 class AdaptationEntity {
 

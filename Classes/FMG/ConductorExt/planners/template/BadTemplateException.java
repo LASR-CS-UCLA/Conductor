@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.planners.template;
+package FMG.ConductorExt.planners.template;
 
 class BadTemplateException extends Exception {
    BadTemplateException(String s) {

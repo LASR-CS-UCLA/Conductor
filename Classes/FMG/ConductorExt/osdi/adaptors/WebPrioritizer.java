@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.osdi.adaptors;
+package FMG.ConductorExt.osdi.adaptors;
 
 import FMG.Conductor.util.Debug;
 import FMG.Conductor.dataflow.*;

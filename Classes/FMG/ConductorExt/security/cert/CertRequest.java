@@ -1,4 +1,4 @@
-package FMG.Conductor.extensions.security.cert;
+package FMG.ConductorExt.security.cert;
 
 import java.net.*;
 import java.io.*;
@@ -12,7 +12,7 @@ import FMG.Conductor.util.*;
  * for a particular node.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 
 public class CertRequest extends Recyclable{
