@@ -17,7 +17,7 @@ import FMG.ConductorExt.adaptors.tools.image.*;
  * text image, using aalib.
  * <p>
  * @author Kevin Eustice (kfe@cs.ucla.edu)
- * @version $Revision: 1.4 $      
+ * @version $Revision: 1.5 $      
  */
 public class JpegAscii extends HttpResponseAdaptor {
    public static final String ORIG_ENCODING_HEADER = "AA-Orig-Encoding";
@@ -93,7 +93,7 @@ System.out.println(this + ": Done with content");
 	     imgdata[i] /= rc;
 	     
 	 }
-	 
+         is.close();	 
 	 imgdata[w*h] = w;
 	 imgdata[w*h+1] = h;
 	 System.out.println("Rendering ASCII");
@@ -106,7 +106,7 @@ System.out.println(this + ": Done with content");
 	 os.write(outputbuff);
 	 
          os.close();
-         is.close();
+
 
          return os.bytesWritten();
       } catch (IOException e) {
