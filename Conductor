@@ -18,9 +18,15 @@ INSTALL_DIR=
 if [ -z "$INSTALL_DIR" ]; then
 
    # Conductor is not installed.  Home is wherever we run from.
-   PROG=`which $0`
-   if [ $? -ne 0 ]; then
+
+   if [ ! -z "`echo $0 | grep /`" ]; then
       PROG=$0
+   else
+      # use "which" only if there aren't slashes (otherwise ./ is broken)
+      PROG=`which $0`
+      if [ $? -ne 0 ]; then
+         PROG=$0
+      fi
    fi
    CONDUCTOR_HOME=`dirname $PROG`
 
