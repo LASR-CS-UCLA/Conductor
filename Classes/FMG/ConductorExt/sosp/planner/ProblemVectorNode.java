@@ -101,7 +101,7 @@ class ProblemVectorNode {
 	    DataInputStream inFile;
 	    inFile = new DataInputStream(
 		     new BufferedInputStream(
-		     new FileInputStream("/h/users/arudenko/ProblemVector")));
+		     new FileInputStream("ProblemVector")));
 	    for(;;) {
 		ReadProblemVectorNode(inFile);
 		//this.Print();

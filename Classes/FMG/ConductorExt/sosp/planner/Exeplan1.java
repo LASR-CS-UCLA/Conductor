@@ -11,7 +11,7 @@ public class Exeplan1 {
 
 	VAS=new VectorAdaptationStack();
 	VOS=new VectorOfStacks();
-	RulesO=new RulesOrder("/h/users/arudenko/RulesOrder1");
+	RulesO=new RulesOrder("RulesOrder1");
 
 	for(int i=0;i<AV.size();i++) {
 	    AdapterEntityStack AES=(AdapterEntityStack)AV.elementAt(i);

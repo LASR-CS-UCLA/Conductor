@@ -11,7 +11,7 @@ class  Compress {
     }
     public AdaptationVector evaluate(ProblemVectorNode PVN, 
 				    AdapterDB ADB) {
-	RulesAssociation RulesA=new RulesAssociation("/h/users/arudenko/RulesCompress1");
+	RulesAssociation RulesA=new RulesAssociation("RulesCompress1");
 	if(PVN.Throughput < PVN.ThroughputDesired) {
 	    //System.out.println("AAAAAAAAAAAAAAAAAAAAAA");
 	    // Define Problem

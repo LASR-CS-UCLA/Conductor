@@ -12,7 +12,7 @@ class Schedule {
     }
     public AdaptationVector evaluate(ProblemVectorNode PVN, 
 				    AdapterDB ADB) {
-	RulesAssociation RulesA=new RulesAssociation("/h/users/arudenko/RulesSchedule1");
+	RulesAssociation RulesA=new RulesAssociation("RulesSchedule1");
 	if(PVN.Wireless==1) {
 	    // Define Problem
 	    // Fetch Htable of solutions from AdapterDB

@@ -32,11 +32,11 @@ public class PLAN extends Planner{
 	//PV.Print();
 	//GV=new GroupVector();
 	//GV.Print();
-	ADB=new AdapterDB("/h/users/arudenko/AdapterDB");
+	ADB=new AdapterDB("AdapterDB");
 	ADB.Print();
     }
 
-    public void addInfo(PlanInfo pi) {
+    public void addInfo(PlanningInfo pi) {
 
 	ProblemVectorNode PVN=((PlanInfo) pi).PVN;
 	PVN.addAddresses(pi.prevNode,pi.node,pi.nextNode);
