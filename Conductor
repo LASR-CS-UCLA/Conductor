@@ -33,25 +33,28 @@ PROG=java
 OPTS=
 
 while true; do
-   if [ "$1" = "-jdb" ]; then
-      shift
-      PROG="jdb"
-   elif [ "$1" = "-nice" ]; then
-      shift
-      PRE_PROG="$PRE_PROG nice -20"
-   elif [ "$1" = "-strace" ]; then
-      shift
-      PRE_PROG="$PRE_PROG strace"
-   elif [ "$1" = "-javaopts" ]; then
-      shift
-      while [ $1 != "--" ]; do
-         OPTS="$OPTS $1"
+   case "$1" in
+      -jdb)
          shift
-      done
-      shift
-   else
-      break
-   fi
+         PROG="jdb"
+         ;;
+      -nice)
+         shift
+         PRE_PROG="$PRE_PROG nice -20"
+         ;;
+      -strace)
+         shift
+         PRE_PROG="$PRE_PROG strace"
+         ;;
+      --*)
+         NEW_OPT=`echo $1 | awk '{print substr($0, 2)}'`
+         OPTS="$OPTS $NEW_OPT"
+         shift
+         ;;
+      *)
+         break
+         ;;
+      esac
 done
 
 if [ "`whoami`" = "root" ]; then

@@ -25,7 +25,7 @@ import FMG.Conductor.security.SecurityCoordinator;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.24 $
+ * @version $Revision: 1.25 $
  */
 
 public class Conductor {
@@ -143,12 +143,34 @@ public class Conductor {
    }
 
    /**
+    * Update the value of a property using the given string.  The string
+    * should either be the name of a property or in the form "propname=value".
+    * If only the name of a property is given (ie, no equals sign), then
+    * the value is set to "true".
+    * @param propString A string containing a property name or both a 
+    *                   property name and value.
+    */
+   private static void updateProperty(String propString) {
+      int index = propString.indexOf('=');
+
+      if (index == -1) {
+         props.put(propString, "true");
+      } else {
+         String property = propString.substring(0, index);
+         String value = propString.substring(index + 1, propString.length());
+System.out.println("Setting property " + property + " to " + value);
+         props.put(property, value);
+      }
+   }
+
+   /**
     * Print out the command-line usage for Conductor.  Additional options
     * may be available through the script that launches Conductor.
     * @return No return value.
     */
    private void usage() {
-      System.out.println("Usage:  Conductor [-v] [-m] [<port>]");
+      System.out.println("Usage:  Conductor [-v] [-m] [-?] " + 
+                         "[-Dpropanme=value] [<port>]");
       System.out.println("");
       System.out.println("Notes:");
       System.out.println("     <port> is the port number to intercept.");
@@ -158,6 +180,9 @@ public class Conductor {
       System.out.println("     -v: verbose mode");
       System.out.println("           - more v's give more verbosity");
       System.out.println("     -m: measurement mode");
+      System.out.println("     -?: get this message");
+      System.out.println("     -D: set a given property to the given value");
+      System.out.println("           - overrides properties file settings");
    }
 
    /**
@@ -176,32 +201,38 @@ public class Conductor {
 
       readPropertiesFile();
 
-      reliabilityEnabled = getBooleanProperty("ReliabilityEnabled", true);
-
       /* look for options */
       while ((i < args.length) && args[i].startsWith("-")) {
 
-         char[] buf = new char[args[i].length()-1];
-         args[i].getChars(1, args[i].length(), buf, 0);
-         for (int j=0; j<buf.length; j++) {
-            switch (buf[j]) {
-               case 'v': 
-                  debugLevel++;
-                  break;
-               case 'm':
-                  measure = true;
-                  break;
-               case '?':
-                  usage();
-                  System.exit(0);
-               default:
-                  System.err.println("Invalid option: " + buf[j]);
-                  System.exit(1);
+         if (args[i].startsWith("-D")) {
+            updateProperty(args[i].substring(2, args[i].length()));
+
+         } else {
+            char[] buf = new char[args[i].length()-1];
+            args[i].getChars(1, args[i].length(), buf, 0);
+
+            for (int j=0; j<buf.length; j++) {
+               switch (buf[j]) {
+                  case 'v': 
+                     debugLevel++;
+                     break;
+                  case 'm':
+                     measure = true;
+                     break;
+                  case '?':
+                     usage();
+                     System.exit(0);
+                  default:
+                     System.err.println("Invalid option: " + buf[j]);
+                     System.exit(1);
+               }
             }
          }
 
          i++;
       }
+
+      reliabilityEnabled = getBooleanProperty("ReliabilityEnabled", true);
 
       if (debugLevel > 0) {
          Debug.println("Verbosity level: " + debugLevel);
