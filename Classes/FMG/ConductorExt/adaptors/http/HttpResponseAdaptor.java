@@ -17,10 +17,10 @@ public abstract class HttpResponseAdaptor extends Adaptor {
    protected StatusLine statusLine;
 
    private class Line {
-      private DataAccessPointer preP;
-      private DataAccessPointer postP;
-      private int len;
-      private byte[] bytes;
+      protected DataAccessPointer preP;
+      protected DataAccessPointer postP;
+      protected int len;
+      protected byte[] bytes;
 
       Line(DataAccessPointer preP, DataAccessPointer postP) {
          this.preP = preP;
