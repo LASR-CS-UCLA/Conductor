@@ -42,7 +42,7 @@ import FMG.Conductor.Conductor;
  * user-friendly.  Use it at your own risk.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  */
 
 public class StaticPlanner extends Planner {
@@ -50,6 +50,14 @@ public class StaticPlanner extends Planner {
    /** The name of the configuration file for this class. */
    private static final String CONFIG_FILE = 
            Conductor.getProperty("StaticPlanner.ConfigFile", "./adaptors.cfg");
+
+   /** 
+    * Indicates whether or not all nodes should be included in the plan.  
+    * If false, any node that doesn't have adaptors in either direction 
+    * will not be included in the plan.  The default value is false.
+    */
+   private static final boolean INCLUDE_ALL_NODES =
+          Conductor.getBooleanProperty("StaticPlanner.IncludeAllNodes", false);
 
    /** The plan currently being formulated. */
    protected PlanDistro plan;
@@ -175,7 +183,8 @@ public class StaticPlanner extends Planner {
       //
       // Other than first and last node, don't include nodes that don't have
       // adaptors in either direction
-      if ((upAdaptors.length != 0) || (downAdaptors.length != 0) || 
+      if (INCLUDE_ALL_NODES ||
+          (upAdaptors.length != 0) || (downAdaptors.length != 0) || 
           (pi.nextNode.isNull()) || (pi.prevNode.isNull())) {
          // add info into plan
          plan.addNode(pi.node, upAdaptors, Direction.up);
