@@ -4,11 +4,18 @@ PATH=${PATH}:/usr/bin
 
 PROG=${0##*/}
 
-TMP_FILE=/tmp/${PROG}.$$
+DONE_FILE=/tmp/${PROG}.done.$$
+TBD_FILE=/tmp/${PROG}.tbd.$$
 
 USER=`whoami`
 
 RECIPIENTS=
+
+CLEAN=7
+
+function usage() {
+   echo "Uage: $PROG [-c clean-age] [-w warn-age] [-m [recipient-list]]"
+}
 
 while [ $# -gt 0 ]; do
    case "$1" in
@@ -32,8 +39,26 @@ while [ $# -gt 0 ]; do
             RECIPIENTS=$USER
          fi
          ;;
+      -w) 
+         shift
+         if [ -z "$1" -o "${1:0:1}" = "-" ]; then
+            usage
+            exit 1
+         fi
+         WARN=$1
+         shift
+         ;;
+      -c)
+         shift
+         if [ -z "$1" -o "${1:0:1}" = "-" ]; then
+            usage
+            exit 1
+         fi
+         CLEAN=$1
+         shift
+         ;;
       -*)
-         echo "Uage: $PROG [-m [recipient-list]]"
+         usage
          exit 1
          ;;
    esac
@@ -55,16 +80,30 @@ fi
 
 [ -z "$TARGET" ] && exit 0
 
-find $TARGET -ctime +7 -type f -ls -exec rm -f {} \; > $TMP_FILE 2>&1
+if [ ! -z "$WARN" ]; then
+   find $TARGET -ctime +${WARN} -type f -ls -exec rm -f {} \; > $TBD_FILE 2>&1
+fi
 
-if [ ! -s "$TMP_FILE" ]; then 
-   rm -f $TMP_FILE
+find $TARGET -ctime +${CLEAN} -type f -ls -exec rm -f {} \; > $DONE_FILE 2>&1
+
+if [ ! -s "$DONE_FILE" -a ! -s "$TBD_FILE" ]; then 
+   rm -f $DONE_FILE $TBD_FILE
    exit 0
 fi
 
-(echo "Conductor cleanup ... deleting old attachments:" ;
- echo ;
- cat $TMP_FILE
+(echo "Conductor cleanup ... " ;
+ echo
+ if [ ! -z "$WARN" ]; then
+    echo "--------------------------------------------------"
+    echo ">> The following attachments will SOON BE DELETED:"
+    echo
+    cat $TBD_FILE
+    echo
+ fi
+ echo "--------------------------------------------------"
+ echo "The following attachments HAVE BEEN DELETED:"
+ echo
+ cat $DONE_FILE
 ) 2>&1 | (
  if [ -z "$RECIPIENTS" ]; then
     cat
@@ -73,4 +112,4 @@ fi
  fi
 )
 
-rm -f $TMP_FILE
+rm -f $DONE_FILE $TBD_FILE
