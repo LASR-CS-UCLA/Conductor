@@ -32,7 +32,7 @@ import FMG.Conductor.Conductor;
  * the public key algorithm and the signing algorithm;
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public class HierSecurityBox extends SecurityBox {
@@ -69,8 +69,11 @@ public class HierSecurityBox extends SecurityBox {
     /** The certificate client connecting to a certificate server */
     private CertClient           cc;
 
-    /** The cache temporarily holding some planning messages */
-    private Vector               cache  = new Vector();
+    /** The buffer of non-SignInfo planning messages */
+    private Vector               pbuffer  = new Vector();
+
+    /** The buffer of SignInfo messages */
+    private Vector               sbuffer  = new Vector();
 
     /** The object describing the characteristics of this security box  */
     private BoxCharacteristics   boxCharacteristics;
@@ -83,6 +86,67 @@ public class HierSecurityBox extends SecurityBox {
         readPropertiesFile(getPropsFilename());
         readTrustedHosts();
         registerMessages();
+    }
+
+    /**
+     * Determines who is the certificate server.
+     *
+     * @return  The identification of the certificate server
+     */
+    public static NodeID     getCertServer() {
+        InetAddress addr = null;
+        try {
+            addr = InetAddress.getByName(getProperty("CertServer"));
+        } catch ( UnknownHostException e ) {
+            System.err.println("Unknown cert server address");
+            System.exit(1);
+            return null;
+        }
+        
+        return new NodeID(addr);
+    }
+
+    /**
+     * Determines who is the root of the certificate hierarchy.
+     *
+     * @return  The identification of the root certificate server
+     */
+    public static NodeID     getRootCertServer() {
+        InetAddress addr = null;
+        try {
+            addr = InetAddress.getByName(getProperty("RootCertServer"));
+        } catch ( UnknownHostException e ) {
+            System.err.println("Unknown root cert server address");
+            System.exit(1);
+            return null;
+        }
+        
+        return new NodeID(addr);
+    }
+
+    /**
+     * Indicates whether the boolean property "CertificateCacheEnabled" was set.
+     *
+     * @return True iff the property "CertificateCacheEnabled" was true according
+     *              to the <code>getBooleanProperty()</code> method.
+     */
+    public static boolean certificateCacheEnabled() {
+        return getBooleanProperty("CertificateCacheEnabled", true);
+    }
+
+    /** 
+     * Determine if a node is trusted
+     *
+     * @return <code>true</code> if trusted; <code>false</code> if not
+     */
+    public static boolean trusted(NodeID node) {
+        for (int i=0; i<trustedHosts.size(); i++) {
+            if (((InetAddress)trustedHosts.elementAt(i)).equals(node.getAddress())) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -101,6 +165,69 @@ public class HierSecurityBox extends SecurityBox {
                                 coordinator.connectionID(),
                                 "FMG.Conductor.extensions.security.hier.HierSecurityBox", 
                                 param);
+    }
+    
+    /**
+     * Determines the public algorithm name used by the security box.
+     * If not specified by the client, nor by the property file, the
+     * default will be returned.
+     *
+     * @return  The public algorithm name used by the security box.
+     */
+    public String     getPubKeyAlgo() {
+        return getParameter("PublicKeyAlgo", DEFAULT_PKEY_ALGO);
+    }
+    
+    /**
+     * Determines the signing algorithm name used by the security box.
+     * If not specified by the client, nor by the property file, the
+     * default will be returned.
+     *
+     * @return  The signing algorithm name used by the security box.
+     */
+    public String     getSignAlgo() {
+        return getParameter("SignAlgo", DEFAULT_SIGN_ALGO);
+    }
+
+    /**
+     * Determines the cipher algorithm name used by the security box.
+     * If not specified by the client, nor by the property file, the
+     * default will be returned.
+     *
+     * @return  The cipher algorithm name used by the security box.
+     */
+    public String     getCipherAlgo() {
+        return getParameter("CipherAlgo", DEFAULT_CRYP_ALGO);
+    }
+
+    /**
+     * Determines the private key of the node itself.
+     * The private key is in terms of the public key algorithm used hereof.
+     *
+     * @return  The local private key
+     */
+    public PrivateKey getOwnPrivateKey() {
+        return (PrivateKey)getKeyProperty("OwnPrivateKey");
+    }
+
+    /**
+     * Determines the public key of the certificate server, following the
+     * public key algorithm used hereof 
+     *
+     * @return the public key of the certificate server
+     */
+    public PublicKey  getCertServerPublicKey() {
+        return (PublicKey)getKeyProperty("CertServerPublicKey");
+    }
+
+    /**
+     * Determines the public key of the root certificate server, following the
+     * public key algorithm used hereof 
+     *
+     * @return the public key of the certificate server
+     */
+    public PublicKey  getRootCertServerPublicKey() {
+        return (PublicKey)getKeyProperty("RootCertServerPublicKey");
     }
     
     /**
@@ -133,8 +260,7 @@ public class HierSecurityBox extends SecurityBox {
              * The above might cause the message delivery order
              * crossed. For instance, the further processing by Path
              * object of PlanningInfo may cause it out of this node to
-             * network AFTER its corresponding SignInfo and
-             * Authenticator messages.
+             * network AFTER its corresponding SignInfo message.
              */
 
             if (Debug.level > Debug.SECURITY) {
@@ -148,32 +274,17 @@ public class HierSecurityBox extends SecurityBox {
         if ( ! coordinator.isPlannerNode() && m.flowDir().isDown()) {
 
             if ( m instanceof HierAuthenticator ) {   // the authenticator of the planner
-                master.update((HierAuthenticator)m);  // record the authenticator
-                m.retain();
+                master.update((HierAuthenticator)m);
                 if ( ! coordinator.isRootNode() ) {
                     coordinator.sendCToNet(m);
                 } else {
                     m.recycle();
                 }
-            } else if ( m instanceof PlanDistro ) {
-                hold(m);
-                if ( cache.size() == 2 ) {
-                    SignInfo sig = (SignInfo)cache.elementAt(1);
-                    cache.removeElementAt(1);
-                    releaseBy(sig);
-                }
-            } else if ( m instanceof BoxCharacteristics ) {
-                hold(m);   // hold the message in cache before its signature arrives
-            } else if ( m instanceof KeyDistro  ) {
-                hold(m);
-            } else if ( m instanceof SignInfo ) {
-                if ( cache.size() >= 1 && cache.elementAt(0) != null ) {
-                    releaseBy((SignInfo)m);
-                } else {
-                    // This is the SignInfo for PlanDistro. The SignInfo
-                    // is out of order.
-                    hold(m);
-                }
+            } else if ( m instanceof BoxCharacteristics ||
+                        m instanceof KeyDistro          ||
+                        m instanceof PlanDistro         ||
+                        m instanceof SignInfo   ) {
+                hold(m); 
             } else {
                 // For other message types, deliver it to Path as is
                 coordinator.deliverToPath(m);   
@@ -185,31 +296,14 @@ public class HierSecurityBox extends SecurityBox {
 
             return;
         } 
-
-        /* 
-         * TODO: Alternatively, we can make sure that HierAuthenticator is
-         *       received before PlanningInfo and its SignInfo, so each 
-         *       PlanningInfo can be delivered to Path immediately after
-         *       its SignInfo arrives. No caching for SignInfo is needed
-         *       as in chain strategy at all. 
-         *       However, accumulaing all the PlanningInfo's and only
-         *       deliver to Path after a one-time public key verification
-         *       is what I choose here, as in chain strategy.
-         */
         
         // This is the planner.
-        if ( m instanceof PlanningInfo ) {
-            hold(m);           // put into the cache
-        } else if ( m instanceof SignInfo ) {
-            hold(m);           // put into the cache
-        } else if ( m instanceof HierAuthenticator ) {
+        if ( m instanceof HierAuthenticator ) {
             master.update((HierAuthenticator)m);
-        } else if ( m instanceof PlanningDone ) {
-            // Now release those PlanningInfo from the cache, if verified
-            releasePlanningInfo();
-            coordinator.deliverToPath(m);
+        } else if ( m instanceof PlanningInfo || m instanceof SignInfo ) {
+            hold(m);
         } else {
-            // For other messages, simply forward to Path as is
+            // For other messages, including PlanningDone, simply forward to Path as is
             coordinator.deliverToPath(m);
         }
 
@@ -252,12 +346,13 @@ public class HierSecurityBox extends SecurityBox {
                                                                      cc,
                                                                      random);
             
-            // send planningInfo, signature of own PlanningInfo, and authenticator
-            if ( ! coordinator.sendSToNet(m)      ||
-                 ! coordinator.sendSToNet(sig)    || 
-                 ! coordinator.sendSToNet(auth) )    {
+            // send authenticator, signature of own PlanningInfo, and the PlanningInfo
+            if ( ! coordinator.sendSToNet(auth)  ||
+                 ! coordinator.sendSToNet(m)   ||
+                 ! coordinator.sendSToNet(sig)       )    {
                 if ( Debug.level > Debug.SECURITY )
                     Debug.println("[secbox] failed");
+                //TODO: the case when successful in sending var[auth, m] but not var[sig]
                 return false;
             } else {
                 if ( Debug.level > Debug.SECURITY ) {
@@ -393,16 +488,6 @@ public class HierSecurityBox extends SecurityBox {
             if ( Debug.level > Debug.SECURITY )
                 Debug.println("[secbox] finished");
             return true;
-        } else if ( m instanceof PlanDistro ) {
-            if ( !coordinator.sendCToNet(m) ) {
-                if ( Debug.level > Debug.SECURITY )
-                    Debug.println("[secbox] failed");
-                return false;
-            } else {
-                if ( Debug.level > Debug.SECURITY )
-                    Debug.println("[secbox] finished");
-                return true;
-            }
         } else {
             // just send to network towards the client if not a plan
             boolean success = coordinator.sendCToNet(m);  
@@ -416,121 +501,7 @@ public class HierSecurityBox extends SecurityBox {
         } 
         
     }
-    
-    /**
-     * Determines the public algorithm name used by the security box.
-     * If not specified by the client, nor by the property file, the
-     * default will be returned.
-     *
-     * @return  The public algorithm name used by the security box.
-     */
-    public String     getPubKeyAlgo() {
-        return getParameter("PublicKeyAlgo", DEFAULT_PKEY_ALGO);
-    }
-    
-    /**
-     * Determines the signing algorithm name used by the security box.
-     * If not specified by the client, nor by the property file, the
-     * default will be returned.
-     *
-     * @return  The signing algorithm name used by the security box.
-     */
-    public String     getSignAlgo() {
-        return getParameter("SignAlgo", DEFAULT_SIGN_ALGO);
-    }
 
-    /**
-     * Determines the cipher algorithm name used by the security box.
-     * If not specified by the client, nor by the property file, the
-     * default will be returned.
-     *
-     * @return  The cipher algorithm name used by the security box.
-     */
-    public String     getCipherAlgo() {
-        return getParameter("CipherAlgo", DEFAULT_CRYP_ALGO);
-    }
-
-    /**
-     * Determines the private key of the node itself.
-     * The private key is in terms of the public key algorithm used hereof.
-     *
-     * @return  The local private key
-     */
-    public PrivateKey getOwnPrivateKey() {
-        return (PrivateKey)getKeyProperty("OwnPrivateKey");
-    }
-
-    /**
-     * Determines who is the certificate server.
-     *
-     * @return  The identification of the certificate server
-     */
-    public NodeID     getCertServer() {
-        InetAddress addr = null;
-        try {
-            addr = InetAddress.getByName(getProperty("CertServer"));
-        } catch ( UnknownHostException e ) {
-            System.err.println("Unknown cert server address");
-            System.exit(1);
-            return null;
-        }
-        
-        return new NodeID(addr);
-    }
-
-    /**
-     * Determines the public key of the certificate server, following the
-     * public key algorithm used hereof 
-     *
-     * @return the public key of the certificate server
-     */
-    public PublicKey  getCertServerPublicKey() {
-        return (PublicKey)getKeyProperty("CertServerPublicKey");
-    }
-
-    /**
-     * Determines who is the root of the certificate hierarchy.
-     *
-     * @return  The identification of the root certificate server
-     */
-    public NodeID     getRootCertServer() {
-        InetAddress addr = null;
-        try {
-            addr = InetAddress.getByName(getProperty("RootCertServer"));
-        } catch ( UnknownHostException e ) {
-            System.err.println("Unknown root cert server address");
-            System.exit(1);
-            return null;
-        }
-        
-        return new NodeID(addr);
-    }
-
-    /**
-     * Determines the public key of the root certificate server, following the
-     * public key algorithm used hereof 
-     *
-     * @return the public key of the certificate server
-     */
-    public PublicKey  getRootCertServerPublicKey() {
-        return (PublicKey)getKeyProperty("RootCertServerPublicKey");
-    }
-    
-
-    /** 
-     * Determine if a node is trusted
-     *
-     * @return <code>true</code> if trusted; <code>false</code> if not
-     */
-    public static boolean trusted(NodeID node) {
-        for (int i=0; i<trustedHosts.size(); i++) {
-            if (((InetAddress)trustedHosts.elementAt(i)).equals(node.getAddress())) {
-                return true;
-            }
-        }
-
-        return false;
-    }
 
     /*
      * Private functions
@@ -619,49 +590,6 @@ public class HierSecurityBox extends SecurityBox {
                                e + ")");
         }
     }
-    
-    /**
-     * Sets the <code>params</code> variable.
-     * The format of paramString is "A=a B=b C=c D", where A, B, C, D, etc
-     * are names of the parameters and a, b, c, "true", etc, are values,
-     * respectively.
-     *
-     * @return No return value
-     */
-
-    private void setParameters(String paramString) {
-        int from  = 0;
-        int index = paramString.indexOf(' ');
-        
-        while ( index != -1 ) {
-            updateParameter(paramString.substring(from, index));
-            from  = index +1;
-            index = paramString.indexOf(' ', from);
-        }
-        updateParameter(paramString.substring(from));
-    }
-    
-    /**
-     * Updates the value of a property using the given string.  
-     * The string should either be the name of a property or in the form
-     * "propname=value". If only the name of a property is given (ie, no
-     * equals sign), then the value is set to "true".
-     *
-     * @param propString A string containing a property name or both a 
-     *                   property name and value.
-     * @return No return value
-     */
-    private void updateParameter(String propString) {
-        int index = propString.indexOf('=');
-        
-        if (index == -1) {
-            params.put(propString, "true");
-        } else {
-            String property = propString.substring(0, index);
-            String value    = propString.substring(index + 1, propString.length());
-            params.put(property, value);
-        }
-    }
 
     /**
      * Reads the file of trusted hosts into memory.
@@ -737,6 +665,75 @@ public class HierSecurityBox extends SecurityBox {
         return value;
     }
 
+
+    /**
+     * Returns the boolean value of a property from the security box property
+     * file.
+     * @param name The name of the property to test.
+     * @param defaultValue The default value to return if the property is 
+     *                     not defined.
+     * @return If the property is defined, returns <code>true</code> iff the 
+     *         property value is "true", "1", or "yes" (case insensitive).
+     *         If the property is not defined, returns the value passed
+     *         as defaultValue.
+     */
+    private static boolean getBooleanProperty(String name, 
+                                              boolean defaultValue) {
+        String value = getProperty(name);
+        if (value == null) {
+            return defaultValue;
+        } else {
+            return (value.equalsIgnoreCase("true") || 
+                    value.equals("1") || 
+                    value.equalsIgnoreCase("yes"));
+        }
+    }
+
+    
+    /**
+     * Sets the <code>params</code> variable.
+     * The format of paramString is "A=a B=b C=c D", where A, B, C, D, etc
+     * are names of the parameters and a, b, c, "true", etc, are values,
+     * respectively.
+     *
+     * @return No return value
+     */
+
+    private void setParameters(String paramString) {
+        int from  = 0;
+        int index = paramString.indexOf(' ');
+        
+        while ( index != -1 ) {
+            updateParameter(paramString.substring(from, index));
+            from  = index +1;
+            index = paramString.indexOf(' ', from);
+        }
+        updateParameter(paramString.substring(from));
+    }
+
+    
+    /**
+     * Updates the value of a property using the given string.  
+     * The string should either be the name of a property or in the form
+     * "propname=value". If only the name of a property is given (ie, no
+     * equals sign), then the value is set to "true".
+     *
+     * @param propString A string containing a property name or both a 
+     *                   property name and value.
+     * @return No return value
+     */
+    private void updateParameter(String propString) {
+        int index = propString.indexOf('=');
+        
+        if (index == -1) {
+            params.put(propString, "true");
+        } else {
+            String property = propString.substring(0, index);
+            String value    = propString.substring(index + 1, propString.length());
+            params.put(property, value);
+        }
+    }
+
     /**
      * Gets the string value of the property
      * <p>
@@ -759,7 +756,7 @@ public class HierSecurityBox extends SecurityBox {
 
         return value;
     }
-
+    
     /**
      * Gets the private key of its own or the public key of the
      * certificate server, in terms of the public key type.
@@ -819,79 +816,38 @@ public class HierSecurityBox extends SecurityBox {
     }
 
     /** 
-     * Holds a planning message in cache for a while
+     * Holds a planning message in buffer; and Releases a message if possible.
      *
      * @return No return value
      */
     private void hold( PlanningMessage m ) {
-        int i;
-        
-        for ( i= ( m instanceof SignInfo )? 1 : 0; 
-              i< cache.size(); 
-              i+=2) {
-            if ( cache.elementAt(i) == null ) {
-                cache.setElementAt(m, i);
-                return;
-            }
+        if ( m instanceof SignInfo )
+            sbuffer.addElement(m);
+        else
+            pbuffer.addElement(m);
+
+        if ( sbuffer.size() >= 1 && pbuffer.size() >= 1 ) {
+            SignInfo       sig =        (SignInfo)sbuffer.elementAt(0);
+            PlanningMessage pm = (PlanningMessage)pbuffer.elementAt(0);
+            sbuffer.removeElementAt(0);
+            pbuffer.removeElementAt(0);
+            releaseBy(pm, sig);
         }
-        cache.setSize(i+1);
-        cache.setElementAt(m, i);
     }
 
     /**
-     * Releases <code>PlanningInfo</code> messages from the cache
+     * Releases the buffered message in var[pbuffer] at index 0, with the given
+     * <code>SignInfo</code> message.
      * <p>
-     * Each PlanningInfo in cache is followed by a SignInfo message in
-     * cache. If the public key of the owner of the PlanningInfo is verified
-     * by the planner, then this key will be used to verifiy the
-     * SignInfo. If everything goes fine, the PlanningInfo will be released
-     * from the cache and delieverd to the <code>Path</code>
-     * object. Otherwise, the PlanningInfo will be simply destroyed.
-     * <p>
-     * This method can only be called by a planner.
-     *
-     * @return No return value
-     */
-    private void releasePlanningInfo() {
-        if ( Debug.level > Debug.SECURITY )
-            printCache();
-
-        for ( int i=0; i<cache.size(); i++ ) {
-            PlanningInfo pi = (PlanningInfo)cache.elementAt(i++);
-            SignInfo     si = (SignInfo)cache.elementAt(i);
-            PublicKey    pk = master.getVerifiedPublicKey(pi.node);
-            if ( pk == null ) {
-                if (Debug.level > Debug.SECURITY) {
-                    Debug.println("[secbox] public key of "+pi.node+" is not verified for some reason");
-                }
-                pi.recycle();        // destroy the pi
-                si.recycle();
-                continue;
-            }
-            if ( si.verify(pi, getSignAlgo(), pk) ) {
-                if (Debug.level > Debug.SECURITY) {
-                    Debug.println("[secbox] Signature of PlanningInfo is verified.");
-                coordinator.deliverToPath(pi);
-                si.recycle();
-                }
-            }
-        }
-
-        cache.removeAllElements();
-    }
-
-    /**
-     * Releases the message in cache, given one <code>SignInfo</code> message
-     * <p>
-     * There should be only one message originated from the planer held in
-     * the cache when this method is called. Given the public key of the
-     * planner is already verified, the signature verification can be done to
-     * verify whether the <code>SignInfo</code> is the signature of the
-     * message being held in cache. 
-     * <p> 
-     * The message could be a <code>PlanDistro</code>,
+     * The message could be a <code>PlanningInfo</code>, <code>PlanDistro</code>,
      * <code>KeyDistro</code> or <code>BoxCharacteristics</code>.
      * <ul>
+     *    <li> <code>PlanningInfo</code><br>
+     *         <table width="90%" aligh=center><tr><td>
+     *         The <code>PlanningInfo</code> message will be delivered to
+     *         <code>Path</code> object if verified, and dropped on the floor
+     *         otherwise.
+     *         </td></tr></table>
      *    <li> <code>PlanDistro</code><br>
      *         <table width="90%" aligh=center><tr><td>
      *         The <code>PlanDistro</code> message will be delivered to
@@ -920,19 +876,26 @@ public class HierSecurityBox extends SecurityBox {
      *
      * @return No return value
      */
-    private void releaseBy(SignInfo si) {
-        Object o;
-        PublicKey pk = master.getVerifiedPublicKey(coordinator.targetNode());
+    private void releaseBy(PlanningMessage m, SignInfo si) {
 
-        o = cache.elementAt(0);
-        cache.setElementAt(null, 0);
+        NodeID theNode = ( m instanceof PlanningInfo ) ? ((PlanningInfo)m).node 
+                                                       : coordinator.targetNode();
+        PublicKey    pk = master.getVerifiedPublicKey(theNode);
 
         if ( pk == null ) {
-            System.out.println("Warning: The public key of the planner can not be verified");
-            //TODO: still to forward the cached message to next conductor,
-            //      if this conductor can not authenticate the planer public key?
-        } else if ( o instanceof BoxCharacteristics ) {
-            BoxCharacteristics bc = (BoxCharacteristics)o;
+            System.out.println("Warning: The public key of "+theNode+" can not be verified");
+            m.recycle();
+            si.recycle();
+        } else if ( m instanceof PlanningInfo ) {
+            PlanningInfo pi = (PlanningInfo)m;
+            if ( si.verify(pi, getSignAlgo(), pk ) ) {
+                coordinator.deliverToPath(pi);
+            } else {
+                pi.recycle();
+            }
+            si.recycle();
+        } else if ( m instanceof BoxCharacteristics ) {
+            BoxCharacteristics bc = (BoxCharacteristics)m;
             if ( this.boxCharacteristics.equals(bc) && si.verify(bc, getSignAlgo(), pk) ) {
                 if ( ! coordinator.isRootNode() ) {
                     coordinator.sendCToNet(bc);
@@ -947,18 +910,21 @@ public class HierSecurityBox extends SecurityBox {
             } else {
                 throw new RuntimeException("[secbox] The planner is perhaps using an inconsistent security box");
             }
-        } else if ( o instanceof PlanDistro ) {
-            PlanDistro pd = (PlanDistro)o;
-            //verify the signature and return the PlanDistro
+        } else if ( m instanceof PlanDistro ) {
+            PlanDistro pd = (PlanDistro)m;
             if ( si.verify(pd, getSignAlgo(), pk) ) {
                 coordinator.deliverToPath(pd);
-                coordinator.sendCToNet(si);      // this can cause order crossing
+                if (  ! coordinator.isRootNode() ) {
+                    coordinator.sendCToNet(si); 
+                } else {
+                    si.recycle();
+                }
             } else {
                 pd.recycle();
                 si.recycle();
             }
-        } else if ( o instanceof KeyDistro ) {
-            KeyDistro kd = (KeyDistro)o;
+        } else if ( m instanceof KeyDistro ) {
+            KeyDistro kd = (KeyDistro)m;
             if ( ! kd.getNode().equals(NodeID.getNewLocalID()) ) {
                 // the message is not for this node
                 if ( ! coordinator.isRootNode() ) {
@@ -978,18 +944,8 @@ public class HierSecurityBox extends SecurityBox {
                 si.recycle();
             }
         } else {
-            throw new RuntimeException("[secbox] Unrecognizable object in cache");
+            throw new RuntimeException("[secbox] Unrecognizable PlanningMessage: "+
+				       m);
         }
     }
-
-    /**
-     * Prints the contents of the cache
-     *
-     * @return No return value
-     */
-    private void printCache() {
-        for (int i=0; i<cache.size(); i++)
-            Debug.println("[secbox] "+i+":"+cache.elementAt(i));
-    }
-
 }
