@@ -15,7 +15,7 @@ import java.util.Hashtable;
  * create the debugging output.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.24 $
+ * @version $Revision: 1.25 $
  */
 
 public final class Debug {
@@ -272,6 +272,14 @@ public final class Debug {
          return (char) b;
       } else {
          return '.';
+      }
+   }
+
+   public static int percentChange(int origSize, int newSize) {
+      if (origSize == 0) {
+         return 0;
+      } else {
+         return (((origSize - newSize) * 100) / origSize);
       }
    }
 
