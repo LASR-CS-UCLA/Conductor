@@ -37,11 +37,11 @@ public class HttpRequestAdaptor extends HttpAdaptor {
          byte[] buf = getBytes();
          int commandLen = Bytes.findWhitespace(buf, 0);
 
-         // a little overkill, but basically a good thing
-         invalidateCache();
-
          preP.replaceBytes(newCommandBytes, 0, newCommandBytes.length, 
                            0, commandLen);
+
+         // a little overkill, but basically a good thing
+         invalidateCache();
       }
 
       public String getTarget() {
@@ -54,7 +54,9 @@ public class HttpRequestAdaptor extends HttpAdaptor {
 
             // find byte before last space
             int lastByte = Bytes.revfindNonWhitespace(buf, 
-                                 Bytes.revfindWhitespace(buf, buf.length - 1));
+                              Bytes.revfindWhitespace(buf, 
+                                 Bytes.revfindNonWhitespace(buf, 
+                                                            buf.length - 1)));
 
             target = new String(buf, firstByte, lastByte-firstByte+1);
          }
@@ -74,13 +76,15 @@ public class HttpRequestAdaptor extends HttpAdaptor {
 
          // find byte before last space
          int lastByte = Bytes.revfindNonWhitespace(buf, 
-                              Bytes.revfindWhitespace(buf, buf.length - 1));
-
-         // a little overkill, but basically a good thing
-         invalidateCache();
+                           Bytes.revfindWhitespace(buf, 
+                              Bytes.revfindNonWhitespace(buf, 
+                                                         buf.length - 1)));
 
          preP.replaceBytes(newTargetBytes, 0, newTargetBytes.length,
                            firstByte, lastByte - firstByte + 1);
+
+         // a little overkill, but basically a good thing
+         invalidateCache();
       }
 
       public String getVersion() {
@@ -88,7 +92,9 @@ public class HttpRequestAdaptor extends HttpAdaptor {
             byte[] buf = getBytes();
 
             // find byte after last space
-            int firstByte = Bytes.revfindWhitespace(buf, buf.length - 1) + 1;
+            int firstByte = Bytes.revfindWhitespace(buf, 
+                               Bytes.revfindNonWhitespace(buf, 
+                                                          buf.length - 1)) + 1;
 
             version = new String(buf, firstByte, buf.length - firstByte);
          }
@@ -103,7 +109,9 @@ public class HttpRequestAdaptor extends HttpAdaptor {
          byte[] buf = getBytes();
 
          // find byte after last space
-         int firstByte = Bytes.revfindWhitespace(buf, buf.length - 1) + 1;
+         int firstByte = Bytes.revfindWhitespace(buf, 
+                            Bytes.revfindNonWhitespace(buf, 
+                                                       buf.length - 1)) + 1;
 
          preP.replaceBytes(newVersionBytes, 0, newVersionBytes.length,
                            firstByte, buf.length - firstByte);

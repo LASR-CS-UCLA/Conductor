@@ -50,11 +50,10 @@ public class HttpResponseAdaptor extends HttpAdaptor {
          // find first space
          int versionLen = Bytes.findWhitespace(buf, 0);
 
-         invalidateCache();
-
          preP.replaceBytes(newVersionBytes, 0, newVersionBytes.length,
                            0, versionLen);
 
+         invalidateCache();
       }
 
       public byte[] getCode() {
@@ -80,9 +79,9 @@ public class HttpResponseAdaptor extends HttpAdaptor {
          int firstByte = Bytes.findNonWhitespace(buf, 
                                   Bytes.findWhitespace(buf, 0));
 
-         invalidateCache();
-
          preP.replaceBytes(newCodeBytes, 0, 3, firstByte, 3);
+
+         invalidateCache();
       }
 
       public String getReason() {
@@ -96,7 +95,10 @@ public class HttpResponseAdaptor extends HttpAdaptor {
             firstByte = Bytes.findNonWhitespace(buf, 
                                         Bytes.findWhitespace(buf, firstByte));
 
-            reason = new String(buf, firstByte, len - firstByte);
+            // stip off newline
+            int lastByte = Bytes.revfindNonWhitespace(buf, buf.length - 1);
+
+            reason = new String(buf, firstByte, lastByte - firstByte + 1);
          }
          return reason;
       }
@@ -115,10 +117,13 @@ public class HttpResponseAdaptor extends HttpAdaptor {
          firstByte = Bytes.findNonWhitespace(buf, 
                                      Bytes.findWhitespace(buf, firstByte));
 
-         invalidateCache();
+         // stip off newline
+         int lastByte = Bytes.revfindNonWhitespace(buf, buf.length - 1);
 
          preP.replaceBytes(newReasonBytes, 0, newReasonBytes.length,
-                           firstByte, buf.length - firstByte);
+                           firstByte, lastByte - firstByte + 1);
+
+         invalidateCache();
       }
 
       public void cacheSelf() {
