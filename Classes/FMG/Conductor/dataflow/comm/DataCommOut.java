@@ -10,15 +10,13 @@ import FMG.Conductor.dataflow.messages.*;
 public class DataCommOut extends Thread {
 
    MessageSync sync;
-   DataOutputStream os;
+   DataFlowOutputStream os;
 
    InetAddress dest;
    ConnID connID;
 
-   DataFlowMessageFactory factory = DataFlowMessageFactory.getFactory();
-
-   public DataCommOut(DataOutputStream os, MessageSync sync) {
-      this.os = os;
+   public DataCommOut(OutputStream os, MessageSync sync) {
+      this.os = new DataFlowOutputStream(os);
       this.sync = sync;
    }
 
@@ -31,18 +29,20 @@ public class DataCommOut extends Thread {
       try {
          if (os == null) {
             Socket s = new Socket(dest, DataCommServer.DATA_COMM_SERVER_PORT);
-            os = new DataOutputStream(s.getOutputStream());
+            os = new DataFlowOutputStream(s.getOutputStream());
             sync = Flow.findUpFlow(connID).getOut();
 
-            DataInputStream is = new DataInputStream(s.getInputStream());
-            (new DataCommIn(is,Flow.findDownFlow(connID).getIn())).start();
+            (new DataCommIn(s.getInputStream(),
+                            Flow.findDownFlow(connID).getIn())).start();
 
-            factory.writeMessage(os, new DataFlowInit(connID));
+            DataFlowInit m = DataFlowInit.getNewMessage(connID);
+            os.writeMessage(m);
+            m.reclaimMessage();
          }
 
          while (true) {
             try {
-               factory.writeMessage(os, sync.getMessage());
+               os.writeMessage(sync.getMessage());
             } catch (InterruptedException e) {}
          }
       } catch (IOException e) {

@@ -44,8 +44,11 @@ public class RawDataCommOut extends Thread {
                Message m = sync.getMessage();
 
                if (m instanceof RawData) {
-                  os.write(((RawData) m).getData());
+                  RawData rdm = (RawData) m;
+                  rdm.writeRawBytes(os);
+                  rdm.reclaimMessage();
                } else if (m instanceof DataFlowClose) {
+                  ((DataFlowClose)m).reclaimMessage();
                   throw new EOFException();
                } else {
                   throw new RuntimeException("Attempt to write non-RawData " +

@@ -9,12 +9,11 @@ import FMG.Conductor.dataflow.*;
 public class DataCommIn extends Thread {
 
    MessageSync sync;
-   DataInputStream is;
+   DataFlowInputStream is;
    Socket s;
-   DataFlowMessageFactory factory = DataFlowMessageFactory.getFactory();
 
-   public DataCommIn(DataInputStream is, MessageSync sync) {
-      this.is = is;
+   public DataCommIn(InputStream is, MessageSync sync) {
+      this.is = new DataFlowInputStream(is);
       this.sync = sync;
    }
 
@@ -25,9 +24,8 @@ public class DataCommIn extends Thread {
    public void run() {
       try {
          if (is == null) {
-            is = new DataInputStream(s.getInputStream());
-            DataOutputStream os = new DataOutputStream(s.getOutputStream());
-            DataFlowMessage m = (DataFlowMessage) factory.readMessage(is);
+            is = new DataFlowInputStream(s.getInputStream());
+            DataFlowMessage m = (DataFlowMessage) is.readMessage();
 
             if (m instanceof DataFlowInit) {
                ConnID connID = ((DataFlowInit) m).connID;
@@ -41,7 +39,7 @@ public class DataCommIn extends Thread {
                }
 
                sync = up.getIn();
-               (new DataCommOut(os, down.getOut())).start();
+               (new DataCommOut(s.getOutputStream(), down.getOut())).start();
             } else {
                throw new RuntimeException("Wrong message type at start " +
                                           "of data connection." + 
@@ -50,7 +48,7 @@ public class DataCommIn extends Thread {
          }
 
          while (true) {
-            sync.putMessage(factory.readMessage(is));
+            sync.putMessage(is.readMessage());
          }
       } catch (MessageFlowClosed e) {
          System.out.println("Flow ended" + e);

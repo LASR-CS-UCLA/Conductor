@@ -10,13 +10,10 @@ import FMG.Conductor.dataflow.messages.*;
 
 public class RawDataCommIn extends Thread {
 
-   private final int BUF_SIZE = 1024;
-
    MessageSync sync;
    InputStream is;
    Socket s;
    ConnID connID;
-   byte[] buf = new byte[BUF_SIZE];
 
    public RawDataCommIn(InputStream is, MessageSync sync) {
       this.is = is;
@@ -41,15 +38,13 @@ public class RawDataCommIn extends Thread {
          }
 
          while (true) {
-            int len = is.read(buf, 0, BUF_SIZE);
-            if (len<0) {
-               throw new EOFException();
-            }
-            sync.putMessage(new RawData(buf, 0, len));
+            RawData msg = RawData.getNewMessage();
+            msg.readRawBytes(is);
+            sync.putMessage(msg);
          }
       } catch (EOFException e) {
          try {
-            sync.putMessage(new DataFlowClose());
+            sync.putMessage(DataFlowClose.getNewMessage());
          } catch (MessageFlowClosed e2) {
          // TODO: what now?
          }
