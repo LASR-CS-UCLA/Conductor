@@ -21,7 +21,7 @@ package FMG.Conductor.util;
  * returned by the recycler.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  *
  * @see FMG.Conductor.util.Recycler
  */
@@ -68,8 +68,12 @@ public class Recyclable {
     */
    public final synchronized void recycle() {
       if (recycler == null) {
-         throw new RuntimeException("Attempt to recycle object not " + 
-                                    "created by a recycler");
+         if (Debug.on) {
+            Debug.println(Debug.RECYCLER, Debug.WARNING, 
+                          "WARNING: Attempt to recycle object (" + this + 
+                          ") that was not created by a recycler");
+         }
+         return;
       }
 
       if (handles == 1) {

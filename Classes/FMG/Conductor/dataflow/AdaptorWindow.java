@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.messages.Shutdown;
  * that it falls on segment boundaries.  How transparent is this?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.30 $
+ * @version $Revision: 1.31 $
  */
 
 public class AdaptorWindow extends StreamAccessor {
@@ -448,25 +448,35 @@ public class AdaptorWindow extends StreamAccessor {
     * @return No return value.
     */
    void removeSelf() {
-      /* empty the window */
-      if (downstreamClosed) {
-         if (! upstreamClosed) {
+      if (upstreamBoundary.safeNext(Direction.down) != downstreamBoundary) {
+         /* window is not empty ... clean up! */
+         if (Debug.on) {
+            Debug.println(Debug.ADAPTOR, Debug.WARNING, 
+                          "WARNING: Adaptor " + adaptorName + 
+                          " left non-empty window.");
+         }
+
+         /* push out data */
+         if (! downstreamClosed) {
+            contract();
+         }
+
+         if (downstreamClosed && ! upstreamClosed) {
             closeInput();
          }
-         /* input and output are closed, destroy everything */
+
+         /* destroy everything that's left */
          for (StreamElem se = upstreamBoundary.next(Direction.down);
               !se.isBoundary();
               se = upstreamBoundary.next(Direction.down)) {
             se.removeSelf();
             se.recycle();
          }
-      } else {
-         contract();
       }
 
-if (upstreamBoundary.safeNext(Direction.down) != downstreamBoundary) {
-   throw new RuntimeException("Window.removeSelf(): didn't make window empty");
-}
+      if (upstreamBoundary.safeNext(Direction.down) != downstreamBoundary) {
+         throw new RuntimeException("this shouldn't happen");
+      }
 
       /* now merge away the boundaries */
       upstreamBoundary.merge(downstreamBoundary);

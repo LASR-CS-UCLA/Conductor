@@ -31,6 +31,7 @@ System.out.println(this + ": Handling HTML");
 
       } else {
 System.out.println(this + " Ignoring content type: " + contentType + " encoding: " + contentEncoding);
+         writeHeaders();
       }
 
       // forward any and all content
