@@ -14,9 +14,9 @@ import cryptix.provider.key.RawKey;
 /**
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
-public class Pop3RequestProtector extends Pop3RequestAdaptor {
+public abstract class Pop3RequestProtector extends Pop3RequestAdaptor {
 
    protected static final String ENCRYPTION_ALG = "DES";
    private static final String DEFAULT_KEYLABEL = ENCRYPTION_ALG;
