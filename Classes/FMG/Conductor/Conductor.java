@@ -25,7 +25,7 @@ import FMG.Conductor.security.SecurityCoordinator;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.25 $
+ * @version $Revision: 1.26 $
  */
 
 public class Conductor {
@@ -158,7 +158,6 @@ public class Conductor {
       } else {
          String property = propString.substring(0, index);
          String value = propString.substring(index + 1, propString.length());
-System.out.println("Setting property " + property + " to " + value);
          props.put(property, value);
       }
    }
