@@ -27,13 +27,19 @@ import FMG.Conductor.dataflow.comm.*;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.40 $
+ * @version $Revision: 1.41 $
  */
 
 public class Conductor {
    /** The default name for the properties file. */
    private static final String DEFAULT_PROPERTIES_FILE = 
                                           "Conductor.properties";
+
+   /** The name of Conductor's working directory in a user's home dir. */
+   private static final String CONDUCTOR_DIRNAME = "conductor";
+
+   /** The fallback working directory path. */
+   private static final String CONDUCTOR_FALLBACK_PATH = "/tmp/conductor";
 
    /** The list of properties read from the properties file */
    private static Properties props;
@@ -55,6 +61,51 @@ public class Conductor {
     */
    public static void main(String[] args) {
       (new Conductor()).go(args);
+   }
+
+   /**
+    * Obtain a File object representing an appropriate working directory
+    * for a particular user and a particular component of Conductor.  If
+    * the directory does not already exist, an attempt will be made to
+    * create it.  Two paths are possible: one in the user's home directory
+    * and one in a temporary storage area.  The later is only used if the
+    * user's home directory is not accessible.
+    * @param username The name of the user for whom we wish to find a 
+    *                 working directory.
+    * @param componentName The name of the Conductor component that wants to
+    *                      write a file.
+    * @return A new File object pointing to the approrpiate working directory.
+    */
+   public static File getWorkingDir(String username, String componentName) {
+      String home = ExternalInfo.getUserHomedir(username);
+
+      // look for the proper directory in the user's home
+      String dirName = home + "/" + CONDUCTOR_DIRNAME + "/" + componentName;
+      File dir = new File(dirName);
+      if (dir.exists() && dir.isDirectory() && dir.canWrite()) {
+         return dir;
+      }
+
+      // if home is present, try to create the directory in the user's home
+      File homeDir = new File(home);
+      if (homeDir.exists() && homeDir.isDirectory() && homeDir.canWrite()) {
+         if (dir.mkdirs()) {
+// TODO: set the proper permissions and ownership
+            return dir;
+         }
+      }
+
+      // try putting it in tmp
+      dirName = CONDUCTOR_FALLBACK_PATH + "/" + username + "/" + componentName;
+      dir = new File(dirName);
+      if (dir.exists() && dir.isDirectory() && dir.canWrite()) {
+         return dir;
+      } else if (dir.mkdirs()) {
+// TODO: set the proper permissions and ownership
+         return dir;
+      } else {
+         throw new RuntimeException("Couldn't create a working directory!");
+      }
    }
 
    /**
