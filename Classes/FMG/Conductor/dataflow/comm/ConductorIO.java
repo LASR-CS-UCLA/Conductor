@@ -35,7 +35,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.49 $
+ * @version $Revision: 1.50 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -306,8 +306,6 @@ public class ConductorIO extends IO {
             putAMessage(signalFailure);
             signalFailure = null;
             recoveryMode = true;
-// TODO: Drop data flowing in this direction until RetransStart is received.
-//       Make sure RetransStart knows where to stop ... or does it matter?
          }
 
          if (prematureShutdownMessage != null) {

@@ -37,7 +37,7 @@ import FMG.Conductor.dataflow.messages.Shutdown;
  * that it falls on segment boundaries.  How transparent is this?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.41 $
+ * @version $Revision: 1.42 $
  */
 
 public class AdaptorWindow extends StreamAccessor {
@@ -206,6 +206,8 @@ public class AdaptorWindow extends StreamAccessor {
     */
    public boolean handleEventEntry(RetransRequest rr) 
                                   throws AsyncEventException {
+      super.handleEventEntry(rr);
+
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
                        adaptorName + ": Received RetransRequest");
