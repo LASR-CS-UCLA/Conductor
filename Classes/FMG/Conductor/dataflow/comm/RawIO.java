@@ -170,12 +170,12 @@ public class RawIO extends IO {
       return false;
    }
 
-   public boolean handleEventEntry(SegmentAck ack) {
+   public boolean handleEventEntry(SegmentAck incomingAck) {
       if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
-         Debug.println("RawIO: got ack: " + ack);
+         Debug.println("RawIO: got ack: " + incomingAck);
       }
-      ack.removeSelf();
-      ack.recycle();
+      incomingAck.removeSelf();
+      incomingAck.recycle();
 
       return false;
    }
