@@ -25,7 +25,7 @@ import FMG.Conductor.planning.Path;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.21 $
+ * @version $Revision: 1.22 $
  * @see FMG.Conductor.dataflow.StreamAccessor
  * @see FMG.Conductor.planning.messages.PlanDistro
  */
@@ -212,6 +212,29 @@ public class SwitchPlan extends StreamElem implements Message {
    }
 
    /**
+    * Is the named adaptor going to be called for in the plan (ie, is it 
+    * coming up in the plan)?
+    * @param session The session object for this stream.
+    * @param targetAdaptor The class name of the adaptor in question.
+    * @return True iff the given adaptor is named in the plan as being 
+    *         installed on this node sometime after the previously installed 
+    *         adaptors.
+    */
+   private boolean isAdaptorComingUp(String targetAdaptor, Session session) {
+      if (adaptors == null) {
+         adaptors = getPlan(session).getLocalAdaptors(direction());
+         installed = 0;
+      }
+
+      for (int i=installed; adaptors[i]!=null; i++) {
+         if (adaptors[i] == targetAdaptor) {
+            return true;
+         }
+      }
+      return false;
+   }
+
+   /**
     * Which half of the user flow are we currently installing on.  During the
     * first leg, this will be <code>Direction.down</code>.  During the second
     * leg, this will be <code>Direction.up</code>.
@@ -232,7 +255,7 @@ public class SwitchPlan extends StreamElem implements Message {
     * @return A string containing the class name of the next adaptor to 
     *         install.
     */
-   public void checkOffNextAdaptor() {
+   private void checkOffNextAdaptor() {
       installed++;
    }
 
@@ -282,14 +305,24 @@ public class SwitchPlan extends StreamElem implements Message {
     * currently located.  This method is normally called from an 
     * AdaptorWindow.  Note that this method changes the boundaries of the
     * calling AdaptorWindow or IO object.
-    * @param upTo The name of the adaptor after the last one that should be 
-    *             installed.  If null, install all adaptors.
+    * @param currentAdaptor The name of the adaptor after the last one 
+    *             that should be installed.  If null, install all adaptors.
     * @param session The session object for this connection.
-    * @return No return value.
+    * @return Returns true iff the current adaptor was called for in this 
+    *         plan.  If false is returned, the current adaptor had better 
+    *         forward this message and then die.
     */
-   public void installAdaptors(String upTo, Session session) {
+   public boolean installAdaptors(String currentAdaptor, Session session) {
+
+      // There is a current adaptor, but it's not coming up in the plan!
+      // It must be a deletion.
+      if ((currentAdaptor != null) && 
+          (!isAdaptorComingUp(currentAdaptor, session))) {
+         return false;
+      }
+
       for (String adaptor = getNextAdaptor(session); 
-           ! sameAdaptors(adaptor, upTo);
+           ! sameAdaptors(adaptor, currentAdaptor);
            adaptor = getNextAdaptor(session)) {
 
          if (Debug.on) {
@@ -308,6 +341,12 @@ public class SwitchPlan extends StreamElem implements Message {
 
          checkOffNextAdaptor();
       }
+
+      if (currentAdaptor != null) {
+         checkOffNextAdaptor();
+      }
+
+      return true;
    }
 
    /**

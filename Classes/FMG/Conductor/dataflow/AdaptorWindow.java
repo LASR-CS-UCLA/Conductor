@@ -37,7 +37,7 @@ import FMG.Conductor.dataflow.messages.Shutdown;
  * that it falls on segment boundaries.  How transparent is this?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.38 $
+ * @version $Revision: 1.39 $
  */
 
 public class AdaptorWindow extends StreamAccessor {
@@ -127,11 +127,15 @@ public class AdaptorWindow extends StreamAccessor {
     *                       change of plans.
     */
    public boolean handleEventEntry(SwitchPlan sp) throws AsyncEventException {
-      // TODO: handle deletions
-      sp.installAdaptors(adaptorName, session);
-      setUpstreamBoundary((UpstreamBoundary) sp.next(Direction.up));
-      sp.checkOffNextAdaptor();
-      throw new PlanChangedException();
+      if (sp.installAdaptors(adaptorName, session)) {
+         setUpstreamBoundary((UpstreamBoundary) sp.next(Direction.up));
+         throw new PlanChangedException();
+      } else {
+         // handle deletions
+         sp.unlink();
+         downstreamBoundary.putOneOut(sp);
+         throw new RuntimeException("This adaptor should now fail!");
+      }
    }
 
    /**
