@@ -11,6 +11,7 @@ import  FMG.Conductor.planning.messages.PlanningMessage;
 
 
 import  FMG.Conductor.extensions.security.cert.*;
+import  FMG.Conductor.extensions.security.util.*;
 import  FMG.Conductor.extensions.security.chain.*;
 
 /**
@@ -23,34 +24,43 @@ import  FMG.Conductor.extensions.security.chain.*;
  * certificates in a separate list certifying the local certificate server.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */ 
 
 public class ChainAuthenticator extends PlanningMessage {
+    
+    /** The certificate client connecting to the local certificate server */
+    private static CertClient cc = new CertClient(ChainSecurityBox.getCertServer());
+
+    /** Boolean indicating whether to cache certificates or not */
+    private static boolean    certCacheEnabled = ChainSecurityBox.certificateCacheEnabled();
+
+    /** The certificates useful for forming or updating the ChainAuthenticator */
+    private static Hashtable  localCerts = new Hashtable();
 
     /** The recycler used for messages of this type */
-    private static Recycler  recycler = new Recycler(ChainAuthenticator.class);
+    private static Recycler   recycler = new Recycler(ChainAuthenticator.class);
 
     /** The message id assigned to messages of this type */
-    private static int       messageID = -1;
+    private static int        messageID = -1;
 
     /** The direction that this ChainAuthenticator flows */
-    private Direction        direction;
+    private Direction         direction;
 
     /** The NodeID of the owner of this ChainAuthenticator */
-    private NodeID           node;
+    private String            node;
 
     /** The NodeID of the local certificate server */
-    private NodeID           certServer;
+    private String            certServer;
 
     /** The list of certificates certifying this node */
-    private CertificateList  nodeCerts;
+    private CertificateList   nodeCerts;
 
     /** The list of certificates certifying the local certificate server */
-    private CertificateList  serverCerts;
+    private CertificateList   serverCerts;
 
     /** The random number associated with this node in this session */
-    private int              random;
+    private int               random;
     
     /**
      * Register a prototype of this message class with the BasicMessageInputStream.
@@ -95,7 +105,6 @@ public class ChainAuthenticator extends PlanningMessage {
      * @param pkeyAlgo The public key algorithm to use
      * @param signAlgo The signing algorithm to use
      * @param certServer The NodeID of the certificate server
-     * @param cc  The certificate client to asks for certificates
      * @param random The random number associated with this  node during this planning
      * @return A new (or recycled) and initialized ChainAuthenticator message.
      */
@@ -104,11 +113,10 @@ public class ChainAuthenticator extends PlanningMessage {
                                                    Direction dir,
                                                    String pkeyAlgo,
                                                    String signAlgo,
-                                                   NodeID certServer,
-                                                   CertClient cc,
+                                                   String certServer,
                                                    int random) {
         ChainAuthenticator m = (ChainAuthenticator) recycler.getOne();
-        m.init(connID, dir, pkeyAlgo, signAlgo, certServer, cc, random);
+        m.init(connID, dir, pkeyAlgo, signAlgo, certServer, random);
         return m;
     }
 
@@ -141,8 +149,8 @@ public class ChainAuthenticator extends PlanningMessage {
 
       direction   = Direction.readDir(is);
 
-      node        = new NodeID(is);
-      certServer  = new NodeID(is);
+      node        = new String(BytesReader.getFrom(is));
+      certServer  = new String(BytesReader.getFrom(is));
       nodeCerts   = CertificateList.make(is);
       serverCerts = CertificateList.make(is);
       random      = is.readInt();
@@ -161,10 +169,16 @@ public class ChainAuthenticator extends PlanningMessage {
 
        direction.writeSelf(os);
 
-       node.writeSelf(os);
-       certServer.writeSelf(os);
+       os.writeInt(node.length());
+       os.write(node.getBytes());
+
+       os.writeInt(certServer.length());
+       os.write(certServer.getBytes());
+
        nodeCerts.writeSelf(os);
+
        serverCerts.writeSelf(os);
+
        os.writeInt(random);
     }
 
@@ -173,12 +187,10 @@ public class ChainAuthenticator extends PlanningMessage {
      * node and the certificate server associated with this ChainAuthenticator,
      * respectively.
      *
-     * @param cc the certificate client used to retrieve certificates from
-     *           the local certificate server of current node
      * @param pkeyAlgo the public key algorithm used for certificate retrieval
      * @param signAlgo the signing algorithm used for certificate retrieval
      */
-    public void updateSelf(CertClient cc, String pkeyAlgo, String signAlgo) {
+    public void updateSelf(String pkeyAlgo, String signAlgo) {
         /*
          * If the local certificate server is same as the certificate
          * server associated with one of the certificates in the
@@ -186,18 +198,22 @@ public class ChainAuthenticator extends PlanningMessage {
 	 * contributed its certificate, for both the node and the
 	 * certificate server of this ChainAuthenticator, so simply return;
          */
-        if (nodeCerts.containsCertServer(ChainSecurityBox.getCertServer()))
+        if (nodeCerts.containsCertBy(ChainSecurityBox.getCertServer()))
             return;
-
         // Add more certificates for the owner and its associated cert server
-        try {
-            addNodeCert(cc.getCertificate(certReq(node, pkeyAlgo, signAlgo)));
-            addServerCert(cc.getCertificate(certReq(certServer, pkeyAlgo, signAlgo)));
-        } catch (IOException e) {
-            System.err.println("ChainAuthenticator.updateSelf(): initialization failed" +
-                               e);
-            System.exit(1);
-        }
+	addNodeCert(getCertificate(this.node, pkeyAlgo, signAlgo));
+	addServerCert(getCertificate(this.certServer, pkeyAlgo, signAlgo));
+	
+	// if reverse direction, add more certificates potentially useful
+	if ( direction.isDown() ) {
+	    Enumeration allCerts=getAllCerts();
+	    while ( allCerts.hasMoreElements() ) {
+		Certificate c = (Certificate) allCerts.nextElement();
+		if ( serverCerts.findCert(c.getAuthority(),
+					  ChainSecurityBox.getCertServer()) == null )
+		    addServerCert(getCertificate(c.getAuthority(), pkeyAlgo, signAlgo));
+	    }
+	}
     }
 
     /**
@@ -205,7 +221,7 @@ public class ChainAuthenticator extends PlanningMessage {
      *
      * @return the node associated with this ChainAuthenticator
      */
-    public NodeID getNode() {
+    public String getNode() {
         return node;
     }
 
@@ -226,6 +242,21 @@ public class ChainAuthenticator extends PlanningMessage {
     public Enumeration getServerCerts() {
         return serverCerts.getAll();
     }
+
+    public Enumeration getAllCerts() {
+	Vector allCerts = new Vector();
+	
+        Enumeration certs = getNodeCerts();
+        while (certs.hasMoreElements())
+	    allCerts.addElement(certs.nextElement());
+ 
+        certs = getServerCerts();
+        while (certs.hasMoreElements())
+	    allCerts.addElement(certs.nextElement());
+ 
+	return allCerts.elements();
+    }
+
 
     /** Gets the random number associated with the node during this
      *  planning session    
@@ -275,22 +306,9 @@ public class ChainAuthenticator extends PlanningMessage {
         serverCerts.recycle();
     }
 
-    /**
-     * This is for test purpose only 
+    /*
+     * private functions
      */
-    public static final void main(String[] args) {
-        if ( args.length != 1 ) {
-            System.out.println("Usage:\n"+"java FMG.Conductor.extensions.security.chain.messages.ChainAuthenticator <certserver>");
-            System.exit(1);
-        }
-
-        try {
-            self_test(args[0]);
-        } catch ( Exception e) {
-            e.printStackTrace();
-
-        }
-    }
 
     /**
      * Initializes a ChainAuthenticator message.
@@ -305,7 +323,6 @@ public class ChainAuthenticator extends PlanningMessage {
      * @param pkeyAlgo The public key algorithm to use
      * @param signAlgo The signing algorithm to use
      * @param certServer The NodeID of the certificate server
-     * @param cc  The certificate client to asks for certificates
      * @param random The random number associated with this  node during this planning
      * @return no return value.
      */
@@ -313,40 +330,20 @@ public class ChainAuthenticator extends PlanningMessage {
                       Direction dir, 
                       String pkeyAlgo,
                       String signAlgo, 
-                      NodeID certServer, 
-                      CertClient cc,
+                      String certServer, 
                       int random) {
         initMessage(connID);
         
         this.direction   = dir;
-        
-        this.node        = NodeID.getNewLocalID();
-        this.certServer  = certServer.duplicate();
+
+	this.node        = localHostName();
+        this.certServer  = new String(certServer);
+
         this.nodeCerts   = CertificateList.create();
         this.serverCerts = CertificateList.create();
         this.random      = random;
         
-        try {
-            addNodeCert(cc.getCertificate(certReq(node, pkeyAlgo, signAlgo)));
-        } catch (IOException e) {
-            System.err.println("ChainAuthenticator: initialization failed" +
-                               e);
-            System.exit(1);
-        }
-    }
-    
-    /** 
-     * Makes a certificate request.
-     *
-     * @param aNode for which a certificate is needed
-     * @param pkeyAlgo the public key algorithm to use when forming a
-     *                 certificate by the certificate server
-     * @param signAlgo the signing algorithm to use when forming a
-     *                 certificate by the certificate server
-     * return a certificate request for this node
-     */
-    private CertRequest certReq(NodeID aNode, String pkeyAlgo, String signAlgo) {
-        return CertRequest.make(aNode, pkeyAlgo, signAlgo);
+	addNodeCert(getCertificate(this.node, pkeyAlgo, signAlgo));
     }
 
     /** 
@@ -357,7 +354,7 @@ public class ChainAuthenticator extends PlanningMessage {
      */
     private void addNodeCert(Certificate cert) {
        if (cert != null) {
-          nodeCerts.addCertificate(cert);
+	   nodeCerts.addCertificate(cert);
        }
     }
   
@@ -373,37 +370,101 @@ public class ChainAuthenticator extends PlanningMessage {
            serverCerts.addCertificate(cert);
        }
     }
+
+
+    private Certificate getCertificate(String aNode, 
+				       String pkeyAlgo, 
+				       String signAlgo) {
+
+	Certificate cert = getLocalCertificate(aNode, pkeyAlgo, signAlgo);
+
+	if ( cert == null ) {
+	    try {
+		CertRequest req = CertRequest.make(aNode, pkeyAlgo, signAlgo);
+		cert = cc.getCertificate(req);
+	    } catch (IOException e) {
+		throw new RuntimeException("ChainAuthenticator: Certificate I/O Error" + e);
+	    }
+
+	    if ( cert != null )
+		addLocalCertificate(cert, pkeyAlgo, signAlgo);
+	}
+
+	if ( cert != null )
+	    if ( certCacheEnabled ||
+		 cert.getNode().equals(localHostName()) )
+	    cert.retain();
+
+	return cert;
+    }
+
+
+    private static String localHostName() {
+	try {
+	    return InetAddress.getLocalHost().getHostName();
+	} catch ( UnknownHostException e ) {
+	    throw new RuntimeException("Unknown host exception");
+	}
+    }
     
-    /**
-     * Self-tests procedure
-     *
-     * @param serverName the name of the certificate server
-     * @return no return value
-     */
-    private static void self_test(String serverName) {
+    synchronized private static Certificate getLocalCertificate(String principal,
+								String pkeyAlgo,
+								String signAlgo) {
+	String          format;
+	CertificateList list;
+	Certificate     cert   = null;
 
-        InetAddress serverAddr = null;
-        CertClient  certClient;
-        int rand = (new SecureRandom()).nextInt();
+	if ( ! certCacheEnabled && ! principal.equals(localHostName()) ) 
+	    return null;
 
-        try {
-            serverAddr = InetAddress.getByName(serverName);
-        } catch ( UnknownHostException e ) {
-            System.err.println("Unknown cert server address");
-            System.exit(1);
-        }
+	format = new String(pkeyAlgo+signAlgo);
+	list   = (CertificateList)localCerts.get(format);
 
-        certClient = new CertClient(new NodeID(serverAddr));
+	if ( list != null ) {
+	    cert = list.findCertForNode(principal);
+	}
+	return cert;
+    }
 
-        ChainAuthenticator auth = 
-            ChainAuthenticator.getNewMessage(new ConnID(),
-                                             Direction.up,
-                                             "RSA",
-                                             "SHA-1/RSA/PKCS#1",
-                                             NodeID.getNewLocalID(),
-                                             certClient,
-                                             rand);
-        System.out.println("auth is " + auth );
-    }                                        
+    synchronized private static void addLocalCertificate(Certificate cert,
+							 String pkeyAlgo,
+							 String signAlgo) {
+	String          format; 
+	CertificateList list; 
+
+	/*
+	 * By not adding any certificates at all, cache is useless. This
+	 * way the cache is diabled. All other code unchanged.
+	 */
+	if ( ! certCacheEnabled && ! cert.getNode().equals(localHostName()) ) 
+	    return;
+
+	/*
+	 *  Assuming a conductor node can not be its own certificate server;
+	 *  Otherwise, the cache may contain two certificates with same principal,
+	 *  A(conductor) by A(CS), and A(CS) by B(next level CS).
+	 */
+	if ( getLocalCertificate(cert.getNode(), pkeyAlgo, signAlgo) != null ) {
+	    throw new RuntimeException("Warning: certificate cache already contains the certificate to add");
+	}
+	
+	format = new String(pkeyAlgo+signAlgo);
+	list   = (CertificateList)localCerts.get(format);
+	
+	if ( list == null ) {
+	    list = CertificateList.create();
+	    localCerts.put(format, list);
+	}
+	list.addCertificate(cert);
+    }
+
+    synchronized private static void printLocalCerts() {
+	Enumeration all = localCerts.elements();
+	while ( all.hasMoreElements() ) {
+	    CertificateList cl = (CertificateList)all.nextElement();
+	    System.out.println("============================\n"+cl);
+	}
+    }
+
                                                                    
 }
