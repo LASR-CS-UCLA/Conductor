@@ -14,10 +14,26 @@ while [ $# -gt 0 ]; do
    case "$1" in
       -m)
          shift
-         RECIPIENTS=$USER
+         # look for recipient list
+         while : ; do
+            case "$1" in
+               "") break
+                   ;;
+               -*) break
+                   ;;
+               *) RECIPIENTS="$RECIPIENTS $1" 
+                  shift
+                  ;;
+            esac
+         done
+
+         # if no recipients were specified, send to the current user
+         if [ -z "$RECIPIENTS" ]; then
+            RECIPIENTS=$USER
+         fi
          ;;
       -*)
-         echo "Uage: $PROG [-m]"
+         echo "Uage: $PROG [-m [recipient-list]]"
          exit 1
          ;;
    esac
@@ -39,7 +55,7 @@ fi
 
 [ -z "$TARGET" ] && exit 0
 
-find $TARGET -ctime +7 -ls -exec rm -f {} \; > $TMP_FILE 2>&1
+find $TARGET -ctime +7 -type f -ls -exec rm -f {} \; > $TMP_FILE 2>&1
 
 if [ ! -s "$TMP_FILE" ]; then 
    rm -f $TMP_FILE
