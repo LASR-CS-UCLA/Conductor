@@ -1,0 +1,60 @@
+#!/bin/sh
+
+PATH=${PATH}:/usr/bin
+
+PROG=${0##*/}
+
+TMP_FILE=/tmp/${PROG}.$$
+
+USER=`whoami`
+
+RECIPIENTS=
+
+while [ $# -gt 0 ]; do
+   case "$1" in
+      -m)
+         shift
+         RECIPIENTS=$USER
+         ;;
+      -*)
+         echo "Uage: $PROG [-m]"
+         exit 1
+         ;;
+   esac
+done
+
+TARGET=
+
+if [ -d ${HOME}/conductor/MailAttachments ]; then
+   TARGET="$TARGET ${HOME}/conductor/MailAttachments"
+fi
+
+if [ -d /tmp/conductor/${USER}/MailAttachments ]; then
+   TARGET="$TARGET /tmp/conductor/${USER}/MailAttachments"
+fi
+
+if [ ${USER} = root -a -d /tmp/conductor/anonymous/MailAttachments ]; then
+   TARGET="$TARGET /tmp/conductor/anonymous/MailAttachments"
+fi
+
+[ -z "$TARGET" ] && exit 0
+
+find $TARGET -ctime +7 -ls -exec rm -f {} \; > $TMP_FILE 2>&1
+
+if [ ! -s "$TMP_FILE" ]; then 
+   rm -f $TMP_FILE
+   exit 0
+fi
+
+(echo "Conductor cleanup ... deleting old attachments:" ;
+ echo ;
+ cat $TMP_FILE
+) 2>&1 | (
+ if [ -z "$RECIPIENTS" ]; then
+    cat
+ else
+    mail -s "Conductor cleanup" $RECIPIENTS
+ fi
+)
+
+rm -f $TMP_FILE
