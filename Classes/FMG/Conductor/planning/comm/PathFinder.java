@@ -26,7 +26,7 @@ import FMG.Conductor.comm.*;
  * one.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  *
  * @see FMG.Conductor.planning.comm.PathAcceptor
  * @see FMG.Conductor.planning.messages.PathRequest
@@ -99,7 +99,7 @@ public class PathFinder {
     * @param targetPort The target port number of the connection.
     * @return No return value.
     * @exception java.io.IOException if the send() call fails.
-    * @see java.net.DatagramSocket@send
+    * @see java.net.DatagramSocket#send
     */
    public synchronized void sendPathRequest(ConnID connID, 
                                      NodeID sourceAddr, int sourcePort,

@@ -32,10 +32,10 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.36 $
+ * @version $Revision: 1.37 $
  *
  * @see FMG.Conductor.dataflow.IOManager
- * @see FMG.Conductor.dataflow.comm.ServerSocket
+ * @see FMG.Conductor.dataflow.comm.ConductorServer
  */
 public class ConductorIO extends IO {
 
