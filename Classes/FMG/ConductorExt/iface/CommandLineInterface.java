@@ -9,7 +9,13 @@ public class CommandLineInterface extends Interface {
    protected BufferedReader in = new BufferedReader(
                                           new InputStreamReader(System.in));
 
+   private void setupThread(Thread myThread) {
+      myThread.setPriority(Thread.MIN_PRIORITY);
+      myThread.setName("CommandLineInterface");
+   }
+
    protected void runInterface() {
+      setupThread(Thread.currentThread());
       System.out.println("Ready for incoming connections");
       try {
          while (true) {
@@ -30,9 +36,20 @@ public class CommandLineInterface extends Interface {
                                      "How much verbosity?");
                }
 
+            } else if (s.equals("threads")) {
+
+               Thread[] tarray = new Thread[100];
+               int numThreads = Thread.enumerate(tarray);
+
+               for (int i=0; i<numThreads; i++) {
+                  System.out.println(">>>>> " + tarray[i].toString() + 
+                                     (tarray[i].isAlive() ? " up" : " down"));
+               }
+
             } else if (s.startsWith("?") || s.startsWith("h")) {
                System.out.println("Available commands:");
                System.out.println("   v <level>    - set verbosity to <level>");
+               System.out.println("   threads      - print threads");
                System.out.println("   q (or quit)  - shutdown Conductor");
                System.out.println("   ? (or h)     - print this message");
 
