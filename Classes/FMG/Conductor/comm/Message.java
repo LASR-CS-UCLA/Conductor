@@ -16,6 +16,22 @@ public abstract class Message {
    public void writeToStream(DataOutputStream os) throws IOException {
    }
 
+   protected byte[] readBytes(DataInputStream is) throws IOException {
+      int len = is.readInt();
+      byte[] bytes = new byte[len];
+      int pos = 0;
+      while (pos < bytes.length) {
+         pos += is.read(bytes, pos, bytes.length-pos);
+      }
+      return bytes;
+   }
+
+   protected void writeBytes(DataOutputStream os, byte[] bytes) 
+                                                   throws IOException {
+      os.writeInt(bytes.length);
+      os.write(bytes, 0, bytes.length);
+   }
+
    protected InetAddress readInetAddress(DataInputStream is) 
                                                 throws IOException {
       byte[] buf = new byte[4];
