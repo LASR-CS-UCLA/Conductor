@@ -1,5 +1,8 @@
 package FMG.Conductor;
 
+import java.io.*;
+import java.util.*;
+
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.*;
 import FMG.Conductor.dataflow.comm.*;
@@ -15,19 +18,41 @@ public class Conductor {
    void initialize(String[] args) {
       int i = 0;
 
+      /* set the verbosity level */
       if ((args.length > i) && args[i].startsWith("-v")) {
          Debug.setLevel(args[i].length() - 1);
          i++;
       }
 
-      // Set up monitoring and planning
-      Path.setEnvMonitor(new EnvMonitor());
-      Planner.setPlannerClass(StaticPlanner.class);
+      /* Set up the current monitor and planner */
+      try {
+         File propFile = new File("Conductor.properties");
+         FileInputStream fis = new FileInputStream(propFile);
+         Properties props = new Properties();
+         props.load(fis);
 
+         Class plannerClass = Class.forName(props.getProperty("PlannerClass"));
+         Class monitorClass = Class.forName(props.getProperty("MonitorClass"));
+         EnvMonitor monitor = (EnvMonitor) monitorClass.newInstance();
+
+         Path.setEnvMonitor(monitor);
+         Planner.setPlannerClass(plannerClass);
+      } catch (Exception e) {
+         if (Debug.level > Debug.WARNING) {
+            Debug.println("Using default environment monitor and planner");
+            Path.setEnvMonitor(new EnvMonitor());
+            Planner.setPlannerClass(StaticPlanner.class);
+         }
+      }
+
+      /* Get ready to handle planning paths */
       PlanCommMgr pcm = new PlanCommMgr();
       Path.setPlanCommMgr(pcm);
 
+      /* Start accepting streams from other Conductor nodes */
       ConductorServer.createAndStart();
+
+      /* If the user specified a port, intercept that port */
       if (args.length > i) {
          Interceptor.createAndStart(Integer.parseInt(args[i]));
       }

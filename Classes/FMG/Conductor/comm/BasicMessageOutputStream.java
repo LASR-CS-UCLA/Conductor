@@ -27,6 +27,11 @@ public abstract class BasicMessageOutputStream extends MessageOutputStream {
       return table;
    }
 
+   protected static void addToIDTable(Class messageClass, Hashtable table) {
+      Integer messageID = new Integer(table.size());
+      table.put(messageClass, messageID);
+   }
+
    public synchronized void writeMessage(Message m) throws IOException {
       Integer i = (Integer) idTable.get(m.getClass());
 

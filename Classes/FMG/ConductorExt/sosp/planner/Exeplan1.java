@@ -1,0 +1,249 @@
+package FMG.Conductor.sosp;
+
+import java.io.*;
+import java.util.*;
+
+public class Exeplan1 {
+    private VectorOfStacks VOS;
+    public VectorAdaptationStack VAS;
+    private RulesOrder RulesO;
+    public Exeplan1(VectorOfStacks AV, ProblemVector PV) {
+
+	VAS=new VectorAdaptationStack();
+	VOS=new VectorOfStacks();
+	RulesO=new RulesOrder("RulesOrder1");
+
+	for(int i=0;i<AV.size();i++) {
+	    AdapterEntityStack AES=(AdapterEntityStack)AV.elementAt(i);
+	    for(int j=0;j<AES.size();j++) {
+		AdaptationEntity AE=(AdaptationEntity)AES.elementAt(j);
+		//		System.out.println("<<<<<<<<<<<<<<<<<<<");VOS.Print();
+		Resolve(AE,PV,i);
+	    }
+	}
+	//System.out.println(":::::::::::::::::::");VOS.Print();
+	VAS=ConvertEntityToAdapter(PV.size());
+	
+    }
+    
+    private void Resolve(AdaptationEntity AE, 
+			 ProblemVector PV, 
+			 int nlink) {
+
+	if(VOS.size()==0) {
+
+	    AdaptationEntity Ae=new AdaptationEntity(AE);
+	    if(nlink==0) {
+		AdapterEntityStack AES=new AdapterEntityStack();
+		AES.addElement(new AdaptationEntity(AE));
+		PV.FixResource(AE,nlink);
+		VOS.addElement(AES);
+	    } else {
+		if(AE.Extensible()==1) {
+		    for(int i=0;i<nlink;i++) {
+			if(CheckResource(AE,PV,i)==1) {
+			    Ae.ChangeStart(i);
+			    PV.FixResource(AE,i);
+			    break;
+			}
+		    }
+		}
+		AdapterEntityStack AES=new AdapterEntityStack();
+		AES.addElement(Ae);
+		VOS.addElement(AES);
+	    }
+	} else {
+	    int flag=0;
+	    int FLAG=0;
+	    for(int i=0;i<VOS.size();i++) {
+		
+		AdapterEntityStack aes=(AdapterEntityStack)VOS.elementAt(i);
+		AdaptationEntity ae=(AdaptationEntity)aes.lastElement();
+		AdaptationEntity Ae=new AdaptationEntity(AE);
+		//System.out.println("AAAAAAAAAAAAAAAAAA");Ae.Print();
+		//System.out.println("BBBBBBBBBBBBBBBBB");ae.Print();
+
+		if(IfBefore(Ae,ae,RulesO)==1) {
+		    //System.out.println("HERE1");
+		    FLAG=1;
+		    if(Ae.Extensible()==1) {
+			for(int j=0;j<nlink;j++) {
+			    if(CheckResource(AE,PV,j)==1) {
+				Ae.ChangeStart(j);
+				PV.FixResource(Ae,j);
+				flag=1;
+				break;
+			    }
+			}
+			if(flag==1) {
+			   if(CheckResource(ae,PV,Ae.EndNode)==1) {
+			       if(ae.Extensible()==1) {
+				   ae.ChangeEnd(Ae.EndNode);
+				   PV.FixResource(ae,i);
+				   aes.removeElementAt(aes.size()-1);
+				   aes.addElement(ae);
+			       }
+
+			       VOS.removeElementAt(i);
+			       VOS.insertElementAt(aes,i);
+			    } 
+			}
+		    }
+		    AdapterEntityStack AES=new AdapterEntityStack();
+		    AES.addElement(Ae);
+		    VOS.insertElementAt(AES,i);
+		    break;
+		} if(IfEqual(Ae,ae,RulesO)==1) {
+		    FLAG=1;
+		    //System.out.println("HERE2");
+		    if(ae.Extensible()==1) {
+			if(CheckResource(ae,PV,i)==1) {
+			    ae.ChangeEnd(AE.EndNode);
+			    PV.FixResource(ae,i);
+			    //I presume that it is enough to extend the adapter that 
+			    //is already deployed on earlier stages;
+			    VOS.removeElementAt(i);
+			    VOS.insertElementAt(aes,i);
+			}
+		    } else {
+			if(CheckResource(Ae,PV,i)==1) {
+			    aes.addElement(Ae);
+			    PV.FixResource(Ae,i);
+			    //Is it enough to extend aes?
+			    VOS.removeElementAt(i);
+			    VOS.insertElementAt(aes,i);
+			}
+		    }
+		} else {
+		    //System.out.println("HERE3");
+		    if(ae.Extensible()==1) {
+			if(CheckResource(ae,PV,Ae.EndNode)==1) {
+			    //ae.Print();AE.Print();
+			    ae.ChangeEnd(AE.EndNode);
+			    //ae.Print();
+			    PV.FixResource(ae,i);
+			    aes.removeElementAt(aes.size()-1);
+			    aes.addElement(ae);
+			    // I extend those adapters that can be extended 
+			    // "ahead" on one hop
+			    VOS.removeElementAt(i);
+			    VOS.insertElementAt(aes,i);
+			}
+		    }
+		}
+	    }
+	    //Some Adapter may be run after avery other adapter
+	    // Then it needs to be added to the picture too unless
+	    // it was done already before
+	    if(FLAG==0) {//System.out.println("FLAG");
+		int Start=0;
+		int End=PV.size()-1;
+		for(int i=0;i<VOS.size();i++) {
+		    AdapterEntityStack aes=(AdapterEntityStack)VOS.elementAt(i);
+		    for(int j=0;j<aes.size();j++) {
+			AdaptationEntity ae=(AdaptationEntity)aes.elementAt(j);
+			if(ae.StartNode<=AE.StartNode && ae.EndNode>=AE.EndNode) {
+			    Start=ae.StartNode;
+			    End=ae.EndNode;
+			    //System.out.println("KKKKKKK "+Start+" "+End);
+			} else {
+			    if(AE.StartNode>=ae.EndNode) {
+				//System.out.println("MMMM "+ae.EndNode+" "+Start);
+				Start=Math.max(Start,ae.EndNode);
+			    }
+			    if(AE.EndNode<=ae.StartNode) { 
+				End=Math.min(End,ae.StartNode);
+				//System.out.println("LLLL "+ae.EndNode+" "+End);
+			    }
+			}
+		    }
+		}
+		//		System.out.println("START END "+Start+" "+End);
+		AdaptationEntity Ae=new AdaptationEntity(AE);
+		if(AE.Extensible()==1) {
+		
+		    if(CheckResource(AE,PV,Start)==1 &&
+		       CheckResource(AE,PV,End)==1) {
+			Ae.ChangeStart(Start);
+			Ae.ChangeEnd(End);
+		    }
+		}
+		AdapterEntityStack AES=new AdapterEntityStack();
+		AES.addElement(new AdaptationEntity(Ae));
+		PV.FixResource(Ae,nlink);
+		VOS.addElement(AES);       
+	    }
+	}
+    }//EoF
+
+    public VectorAdaptationStack get() {
+    	return VAS;
+    }//EOF
+
+    private int CheckResource(AdaptationEntity AE, ProblemVector PV, int i) {
+	ResourceNode RD=AE.Adapter.AdapterDesires;
+	ResourceNode RN=((ProblemVectorNode)PV.elementAt(i)).RestRNode;
+	//RD.Print();
+	//ProblemVectorNode PVN=(ProblemVectorNode)PV.elementAt(i);
+	//PVN.Print();
+	if(RD.CPUPower>RN.CPUPower||RD.Memory>RN.Memory||RD.HD>RN.HD) {
+	    return 0;
+	} else {
+	    return 1;
+	}
+    }
+
+    private int IfBefore(AdaptationEntity AE,
+			 AdaptationEntity ae,
+			 RulesOrder RulesO) {
+	Adaptation A=AE.Adapter;
+	Adaptation a=ae.Adapter;
+	String key1=A.CalculateKey();
+	String key2=a.CalculateKey();
+	int k1=-1;
+	int k2=-1;
+	for(int i=0;i<RulesO.size();i++) {
+	    String key=((Rule)RulesO.elementAt(i)).Key;
+	    if(key.indexOf(key1)==0)k1=i;
+	    if(key.indexOf(key2)==0)k2=i;
+	}
+	if(k1<0||k2<0) System.out.println("Keys are Unrecognized key1: "+
+					  key1+" key2: "+key2);
+	if(k1<k2) return 1;else return 0;
+    }
+
+    private int IfEqual(AdaptationEntity AE,
+			AdaptationEntity ae,
+			RulesOrder RulesO) {
+	if(AE.Adapter.CalculateKey().indexOf(ae.Adapter.CalculateKey())==1)
+	    return 1;
+	else
+	    return 0;
+    }
+    private VectorAdaptationStack ConvertEntityToAdapter(int NumberOfNodes) {
+
+	for(int i=0;i<NumberOfNodes;i++) VAS.addElement(new AdaptationVector());
+	for(int i=0;i<VOS.size();i++) {
+	    AdapterEntityStack aes=(AdapterEntityStack)VOS.elementAt(i);
+	    for(int j=0;j<aes.size();j++) {
+		AdaptationEntity ae=(AdaptationEntity)aes.elementAt(j);
+		AdaptationVector AV1=(AdaptationVector)VAS.elementAt(ae.StartNode);
+		AdaptationVector AV2=(AdaptationVector)VAS.elementAt(ae.EndNode);
+		Adaptation A1=new Adaptation(ae.Adapter);
+		AV1.addElement(A1);
+		if(ae.Adapter.Unary==0 && 
+		   ae.Adapter.AdapterID.indexOf("Trigger_")!=0) {
+		    Adaptation A2=new Adaptation(ae.Adapter);
+		    A2.Name("Un_"+A2.AdapterID);
+		    AV2.insertElementAt(A2,0);
+		}
+		// Again, I beleive that it is enough to modify VOS
+	    }
+	}
+	//System.out.println("NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN");
+	//VOS.Print();
+	//System.out.println("OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO");
+	//VAS.Print();
+	return VAS;
+    }
+}//EoC

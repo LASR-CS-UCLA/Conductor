@@ -196,13 +196,16 @@ adaptors in the configuration file is reflected during deployment.
 4.2  Replacing StaticPlanner
 
 The StaticPlanner can be replaced with a custom planner.  The custom
-planner should be a subclass of Planner.  You can cause Conductor to use
-your custom planner by altering the call to Planner.setPlannerClass()
-in Conductor.initialize().
+planner should be a subclass of Planner.  Your planner will probably also
+require additional planning information to be passed to the planner.
+In this case you will probably also want to subclass PlanningInfo and
+EnvMonitor.
 
-Your planner will probably also require additional planning information
-to be passed to the planner.  In this case you will probably also want
-to subclass PlanningInfo and EnvMonitor.  Your subclass of PlanningInfo
-must be listed in the PlanningOutputStream class.  Also, to make Conductor
-use your subclass of EnvMonitor, modify the call to Path.setEnvMonitor()
-in Conductor.initialize().
+You can cause Conductor to use your custom planner and custom environment
+monitor using the Conductor.properties file.  A sample of this file is
+included in CVS.
+
+Finally, if you subclass the PlanningInfo object, you must call
+PlanningOutputStream.addMessageClass() to register your message class.
+This should probably be done in the static initializer of your sublcass
+of EnvMonitor.
