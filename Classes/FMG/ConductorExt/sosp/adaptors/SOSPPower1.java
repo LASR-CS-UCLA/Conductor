@@ -136,25 +136,21 @@ public class SOSPPower1 extends SOSPAdaptor {
                pointer.interfaceOff();
                window.contract(pointer);
 
-            } catch (AsyncEventException e) {
-               if (window.inputClosed()) {
-                  pointer.removeSelf();
-                  window.contract();
-                  if (Debug.on) {
-                     Debug.print(Debug.ADAPTOR, Debug.INFO, ")");
-                  }
-                  window.closeOutput();
-                  return;
+            } catch (InputClosedException e) {
+               pointer.removeSelf();
+               window.contract();
+               if (Debug.on) {
+                  Debug.print(Debug.ADAPTOR, Debug.INFO, ")");
                }
+               window.closeOutput();
+               return;
 
-               if (window.outputClosed()) {
-                  pointer.removeSelf();
-                  window.closeInput();
-                  return;
-               }
-               if (window.switchPlanInWindow()) {
-                  throw new RuntimeException("Not implemented");
-               }
+            } catch (OutputClosedException e) {
+               pointer.removeSelf();
+               window.closeInput();
+               return;
+            } catch (AsyncEventException e) {
+               throw new RuntimeException("Not implemented");
             }
          }
       } catch (InterruptedException ignore) {
