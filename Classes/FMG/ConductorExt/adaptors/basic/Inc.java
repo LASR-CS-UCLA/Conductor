@@ -51,6 +51,8 @@ public class Inc extends Adaptor {
                if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
                   Debug.print(")");
                }
+               pointer.removeSelf();
+               window.contract();
                window.closeOutput();
                return;
             }
