@@ -34,6 +34,7 @@
 	client%  /etc/rc.d/init.d/conductor restart
 
 3. For POP adaptation, backup the user's e-mail as it comes in:
+        lever%  mkdir ~/mail/backup
 	lever%  ls -al ~/.procmailrc      # make sure it isn't already there
 	lever%  cp ~yarvis/.procmailrc.example ~/.procmailrc
 
