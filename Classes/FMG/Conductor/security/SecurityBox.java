@@ -1,6 +1,7 @@
 package FMG.Conductor.security;
 
 import FMG.Conductor.planning.messages.PlanningMessage;
+import FMG.Conductor.util.Debug;
 
 /**
  * This abstract class is the superclass for all security box.  Each
@@ -16,7 +17,7 @@ import FMG.Conductor.planning.messages.PlanningMessage;
  * SecurityCoordinator.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  *
  * @see FMG.Conductor.security.SecurityCoordinator
  */
@@ -32,6 +33,10 @@ public abstract class SecurityBox {
     */
    public SecurityBox(SecurityCoordinator coordinator) {
       this.coordinator = coordinator;
+      if (Debug.level > Debug.SECURITY) {
+         Debug.println("Security box " + this.getClass().getName() + 
+                       " instantiated");
+      }
    }
 
    /**
