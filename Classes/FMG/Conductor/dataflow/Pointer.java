@@ -8,7 +8,7 @@ import FMG.Conductor.util.Direction;
  * that data flow in an upstream manner.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  */
 
 abstract class Pointer extends StreamElem {
@@ -51,8 +51,8 @@ abstract class Pointer extends StreamElem {
             if (! df.migrateBytesTo(next(Direction.down), distance)) {
                df.split(distance);
                super.swap(Direction.up);
-               distance = 0;
             }
+            distance = 0;
          }
       }
    }
