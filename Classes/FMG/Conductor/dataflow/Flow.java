@@ -52,14 +52,16 @@ public class Flow extends Thread {
    }
 
    public void run() {
-      while (true) {
-         try {
-            Message m = in.getMessage();
-System.out.println("Flow(" + name + "): handling message " + m);
-            out.putMessage(m);
-         } catch (MessageFlowClosed e) {
-            throw new RuntimeException("Flow closed\n");
-         } catch (InterruptedException e) { }
+      try {
+         while (true) {
+            try {
+               Message m = in.getMessage();
+//               System.out.println("Flow(" + name + "): handling message " + m);
+               out.putMessage(m);
+            } catch (InterruptedException e) { }
+         }
+      } catch (MessageFlowClosed e) {
+         System.out.println("Flow(" + name + ") closed\n");
       }
    }
 }
