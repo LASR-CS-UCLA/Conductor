@@ -18,7 +18,7 @@ import FMG.Conductor.extensions.security.util.Signer;
  * The Certificate class is a subclass of Recyclable class.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class Certificate extends Recyclable {
 
@@ -40,9 +40,9 @@ public class Certificate extends Recyclable {
      * @see FMG.Conductor.extensions.security.cert.CertificateData
      */
     public static Certificate make(CertificateData certData, byte[] sig) {
-	Certificate cert = (Certificate)recycler.getOne();
-	cert.init(certData, sig);
-	return cert;
+        Certificate cert = (Certificate)recycler.getOne();
+        cert.init(certData, sig);
+        return cert;
     }
 
     /**
@@ -55,15 +55,18 @@ public class Certificate extends Recyclable {
      * @param key        the private key to sign
      * @return the certificate derived from the given parameters
      */
+
+    /*
     public static Certificate make(NodeID node, 
-				   NodeID authority,
-				   byte[] pk,
-				   String sigAlgName, 
-				   PrivateKey key) {
-	Certificate cert = (Certificate)recycler.getOne();
-	cert.init(node, authority, pk, sigAlgName, key);
-	return cert;
+                                   NodeID authority,
+                                   byte[] pk,
+                                   String sigAlgName, 
+                                   PrivateKey key) {
+        Certificate cert = (Certificate)recycler.getOne();
+        cert.init(node, authority, pk, sigAlgName, key);
+        return cert;
     }
+    */
 
     /** 
      * Makes a certificate by reading from an input stream
@@ -74,9 +77,9 @@ public class Certificate extends Recyclable {
      *                                the stream.
      */
     public static Certificate make(DataInputStream dis) throws IOException {
-	Certificate cert = (Certificate)recycler.getOne();
-	cert.init(dis);
-	return cert;
+        Certificate cert = (Certificate)recycler.getOne();
+        cert.init(dis);
+        return cert;
     }
 
     /**
@@ -87,7 +90,7 @@ public class Certificate extends Recyclable {
      * @return <code>true</code> if verified; <code>false</code> otherwise
      */
     public boolean verify(String sigName, PublicKey pk) {
-	return Signer.verify(certData, sig, sigName, pk);
+        return Signer.verify(certData, sig, sigName, pk);
     }
 
 
@@ -101,8 +104,8 @@ public class Certificate extends Recyclable {
     *                                stream.
     */
     public void readSelf(DataInputStream is) throws IOException {
-	certData = CertificateData.make(is);
-	sig      = BytesReader.getFrom(is);
+        certData = CertificateData.make(is);
+        sig      = BytesReader.getFrom(is);
     }
 
    /**
@@ -115,13 +118,13 @@ public class Certificate extends Recyclable {
     *                                stream.
     */
     public void writeSelf(DataOutputStream os) throws IOException {
-	certData.writeSelf(os);
-	if ( sig == null )
-	    os.writeInt(0);
-	else {
-	    os.writeInt(sig.length);
-	    os.write(sig, 0, sig.length);
-	}
+        certData.writeSelf(os);
+        if ( sig == null )
+            os.writeInt(0);
+        else {
+            os.writeInt(sig.length);
+            os.write(sig, 0, sig.length);
+        }
     }
 
     /**
@@ -130,7 +133,7 @@ public class Certificate extends Recyclable {
      * @return the node associated with this certificate
      */
     public NodeID getNode() {
-	return certData.node;
+        return certData.node;
     }
   
     /**
@@ -139,7 +142,17 @@ public class Certificate extends Recyclable {
      * @return the certificate server associated with this certificate
      */
     public NodeID getAuthority() {
-	return certData.authority;
+        return certData.authority;
+    }
+  
+    /**
+     * Gets the id of the certificate server for the certificate server
+     *
+     * @return the certificate server for the certificate server. It is
+     *         null when chain strategy is employed.
+     */
+    public NodeID getAuthorityForAuthority() {
+        return certData.authorityForAuthority;
     }
     
     /**
@@ -149,7 +162,7 @@ public class Certificate extends Recyclable {
      certificate
     */
     public byte[] getPubKey() {
-	return certData.pubKey;
+        return certData.pubKey;
     }
 
     /**
@@ -159,10 +172,10 @@ public class Certificate extends Recyclable {
      * @see FMG.Conductor.util.Recycler
      */
     public void recycling() {
-	super.recycling();
-	if (certData != null ) {
-	    certData.recycle();
-	}
+        super.recycling();
+        if (certData != null ) {
+            certData.recycle();
+        }
     }
 
     /**
@@ -171,7 +184,7 @@ public class Certificate extends Recyclable {
      * @return the string representation
      */
     public String toString() {
-	return certData.toString()+ "["+sig+"]";
+        return certData.toString()+ "["+sig+"]";
     }
 
     /*
@@ -186,8 +199,8 @@ public class Certificate extends Recyclable {
      * @return no return value
      */
     private void init(CertificateData certData, byte[] sig){
-	this.certData = certData;
-	this.sig      = sig;
+        this.certData = certData;
+        this.sig      = sig;
     }
 
     /**
@@ -200,14 +213,17 @@ public class Certificate extends Recyclable {
      * @param key        the private key to sign
      * @return no return value
      */
+
+    /*
     private void init(NodeID node, 
-		      NodeID authority,
-		      byte[] pk,
-		      String sigAlgName, 
-		      PrivateKey key) {
-	certData = CertificateData.make(node, authority, pk);
-	sig      = Signer.calcSig(certData, sigAlgName, key);
+                      NodeID authority,
+                      byte[] pk,
+                      String sigAlgName, 
+                      PrivateKey key) {
+        certData = CertificateData.make(node, authority, pk);
+        sig      = Signer.calcSig(certData, sigAlgName, key);
     }
+    */
     
     /**
      * Initializes this certificate by reading from an input stream
@@ -218,7 +234,7 @@ public class Certificate extends Recyclable {
      *                                the stream.
      */
     private void init(DataInputStream dis) throws IOException {
-	this.readSelf(dis);
+        this.readSelf(dis);
     }
 
 
