@@ -17,7 +17,7 @@ import FMG.ConductorExt.adaptors.tools.image.*;
  * text image, using aalib.
  * <p>
  * @author Kevin Eustice (kfe@cs.ucla.edu)
- * @version $Revision: 1.6 $      
+ * @version $Revision: 1.7 $      
  */
 public class JpegAscii extends HttpResponseAdaptor {
    public static final String ORIG_ENCODING_HEADER = "AA-Orig-Encoding";
@@ -101,12 +101,16 @@ System.out.println(this + ": Done with content");
 	 newimage = RenderAsciiImage.RenderAscii(imgdata);
 	 outputbuff = new byte[newimage.length];
 
-	 for(int i = 0;i<newimage.length;i++) {
-	   outputbuff[i] = (byte) (newimage[i] & 0xff);
-	 }
-         is.close();	 
-	 os.write(outputbuff);
-	 os.close();
+	for(int i = 0;i<newimage.length;i++) {
+	  outputbuff[i] = (byte) (newimage[i] & 0xff);
+	} 
+	
+	
+	os.write(((new Integer(w)).toString()).getBytes());
+	os.write(' ');
+	is.close();	 
+	os.write(outputbuff);
+	os.close();
 
 
          return os.bytesWritten();
