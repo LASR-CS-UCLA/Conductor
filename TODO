@@ -7,3 +7,12 @@ GUI
 	  connections, and deployed adaptors
 performance
 	what's with the 30ms delay?
+
+Fix IO shutdown bug
+
+Build interface for security protocol
+
+Limit the amount of conductor readahead
+	- ensure that "spacing" between windows and between endpoints
+	  is limited to a max size
+	- better than limiting the number of data objects
