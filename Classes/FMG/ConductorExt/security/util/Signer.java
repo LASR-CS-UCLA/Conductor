@@ -11,7 +11,7 @@ import FMG.Conductor.planning.messages.PlanningInfo;
  * This Signer class provides facilities in calculating and verifying signatures.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 public class Signer {
 
@@ -119,7 +119,7 @@ public class Signer {
      */
     private static Signature getSignature(String sigName) {
         if ( Security.getProvider("cryptix.provider.Cryptix") == null ) {
-            Security.addProvider(new cryptix.provider.Cryptix());
+            Security.insertProviderAt(new cryptix.provider.Cryptix(), 1);
         }
 
         try {

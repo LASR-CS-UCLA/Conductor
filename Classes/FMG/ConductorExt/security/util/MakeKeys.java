@@ -12,7 +12,7 @@ import java.io.*;
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
  * @author Jun Li      ( lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 public class MakeKeys {
     
@@ -53,7 +53,7 @@ public class MakeKeys {
 
         if ( Security.getProvider("cryptix.provider.Cryptix") == null ) {
 	    //            System.out.println("Adding a new provider: cryptix.provider.Cryptix");
-            Security.addProvider(new cryptix.provider.Cryptix());
+            Security.insertProviderAt(new cryptix.provider.Cryptix(), 1);
         }
         
         try {

@@ -18,7 +18,7 @@ import FMG.Conductor.Conductor;
  * locally.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $      
+ * @version $Revision: 1.8 $      
  */
 public class KeyDistroSecurityBox extends SecurityBox {
 
@@ -47,7 +47,7 @@ public class KeyDistroSecurityBox extends SecurityBox {
 
    static {
       if ( Security.getProvider("cryptix.provider.Cryptix") == null ) {
-         Security.addProvider(new cryptix.provider.Cryptix());
+         Security.insertProviderAt(new cryptix.provider.Cryptix(), 1);
       }   
 
       KeyMessage.registerSelf();

@@ -14,7 +14,7 @@ public class MakeKeys {
 
    static {
       if ( Security.getProvider("cryptix.provider.Cryptix") == null ) {
-         Security.addProvider(new cryptix.provider.Cryptix());
+         Security.insertProviderAt(new cryptix.provider.Cryptix(), 1);
       }
    }
 

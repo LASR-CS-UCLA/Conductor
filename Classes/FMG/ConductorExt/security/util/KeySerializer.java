@@ -17,7 +17,7 @@ import FMG.Conductor.util.*;
  * of the key algorithm name, such as "RSAKeySerilizer" or "ElGamalKeySerialier".
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 public class KeySerializer {
 
@@ -186,7 +186,8 @@ public class KeySerializer {
         try {
             return m.invoke(o, args);
         } catch ( InvocationTargetException e ) {
-            throw new RuntimeException("Method invocation error "+e);
+            throw new RuntimeException("Method invocation error "+
+                                        e.getTargetException());
         } catch ( IllegalAccessException e ) {
             throw new RuntimeException("Illegal access error "+e);
         }
