@@ -3,6 +3,7 @@ package FMG.ConductorExt.security.cert;
 import java.io.*;
 import java.util.*;
 import java.security.*;
+import xjava.security.Cipher;
 
 import FMG.Conductor.util.*;
 import FMG.ConductorExt.security.util.KeySerializer;
@@ -13,7 +14,7 @@ import FMG.ConductorExt.security.util.KeySerializer;
  * algorithm, and the private key of the certificate server.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  *
  * @see MultiSigning
  */

@@ -3,6 +3,7 @@ package FMG.ConductorExt.security.messages;
 import java.io.*;
 import java.net.*;
 import java.security.*;
+import xjava.security.Cipher;
 
 import cryptix.provider.key.*;
 
@@ -20,7 +21,7 @@ import FMG.ConductorExt.security.util.*;
  *  with a label identifying the type of the secret key.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 public class KeyDistro extends SecurityMessage {
 

@@ -4,6 +4,7 @@ import java.io.*;
 import java.net.*;
 import java.util.*;
 import java.security.*;
+import xjava.security.Cipher;
 
 import FMG.Conductor.comm.NodeID;
 import FMG.ConductorExt.security.util.Signer; 
@@ -16,7 +17,7 @@ import FMG.ConductorExt.security.util.Signer;
  * algorithm and signing algorithm to use. 
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 public class MultiSigning {
     /** The certificate data associated with this MultiSigning */

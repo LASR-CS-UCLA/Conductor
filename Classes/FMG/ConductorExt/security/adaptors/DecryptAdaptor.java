@@ -1,6 +1,7 @@
 package FMG.ConductorExt.security.adaptors;
 
 import java.security.*;
+import xjava.security.Cipher;
 import java.io.*;
 
 import cryptix.provider.key.RawKey;

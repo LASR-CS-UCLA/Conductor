@@ -3,6 +3,7 @@ package FMG.ConductorExt.security.cert;
 import java.io.*;
 import java.net.*;
 import java.security.*;
+import xjava.security.Cipher;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
@@ -18,7 +19,7 @@ import FMG.ConductorExt.security.util.Signer;
  * The Certificate class is a subclass of Recyclable class.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  */
 public class Certificate extends Recyclable {
     /** A status meaning the authenticity of a certificate is not known */

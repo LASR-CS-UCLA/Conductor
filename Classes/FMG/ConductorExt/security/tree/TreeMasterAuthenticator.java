@@ -3,6 +3,7 @@ package FMG.ConductorExt.security.tree;
 import java.util.*;
 import java.net.*;
 import java.security.*;
+import xjava.security.Cipher;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
@@ -40,7 +41,7 @@ import FMG.ConductorExt.security.tree.messages.TreeAuthenticator;
  * The verified public keys for each conductor node is maintained for later usage.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 public class TreeMasterAuthenticator {
 

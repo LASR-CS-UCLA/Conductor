@@ -2,6 +2,7 @@ package FMG.ConductorExt.security.util;
 
 import java.util.*;
 import java.security.*;
+import xjava.security.Cipher;
 
 import FMG.Conductor.planning.messages.*;
 import FMG.Conductor.comm.*;

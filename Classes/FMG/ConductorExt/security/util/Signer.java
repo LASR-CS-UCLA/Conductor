@@ -1,6 +1,7 @@
 package FMG.ConductorExt.security.util;
 
 import java.security.*;
+import xjava.security.Cipher;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
@@ -10,7 +11,7 @@ import FMG.Conductor.planning.messages.PlanningInfo;
  * This Signer class provides facilities in calculating and verifying signatures.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 public class Signer {
 

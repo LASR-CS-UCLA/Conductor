@@ -4,6 +4,7 @@ import java.io.*;
 import java.util.*;
 import java.net.*;
 import java.security.*;
+import xjava.security.Cipher;
 
 import FMG.Conductor.planning.messages.*;
 import FMG.Conductor.security.*;
@@ -32,7 +33,7 @@ import FMG.Conductor.Conductor;
  * the public key algorithm and the signing algorithm;
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  */
 
 public class HierSecurityBox extends SecurityBox {

@@ -2,6 +2,7 @@ package FMG.ConductorExt.security.messages;
 
 import java.io.*;
 import java.security.*;
+import xjava.security.Cipher;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
@@ -12,7 +13,7 @@ import FMG.Conductor.util.*;
  * for a PlanningInfo message.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 public class PlanningInfoSignInfo extends SignInfo {

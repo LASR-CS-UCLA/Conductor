@@ -1,6 +1,7 @@
 package FMG.ConductorExt.security.cert;
 
 import java.security.*;
+import xjava.security.Cipher;
 import java.io.*;
 import java.util.*;
 import java.net.*;
@@ -23,7 +24,7 @@ import FMG.ConductorExt.security.util.*;
  * multiSigningMatrix).
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  */
 
 public class CertServer extends Thread {

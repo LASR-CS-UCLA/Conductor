@@ -4,6 +4,7 @@ package FMG.ConductorExt.security.cert;
 import java.net.*;
 import java.io.*;
 import java.security.*; 
+import xjava.security.Cipher;
 
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
@@ -15,7 +16,7 @@ import FMG.Conductor.util.Debug;
  * the certificate quest.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  */
 public class CertClient {
 

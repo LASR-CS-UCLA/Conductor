@@ -1,0 +1,204 @@
+package FMG.ConductorExt.security.keydistro;
+
+import java.util.*;
+import java.security.*;
+import xjava.security.Cipher;
+import java.io.*;
+
+import FMG.ConductorExt.security.util.KeySerializer;
+import FMG.Conductor.security.*;
+import FMG.Conductor.planning.messages.*;
+import FMG.Conductor.dataflow.IAC;
+import FMG.Conductor.util.Debug;
+import FMG.Conductor.comm.NodeID;
+import FMG.Conductor.Conductor;
+
+/**
+ * This class does key distribution only, using public/private keys stored
+ * locally.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.1 $      
+ */
+public class KeyDistroSecurityBox extends SecurityBox {
+
+   static final String PUBLIC_KEY_TYPE = "RSA";
+   static final String SIGNATURE_ALGORITHM = "SHA-1/RSA/PKCS#1";
+   static final String ENCRYPTION_ALGORITHM = "RSA/ECB/OneAndZeroes";
+
+   static final String PUBLIC_KEY_FILE = 
+          Conductor.getFilenameProperty("KeyDistroSecurityBox.PublicKeyFile",
+                                        "./config/PublicKeys");
+   static final String PRIVATE_KEY_FILE = 
+          Conductor.getFilenameProperty("KeyDistroSecurityBox.PrivateKeyFile",
+                                        "./config/PrivateKey");
+
+   protected PrivateKey privateKey;
+
+   private Hashtable publicKeys = new Hashtable();
+
+   protected static NodeID localNode = NodeID.getNewLocalID();
+
+   protected Vector keyMessageCache = new Vector();
+
+   protected IAC iac;
+
+   static {
+      if ( Security.getProvider("cryptix.provider.Cryptix") == null ) {
+         Security.addProvider(new cryptix.provider.Cryptix());
+      }   
+
+      KeyMessage.registerSelf();
+   }
+
+   public KeyDistroSecurityBox(SecurityCoordinator coordinator, 
+                               String param) {
+      super(coordinator, param);
+
+      privateKey = readPrivateKey();
+      readPublicKeys(publicKeys);
+
+      iac = getStreamIAC();
+   }
+
+   private PrivateKey readPrivateKey() {
+      FileInputStream is = null;
+      try {
+         is = new FileInputStream(PRIVATE_KEY_FILE);
+         return KeySerializer.readPrivKey(is, PUBLIC_KEY_TYPE);
+      } catch (IOException e) {
+         throw new RuntimeException("Failure reading private key from file " +
+                                    PRIVATE_KEY_FILE + ":" + e);
+      } finally {
+         try {
+            if (is != null) {
+               is.close();
+            }
+         } catch (IOException ignore) {}
+      }
+   }
+
+   private void readPublicKeys(Hashtable keyTable) {
+      BufferedReader in = null;
+      try {
+         in = new BufferedReader(
+                  new InputStreamReader(
+                           new FileInputStream(PUBLIC_KEY_FILE)));
+
+         String line;
+         while ((line = in.readLine()) != null) {
+            int spacePos = line.indexOf(' ');
+            NodeID node = new NodeID(line.substring(0, spacePos));
+            byte[] keyBytes = line.substring(spacePos+1).getBytes();
+            PublicKey key = KeySerializer.getPubKey(keyBytes, PUBLIC_KEY_TYPE);
+            publicKeys.put(node, key);
+         }
+
+      } catch (IOException e) {
+         throw new RuntimeException("Failure reading private key from file " +
+                                    PRIVATE_KEY_FILE + ":" + e);
+      } finally {
+         try {
+            if (in != null) {
+               in.close();
+            }
+         } catch (IOException ignore) {}
+      }
+   }
+
+   protected PublicKey getPublicKey(NodeID node) {
+      return (PublicKey) publicKeys.get(node);
+   }
+
+   private void emptyKeyMessageCache() {
+      while (keyMessageCache.size() != 0) {
+         KeyMessage km = (KeyMessage) keyMessageCache.firstElement();
+         km.recycle();
+         keyMessageCache.removeElementAt(0);
+      }
+   }
+
+   public void handleIncoming(PlanningMessage m) {
+      // if it's a key message
+      if (m instanceof KeyMessage) {
+          KeyMessage km = (KeyMessage) m;
+
+          // if it's local, deliver it
+          if (km.getTargetNode().isLocalNode()) {
+             // verify, decrypt, and deliver it
+             if (km.unlockAndVerify(privateKey, 
+                                    getPublicKey(km.getSourceNode()))) {
+                iac.store(km.getKeyLabel(), km.getKey());
+             } else {
+                if (Debug.on) {
+                   Debug.println(Debug.SECURITY, Debug.WARNING,
+                                 this + " Unable to verify key");
+                }
+             }
+          } else {   // if it's nonlocal, cache it
+             keyMessageCache.addElement(km);
+          }
+      } else {
+         coordinator.deliverToPath(m);
+      }
+   }
+
+   public boolean handleOutgoingToServer(PlanningMessage m) {
+      return coordinator.sendSToNet(m);
+   }
+
+   public boolean handleOutgoingToClient(PlanningMessage m) {
+      // if it's a PlanDistro
+      if (m instanceof PlanDistro) {
+         // if I'm the planner
+         if (coordinator.isPlannerNode()) {
+            // free any keys in the cache (in case of retry)
+            emptyKeyMessageCache();
+
+            // find out what keys are needed ...
+            Enumeration sessionKeys = getRequiredSessionKeys((PlanDistro) m);
+
+            // for each key that needs to be distributed
+            while (sessionKeys.hasMoreElements()) {
+               SessionKey sk = (SessionKey) sessionKeys.nextElement();
+               byte[] key = sk.getKey();
+               String keyLabel = sk.getKeyLabel();
+
+               // for each node it needs to go to
+               Enumeration nodes = sk.getNodes();
+               while (nodes.hasMoreElements()) {
+                  NodeID targetNode = (NodeID) nodes.nextElement();
+                  if (targetNode.isLocalNode()) {
+                     // deliver locally
+                     iac.store(keyLabel, key);
+                  } else {
+                     // create a signed and encrypted message
+                     keyMessageCache.addElement(
+                          KeyMessage.getNewMessage(m.connID, key, keyLabel, 
+                                                   localNode, targetNode, 
+                                                   privateKey,
+                                                   getPublicKey(targetNode)));
+                  }
+               }
+            }
+         }
+
+         // send cached key messages (on failure, return false)
+         for (int i=0; i<keyMessageCache.size(); i++) {
+            if (!coordinator.sendSToNet(
+                      (PlanningMessage) keyMessageCache.elementAt(i))) {
+               return false;
+            }
+         }
+      }
+
+      if (coordinator.sendCToNet(m)) {
+         // success, empty key cache
+         emptyKeyMessageCache();
+
+         return true;
+      } else {
+         return false;
+      }
+   }
+}

@@ -1,6 +1,7 @@
 package FMG.ConductorExt.security.util;
 
 import java.security.*;
+import xjava.security.Cipher;
 import java.io.*;
 
 /**
@@ -11,7 +12,7 @@ import java.io.*;
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
  * @author Jun Li      ( lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 public class MakeKeys {
     

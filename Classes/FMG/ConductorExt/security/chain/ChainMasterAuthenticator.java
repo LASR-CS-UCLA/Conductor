@@ -3,6 +3,7 @@ package FMG.ConductorExt.security.chain;
 import java.util.*;
 import java.net.*;
 import java.security.*;
+import xjava.security.Cipher;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
@@ -37,7 +38,7 @@ import FMG.ConductorExt.security.chain.messages.ChainAuthenticator;
  * maintained for later usage.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 public class ChainMasterAuthenticator {
     /** The boolean whether to check the status of a certificate for verification*/

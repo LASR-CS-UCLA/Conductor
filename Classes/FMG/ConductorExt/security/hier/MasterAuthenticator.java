@@ -3,6 +3,7 @@ package FMG.ConductorExt.security.hier;
 import java.util.*;
 import java.net.*;
 import java.security.*;
+import xjava.security.Cipher;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
@@ -46,7 +47,7 @@ import FMG.ConductorExt.security.hier.messages.HierAuthenticator;
  * The verified public keys for each conductor node is maintained for later usage.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 public class MasterAuthenticator {
     /** The maximum number of certificates that can be cached */

@@ -3,6 +3,7 @@ package FMG.ConductorExt.security.chain;
 import java.util.*;
 import java.io.*;
 import java.security.*;
+import xjava.security.Cipher;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
