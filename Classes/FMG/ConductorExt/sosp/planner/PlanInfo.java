@@ -12,11 +12,11 @@ public class PlanInfo extends PlanningInfo {
 
    ProblemVectorNode PVN;
 
-   private static int messageID = -1;
+   private static int messageID = 101;
 
    public static void registerSelf() {
-      messageID = BasicMessageInputStream.
-                        registerMessagePrototype((Message) recycler.getOne());
+      BasicMessageInputStream.registerMessagePrototype(
+                                       (Message) recycler.getOne(), messageID);
    }
 
    public int getMessageID() {

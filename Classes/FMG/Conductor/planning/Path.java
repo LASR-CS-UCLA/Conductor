@@ -84,6 +84,10 @@ public class Path extends Job implements Timeable {
       ThreadRecycler.startNewJob(this, Thread.MIN_PRIORITY + 1);
    }
 
+   public static void initialize() {
+      PlanComm.registerMessages();
+   }
+
    public static void setPlanCommMgr(PlanCommMgr pcm) {
       commMgr = pcm;
    }

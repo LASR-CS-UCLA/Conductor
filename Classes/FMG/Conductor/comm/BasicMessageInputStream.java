@@ -8,10 +8,11 @@ import FMG.Conductor.util.Debug;
 public abstract class BasicMessageInputStream extends MessageInputStream {
 
    private static final int MAX_MESSAGE_LEN = 10240;
-   private static final int MAX_MESSAGE_TYPES = 100;
+   private static final int MAX_MESSAGE_TYPES = 200;
+   private static final int MAX_DYNAMIC_TYPES = 100;
 
    private static Message[] prototypes = new Message[MAX_MESSAGE_TYPES];
-   private static int numRegisteredMessageTypes = 0;
+   private static int numDynamicTypes = 0;
 
    protected DataInputStream is;
    protected InputStream origIS;
@@ -27,21 +28,35 @@ public abstract class BasicMessageInputStream extends MessageInputStream {
     * when getMessageID() is called on that message.
     */
    public static int registerMessagePrototype(Message m) {
-      int newID = numRegisteredMessageTypes;
-      numRegisteredMessageTypes++;
+      int newID = numDynamicTypes;
+      numDynamicTypes++;
       prototypes[newID] = m;
       return newID;
    }
 
+   /* Same as above, but should be used by dynamically loaded extension 
+      modules (we can't know which modules, or in what order will be loaded
+      at each node) */
+   public static void registerMessagePrototype(Message m, int id) {
+      if (id < MAX_DYNAMIC_TYPES) {
+         throw new RuntimeException("Cannot register message, invalid id");
+      }
+
+      if (prototypes[id] != null) {
+         throw new RuntimeException("Cannot register message, id clash!!!");
+      }
+
+      prototypes[id] = m;
+   }
+
    public synchronized Message readMessage() throws IOException {
       int type = is.read();
-//Debug.timedPrintln("Starting to receive message of type " + type);
 
       if (type<0) {
          throw new IOException("Bad read");
       }
 
-      if ((type >= numRegisteredMessageTypes) || 
+      if ((type >= MAX_MESSAGE_TYPES) || 
           (prototypes[type] == null)) {
          throw new RuntimeException("Got message of unknown type:" + type);
       }
@@ -51,8 +66,6 @@ public abstract class BasicMessageInputStream extends MessageInputStream {
 
    public synchronized void shutdown() {
       try {
-// TODO: This is wrong!  Both flows must close first (in datacomm)!
-//       implement in sublcass
          SocketControl.shutdown(origIS);
       } catch (IOException e) {
          System.err.println("Caught exception shutting down message " + 

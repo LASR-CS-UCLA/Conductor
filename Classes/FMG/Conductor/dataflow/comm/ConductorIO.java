@@ -21,20 +21,20 @@ public class ConductorIO extends IO {
 
    protected boolean flushNeeded = false;
 
-   static {
+   public ConductorIO(ConnID connID, UpstreamBoundary upstreamBoundary,
+                      Direction dir, IOManager manager) {
+      super(upstreamBoundary, dir, manager);
+      this.connID = connID.duplicate();
+      startThreads();
+   }
+
+   public static void registerMessages() {
       SwitchPlan.registerSelf();
       DataFragment.registerSelf();
       EOF.registerSelf();
       ConnectionInit.registerSelf();
       SegmentAck.registerSelf();
       Shutdown.registerSelf();
-   }
-
-   public ConductorIO(ConnID connID, UpstreamBoundary upstreamBoundary,
-                      Direction dir, IOManager manager) {
-      super(upstreamBoundary, dir, manager);
-      this.connID = connID.duplicate();
-      startThreads();
    }
 
    protected void createStreams() {

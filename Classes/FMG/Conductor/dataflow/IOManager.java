@@ -24,6 +24,10 @@ public class IOManager {
    protected Direction dir;
    protected ConnID connID;
 
+   public static void initialize() {
+      ConductorIO.registerMessages();
+   }
+
    public static IOManager findIOManager(ConnID connID, Direction dir) {
       if (dir.isUp()) {
          return (IOManager) upList.get(connID);

@@ -12,7 +12,7 @@ public final class Debug {
    public static final int PATH_DATA = 2;
    public static final int ADAPTOR_OPEN_CLOSE = 1;
    public static final int ADAPTOR_DATA = 6;
-   public static final int ADAPTOR_INFO = 3;
+   public static final int ADAPTOR_INFO = 2;
    public static final int DATAFLOW_OPEN_CLOSE = 2;
    public static final int DATAFLOW_MESSAGE_INFO = 3;
    public static final int DATAFLOW_MESSAGE_HANDLING = 4;

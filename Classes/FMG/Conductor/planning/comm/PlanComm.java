@@ -15,15 +15,6 @@ public class PlanComm extends Job {
    PlanningOutputStream output;
    PlanCommMgr commMgr;
 
-   static {
-      PlanPathInit.registerSelf();
-      PlanDistro.registerSelf();
-      PlanningInfo.registerSelf();
-      PlanningDone.registerSelf();
-      TriggerPlanning.registerSelf();
-      PathClose.registerSelf();
-   }
-
    public PlanComm(InetAddress addr, PlanCommMgr commMgr) throws IOException {
       this.addr = addr;
       this.commMgr = commMgr;
@@ -44,6 +35,15 @@ public class PlanComm extends Job {
 
       /* start input job */
       ThreadRecycler.startNewJob(this, Thread.MIN_PRIORITY + 1);
+   }
+
+   public static void registerMessages() {
+      PlanPathInit.registerSelf();
+      PlanDistro.registerSelf();
+      PlanningInfo.registerSelf();
+      PlanningDone.registerSelf();
+      TriggerPlanning.registerSelf();
+      PathClose.registerSelf();
    }
 
    // main code for input thread

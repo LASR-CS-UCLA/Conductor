@@ -6,6 +6,7 @@ import java.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.*;
 import FMG.Conductor.dataflow.comm.*;
+import FMG.Conductor.dataflow.IOManager;
 import FMG.Conductor.util.Debug;
 import FMG.Conductor.util.Measure;
 
@@ -101,6 +102,10 @@ public class Conductor {
          Measure.turnOn();
       }
 
+      /* Initialize main components */
+      Path.initialize();
+      IOManager.initialize();
+
       /* Get ready to handle planning paths */
       PlanCommMgr pcm = new PlanCommMgr();
       Path.setPlanCommMgr(pcm);
@@ -108,9 +113,10 @@ public class Conductor {
       /* Start accepting streams from other Conductor nodes */
       ConductorServer.createAndStart();
 
-      /* If the user specified a port, intercept that port */
-      if (args.length > i) {
+      /* If the user specified one or more ports, start intercepting */
+      while (args.length > i) {
          Interceptor.createAndStart(Integer.parseInt(args[i]));
+         i++;
       }
    }
 
