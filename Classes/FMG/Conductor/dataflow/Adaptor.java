@@ -22,7 +22,7 @@ import FMG.Conductor.util.*;
  * <code>handleFlow()</code> and ends when that method returns.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.13 $
+ * @version $Revision: 1.14 $
  */
 
 public abstract class Adaptor extends Job {
@@ -141,7 +141,7 @@ public abstract class Adaptor extends Job {
       } catch (InstantiationException e) {
          throw new RuntimeException(e.toString());
       } catch (InvocationTargetException e) {
-         throw new RuntimeException(e.toString());
+         throw new RuntimeException(e.getTargetException().toString());
       } catch (IllegalAccessException e) {
          throw new RuntimeException(e.toString());
       }
