@@ -27,9 +27,9 @@ System.out.println(instanceNum + "Handling HTML");
 
          if (contentLengthStr == null) {
             writeHeaders();
-            markHtmlTitle();
+            markHtmlTitle(Integer.MAX_VALUE);
          } else {
-            contentLength += markHtmlTitle();
+            contentLength += markHtmlTitle(contentLength);
             replaceHeaderValue("Content-Length", "" + contentLength);
             writeHeaders();
          }
@@ -60,20 +60,27 @@ System.out.println(instanceNum + "Done with unknwon data");
 System.out.println(instanceNum + ": Done with content");
    }
 
-   int markHtmlTitle() throws AsyncEventException {
+   int markHtmlTitle(int contentLength) throws AsyncEventException {
       DataAccessPointer startP = new DataAccessPointer();
       DataAccessPointer endP = null;
 
       currentPos.insertPointer(startP);
 
       try {
-         advanceToTag(startP);
-         while (! testTagName(startP, "title")) {
-            if (testTagName(startP, "body")) {
+         while (true) {
+            contentLength -= advanceToTag(startP, contentLength);
+            if (contentLength == 0) {    // no more tags, stop looking
                return 0;
             }
-            startP.movePastByte((byte) '>');
-            advanceToTag(startP);
+ 
+            if (testTagName(startP, "title")) { // found!
+               break;
+            }
+
+            if (testTagName(startP, "body")) {  // stop looking
+               return 0;
+            }
+            contentLength -= startP.movePastByte((byte) '>');
          }
 
          // at this point, startP is before <title>

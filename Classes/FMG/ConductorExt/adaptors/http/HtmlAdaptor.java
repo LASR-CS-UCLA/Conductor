@@ -10,8 +10,7 @@ public class HtmlAdaptor extends HttpResponseAdaptor {
 
    // assumes we're adjacent to the tag
    // assumes we got here by calling advanceToTag
-   protected final boolean testTagName(DataAccessPointer p, String name)
-                                                throws AsyncEventException {
+   protected final boolean testTagName(DataAccessPointer p, String name) {
       // ensure we know the case of the name
       name = name.toLowerCase();
 
@@ -80,9 +79,9 @@ public class HtmlAdaptor extends HttpResponseAdaptor {
       return distanceTraveled;
    }
 
-   protected final void advanceToTag(DataAccessPointer p) 
+   protected final int advanceToTag(DataAccessPointer p) 
                                                throws AsyncEventException {
-      advanceToTag(p, Integer.MAX_VALUE);
+      return advanceToTag(p, Integer.MAX_VALUE);
    }
 
 }
