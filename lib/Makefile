@@ -1,9 +1,9 @@
 INCLUDES = -I/usr/local/java/include/ \
            -I/usr/local/java/include/genunix/
 
-OBJS = FMG_Conductor_Util_ServerSocketControl.o \
-       FMG_Conductor_Util_SocketControl.o \
-       FMG_Conductor_Util_FWControl.o \
+OBJS = FMG_Conductor_net_ServerSocketControl.o \
+       FMG_Conductor_net_SocketControl.o \
+       FMG_Conductor_net_FWControl.o \
        util.o
 
 all: libnetctl.so.1.0
