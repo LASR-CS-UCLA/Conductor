@@ -19,7 +19,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.19 $      
+ * @version $Revision: 1.20 $      
  */
 public class MimeAttachmentSaver extends Pop3MimeFilter {
 
@@ -57,6 +57,13 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
       // not interested in multipart content (take it appart first)
       if ((contentType != null) && (contentType.length() >= 9) &&
           contentType.substring(0, 9).equalsIgnoreCase("multipart")) {
+         super.handleMessagePart(header, endP);
+         return;
+      }
+
+      // not interested in message content (parse it)
+      if ((contentType != null) && (contentType.length() >= 7) &&
+          contentType.substring(0, 7).equalsIgnoreCase("message")) {
          super.handleMessagePart(header, endP);
          return;
       }
