@@ -36,8 +36,7 @@ installlocal:: all $(TARGETS)
 	chmod 755 $(HOME_INSTALL_DIR)/bin/Conductor
 	@echo ""
 	@echo "Creating symlink $(BIN_INSTALL_DIR)/Conductor ..."
-	rm -f $(BIN_INSTALL_DIR)/Conductor
-	ln -s $(HOME_INSTALL_DIR)/bin/Conductor $(BIN_INSTALL_DIR)/Conductor
+	ln -sf $(HOME_INSTALL_DIR)/bin/Conductor $(BIN_INSTALL_DIR)/Conductor
 	@echo ""
 	@echo  -n "Installing Conductor.properties.example in "
 	@echo     "$(HOME_INSTALL_DIR) ..."

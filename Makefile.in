@@ -30,7 +30,6 @@ cleanJavaClasses:
 	@rm -f $(CLASS_SYMLINK_TARGET)
 
 $(CLASS_SYMLINK_TARGET):
-	@rm -f $(PROJECT_DIR)/JavaClasses/FMG/Conductor
 	mkdir -p $(PROJECT_DIR)/JavaClasses/FMG
-	(cd $(PROJECT_DIR)/JavaClasses/FMG ; ln -s ../../Classes Conductor)
+	(cd $(PROJECT_DIR)/JavaClasses/FMG ; ln -sf ../../Classes Conductor)
 	@touch $(CLASS_SYMLINK_TARGET)
