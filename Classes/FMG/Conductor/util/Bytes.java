@@ -5,7 +5,7 @@ package FMG.Conductor.util;
  * arrays.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 
 public abstract class Bytes {
@@ -280,6 +280,27 @@ public abstract class Bytes {
          sb.append((char) buf[i]);
       }
       return sb.toString();
+   }
+
+   /**
+    * Determine if the specified portions of the two given byte arrays are
+    * equal.
+    * @param buf1 The first arry to test.
+    * @param start1 The desired starting position in the first array.
+    * @param buf2 The second arry to test.
+    * @param start2 The desired starting position in the second array.
+    * @param len The number of bytes to test.
+    * @return No return value.
+    */
+   public static boolean areEqual(byte[] buf1, int start1, 
+                                  byte[] buf2, int start2, int len) {
+      for (int i = 0; i < len; i++) {
+         if (buf1[i+start1] != buf2[i+start2]) {
+            return false;
+         }
+      }
+
+      return true;
    }
 
 }
