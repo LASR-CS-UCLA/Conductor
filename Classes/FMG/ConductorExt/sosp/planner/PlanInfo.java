@@ -19,6 +19,13 @@ public class PlanInfo extends PlanningInfo {
       return pi;
    }
 
+   public static PlanningInfo getNewMessage(DataInputStream is) 
+                                                      throws IOException {
+      PlanInfo pi = new PlanInfo();
+      pi.receiveSelf(is);
+      return pi;
+   }
+
    public void receiveSelf(DataInputStream is) throws IOException {
       super.receiveSelf(is);
       PVN = new ProblemVectorNode();
@@ -31,6 +38,10 @@ public class PlanInfo extends PlanningInfo {
    }
 
    public void recycle() {
+   }
+
+   public String toString() {
+      return "PlanInfo(" + node + ")";
    }
 
 }
