@@ -35,12 +35,20 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.44 $
+ * @version $Revision: 1.45 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ConductorServer
  */
 public class ConductorIO extends IO {
+
+   /**      
+    * Specifies whether or not recovery should be initiated in response to
+    * failure.  The value is controlled by the property InitiateRecovery and
+    * currently defaults to false (until testing is completed).
+    */      
+   public static final boolean INITIATE_RECOVERY =
+      Conductor.getBooleanProperty("InitiateRecovery", false);
 
    /** The system environment monitor to which we report stream activity. */
    protected static EnvMonitor envMonitor = null;
@@ -330,7 +338,12 @@ public class ConductorIO extends IO {
                System.err.println("ConductorIO(input): " + e);
                manager.connectionFailed();
                closeSocket();
-// TODO: start recovery protocol
+
+               if (INITIATE_RECOVERY && Conductor.reliabilityEnabled()) {
+                  Debug.println("**** " + this + ": Initiating recovery!!!!!");
+                  // start failure recovery
+                  putAMessage(SignalFailure.getNewMessage());
+               }
             } else {
                if (Debug.on) {
                   Debug.println(Debug.DATAFLOW, Debug.MOREINFO, 
