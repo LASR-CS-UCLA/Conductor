@@ -18,7 +18,7 @@ import FMG.Conductor.dataflow.*;
  * is global per node.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $      
+ * @version $Revision: 1.11 $      
  */
 
 public class PriorityWriter {
@@ -42,7 +42,7 @@ public class PriorityWriter {
       protected Object schedLock = new Object();
 
       protected long delayUntilTime = 0;
-      protected int delayPriority;
+      protected int delayPriority = Integer.MIN_VALUE;
       protected PriorityWriter lastJob;
 
       void requestWrite(PriorityWriter myJob) throws AsyncEventException {
