@@ -102,6 +102,11 @@ In this case, several properties are used in the form
 Where <var>&lt;n&gt;</var> is replaced with sequential numbers starting
 at 0 (<var>&lt;i&gt;</var> is also used below).
 <p>
+A special property, <code>IncludeDefaults</code>, can be used to specify
+the name of a file which contains a set of default properties.  The default
+properties are overidden by any values in this file.  A defaults file
+can also have an <code>IncludeDefaults</code> property, and so on.
+<p>
 The following properties are used to describe the overall properties
 of a template:
 <p>
@@ -181,6 +186,10 @@ template file and may be specified in any order.  Except for
 <code>Protocol.<var>&lt;i&gt;</var></code> and <code>NumNodes</code>,
 properties (and lists of properties) can be omited when no value(s)
 are required.
+<p>
+A sample template can be found in 
+<code>Conductor/config/templates/ImageCompression.t.example</code>.
+<p>
 
 
 <h2><a NAME=SEC4>4. Node Input</a></h2>
@@ -189,7 +198,6 @@ During the planning process, each node provides local information to the
 centralized planner.  This local planning information is provided by the
 <em>monitor</em> module in each Conductor node.  The StaticMonitor is
 one easy way to specify this information at each node.
-
 <p>
 
 Each node should provide the following properties:
@@ -256,6 +264,9 @@ the user's preferences specified in the following properties:
    </tr>
 </table>
 <p>
+A sample configuration file for specifying user and node information using
+the <a href=StaticMonitor.html>StaticMonitor</a> can be found in
+<code>Conductor/config/NodeInfo.example.TemplatePlanner</code>.
 
 <h2>6. The Planning Algorithm</h2>
 

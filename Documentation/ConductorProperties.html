@@ -11,7 +11,11 @@ contains an attributed and a value, separated by an equals sign.
 Blank lines are ignored.  Comments follow a pound symbol ('#')
 on any line.  A sample <code>Conductor.properties</code> file can be 
 found in <code>Conductor/Conductor.properties.example</code>.
-
+<p>
+A special property, <code>IncludeDefaults</code>, can be used to specify
+the name of a file which contains a set of default properties.  The default
+properties are overidden by any values in this file.  A defaults file
+can also have an <code>IncludeDefaults</code> property, and so on.
 <p>
 
 Each property has a type: <var>boolean</var>, <var>int</var>, 
