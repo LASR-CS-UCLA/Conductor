@@ -10,7 +10,7 @@ import java.net.*;
  * in the future.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 
 public class ConnID implements Serializable {
@@ -21,6 +21,18 @@ public class ConnID implements Serializable {
 
    /** The node id of the source of this connection */
    private NodeID node = new NodeID();
+
+   /** 
+    * The last allocated timestamp.  The next one must be at least 1 
+    * greater. 
+    */
+   private static long lastAllocatedTime = 0;
+
+   /** 
+    * A lock to ensure that only only unique connection id is generated at 
+    * a time 
+    */
+   private static Object allocationLock = new Object();
 
    /**
      * The time (in milliseconds) of connection startup, as measured on 
@@ -36,6 +48,13 @@ public class ConnID implements Serializable {
    public void makeNewUnique() {
       node.copy(localID);
       time = System.currentTimeMillis();
+
+      synchronized (allocationLock) {
+         if (time <= lastAllocatedTime) {
+            lastAllocatedTime++;
+            time = lastAllocatedTime;
+         }
+      }
    }
 
    /**
