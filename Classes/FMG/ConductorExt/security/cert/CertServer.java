@@ -24,7 +24,7 @@ import FMG.Conductor.extensions.security.util.*;
  * multiSigningMatrix).
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 
 public class CertServer extends Thread {
@@ -253,6 +253,7 @@ public class CertServer extends Thread {
         Enumeration keyTypes   = getKeyTypes();
         Vector      signTokens = getSignTokens();
         String      aNode;
+	byte[]      pubKeyBytes;
         String      myself; 
         String      authorityForMyself = getAuthorityForMyself();
 
@@ -270,27 +271,30 @@ public class CertServer extends Thread {
             Hashtable multiSigningList = new Hashtable();
 
             try{
-                FileInputStream fis    = new FileInputStream(new File(keyFileName));
-                DataInputStream dfis   = new DataInputStream(fis);
+                FileInputStream fis = new FileInputStream(new File(keyFileName));
+		BufferedReader   br = new BufferedReader(new InputStreamReader(fis));
+
                 boolean done = false;
                 
                 while ( !done) {
                     
                     try {
-                        aNode = readAddress(fis);
+                        aNode = readHost(br);
                     } catch (EOFException e) {
                         fis.close();
                         done = true;
                         break;     // jump out of while (!done)  loop
                     }
                     
-                    byte[] pubKeyBytes  = dfis.readLine().getBytes();
+                    pubKeyBytes  = readKeyBytes(br);
+
                     MultiSigning ms = new MultiSigning(aNode,
                                                        myself,
                                                        authorityForMyself,
                                                        pubKeyBytes,
                                                        signTokens);
                     multiSigningList.put(aNode, ms);
+		    Debug.println("     " + aNode );
                 }
                 multiSigningMatrix.put(ktype, multiSigningList);
             }  catch (IOException e) {
@@ -384,22 +388,22 @@ public class CertServer extends Thread {
     }
 
     /**
-     * Reads an InetAddress from a stream.
+     * Reads the name of a host from a BufferedReader.
      *
-     * @param is the input stream to read from
-     * @return the InetAddress of a host
-     * @exception java.io.IOException  if error happens when reading from
-     *                                 the stream
-     *            java.io.EOFException if end of file is reached when
-     *                                 readig from the stream 
+     * @param br the BufferedReader to read from
+     *
+     * @return the name of a host
+     *
+     * @exception java.io.IOException  if error happens when reading
+     *            java.io.EOFException if end of file is reached when reading
      */
-    private static String readAddress(InputStream is) 
+    private static String readHost(BufferedReader br) 
         throws EOFException, IOException {
         byte[] buf = new byte[100];
         int b;
         int i = 0;
         
-        for (b = is.read(); (b>0) && (b!=' '); b = is.read()) {
+        for (b = br.read(); (b>0) && (b!=' '); b = br.read()) {
             buf[i++] = (byte) b;
         }
         if (b<0) {
@@ -407,6 +411,30 @@ public class CertServer extends Thread {
         }
         return new String(buf,0,i);
     }
-    
-    
+
+
+    /**
+     * Reads the bytes of a public or private key from a BufferedReader.
+     *
+     * @param br the BufferedReader to read from
+     *
+     * @return The bytes representing the key, which are already converted
+     *         from the readable form.
+     *
+     * @exception java.io.IOException  if error happens when reading
+     *
+     */
+    private static byte[] readKeyBytes(BufferedReader br) 
+	throws IOException {
+
+	byte[] linebuf = br.readLine().getBytes();
+
+	ByteArrayInputStream    bais = new ByteArrayInputStream(linebuf);
+	ReadableBytesInputStream ris = new ReadableBytesInputStream(bais);
+	byte[]                   buf = new byte[linebuf.length/2];
+
+	ris.read(buf, 0, buf.length);
+
+	return buf;
+    }
 }
