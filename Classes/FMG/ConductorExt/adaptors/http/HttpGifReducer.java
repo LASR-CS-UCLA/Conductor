@@ -38,7 +38,8 @@ public class HttpGifReducer extends HttpResponseAdaptor {
                        "HttpGifReducer: handling content");
       }
 
-      String contentType = getHeaderValue("Content-type");
+      String contentType = getHeaderValue("Content-Type");
+System.out.println("Content type is " + contentType);
       if (contentType == null) {
          writeHeaders();
          forwardContent();
@@ -46,9 +47,10 @@ public class HttpGifReducer extends HttpResponseAdaptor {
          WindowInputStream in = new WindowInputStream(window, endOfHeaders);
          WindowOutputStream out = new WindowOutputStream(in);
 
-         String contentLengthStr = getHeaderValue("Content-length");
+         String contentLengthStr = getHeaderValue("Content-Length");
          if (contentLengthStr != null) {
             int newColorDepth=chooseColorDepth(contentLengthStr);
+System.out.println("new color depth is " + newColorDepth);
             // process data
             processGif(in, out, newColorDepth);
             // set new content length
