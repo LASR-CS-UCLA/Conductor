@@ -3,6 +3,7 @@ SUBDIRS =
 TARGETS = \
           Prioritizer.class \
           UnPrioritizer.class \
+          RotNCrypt.class \
 
 PROJECT_DIR=../../../../..
 
