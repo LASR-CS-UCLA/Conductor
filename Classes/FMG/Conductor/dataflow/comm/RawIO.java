@@ -12,6 +12,7 @@ import FMG.Conductor.dataflow.messages.Shutdown;
 
 import java.net.*;
 import java.io.*;
+import java.util.Vector;
 
 /**
  * The RawIO object is used to handle both input and output from a socket
@@ -23,7 +24,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.30 $
+ * @version $Revision: 1.31 $
  */
 public class RawIO extends IO {
 
@@ -71,6 +72,12 @@ public class RawIO extends IO {
 
    /** An ack waiting to be sent on its way */
    private SegmentAck ack = null;
+
+   /** Is message output processing inbetween segments? */
+   private boolean amBetweenSegments = true;
+
+   /** A queue of messages yet to be delivered to the user. */
+   private Vector messageQueue = new Vector();
 
    /** is reliability enabled in this instance of Conductor? */
    private static boolean reliabilityEnabled = Conductor.reliabilityEnabled();
@@ -238,19 +245,21 @@ public class RawIO extends IO {
          }
          while (!upstreamClosed) {
             Message m = getAMessage();
+
             if (m != null) {
-               if (Debug.on) {
-                  Debug.println(Debug.DATAFLOW, Debug.DETAIL,
-                                "RawIO: delivering " + m);
-               }
-               os.writeMessage(m);
+               if (amBetweenSegments) {
 
-               if (ack != null) {
-                  putAMessage(ack);
-                  ack = null;
-               }
+                  writeQueuedMessages();
 
-               ((Recyclable) m).recycle();
+                  writeMessage(m);
+
+                  if (ack != null) {
+                     putAMessage(ack);
+                     ack = null;
+                  }
+               } else {
+                  enqueueMessage(m);
+               }
             }
          }
       } catch (IOException e) {
@@ -262,6 +271,54 @@ public class RawIO extends IO {
          }
       }
       manager.connectionEnded(dir.isDown());
+   }
+
+   /**
+    * Deliver a message to the user.
+    * @return No return value.
+    * @exception java.io.IOException if an error occurs while writing the 
+    *                                data stream.
+    */
+   protected final void writeMessage(Message m) throws IOException {
+      if (Debug.on) {
+         Debug.println(Debug.DATAFLOW, Debug.DETAIL, "RawIO: delivering " + m);
+      }
+
+      os.writeMessage(m);
+
+      ((Recyclable) m).recycle();
+   }
+
+   /**
+    * Deliver any messages previously queued.  Normally queuing occurs until
+    * the end of a segment is reached.
+    * @return No return value.
+    * @exception java.io.IOException if an error occurs while writing the 
+    *                                data stream.
+    */
+   protected final void writeQueuedMessages() throws IOException {
+      while (! messageQueue.isEmpty()) {
+         Message m = (Message) messageQueue.firstElement();
+         messageQueue.removeElementAt(0);
+         writeMessage(m);
+      }
+   }
+
+   /**
+    * Enqueue a message for later delivery to the user.  This method is used
+    * to deal with partial data segments and control messages received in
+    * the middle of segments (are there any of these?).
+    * @param m The message to queue.
+    * @return No return value.
+    */
+   protected final void enqueueMessage(Message m) {
+      if (Debug.on && (Debug.getLevel(Debug.DATAFLOW) > Debug.WARNING)) {
+         if (! ((StreamElem) m).isData()) {
+            Debug.println("WARNING: RawIO enqueuing non data object " + m + 
+                          " ... is this OK?");
+         }
+      }
+      messageQueue.addElement(m);
    }
 
    /**
@@ -324,6 +381,9 @@ public class RawIO extends IO {
          if (reliabilityEnabled) {
             ack = SegmentAck.getNewMessage(df.segmentID());
          }
+         amBetweenSegments = true;
+      } else {
+         amBetweenSegments = false;
       }
       return true;
    }
