@@ -13,7 +13,7 @@ import cryptix.provider.key.RawKey;
 /**
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 public class Pop3PasswordDecryptor extends Pop3RequestProtector {
 
@@ -72,12 +72,12 @@ public class Pop3PasswordDecryptor extends Pop3RequestProtector {
       return super.handleRequest(request);
    }
 
-   public static String getKeyLabel() {
-      return Pop3RequestProtector.getKeyLabel();
+   public static String getKeyLabel(String parameters) {
+      return Pop3RequestProtector.getKeyLabel(parameters);
    }
    
-   public static byte[] generateKey() {
-      return Pop3RequestProtector.generateKey();
+   public static byte[] generateKey(String parameters) {
+      return Pop3RequestProtector.generateKey(parameters);
    }
 
 }

@@ -27,7 +27,7 @@ public class EncryptAdaptor extends Adaptor {
    static {
       try {
          SecureRandom rand = new SecureRandom();
-	 keygen = KeyGenerator.getInstance(getKeyLabel());
+	 keygen = KeyGenerator.getInstance(getKeyLabel(null));
 	 keygen.initialize(rand);
       } catch ( Exception e ) {
 	 System.out.println("Key generator initialization failed: " + e);
@@ -44,11 +44,11 @@ public class EncryptAdaptor extends Adaptor {
    }
 
    //TODO: make this configurable
-   public static String getKeyLabel() {
+   public static String getKeyLabel(String parameters) {
       return DEFAULT_KEYLABEL;
    }
 
-   public static byte[] generateKey() {
+   public static byte[] generateKey(String parameters) {
       synchronized (keygen) {   // just in case
          return keygen.generateKey().getEncoded();
       }
@@ -62,11 +62,11 @@ public class EncryptAdaptor extends Adaptor {
       }
 
       try {
-	  cipher = Cipher.getInstance(getKeyLabel() + "/" + DEFAULT_MODE);
+	  cipher = Cipher.getInstance(getKeyLabel(null) + "/" + DEFAULT_MODE);
 	  cipher.initEncrypt(key);
       } catch ( NoSuchAlgorithmException e ) {
 	  throw new RuntimeException("No such algorithm as "+
-				     getKeyLabel() + "/" + DEFAULT_MODE);
+				     getKeyLabel(null) + "/" + DEFAULT_MODE);
       } catch ( KeyException e ) {
 	  throw new RuntimeException("KeyException in cipher initialization");
       }
@@ -147,7 +147,7 @@ public class EncryptAdaptor extends Adaptor {
       byte[] keyBytes;
 
       try {
-	  keyBytes =  (byte[])getStreamIAC().waitFor(getKeyLabel());
+	  keyBytes =  (byte[])getStreamIAC().waitFor(getKeyLabel(null));
       } catch ( InterruptedException e ) {
 	  throw new RuntimeException("Interrupted");
       } 
@@ -157,7 +157,7 @@ public class EncryptAdaptor extends Adaptor {
 	  Debug.println(Debug.printableString(keyBytes, 0, keyBytes.length-1)+"]");
       }
       
-      return new RawKey(getKeyLabel(), keyBytes);
+      return new RawKey(getKeyLabel(null), keyBytes);
    }
 
    private void processWindow(int len) {

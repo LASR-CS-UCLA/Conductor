@@ -3,6 +3,7 @@ package FMG.Conductor.security;
 import java.lang.reflect.*;
 import java.util.*;
 
+import FMG.Conductor.dataflow.Adaptor;
 import FMG.Conductor.planning.messages.PlanDistro;
 import FMG.Conductor.planning.messages.PlanningMessage;
 import FMG.Conductor.comm.NodeID;
@@ -57,7 +58,7 @@ import FMG.Conductor.util.*;
  * in the IAC object for that stream using the key label as the identifier.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  *
  * @see FMG.Conductor.security.SecurityCoordinator
  * @see FMG.Conductor.security.SessionKey
@@ -109,34 +110,35 @@ public abstract class SecurityBox {
     * @return A string that is the key label for the named adaptor, or null
     *         if the given adaptor does not implement the required function.
     */
-   private String getKeyLabelForAdaptor(String adaptorName) {
+   private String getKeyLabelForAdaptor(String adaptorSpec) {
 
       /* It this class already known to not be a security adaptor class */
-      if (nonSecurityAdaptorClasses.isElement(adaptorName)) {
+      if (nonSecurityAdaptorClasses.isElement(adaptorSpec)) {
          return null;
       }
 
       /* Is the key label already known for this class? */
-      if (keyLabelCache.containsKey(adaptorName)) {
-         return (String) keyLabelCache.get(adaptorName);
+      if (keyLabelCache.containsKey(adaptorSpec)) {
+         return (String) keyLabelCache.get(adaptorSpec);
       }
 
       try {
          // get the class
-         Class adaptorClass = Class.forName(adaptorName);
+         Class adaptorClass = Class.forName(
+                                Adaptor.getNameFromSpec(adaptorSpec));
 
          // ask for the key label
-         Class[] paramTypes = new Class[0];
+         Class[] paramTypes = { String.class };
          Method action = adaptorClass.getMethod("getKeyLabel", paramTypes);
-         Object[] args = new Object[0];
+         Object[] args = { Adaptor.getParamsFromSpec(adaptorSpec) };
          String keyLabel = (String) action.invoke(null, args);
 
          // cache and return the key label
-         keyLabelCache.put(adaptorName, keyLabel);
+         keyLabelCache.put(adaptorSpec, keyLabel);
          return keyLabel;
       } catch (Exception e) {
          // Couldn't call getKeyLabel(), must not be a security adaptor
-         nonSecurityAdaptorClasses.addElement(adaptorName);
+         nonSecurityAdaptorClasses.addElement(adaptorSpec);
          return null;
       }
    }
@@ -146,19 +148,20 @@ public abstract class SecurityBox {
     * @param adaptorName The name of the adaptor for which we need a key.
     * @return A byte array that is the key for the named adaptor.
     */
-   private byte[] getKeyForAdaptor(String adaptorName) {
+   private byte[] getKeyForAdaptor(String adaptorSpec) {
       try {
          // get the class
-         Class adaptorClass = Class.forName(adaptorName);
+         Class adaptorClass = Class.forName(
+                                     Adaptor.getNameFromSpec(adaptorSpec));
 
          // ask for the key
-         Class[] paramTypes = new Class[0];
+         Class[] paramTypes = { String.class };
          Method action = adaptorClass.getMethod("generateKey", paramTypes);
-         Object[] args = new Object[0];
+         Object[] args = { Adaptor.getParamsFromSpec(adaptorSpec) };
          return (byte[]) action.invoke(null, args);
       } catch (Exception e) {
          // Couldn't call generateKey(), must not be a security adaptor
-         nonSecurityAdaptorClasses.addElement(adaptorName);
+         nonSecurityAdaptorClasses.addElement(adaptorSpec);
          return null;
       }
    }
@@ -188,16 +191,10 @@ public abstract class SecurityBox {
             // Loop over all adaptors for this node
             Enumeration adaptors = m.getAdaptors(thisNode,dir);
             while (adaptors.hasMoreElements()) {
-               String adaptorName = (String) adaptors.nextElement();
-
-               // strip off any parameter from the "adaptor name"
-               int endOfClassName = adaptorName.indexOf(' ');
-               if (endOfClassName != -1) {
-                  adaptorName = adaptorName.substring(0, endOfClassName);
-               }
+               String adaptorSpec = (String) adaptors.nextElement();
 
                // what kind of key does this adaptor need?
-               String keyLabel = getKeyLabelForAdaptor(adaptorName);
+               String keyLabel = getKeyLabelForAdaptor(adaptorSpec);
 
                if (keyLabel != null) {
 
@@ -207,7 +204,7 @@ public abstract class SecurityBox {
                      sk.addNode(thisNode);
                   } else {
                      // create a new key and store it
-                     byte[] key = getKeyForAdaptor(adaptorName);
+                     byte[] key = getKeyForAdaptor(adaptorSpec);
                      if (key != null) {
                         SessionKey sk = new SessionKey(keyLabel, 
                                                        thisNode, key);

@@ -29,12 +29,12 @@ public class DecryptAdaptor extends Adaptor {
       }
    }
 
-   public static String getKeyLabel() {
-      return EncryptAdaptor.getKeyLabel();
+   public static String getKeyLabel(String parameters) {
+      return EncryptAdaptor.getKeyLabel(parameters);
    }
 
-   public static byte[] generateKey() {
-      return EncryptAdaptor.generateKey();
+   public static byte[] generateKey(String parameters) {
+      return EncryptAdaptor.generateKey(parameters);
    }
 
    protected void initCipher() {
@@ -45,11 +45,11 @@ public class DecryptAdaptor extends Adaptor {
       }
 
       try {
-	  cipher = Cipher.getInstance(getKeyLabel() + "/" + DEFAULT_MODE);
+	  cipher = Cipher.getInstance(getKeyLabel(null) + "/" + DEFAULT_MODE);
 	  cipher.initDecrypt(key);
       } catch ( NoSuchAlgorithmException e ) {
 	  throw new RuntimeException("No such algorithm as "+
-				     getKeyLabel() + "/" + DEFAULT_MODE);
+				     getKeyLabel(null) + "/" + DEFAULT_MODE);
       } catch ( KeyException e ) {
 	  throw new RuntimeException("KeyException in cipher initialization");
       }
@@ -130,7 +130,7 @@ public class DecryptAdaptor extends Adaptor {
       byte[] keyBytes;
 
       try {
-	  keyBytes =  (byte[])getStreamIAC().waitFor(getKeyLabel());
+	  keyBytes =  (byte[])getStreamIAC().waitFor(getKeyLabel(null));
       } catch ( InterruptedException e ) {
 	  throw new RuntimeException("Interrupted");
       } 
@@ -140,7 +140,7 @@ public class DecryptAdaptor extends Adaptor {
 	  Debug.println(Debug.printableString(keyBytes, 0, keyBytes.length-1)+"]");
       }
 
-      return new RawKey(getKeyLabel(), keyBytes);
+      return new RawKey(getKeyLabel(null), keyBytes);
    }
 
    private void processWindow(int len) {

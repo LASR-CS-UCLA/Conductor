@@ -14,7 +14,7 @@ import cryptix.provider.key.RawKey;
 /**
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 public abstract class Pop3RequestProtector extends Pop3RequestAdaptor {
 
@@ -33,23 +33,23 @@ public abstract class Pop3RequestProtector extends Pop3RequestAdaptor {
 
       while (keyBytes == null) {
          try {
-            keyBytes = (byte[]) getStreamIAC().waitFor(getKeyLabel());
+            keyBytes = (byte[]) getStreamIAC().waitFor(getKeyLabel(null));
          } catch (InterruptedException ignore) { }
       }
 
-      return new RawKey(getKeyLabel(), keyBytes);
+      return new RawKey(getKeyLabel(null), keyBytes);
    }
 
-   public static String getKeyLabel() {
+   public static String getKeyLabel(String parameters) {
       return DEFAULT_KEYLABEL;
    }
    
-   public static byte[] generateKey() {
+   public static byte[] generateKey(String parameters) {
       KeyGenerator keygen= null;
      
       try {
          SecureRandom rand = new SecureRandom();
-         keygen = KeyGenerator.getInstance(getKeyLabel());
+         keygen = KeyGenerator.getInstance(getKeyLabel(parameters));
          keygen.initialize(rand);
       } catch ( Exception e ) {
          throw new RuntimeException("Key generator initialization failed:" + e);

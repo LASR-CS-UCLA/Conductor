@@ -2,7 +2,7 @@
 <title>Writing Adaptors for Conductor</title>
 <body>
 <h1>Writing Adaptors for Conductor 
-            <font size=1>(Last updated: $Date: 2000/12/16 18:44:50 $)</font> </h1>
+            <font size=1>(Last updated: $Date: 2001/06/09 00:16:27 $)</font> </h1>
 <h2>1. Introduction</h2>
 
 Adaptors operate on one direction of data flow.  Each adaptors should be
@@ -15,7 +15,15 @@ of the thread.  When <code>handleFlow()</code> returns, the adaptor
 will be removed from the data stream.  If the stream has not closed when
 <code>handleFlow()</code> returns, data will continue to flow unadapted.
 
-<h2>2. The Adaptor Window</h2>
+<h2>2. Instantiation</h2>
+
+Each adaptor should include a constructor that takes two arguments.
+The first argument is a <code>window</code> object (see below).
+The second argument is a <code>String</code> containing parameters
+provided by the planner.  If no parameters are specified, the string may be
+<code>null</code>.  The constructor should call the super-class constructor.
+
+<h2>3. The Adaptor Window</h2>
 
 The part of the data stream that an adaptor has access
 to is called a <em>window</em>.  An instance variable <a
@@ -73,9 +81,9 @@ Several flavors of <code>contract()</code> are provided:
 in the window is pushed out of the window.  When an integer argument
 is provided, that number of bytes are pushed off the head of the window.
 If a <code>Pointer</code> is given as an argument, the window is contracted
-up to that pointer (see <a href=#SEC4>Section 4</a>).
+up to that pointer (see <a href=#SEC5>Section 4</a>).
 
-<h2>3. Events</h2>
+<h2>4. Events</h2>
 
 Some window operations can throw 
 <a href="Classes/FMG/Conductor/dataflow/AsyncEventException.html">
@@ -114,7 +122,7 @@ The null adaptor
 (<code>FMG.ConductorExt.adaptors.NullAdaptor</code>)
 provides a nice framework for handling exceptions.
 
-<h2><a name=SEC4>4. Data Access</a></h2>
+<h2><a name=SEC5>5. Data Access</a></h2>
 
 Access to the window is possible using one or more 
 <a href="Classes/FMG/Conductor/dataflow/DataAccessPointer.html">
@@ -234,7 +242,7 @@ in block modification mode will become part of that segment.
 When a pointer is no longer needed, it can be removed from the window
 using <code>removeSelf()</code>.
 
-<h2>5. Inter-adaptor Communication</h2>
+<h2>6. Inter-adaptor Communication</h2>
 
 Adaptors can communicate with one another using the inter-adaptor
 communication facility.  Inter-adaptor communiation is localized to each
@@ -273,7 +281,7 @@ Each <code>IAC</code> object provides the following operations:
    <dd>Remove an object stored under a particular key.</dd>
 </dl>
 
-<h2>6. Support for Standard Interfaces</h2>
+<h2>7. Support for Standard Interfaces</h2>
 
 Converting tools and existing code to operate on an adaptor window can be
 tricky.  If the code in question uses the <code>InputStream</code>. and
@@ -287,7 +295,7 @@ results back to the window.  However, since Conductor cannot determine
 what modifications (if any) were performed on the data, all data processed
 in this way becomes a single semantic segment.
 
-<h2>7. Filesystem Access</h2>
+<h2>8. Filesystem Access</h2>
 
 All adaptor filesystem accesses should be made through the 
 <a href="Classes/FMG/Conductor/util/StorageAccess.html"><code>StorageAccess
@@ -334,7 +342,7 @@ in their working area.  These methods return objects of type
 <code>StorageAccess.WriteAccess</code></a>, which simply provide access
 to an input or output stream and the absolute name of the file.
 
-<h2>8. Controlling Downstream Buffering</h2>
+<h2>9. Controlling Downstream Buffering</h2>
 
 Data written by adaptors is buffered downstream before it is transmitted
 over the physical chanel.  Conductor provides buffering between adaptors
@@ -359,7 +367,7 @@ are <code>MAX_BUFFERING</code>, <code>MIN_BUFFERING</code>, and
 <b>Note</b>: This method has only been tested for use in the last adaptor
 on a particular node.  Use with care.
 
-<h2>9. Security Adaptors</h2>
+<h2>10. Security Adaptors</h2>
 
 Conductor can provide a secure planning mechanism.  When secure planning
 is used, Conductor can also provide key distribution for encryption and
@@ -367,28 +375,30 @@ decryption adaptors.
 <p>
 To allow key distribution, an adaptor must be prepared to generate a key
 for distribution by Conductor.  Security adaptors should implement two
-extra methods: <code>getKeyLabel()</code> and <code>generateKey()</code>. 
-When a pair of adaptors (say encryption and decryption) are used, only one 
-should implement these methods.
+extra methods: <code>getKeyLabel(String)</code> and 
+<code>generateKey(String)</code>. When a pair of adaptors (say encryption 
+and decryption) are used, only <em>both</em> should implement these methods.
 <p>
-<code>getKeyLabel()</code> returns a <var>String</var> which provides a
-key label.  After selecting a set of adaptors for a stream, Conductor will
-query each adaptor for a key label.  Conductor will request generation
-of and distribute one key for each unique label.  So, a different key
-label should be used for each non-interopeable key.  For instance,
-if two adaptors encrypt using DES, they can have the same key label.
-However, an adaptor that encrypts using a differen algorithm should have
-a different label, since it would need a differen key.
+<code>getKeyLabel(String)</code> returns a <var>String</var> which provides
+a key label.  After selecting a set of adaptors for a stream, Conductor
+will query each adaptor for a key label, passing the parameters that will
+be passed to the adaptor at instantiation as a string argument.  Conductor
+will request generation of and distribute one key for each unique label.
+So, a different key label should be used for each non-interopeable key.
+For instance, if two adaptors encrypt using DES, they can have the same
+key label.  However, an adaptor that encrypts using a differen algorithm
+should have a different label, since it would need a differen key.
 <p>
 Key generation is accomplished through a call to
-<code>generateKey()</code>, which returns a byte array.  Each generated
-key is security delivered to each node that requires a key with that
-key label.  The keys are delivered to adaptors using the IAC mechanism.
-Thus, each adaptor can obtain the key by calling
+<code>generateKey(String)</code>, which returns a byte array.  The
+argument provided is the argument that will be provided to the adpator at
+instantiation.  Each generated key is security delivered to each node that
+requires a key with that key label.  The keys are delivered to adaptors
+using the IAC mechanism.  Thus, each adaptor can obtain the key by calling
 <p>
 
 <pre>
-	(byte[])getStreamIAC().waitFor(getKeyLabel())
+	(byte[])getStreamIAC().waitFor(getKeyLabel(parameter))
 </pre>
 
 More information about these methods may be found in 
