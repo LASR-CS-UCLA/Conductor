@@ -4,6 +4,31 @@ cd `dirname $0`
 
 export PATH=${PATH}:/usr/local/java/bin
 
+echo -n "Testing your environment ..."
+
+which javac > /dev/null 2>&1
+if [ $? != 0 ]; then
+   echo "FAILED"
+   echo "BuildAll: javac not found.  Check your PATH."
+   exit 1
+fi
+
+which javadoc > /dev/null 2>&1
+if [ $? != 0 ]; then
+   echo "FAILED"
+   echo "BuildAll: javadoc not found.  Check your PATH."
+   exit 1
+fi
+
+(cd EnvironmentTest; make clean; make HaveIPcept.class) >/dev/null 2>&1
+if [ $? != 0 ]; then
+   echo "FAILED"
+   echo "BuildAll: Couldn't find IPcept classes.  Check your CLASSPATH."
+   exit 1
+fi
+
+echo "OK"
+
 # Create or replace class hierarchy and symlink
 echo "Building the class directory structure."
 
