@@ -24,6 +24,14 @@ public class NodeID {
       }
    }
 
+   /* addr should be in host byte order */
+   public NodeID(long addr) {
+      for (int i=3; i>=0; i++) {
+         address[i]= (byte) (addr & 0xFF);
+         addr = addr / 256;
+      }
+   }
+
    public static NodeID getNewLocalID() {
       try {
          return new NodeID(InetAddress.getLocalHost());
@@ -44,6 +52,12 @@ public class NodeID {
 
       // invalidata cached InetAddress object
       inaddr = null;
+   }
+
+   public NodeID duplicate() {
+      NodeID other = new NodeID();
+      other.copy(this);
+      return other;
    }
 
    public InetAddress getAddress() {
@@ -78,6 +92,16 @@ public class NodeID {
                   ((int) address[1] & 0xFF) + "." +
                   ((int) address[2] & 0xFF) + "." +
                   ((int) address[3] & 0xFF);
+   }
+
+   public long longValue() {
+      long result = 0;
+
+      for (int i=0; i<4; i++) {
+         result = address[i] + (result * 256);
+      }
+
+      return result;
    }
 
    public int hashCode() {
