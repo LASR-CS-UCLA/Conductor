@@ -26,7 +26,7 @@ JNIEXPORT jcharArray JNICALL Java_FMG_ConductorExt_adaptors_tools_image_RenderAs
   jchar *imgarray;
   int ctr = 0;
   int r,g,b;
-  jboolean isCopy;
+  jboolean isCopy = JNI_FALSE;
   printf("Entered library.\n");  
   memcpy(&ascii,&aa_defparams,sizeof(struct aa_hardware_params));
   ascii_parms = aa_getrenderparams();
@@ -67,12 +67,16 @@ JNIEXPORT jcharArray JNICALL Java_FMG_ConductorExt_adaptors_tools_image_RenderAs
   }
 
   length = height*width;
-
+  aa_close(context);
   outArray = env->NewCharArray(length);
   env->SetCharArrayRegion(outArray,0,length, imgarray);
+  free(image);
+  free(imgarray);
+  env->ReleaseIntArrayElements(intArray, intArrayElems, 0);
   return outArray;
 
 }
+
 
 
 
