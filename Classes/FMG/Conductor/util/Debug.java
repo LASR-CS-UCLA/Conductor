@@ -9,7 +9,7 @@ package FMG.Conductor.util;
  * output.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.15 $
+ * @version $Revision: 1.16 $
  */
 
 public final class Debug {
@@ -25,7 +25,7 @@ public final class Debug {
       /** The level above which debugging aids are turned on */
    public static final int DEBUG_AID = 0;
       /** The level above which planning path opens and closes are reported */
-   public static final int PATH_OPEN_CLOSE = 0;
+   public static final int PATH_OPEN_CLOSE = 1;
       /** The level above which planning path dataflow is logged */
    public static final int PATH_DATA = 2;
       /** The level above which adaptor starts and stops are reported */
