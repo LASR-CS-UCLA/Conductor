@@ -196,6 +196,7 @@ System.out.println("Connection failed, triggering planning");
 
    /* for debugging use only */
    public static void dumpAllDatapaths() {
+      boolean none = true;
       Enumeration e = downList.keys();
       while (e.hasMoreElements()) {
          IOManager manager = (IOManager) upList.get((ConnID) e.nextElement());
@@ -207,7 +208,13 @@ System.out.println("Connection failed, triggering planning");
             System.out.print("upstream flow:   ");
             manager.downstreamBoundary.printReverseList();
             System.out.println("");
+
+            none = false;
          }
+      }
+
+      if (none) {
+         System.out.println("None.");
       }
            
    }
