@@ -188,23 +188,35 @@ the port number is only required on the client.
 
 4.  Advanced Configuration
 
-4.1  More command line args
+4.1  Overriding the properties file
+
+To override a property in the properties file, use the -D option.  For
+instance, to set the SecurityConfig property, invoke
+
+	Conductor -DSecurityConfig=./security.cfg
+
+If a property name is given alone, the default value of "true" is assigned
+to that property.
+
+4.2  More command line args
 
 The following options control Conductor invocation and are not passed
-to the Conductor java code.  Only one of the following arguments may be
-used at a time, and the argument must appear first on the command line.
+to the Conductor java code.
 
-To pass arguments to java, add the argument "-javaopts", followed by
-the arguments to pass to java, followed by the argument "--".  For
-example, to get verbose garbage collection messages, invoke
+To pass arguments to the java runtime, add an addition "-" to the begining
+of the option.  For example, to get verbose garbage collection messages,
+invoke
 
-	Conductor -javaopts -verbosegc -- -vvv
+	Conductor --verbosegc -vvv
 
 To run Conductor in jdb, use -jdb.
 
-To run Conductor after it has been pre-compiled by towerj, use -towerj.
+To run Conductor with maximum "niceness," use -nice.
 
-To run Conductor in the jd debugger, use -jd.
+To trace system calls, use -strace.  Note that this option does not
+typcially work with native threads.
+
+Only one if -jdb, -nice, or -strace can be used at a time.
 
 4.2  Configuring StaticPlanner
 
@@ -264,10 +276,28 @@ Conductor parameter configuration:
 	The TCP port number used for datapath connections.
 	Default: 4446
 
-	* QueuingLimit
+	* DataQueuingLimit
 	The number of data messages that are allowed to queue between
 	threads in the data path.
 	Default: Integer.MAX_VALUE
+
+	* ThreadCacheLimit
+	The maximum number of running threads that will be cached for
+	future use.
+	Default: Integer.MAX_VALUE
+
+        * ReliabilityEnabled
+	Controls whether the reliability features are turned on.
+	Default: true
+
+	* UseSecurePlanning
+	Controls whether a security module will be used to protect
+	planning messages.
+	Default: false
+
+	* SecurityConfig
+	The name of the configuration file for secure planning.
+	Default: ./security.cfg
 
 Module configuration parameters:
 
@@ -286,6 +316,21 @@ Module configuration parameters:
 	* BasicMonitor.SampleFreq
 	The frequency (in milliseconds) with which throughput is updated.
 	Default: 5000
+
+4.4  Configuring secure planning
+
+Secure planning is enabled using the property UseSecurePlanning (see
+above).  When enabled, a configuration file determines the default
+security module and which security modules are acceptable to the user.
+
+The name of the security configuration file is controlled by the
+SecurityConfig property (see above).
+
+The security configuration file contains a list of the classes that
+implement desirable security models, one per line.  The first line
+contains the name of the default module, which is used for all connections
+originating on this node.  Other nodes along this path will also use
+this class if it is listed in their configuration file.
 
 
 5. Writing extensions
