@@ -106,7 +106,7 @@ import FMG.Conductor.dataflow.comm.FastPathIO;
  * again.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.65 $
+ * @version $Revision: 1.66 $
  */
 
 public class Path extends Job implements Timeable {
@@ -115,8 +115,11 @@ public class Path extends Job implements Timeable {
     * static info for Path class
     */
 
-   /** Length of the timeout waiting for a PlanPathInit (in millisec) */
-   private static final long UDP_TIMEOUT = 10000;
+   /** Maximum timeout to wait for a PlanPathInit (in millisec) */
+   private static final long MAX_UDP_TIMEOUT = 10000;
+
+   /** Minimum timeout to wait for a PlanPathInit (in millisec) */
+   private static final long MIN_UDP_TIMEOUT = 500;
 
    /** The timer object used to implement a timeout */
    private static Timer timer = Timer.createTimer();
@@ -236,6 +239,9 @@ public class Path extends Job implements Timeable {
     * Only used for measurement purposes. 
     */
    private long planningStartTime = 0;
+
+   /** The amount of time the UDP timer was set for the last request. */
+   private long lastUdpTimeoutLength = MIN_UDP_TIMEOUT;
 
    /**
     * Create a new Path object for a connection specified by the connection id
@@ -472,6 +478,27 @@ public class Path extends Job implements Timeable {
    }
 
    /**
+    * Determin the timeout for the current UDP request.  If this is the
+    * first request, use the minimum timeout.  If a request was already
+    * outstanding, double the last timeout, up to the maximum timeout.
+    * @return The value (in milliseconds) to set the UDP timeout timer
+    *         for the next request.
+    */
+   private long getUdpTimeout() {
+      if (pathRequestOutstanding) {
+         lastUdpTimeoutLength *= 2;
+      } else {
+         lastUdpTimeoutLength = MIN_UDP_TIMEOUT;
+      }
+
+      if (lastUdpTimeoutLength > MAX_UDP_TIMEOUT) {
+         lastUdpTimeoutLength = MAX_UDP_TIMEOUT;
+      }
+
+      return lastUdpTimeoutLength;
+   }
+
+   /**
     * Send a PathRequest message to the next node along the path.
     * A timeout is set in case it's lost.  When the timeout occurs,
     * <code>timeExpired()</code> will be called.  Normally, however,
@@ -486,8 +513,14 @@ public class Path extends Job implements Timeable {
       if (force || !pathRequestOutstanding) {
          commMgr.seekPath(connID, sourceAddr, sourcePort, 
                                   targetAddr, targetPort);
-         timer.signalAfter(UDP_TIMEOUT, this);
+         timer.signalAfter(getUdpTimeout(), this);
          pathRequestOutstanding = true;
+      } else {
+         if (Debug.on) {
+            Debug.println(Debug.PLANNING, Debug.INFO,
+                          this + ": delaying new path request ... one is " + 
+                                 "currently outstanding.");
+         }
       }
    }
 
