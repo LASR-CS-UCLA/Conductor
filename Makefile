@@ -1,8 +1,9 @@
 SUBDIRS = lib \
           Classes \
           bin \
-          config \
           Documentation/Classes \
+
+INSTALL_ONLY_SUBDIRS = config
 
 TARGETS = 
 

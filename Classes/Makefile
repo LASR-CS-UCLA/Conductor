@@ -1,15 +1,13 @@
 # FMG is only a subdir for all and clean, so do it below
 SUBDIRS = 
 
+BUILD_ONLY_SUBDIRS = FMG
+
+CLEAN_ONLY_SUBDIRS = FMG
+
 TARGETS = 
 
 PROJECT_DIR = ..
-
-all::
-	@(cd FMG; make all)
-
-clean::
-	@(cd FMG; make clean)
 
 include $(PROJECT_DIR)/Classes/Makefile.in
 
