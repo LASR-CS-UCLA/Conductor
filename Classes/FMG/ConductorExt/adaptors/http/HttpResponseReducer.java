@@ -3,6 +3,9 @@ package FMG.ConductorExt.adaptors.http;
 import java.util.Enumeration;
 import java.io.*;
 
+import com.sun.image.codec.jpeg.*;
+import java.awt.image.BufferedImage;
+
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.Debug;
 import FMG.Conductor.util.Direction;
@@ -45,6 +48,7 @@ System.out.println(instanceNum + ": Content type is " + contentType);
 
             if (contentType == null) {
 System.out.println(instanceNum + ": No content");
+               writeHeaders();
                continue;
             }
 
@@ -55,7 +59,7 @@ System.out.println(instanceNum + ": No content");
 
             if (contentType.toLowerCase().startsWith("text/html") &&
                 contentEncoding == null) {
-System.out.println("Handling HTML");
+System.out.println(instanceNum + "Handling HTML");
 
                if (contentLengthStr == null) {
                   writeHeaders();
@@ -68,36 +72,25 @@ System.out.println("Handling HTML");
 
                forwardContent(contentLength);
 
+System.out.println(instanceNum + "Done with HTML");
             } else if (contentType.toLowerCase().startsWith("image/gif")) {
-System.out.println("Handling GIF");
+System.out.println(instanceNum + "Handling GIF");
                writeHeaders();
 
-               WindowInputStream is = new WindowInputStream(window, 
-                                                    currentPos, contentLength);
-               WindowOutputStream os = new WindowOutputStream(is);
+               handleGif(contentLength);
 
-// Eventually, we want to put code here to interpret the image and
-// reduce it
-               int len;
-               byte[] buf = new byte[500];
+System.out.println(instanceNum + "Done with GIF");
+            } else if (contentType.toLowerCase().startsWith("image/jpeg")) {
+System.out.println(instanceNum + "Handling JPEG");
 
-               try {
+               handleJpeg(contentLength);
 
-                  while ((len = is.read(buf, 0, 500)) >= 0) {
-                     os.write(buf, 0, len);
-                     os.flush();
-                  }
-
-                  os.close();
-
-               } catch (IOException e) {
-                  throw new RuntimeException("Case not handled.");
-               }
-
+System.out.println(instanceNum + "Done with JPEG");
             } else {  // I don't know what it is, just forward it
-System.out.println("Handling unknown data");
+System.out.println(instanceNum + "Handling unknown data");
                writeHeaders();
                forwardContent(contentLength);
+System.out.println(instanceNum + "Done with unknwon data");
             }
 
 System.out.println(instanceNum + ": Done with content");
@@ -125,15 +118,12 @@ System.out.println(instanceNum + ": Done with content");
    }
 
    protected void forwardContent(int contentLen) throws AsyncEventException {
-System.out.println("Forwarding no more than " + contentLen + 
-                   " bytes of content");
       int availableBytes = window.countRemaining(currentPos);
 
       while (contentLen > 0) {
          if (availableBytes == 0) {
             availableBytes = window.expand();
          }
-System.out.println("Got " + availableBytes + " bytes");
 
          if (contentLen < availableBytes) {
             availableBytes = contentLen;
@@ -141,9 +131,7 @@ System.out.println("Got " + availableBytes + " bytes");
 
          contentLen -= availableBytes;
          
-System.out.println("Advancing past " + availableBytes + " bytes");
          currentPos.advance(availableBytes);
-System.out.println("Contracting window");
          window.contract(currentPos);
          availableBytes = 0;
       }
@@ -154,13 +142,11 @@ System.out.println("Contracting window");
       DataAccessPointer endP = null;
 
       currentPos.insertPointer(startP);
-System.out.println("Looking for title");
 
       try {
          advanceToTag(startP);
          while (! testTagName(startP, "title")) {
             if (testTagName(startP, "body")) {
-System.out.println("Title not found");
                return 0;
             }
             startP.movePastByte((byte) '>');
@@ -174,18 +160,15 @@ System.out.println("Title not found");
          advanceToTag(endP);
          while (! testTagName(endP, "/title")) {
             if (testTagName(endP, "body")) {
-System.out.println("Title not found");
                return 0;
             }
             endP.movePastByte((byte) '>');
             advanceToTag(endP);
          }
 
-System.out.println("Replacing Title");
          // at this point the title text is between startP and endP
 // TODO: why did calling this method without a direction hang?
          int titleLen = startP.distanceTo(endP, Direction.up);
-System.out.println("Original title len is " + titleLen);
          byte[] buf = new byte[titleLen + 4];
 
          startP.getBytes(buf, 0, 0, titleLen);
@@ -271,6 +254,61 @@ IOManager.dumpAllDatapaths();
          if (len == -1) {
             throw new RuntimeException("This shouldn't happen");
          }
+      }
+   }
+
+   protected void handleGif(int contentLength) throws AsyncEventException {
+      WindowInputStream is = new WindowInputStream(window, 
+                                           currentPos, contentLength);
+      WindowOutputStream os = new WindowOutputStream(is);
+
+// Eventually, we want to put code here to interpret the image and
+// reduce it
+      int len;
+      byte[] buf = new byte[65536];
+
+      try {
+
+         while ((len = is.read(buf, 0, 65536)) >= 0) {
+            os.write(buf, 0, len);
+         }
+
+         os.close();
+
+      } catch (IOException e) {
+         throw new RuntimeException("Case not handled.");
+      }
+   }
+
+   protected void handleJpeg(int contentLength) throws AsyncEventException {
+      WindowInputStream is = new WindowInputStream(window, 
+                                           currentPos, contentLength);
+      WindowOutputStream os = new WindowOutputStream(is);
+      os.setSupressFlush(true);
+      os.setAutoFlush(false);
+
+      try {
+System.out.println("Decoding image");
+         JPEGImageDecoder decoder = JPEGCodec.createJPEGDecoder(is);
+         BufferedImage image = decoder.decodeAsBufferedImage();
+
+System.out.println("Encoding image (at low quality)");
+         JPEGEncodeParam param = JPEGCodec.getDefaultJPEGEncodeParam(image);
+         param.setQuality((float) .2, false);
+         JPEGImageEncoder encoder = JPEGCodec.createJPEGEncoder(os, param);
+         encoder.encode(image);
+
+         replaceHeaderValue("Content-Length", "" + os.bytesWritten());
+         writeHeaders();
+
+         os.setSupressFlush(false);
+         os.flush();
+         os.close();
+      } catch (IOException e) {
+         throw new RuntimeException("Case not handled.");
+      } catch (ImageFormatException e) {
+         e.printStackTrace();
+         throw new RuntimeException("Case not handled.");
       }
    }
 }
