@@ -2,7 +2,7 @@
 #include <sys/time.h>
 #include <unistd.h>
 
-#define BUFFER_SIZE 10240
+#define BUFFER_SIZE 10240/2
 #define BYTES_TO_PUMP (BUFFER_SIZE * 1000)
 
 #define min(a,b) ((a) < (b) ? (a) : (b))
