@@ -1,0 +1,16 @@
+Remove
+   TODO
+   IPcept
+   Measure
+   Distro
+   Classes/FMG/ConductorExt/adaptors/http/doc
+   Classes/FMG/ConductorExt/adaptors/pop/doc
+   Classes/FMG/ConductorExt/adaptors/pop/TestCases
+   Classes/FMG/ConductorExt/security/classpath
+   -> All .cvsignore files
+   -> All CVS directories
+Remove and fix makefile for
+   Classes/FMG/ConductorExt/sosp
+   Classes/FMG/ConductorExt/osdi
+   Classes/FMG/ConductorExt/adaptors/tools/image/G*.java
+   Classes/FMG/ConductorExt/adaptors/http/ReduceGif.java

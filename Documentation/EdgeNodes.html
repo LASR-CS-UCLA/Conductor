@@ -2,7 +2,7 @@
 <title>Handling Non-Conductor Nodes</title>
 <body>
 <h1>Handling Non-Conductor Nodes 
-             <font size=1>(Last updated: $Date: 2000/12/27 06:18:26 $)</font> </h1>
+             <font size=1>(Last updated: $Date: 2001/10/17 16:46:03 $)</font> </h1>
 
 Node discovery works by sending a packet "toward" the destination node
 and allowing Conductor nodes along the path to intercept this packet
@@ -51,5 +51,17 @@ When testing a particular address, entries are checked in order.  The first
 match (whether a positive entry or negative) determines the result.  If no
 matches are found, the result is negative.  To make the "no match" result be 
 positive, append the entry "0.0.0.0/0" to the end of the configuration file.
+<p>
+<hr width=80% align=left>
+<table width=80%><tr> <td>
+<address>
+Conductor is a product of <a href=http://fmg.cs.ucla.edu/yarvis>Mark Yarvis</a>
+(<a href=mailto:yarvis@fmg.cs.ucla.edu>yarvis@fmg.cs.ucla.edu</a>) and the 
+<a href=http://fmg.cs.ucla.edu>FMG Research Group</a> at 
+<a href=http://www.cs.ucla.edu>UCLA's Department of Computer Science</a>.
+<br>
+Copyright &#169; 2001 The Regents of the University of California.  All Rights Reserved.
+</address>
+</td></tr></table>
 </body>
 </html>
