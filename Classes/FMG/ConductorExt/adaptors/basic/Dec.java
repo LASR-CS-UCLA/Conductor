@@ -45,7 +45,7 @@ public class Dec extends Adaptor {
                //System.out.flush();
             }
             processWindow(len);
-            window.contract();
+            window.contract(pointer);
          } catch (AsyncEventException e) {
             if (window.inputClosed() || window.outputClosed()) {
                if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {

@@ -58,7 +58,7 @@ public class BlockDec extends Adaptor {
             }
 
             doDec(window.size());
-            window.contract();
+            window.contract(pointer);
 
             if (Debug.level > Debug.ADAPTOR_DATA) {
                Debug.println(window.toString());
@@ -66,6 +66,7 @@ public class BlockDec extends Adaptor {
          } catch (AsyncEventException e) {
             if (window.inputClosed() || window.outputClosed()) {
                doDec(window.size());
+               pointer.removeSelf();
                window.contract();
                if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
                   Debug.print(")");
@@ -75,8 +76,8 @@ public class BlockDec extends Adaptor {
             }
             if (window.switchPlanInWindow()) {
                doDec(window.size());
-               window.contract();
                pointer.removeSelf();
+               window.contract();
                window.advanceSwitchPlan();
                window.insertPointer(pointer);
             }

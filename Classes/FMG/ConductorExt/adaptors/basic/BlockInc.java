@@ -58,7 +58,7 @@ public class BlockInc extends Adaptor {
             }
 
             doInc(window.size());
-            window.contract();
+            window.contract(pointer);
 
             if (Debug.level > Debug.ADAPTOR_DATA) {
                Debug.println(window.toString());
@@ -66,6 +66,7 @@ public class BlockInc extends Adaptor {
          } catch (AsyncEventException e) {
             if (window.inputClosed() || window.outputClosed()) {
                doInc(window.size());
+               pointer.removeSelf();
                window.contract();
                if (Debug.level > Debug.ADAPTOR_OPEN_CLOSE) {
                   Debug.print(")");
@@ -75,8 +76,8 @@ public class BlockInc extends Adaptor {
             }
             if (window.switchPlanInWindow()) {
                doInc(window.size());
-               window.contract();
                pointer.removeSelf();
+               window.contract();
                window.advanceSwitchPlan();
                window.insertPointer(pointer);
             }
