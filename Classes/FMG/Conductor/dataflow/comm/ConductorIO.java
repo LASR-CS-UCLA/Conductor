@@ -35,7 +35,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.45 $
+ * @version $Revision: 1.46 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -267,7 +267,7 @@ public class ConductorIO extends IO {
             envMonitor.unregisterDatapath(connID, nextNode);
             os.flush();
             closeSocket();
-            handleOutputStream();   /* wait to re-establish socket */
+            waitForSocket(); /* wait to re-establish socket */
          }
       }
    }
