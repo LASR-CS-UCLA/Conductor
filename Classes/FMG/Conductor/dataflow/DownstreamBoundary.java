@@ -11,7 +11,7 @@ import FMG.Conductor.dataflow.messages.DataFragment;
  * to each.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  *
  * @see FMG.Conductor.dataflow.UpstreamBoundary
  */
@@ -129,8 +129,7 @@ public class DownstreamBoundary extends Boundary {
             if (target.isUserLevel()) {
                prevPos = target;
             } else {
-               target.removeSelf();
-               safeInsert(target, Direction.down);
+               safeSwap(Direction.up);
                adjustQueueSize(target.proceed());
             }
          }
