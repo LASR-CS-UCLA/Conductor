@@ -1,5 +1,4 @@
-TARGETS = FWControl.class \
-          OutputCounter.class \
+TARGETS = OutputCounter.class \
 
 .SUFFIXES: .java .class
 
