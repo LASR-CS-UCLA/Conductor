@@ -15,10 +15,13 @@
 3. Make sure the client is covered in config/ConductorNet
 	lever%  vi /usr/local/Conductor/config/ConductorNet
 
-4. Add client to CONDUCTOR_HOSTS in distfile:
+4. Restart Conductor on lever
+	lever%  /etc/rc.d/init.d/conductor restart
+
+5. Add client to CONDUCTOR_HOSTS in distfile:
 	lever%  vi /usr/local/etc/distfiles/distfile.redhat-7.0
 
-5. Rdist files to client:
+6. Rdist files to client:
 	lever%  /usr/local/etc/linux_rdist client conductor
 
 
