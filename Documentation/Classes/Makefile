@@ -3,7 +3,7 @@ PROJECT_DIR = ../..
 include $(PROJECT_DIR)/Makefile.in
 
 all:: .opts
-	@make .documentation.target EXTRA_OPTS=`cat .opts`
+	@make .documentation.target EXTRA_OPTS="`cat .opts`"
 
 .opts: $(PROJECT_DIR)/.java_version
 	@(optsfile=.opts.`cat $(PROJECT_DIR)/.java_version`; \
