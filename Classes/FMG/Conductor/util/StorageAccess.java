@@ -16,7 +16,9 @@ public final class StorageAccess {
 
    private File workingDir;
 
-   public class ReadAccess {
+   private File moduleDir;
+
+   public static class ReadAccess {
       ReadAccess(InputStream is, String filename) {
          this.is = is;
          this.filename = filename;
@@ -26,7 +28,7 @@ public final class StorageAccess {
       public String filename;
    }
 
-   public class WriteAccess {
+   public static class WriteAccess {
       WriteAccess(OutputStream os, String filename) {
          this.os = os;
          this.filename = filename;
@@ -36,11 +38,14 @@ public final class StorageAccess {
       public String filename;
    }
 
-   public StorageAccess() {
+   public StorageAccess(String moduleName) {
+      setUnauthenticatedWorkingDir();
+      moduleDir = getModuleDir(moduleName);
    }
 
-   public StorageAccess(String username, String password) {
+   public StorageAccess(String username, String password, String moduleName) {
       authenticate(username, password);
+      moduleDir = getModuleDir(moduleName);
    }
 
    // returns true iff authentication succeeded
@@ -55,6 +60,10 @@ public final class StorageAccess {
          setUnauthenticatedWorkingDir();
          return false;
       }
+   }
+
+   public String baseDir() {
+      return moduleDir.getAbsolutePath();
    }
 
    private void setUnauthenticatedWorkingDir() {
@@ -151,11 +160,24 @@ public final class StorageAccess {
       }
    }
 
+   public boolean workingFileExists(String filename) {
+      File file = new File(moduleDir, filename);
+      return file.exists();
+   }
+
+   public WriteAccess writeWorkingFile(String filename, 
+                                       boolean allowOverwrite) {
+      if ((! allowOverwrite) && workingFileExists(filename)) {
+         return null;
+      } else {
+         return writeWorkingFile(filename);
+      }
+   }
+
    // write to Conductor's working directory
    // will use a user-specific path (in the user's home if possible) and be
    // chowned to the user if a user is authenticated
-   public WriteAccess writeWorkingFile(String module, String filename) {
-      File moduleDir = getModuleDir(module);
+   public WriteAccess writeWorkingFile(String filename) {
       if (moduleDir == null) {
          return null;
       }
@@ -179,9 +201,8 @@ public final class StorageAccess {
    // read from Conductor's working directory
    // will use a user-specific path (in the user's home if possible) and be
    // chowned to the user if a user is authenticated
-   public ReadAccess readWorkingFile(String module, String filename) 
+   public ReadAccess readWorkingFile(String filename) 
                                          throws FileNotFoundException {
-      File moduleDir = getModuleDir(module);
       if (moduleDir == null) {
          return null;
       }

@@ -5,7 +5,6 @@ import java.net.*;
 
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.*;
-import FMG.Conductor.Conductor;
 
 import FMG.ConductorExt.adaptors.tools.*;
 
@@ -13,11 +12,13 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
 
    protected static final int SAVE_SIZE_THRESHOLD = 10240;
 
-   protected static final String EMERGENCY_BASE_SAVE_PATH = "/tmp/Conductor";
+   protected static final String STORAGE_MODULE_NAME = "MailAttachments";
 
    protected String servername;
 
-   protected File storageDir;
+   protected StorageAccess storageAccess;
+
+   protected String username;
 
    public MimeAttachmentSaver(AdaptorWindow window) {
       super(window);
@@ -73,11 +74,16 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
       }
 
       // determine name of save file
-      File saveFile = getSaveFile(header);
+      StorageAccess.WriteAccess saveAccess = getSaveAccess(header);
+
+      if (storageAccess == null) {
+         super.handleMessagePart(header, endP);
+         return;
+      }
 
       // save the attachment
       try {
-         saveAttachment(is, saveFile);
+         saveAttachment(is, saveAccess);
       } catch (IOException e) {
 // TODO: we should put the data back if we fail writing the file
          throw new RuntimeException("Case not handled");
@@ -88,14 +94,14 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
       wos.setSupressFlush(true);
       // replace attachment with one of type message/external?
       try {
-         replaceAttachment(header, wos, saveFile.getAbsolutePath());
+         replaceAttachment(header, wos, saveAccess.filename);
          wos.close();
       } catch (IOException e) {
          throw new RuntimeException("This shouldn't happen");
       }
    }
 
-   protected File getSaveFile(Header header) {
+   protected StorageAccess.WriteAccess getSaveAccess(Header header) {
       // get filename from contentDisposition's "filename="
       String filename;
       String contentDisposition = header.getHeaderValue("Content-Disposition");
@@ -128,23 +134,25 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
       }
 
       // make sure it's unique, or uniquify it
-      File file = new File(storageDir, filename);
-      for (int i = 0; file.exists(); i++) {
-         file = new File(storageDir, filename + "." + i);
+      StorageAccess.WriteAccess access = 
+                 storageAccess.writeWorkingFile(filename, false);
+      for (int i = 0; access == null; i++) {
+         access = storageAccess.writeWorkingFile(filename + "." + i);
       }
 
-      return file;
+      return access;
    }
 
-   protected void saveAttachment(InputStream is, File file) 
+   protected void saveAttachment(InputStream is, 
+                                 StorageAccess.WriteAccess saveAccess) 
                                                      throws IOException {
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.MOREINFO, 
                        this + ": Saving attachment in " + 
-                       file.getAbsolutePath());
+                       saveAccess.filename);
       }
 
-      FileOutputStream os = new FileOutputStream(file);
+      OutputStream os = saveAccess.os;
       byte[] buf = new byte[10240];
 
       while (true) {
@@ -192,6 +200,8 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
       if (! isInitialHandshake && response.successfulResult()) {
          if (request.getCommand().equalsIgnoreCase("USER")) {
             setUsername(request.getArg(0));
+         } else if (request.getCommand().equalsIgnoreCase("PASS")) {
+            setPassword(request.getArg(0));
          }
       }
 
@@ -199,11 +209,17 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
    }
 
    protected void setUsername(String username) {
-      storageDir = Conductor.getWorkingDir(username, "MailAttachments");
+      this.username = username;
+   }
+
+   protected void setPassword(String password) {
+      storageAccess = new StorageAccess(username, password, 
+                                        STORAGE_MODULE_NAME);
 
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                       this + ": Files will be saved in " + storageDir);
+                       this + ": Files will be saved in " + 
+                       storageAccess.baseDir());
       }
    }
 }
