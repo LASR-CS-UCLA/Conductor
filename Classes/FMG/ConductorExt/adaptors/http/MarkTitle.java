@@ -112,8 +112,6 @@ System.out.println(this + ": Done with content");
 
          // return the change in data size;
          return 4;
-      } catch (AsyncEventException e) {
-         throw e;
       } finally {
          // clean up
          startP.removeSelf();

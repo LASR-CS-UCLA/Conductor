@@ -7,6 +7,7 @@ TARGETS = \
           HtmlAdaptor.class \
           MarkTitle.class \
           ReduceJpeg.class \
+          LowsrcEnabler.class \
 
 PROJECT_DIR=../../../../..
 

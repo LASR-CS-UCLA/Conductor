@@ -8,7 +8,48 @@ public class HtmlAdaptor extends HttpResponseAdaptor {
    protected class TagParser {
       private DataAccessPointer p;
       private byte[] bytes;
-      String name;
+      private String name;
+
+      private class AttrAccess {
+         int nameStart;
+         int nameEnd;
+         int valueStart;
+         int valueEnd;
+         boolean quotedValue;
+         boolean noValue;
+
+         AttrAccess(byte[] bytes, int startPos) {
+            nameStart = startPos;
+            int spacePos = Bytes.findWhitespace(bytes, startPos);
+            int equalsPos = Bytes.findByte(bytes, '=', startPos);
+
+            noValue = ((equalsPos == -1) || ((spacePos != -1) && 
+                                      (equalsPos > spacePos)));
+
+            if (noValue) {
+               if (spacePos == -1) {   // this is the last attribute
+                  nameEnd = bytes.length - 1;
+               } else {                // there are more attributes
+                  nameEnd = spacePos;
+               }
+            } else {
+               nameEnd = equalsPos-1;
+               valueStart = equalsPos+1;
+               quotedValue = ((bytes[valueStart] == '"') || 
+                              (bytes[valueStart] == '\''));
+               if (quotedValue) {
+                  valueEnd = Bytes.findByte(bytes, bytes[valueStart], 
+                                            valueStart+1);
+               } else {
+                  valueEnd = spacePos-1;
+               }
+
+               if (valueEnd < 0) {
+                  valueEnd = bytes.length-1;
+               }
+            }
+         }
+      }
 
       protected TagParser() {
       }
@@ -45,6 +86,115 @@ public class HtmlAdaptor extends HttpResponseAdaptor {
          bytes = new byte[len-1];
          p.getBytes(bytes, 0, 1, len-1);
       }
+
+      private AttrAccess findAttr(String attrName) {
+         byte[] name = attrName.getBytes();
+
+         int start = 0;
+
+         while (true) {
+            start = Bytes.findNonWhitespace(bytes, 
+                       Bytes.findWhitespace(bytes, start));
+System.out.println("Start of new attribute is " + start);
+            if (start == -1) {          // no more attributes
+               return null;
+            }
+
+            if (Bytes.matchIgnoreCase(name, 0, bytes, start, name.length) &&
+                (bytes[start + name.length] == (byte) '=')) {
+               return new AttrAccess(bytes, start);
+            }
+         }
+      }
+
+      protected String getAttrValue(String attrName) {
+         AttrAccess aa = findAttr(attrName);
+         if (aa == null) {
+            return null;
+         }
+
+         if (aa.noValue) {
+            return "";
+         }
+
+         if (aa.quotedValue) {
+            return new String(bytes, aa.valueStart + 1, 
+                                     aa.valueEnd - aa.valueStart - 1);
+         } else {
+            return new String(bytes, aa.valueStart, 
+                           aa.valueEnd - aa.valueStart + 1);
+         }
+      }
+
+      protected int replaceAttrValue(String attrName, String newVal) {
+         return removeAttr(attrName) + addAttr(attrName, newVal);
+      }
+
+      protected int addAttr(String attrName, String attrVal) {
+         byte[] nameBytes = attrName.getBytes();
+         byte[] valBytes = attrVal.getBytes();
+
+         // name_len + val_len + 1 space byte + 1 equals sign + 2 quotes
+         int sizeChange = nameBytes.length + valBytes.length + 4;
+
+         byte[] newBytes = new byte[bytes.length + sizeChange];
+
+         // copy the old stuff
+         System.arraycopy(bytes, 0, newBytes, 0, bytes.length);
+
+         // add a space
+         int pos = bytes.length;
+         newBytes[pos++] = (byte) ' ';
+
+         // copy in the name
+         System.arraycopy(nameBytes, 0, newBytes, pos, nameBytes.length);
+         pos += nameBytes.length;
+
+         // add an equals and a start quote
+         newBytes[pos++] = (byte) '=';
+         newBytes[pos++] = (byte) '"';
+
+         // copy in the value
+         System.arraycopy(valBytes, 0, newBytes, pos, valBytes.length);
+         pos += valBytes.length;
+
+         // add a final quote
+         newBytes[pos] = (byte) '"';
+
+System.out.println("Replacing: " + Bytes.toString(bytes));
+System.out.println("with: " + Bytes.toString(newBytes));
+         p.replaceBytes(newBytes, 0, newBytes.length, 1, bytes.length);
+         bytes = newBytes;
+         return sizeChange;
+      }
+
+      protected int removeAttr(String attrName) {
+         AttrAccess aa = findAttr(attrName);
+
+         if (aa==null) {
+            return 0;
+         }
+
+         int startPos = aa.nameStart;
+         int endPos = (aa.noValue ? aa.nameEnd : aa.valueEnd);
+
+         int sizeChange = 0 - (endPos - startPos + 1);
+
+         byte[] newBytes = new byte[bytes.length + sizeChange];
+
+         // copy all before attr
+         System.arraycopy(bytes, 0, newBytes, 0, startPos);
+         // copy all after attr
+         System.arraycopy(bytes, endPos+1, newBytes, startPos, 
+                          bytes.length-endPos-1);
+
+System.out.println("Replacing: " + Bytes.toString(bytes));
+System.out.println("with: " + Bytes.toString(newBytes));
+         p.replaceBytes(newBytes, 0, newBytes.length, 1, bytes.length);
+         bytes = newBytes;
+         return sizeChange;
+      }
+
    }
 
    public HtmlAdaptor(AdaptorWindow window) {
