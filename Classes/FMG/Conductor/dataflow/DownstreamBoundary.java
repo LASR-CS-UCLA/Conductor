@@ -3,6 +3,7 @@ package FMG.Conductor.dataflow;
 import FMG.Conductor.util.Direction;
 import FMG.Conductor.util.IntP;
 import FMG.Conductor.dataflow.messages.DataFragment;
+import FMG.Conductor.dataflow.messages.InterfaceControl;
 
 /**
  * The DownstreamBoundary is intended to be one of a pair of boundaries that
@@ -11,7 +12,7 @@ import FMG.Conductor.dataflow.messages.DataFragment;
  * to each.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.16 $
+ * @version $Revision: 1.17 $
  *
  * @see FMG.Conductor.dataflow.UpstreamBoundary
  */
@@ -140,7 +141,7 @@ public class DownstreamBoundary extends AccessorBoundary {
          StreamElem prevPos = this;
          for (StreamElem target=prevPos.next(Direction.up); target != p;
               target=prevPos.next(Direction.up)) {
-            if (! target.isData()) {
+            if (! target.isData() && ! (target instanceof InterfaceControl)) {
                prevPos = target;
             } else {
                recordSegmentation((DataFragment) target);
