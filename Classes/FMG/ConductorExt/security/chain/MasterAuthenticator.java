@@ -37,7 +37,7 @@ import FMG.Conductor.extensions.security.chain.messages.ChainAuthenticator;
  * maintained for later usage.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 public class MasterAuthenticator {
     
@@ -49,6 +49,9 @@ public class MasterAuthenticator {
             this.random = random;
         }
     }
+
+    /** The boolean whether to check the status of a certificate for verification*/
+    private static final boolean checkCertStatus = true;
 
     /** The ChainSecurityBox object with which this MasterAuthenticator is associated */
     private ChainSecurityBox sbox;
@@ -323,7 +326,7 @@ public class MasterAuthenticator {
                 if ( Debug.level > Debug.SECURITY )
                     Debug.println("[secbox] Local certificate server");
 
-                boolean res = cert.verify(sbox.getSignAlgo(), localCSKey);
+                boolean res = cert.verify(sbox.getSignAlgo(), localCSKey, checkCertStatus);
 
                 if ( Debug.level > Debug.SECURITY )
                     Debug.println("[secbox] Verification: " + res);
@@ -339,7 +342,7 @@ public class MasterAuthenticator {
                         PublicKey pk =
                             KeySerializer.toPubKey(authCert.getPubKey(), 
                                                    sbox.getPubKeyAlgo());
-                        if ( cert.verify(sbox.getSignAlgo(), pk) ) 
+                        if ( cert.verify(sbox.getSignAlgo(), pk, checkCertStatus) ) 
                             return true;
                     }
                 }
