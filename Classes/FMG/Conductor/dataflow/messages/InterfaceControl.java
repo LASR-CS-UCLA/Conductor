@@ -1,0 +1,49 @@
+package FMG.Conductor.dataflow.messages;
+
+import java.io.*;
+import java.util.Date;
+
+import FMG.Conductor.comm.*;
+import FMG.Conductor.util.*;
+import FMG.Conductor.dataflow.*;
+
+public class InterfaceControl extends StreamElem implements Message {
+
+   private static Recycler recycler = new Recycler(InterfaceControl.class);
+
+   protected boolean turnOn;
+
+   public static InterfaceControl getNewMessage(boolean turnOn) {
+      InterfaceControl m = (InterfaceControl) recycler.getOne();
+      m.turnOn = turnOn;
+      return m;
+   }
+
+   public static InterfaceControl getNewMessage(DataInputStream is) 
+                                                      throws IOException {
+      throw new RuntimeException("This shouldn't happen");
+   }
+
+   public void receiveSelf(DataInputStream is) throws IOException {
+      throw new RuntimeException("This shouldn't happen");
+   }
+
+   public void sendSelf(DataOutputStream os) throws IOException {
+      if (turnOn == true) {
+         System.out.println("Turning interface on at: " + new Date());
+      } else {
+         System.out.println("Turning interface off at: " + new Date());
+      }
+   }
+
+   public Direction flowDir() {
+      return Direction.neutral;
+   }
+
+   public boolean isBoundary() {
+      return false;
+   }
+
+   public void proceed() {
+   }
+}

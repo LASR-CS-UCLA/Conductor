@@ -11,7 +11,7 @@ import FMG.Conductor.dataflow.*;
  *       we need more consistent use of BlockModPointer
  */
 
-public class SOSPCompress extends Adaptor {
+public class SOSPCompress extends SOSPAdaptor {
 
    static int instances = 0;
    static byte echochars[] = { '.', ',', ';', ':', '|'};
@@ -80,35 +80,6 @@ public class SOSPCompress extends Adaptor {
                     " bytes to " + deflater.getTotalOut() + " bytes");
 
       deflater.reset();
-   }
-
-   private int min(int i, int j) {
-      return (i>j? j : i);
-   }
-
-   private int min(int i, int j, int k) {
-      return (i<j ? (i<k ? i : k) : (j<k ? j : k));
-   }
-
-   private void getNextLine(BlockModPointer pointer) 
-                           throws InterruptedException, AsyncEventException {
-      if (pointer.distanceTo((byte) '\n') == -1) {
-         window.expand((byte) '\n');
-      }
-   }
-
-   private int readInt(BlockModPointer pointer) {
-      byte b;
-      int result = 0;
-
-      int i = 0;
-      b = pointer.getByte(i++);
-      while ((b != (byte) ' ') && (b != (byte) '\n')) {
-         result = (result * 10) + b - (byte) '0';
-         b = pointer.getByte(i++);
-      }
-
-      return result;
    }
 
    public void handleFlow() {

@@ -4,6 +4,7 @@ TARGETS = \
           DataFragment.class \
           EOF.class \
           SwitchPlan.class \
+          InterfaceControl.class \
 
 .SUFFIXES: .java .class
 

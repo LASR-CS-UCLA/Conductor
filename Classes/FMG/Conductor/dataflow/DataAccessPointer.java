@@ -1,6 +1,7 @@
 package FMG.Conductor.dataflow;
 
 import FMG.Conductor.dataflow.messages.DataFragment;
+import FMG.Conductor.dataflow.messages.InterfaceControl;
 import FMG.Conductor.util.Direction;
 
 public class DataAccessPointer extends Pointer {
@@ -193,7 +194,16 @@ public class DataAccessPointer extends Pointer {
       }
    }
 
+   public void interfaceOn() {
+      insert(InterfaceControl.getNewMessage(true), Direction.down);
+   }
+
+   public void interfaceOff() {
+      insert(InterfaceControl.getNewMessage(false), Direction.down);
+   }
+
    public boolean isBoundary() {
+// TODO: this should be false, test it later
       return true;
    }
 

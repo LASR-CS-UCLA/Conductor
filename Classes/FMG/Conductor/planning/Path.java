@@ -126,13 +126,20 @@ public class Path extends Job implements Timeable {
          Debug.println("Plan path to server is closed!!!");
       }
 
-      if (!pathRequestOutstanding) {
+      requestPath(false);
+
+      return false;
+   }
+
+   // Cause init message to be sent to next node along path,
+   // and set a timeout in case it's lost.
+   protected void requestPath(boolean force) {
+      if (force || !pathRequestOutstanding) {
          commMgr.seekPath(connID, sourceAddr, sourcePort, 
                                   targetAddr, targetPort);
          timer.signalAfter(UDP_TIMEOUT, this);
          pathRequestOutstanding = true;
       }
-      return false;
    }
 
    public synchronized void timeExpired() {
@@ -144,9 +151,7 @@ public class Path extends Job implements Timeable {
          Debug.println("Timer expired, retransmitting PathRequest");
       }
 
-      commMgr.seekPath(connID, sourceAddr, sourcePort, 
-                               targetAddr, targetPort);
-      timer.signalAfter(UDP_TIMEOUT, this);
+      requestPath(true);
    }
 
    public void triggerPlanning() {
@@ -203,6 +208,11 @@ public class Path extends Job implements Timeable {
 
          m.recycle();
 
+         // if we don't have an outgoing path, establish one now
+         if (outS == null) {
+            requestPath(false);
+         }
+
          /* get the queue for existing or new connection to prev node */
          outC = commMgr.getCommObj(prevNode);
 
@@ -219,6 +229,7 @@ public class Path extends Job implements Timeable {
                throw new RuntimeException("This shouldn't happen");
             }
          } else {
+            // we failed, so wait for another init to try again
             ppi.recycle();
          }
 

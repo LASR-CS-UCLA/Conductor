@@ -2,6 +2,7 @@ package FMG.Conductor.dataflow.comm;
 
 import java.io.*;
 import java.net.*;
+import java.util.Date;
 
 import FMG.Conductor.Conductor;
 import FMG.Conductor.util.Debug;
@@ -31,6 +32,10 @@ public class ConductorServer extends Thread {
 
          try {
             Socket s = ss.accept();
+
+            Date acceptTime = new Date();
+            System.out.println("MEASUREMENT: ConductorServer received new connection " + acceptTime.getTime() + " msec");
+
             if (Debug.level > Debug.COMM_OPEN_CLOSE) {
                Debug.println("Got data connection from " + s.getInetAddress());
             }
