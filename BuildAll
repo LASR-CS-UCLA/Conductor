@@ -1,6 +1,6 @@
 #!/bin/sh
 
-export CLASSPATH=/usr/local/java/lib/classes.zip:./JavaClasses:${CLASSPATH}
+export CLASSPATH=/usr/local/java/lib/classes.zip:`/bin/pwd`/JavaClasses:${CLASSPATH}
 export PATH=${PATH}:/usr/local/java/bin
 
 # Create or replace class hierarchy and symlink
