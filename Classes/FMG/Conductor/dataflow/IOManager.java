@@ -43,7 +43,7 @@ import java.io.*;
  *                 IO objects in pairs?
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.28 $
+ * @version $Revision: 1.29 $
  *
  * @see FMG.Conductor.dataflow.comm.Interceptor
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -117,7 +117,8 @@ public class IOManager {
          throw new RuntimeException("case not handled");
       }
 
-      Session newSession = sessionTable.getSession(initMsg.connID.duplicate());
+// MDY: to duplicate or not to duplicate?
+      Session newSession = sessionTable.getSession(initMsg.connID);
 
       if (newSession.getIOManager(initMsg.dir.opposite()) == null) {
          new IOManager(newSession, initMsg.dir.opposite());
