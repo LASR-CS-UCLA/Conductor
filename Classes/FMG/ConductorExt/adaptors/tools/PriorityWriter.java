@@ -25,8 +25,8 @@ public class PriorityWriter {
       protected PriorityWriter currentJob = null;
       protected Object schedLock = new Object();
 
-      protected int lastJobPriority = Integer.MIN_VALUE;
-      protected long lowerPriStartTime = 0;
+      protected long delayUntilTime = 0;
+      protected int delayPriority;
       protected PriorityWriter lastJob;
 
       void createWriteJob(PriorityWriter writer) {
@@ -96,19 +96,20 @@ public class PriorityWriter {
       }
 
       protected final void performDelayWait(PriorityWriter myJob) {
-         if (myJob.priority < lastJobPriority) {
-            while (true) {
-               long time = System.currentTimeMillis();
-               if (time > lowerPriStartTime) {
+         if (myJob.priority < delayPriority) {
+            while (delayUntilTime != 0) {
+               long sleepTime = delayUntilTime - System.currentTimeMillis();
+
+               if (sleepTime < 0) {           // has delay time expired?
+                  delayUntilTime = 0;
                   return;
                }
                if (Debug.on) {
                   Debug.println(Debug.ADAPTOR, Debug.DETAIL,
-                                "Waiting delay time " + 
-                                (lowerPriStartTime - time));
+                                "Waiting delay time " + sleepTime);
                }
                try {
-                  Thread.currentThread().sleep(lowerPriStartTime - time);
+                  Thread.currentThread().sleep(sleepTime);
                } catch (InterruptedException e) {}
             }
          }
@@ -127,11 +128,19 @@ public class PriorityWriter {
 
             if (newJob != currentJob) {       // has a new job been scheduled?
 
-               // set up start time for lower priority jobs
-               if (lastJob != null) {
-                  lowerPriStartTime = System.currentTimeMillis() + 
+               /*
+                * If the most recent last job is of higher priority and 
+                * requires a delay beyond the current one, establish that as
+                * the new delay.
+                */
+               if ((lastJob != null) && (lastJob.priority >= delayPriority) && 
+                   (lastJob.lowerPriStartDelay != 0)) {
+                  long newDelayTime = System.currentTimeMillis() + 
                                            lastJob.lowerPriStartDelay;
-                  lastJobPriority = lastJob.priority;
+                  if (newDelayTime > delayUntilTime) {
+                     delayUntilTime = newDelayTime;
+                     delayPriority = lastJob.priority;
+                  }
                }
                lastJob = newJob;
 
