@@ -19,6 +19,7 @@ import FMG.Conductor.planning.messages.PlanningInfo;
  * period.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.5 $
  *
  * @see FMG.Conductor.monitor.DefaultMonitor
  */

@@ -16,6 +16,7 @@ import FMG.Conductor.util.Recycler;
  * The PlanningDone object is fully recyclable.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.8 $
  *
  * @see FMG.Conductor.comm.BasicMessageInputStream
  */

@@ -21,6 +21,7 @@ import FMG.Conductor.util.Recycler;
  * The PlanningInfo object is fully recyclable.
  *  
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.12 $
  * 
  * @see FMG.Conductor.comm.BasicMessageInputStream
  * @see FMG.Conductor.monitor.EnvMonitor

@@ -12,6 +12,7 @@ import java.util.Enumeration;
  *       at a given millisecond.  Some sort of sorted vector would be better.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.6 $
  *
  * @see FMG.Conductor.util.Timeable
  */

@@ -7,6 +7,7 @@ import java.io.*;
  * bytes output.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.3 $
  */
 
 public class OutputCounter extends FilterOutputStream {

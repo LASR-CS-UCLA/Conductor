@@ -5,6 +5,7 @@ package FMG.Conductor.util;
  * previously specified timer has expired.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.3 $
  */
 
 public interface Timeable {

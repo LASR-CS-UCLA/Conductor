@@ -20,6 +20,7 @@ import FMG.Conductor.util.Recycler;
  * nodes as well as the identity of the previous hop.  
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.10 $
  *
  * @see FMG.Conductor.planning.comm.PathFinder
  * @see FMG.Conductor.comm.BasicMessageInputStream

@@ -17,6 +17,7 @@ import java.util.Vector;
  *       for reuse).
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.12 $
  *
  * @see FMG.Conductor.util.Recyclable
  */

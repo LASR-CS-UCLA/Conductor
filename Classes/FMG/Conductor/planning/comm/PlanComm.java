@@ -28,6 +28,7 @@ import FMG.Conductor.planning.*;
  * node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.8 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PlanningMessage

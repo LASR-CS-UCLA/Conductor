@@ -23,6 +23,7 @@ import FMG.Conductor.util.*;
  *       happens when a connection is partitioned and planning continues.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.16 $
  *
  * @see FMG.Conductor.comm.BasicMessageInputStream
  */

@@ -21,6 +21,7 @@ import FMG.Conductor.util.Debug;
  * <i>PlanningPort</i> property in Conductor's properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.10 $
  * 
  * @see FMG.Conductor.planning.PlanCommServer
  * @see FMG.Conductor.planning.comm.PlanComm

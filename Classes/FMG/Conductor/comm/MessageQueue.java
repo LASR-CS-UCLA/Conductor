@@ -8,6 +8,7 @@ import java.util.Vector;
  * no blocking or signalling.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.3 $
  */
 
 public class MessageQueue {

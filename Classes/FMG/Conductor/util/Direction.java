@@ -12,6 +12,7 @@ import java.io.*;
  * variable or be returned by one of the class methods.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.8 $
  */
 
 public final class Direction {

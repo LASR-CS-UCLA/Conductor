@@ -31,6 +31,7 @@ import FMG.Conductor.util.Debug;
  * TODO: See the race condition outlined in the description of getCommObj().
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.14 $
  */
 
 public class PlanCommMgr {

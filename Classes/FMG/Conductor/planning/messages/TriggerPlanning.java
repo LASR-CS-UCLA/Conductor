@@ -16,6 +16,7 @@ import FMG.Conductor.util.Recycler;
  * The TriggerPlanning object is fully recyclable.
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.4 $
  *  
  * @see FMG.Conductor.comm.BasicMessageInputStream
  */

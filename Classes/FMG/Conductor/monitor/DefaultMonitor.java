@@ -11,6 +11,7 @@ import FMG.Conductor.planning.messages.PlanningInfo;
  * needs no node state information to accomplish planning.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.3 $
  *
  * @see FMG.Conductor.planning.StaticPlanner
  */

@@ -15,6 +15,7 @@ import java.util.Vector;
  * will cause an exception, notifying the caller of the closure.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.5 $
  */
 
 public class MessageSync {

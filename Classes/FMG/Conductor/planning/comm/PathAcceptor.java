@@ -26,6 +26,7 @@ import FMG.Conductor.util.Debug;
  * <i>AcceptorPort</i> property in the Conductor properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.13 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PathRequest

@@ -24,7 +24,8 @@ import FMG.Conductor.util.Measure;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.21 $
+ * @version $Revision: 1.22 $
+ * @version $Revision: 1.22 $
  */
 
 public class Conductor {

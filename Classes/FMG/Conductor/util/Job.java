@@ -9,6 +9,7 @@ package FMG.Conductor.util;
  * <code>startnewJob()</code> method to execute an instantiated Job object.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.4 $
  *
  * @see FMG.Conductor.util.ThreadRecycler
  * @see FMG.Conductor.util.ThreadRecycler#startNewJob

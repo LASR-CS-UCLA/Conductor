@@ -17,6 +17,7 @@ import java.util.Vector;
  * The threads used to execute the supplied jobs are of type RecyclableThread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.11 $
  *
  * @see FMG.Conductor.util.Job
  * @see FMG.Conductor.util.RecyclableThread

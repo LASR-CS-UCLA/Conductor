@@ -9,6 +9,7 @@ import java.io.*;
  * TODO: This abstraction may no longer server any purpose.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.7 $
  */
 
 public abstract class MessageInputStream {

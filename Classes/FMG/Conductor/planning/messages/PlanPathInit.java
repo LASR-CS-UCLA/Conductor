@@ -19,6 +19,7 @@ import FMG.Conductor.util.Recycler;
  * The PlanPathInit object is fully recyclable.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.4 $
  *
  * @see FMG.Conductor.comm.BasicMessageInputStream
  */

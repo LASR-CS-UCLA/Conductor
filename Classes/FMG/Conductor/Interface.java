@@ -9,6 +9,7 @@ package FMG.Conductor;
  * Interface class and over-riding the <code>runInterface</code> method.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.3 $
  */
 
 public class Interface {

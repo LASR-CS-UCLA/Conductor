@@ -7,6 +7,7 @@ package FMG.Conductor.util;
  * the job's <code>run()</code> method is executed until it returns.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.6 $
  *
  * @see FMG.Conductor.util.ThreadRecycler
  * @see FMG.Conductor.util.Job

@@ -17,6 +17,7 @@ import FMG.Conductor.util.*;
  * the caller to know, and subsequent messages will be garbled!
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.11 $
  */
 
 public interface Message {

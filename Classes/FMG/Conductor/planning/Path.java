@@ -105,6 +105,7 @@ import FMG.Conductor.monitor.EnvMonitor;
  * TODO: when a path dies, cancel outstanding timer events.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.35 $
  */
 
 public class Path extends Job implements Timeable {

@@ -22,6 +22,7 @@ import FMG.Conductor.util.Recyclable;
  * to handle input and output of these additional data items.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.10 $
  */
 
 public abstract class PlanningMessage extends Recyclable implements Message {

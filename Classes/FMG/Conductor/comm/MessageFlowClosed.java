@@ -5,6 +5,7 @@ package FMG.Conductor.comm;
  * the message flow has been closed by a <code>close()</code> call.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.4 $
  *
  * @see FMG.Conductor.comm.MessageSync
  */

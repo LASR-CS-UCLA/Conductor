@@ -17,6 +17,7 @@ import java.util.Hashtable;
  * The IAC class keeps track of the stream-specific IAC objects.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.6 $
  */
 public class IAC {
 

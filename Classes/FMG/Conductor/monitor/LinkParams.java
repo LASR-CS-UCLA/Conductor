@@ -7,6 +7,7 @@ package FMG.Conductor.monitor;
  * and bandwidth requirements.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.3 $
  */
 
 public class LinkParams {

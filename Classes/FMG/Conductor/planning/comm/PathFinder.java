@@ -26,6 +26,7 @@ import FMG.Conductor.comm.*;
  * one.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.8 $
  *
  * @see FMG.Conductor.planning.comm.PathAcceptor
  * @see FMG.Conductor.planning.messages.PathRequest

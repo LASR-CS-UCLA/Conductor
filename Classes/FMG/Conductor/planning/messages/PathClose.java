@@ -17,6 +17,7 @@ import FMG.Conductor.util.Recycler;
  * The PathClose object is fully recyclable.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.3 $
  * 
  * @see FMG.Conductor.comm.BasicMessageInputStream
  */

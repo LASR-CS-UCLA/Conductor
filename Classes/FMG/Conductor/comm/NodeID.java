@@ -15,6 +15,7 @@ import java.io.*;
  * by a call to readSelf() or copy()!
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.8 $
  *
  * @see java.net.InetAddress
  */

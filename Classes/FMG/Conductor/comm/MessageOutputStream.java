@@ -7,6 +7,8 @@ import java.io.*;
  * to a stream.
  * <p>
  * TODO: this may no longer be a useful abstraction.
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.7 $
  */
 
 public abstract class MessageOutputStream {

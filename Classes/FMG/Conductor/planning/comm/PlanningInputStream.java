@@ -12,6 +12,7 @@ package FMG.Conductor.planning.comm;
  * or make BasicMessageInputStream not abstract and get rid of this class.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.8 $
  *
  * @see FMG.Conductor.comm.BasicMessageInputStream
  * @see FMG.Conductor.planning.comm.PlanningOutputStream

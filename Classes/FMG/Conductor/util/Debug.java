@@ -9,6 +9,7 @@ package FMG.Conductor.util;
  * output.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.14 $
  */
 
 public final class Debug {

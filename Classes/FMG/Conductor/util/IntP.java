@@ -4,6 +4,7 @@ package FMG.Conductor.util;
  * This object provides a pointer to a mutable integer.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.3 $
  */
 
 public class IntP {

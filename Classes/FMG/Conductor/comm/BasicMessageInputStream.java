@@ -23,6 +23,7 @@ import FMG.Conductor.util.Debug;
  * TODO: should this still be abstract?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.9 $
  * @see FMG.Conductor.comm.MessageInputStream
  * @see FMG.Conductor.comm.BasicMessageOutputStream
  */

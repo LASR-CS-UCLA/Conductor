@@ -4,6 +4,7 @@ package FMG.Conductor.util;
  * This class provides an element for a linked list.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.7 $
  */
 
 public class LLElem extends Recyclable {

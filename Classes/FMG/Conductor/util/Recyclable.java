@@ -21,6 +21,7 @@ package FMG.Conductor.util;
  * returned by the recycler.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.5 $
  *
  * @see FMG.Conductor.util.Recycler
  */

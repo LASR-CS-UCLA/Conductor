@@ -32,6 +32,7 @@ import FMG.Conductor.comm.ConnID;
  * calling <code>getPlanner()</code>.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.9 $
  *
  * @see FMG.Conductor.planning.StaticPlanner
  */

@@ -5,6 +5,7 @@ package FMG.Conductor.util;
  * performance of the code.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.3 $
  */
 
 public final class Measure {

@@ -10,6 +10,7 @@ import java.net.*;
  * in the future.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.4 $
  */
 
 public class ConnID implements Serializable {
