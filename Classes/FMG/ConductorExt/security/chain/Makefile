@@ -1,7 +1,7 @@
 SUBDIRS = messages
 
 TARGETS = ChainSecurityBox.class \
-          MasterAuthenticator.class \
+          ChainMasterAuthenticator.class \
 
 
 
