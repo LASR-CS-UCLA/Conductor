@@ -35,9 +35,11 @@ public class PriorityDetector extends Pop3ResponseAdaptor {
       super(window);
    }
 
-   protected void handleResponse(ReadOnlyRequest request,
-                                 boolean isInitialHandshake)
+   protected boolean handleResponse(ReadOnlyRequest request,
+                                    boolean isInitialHandshake)
                                                  throws AsyncEventException {
+      boolean keepAdapting = true;
+
       // determine and pass the priority level of for an authenticated user
       if (! isInitialHandshake && response.successfulResult()) {
          if (request.getCommand().equalsIgnoreCase("USER")) {
@@ -50,10 +52,12 @@ public class PriorityDetector extends Pop3ResponseAdaptor {
             int lastArg = response.getNumArgs() - 1;
             response.replaceArg(lastArg, response.getArg(lastArg) + 
                                          " priority " + priority);
+            keepAdapting = false;
          }
       }
 
       super.handleResponse(request, isInitialHandshake);
+      return keepAdapting;
    }
 
    protected void setUsername(String username) {

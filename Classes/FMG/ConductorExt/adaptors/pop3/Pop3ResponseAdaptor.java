@@ -145,7 +145,8 @@ public class Pop3ResponseAdaptor extends Pop3Adaptor {
       }
    }
 
-   protected void handleResponse(ReadOnlyRequest request, 
+   // return false when no more adaptation is needed
+   protected boolean handleResponse(ReadOnlyRequest request, 
                                  boolean isInitialHandshake) 
                                              throws AsyncEventException {
       response.cacheSelf();
@@ -156,6 +157,8 @@ public class Pop3ResponseAdaptor extends Pop3Adaptor {
           hasMultiLineResponse(request)) {
          forwardMultiLineData();
       }
+
+      return true;
    }
 
    protected void readResponse() throws AsyncEventException {
@@ -185,7 +188,8 @@ public class Pop3ResponseAdaptor extends Pop3Adaptor {
 
    protected void handleProtocol() {
       boolean isInitialHandshake = true;
-      while (true) {
+      boolean keepAdapting = true;
+      while (keepAdapting) {
          try {
             readResponse();
 
@@ -194,7 +198,7 @@ public class Pop3ResponseAdaptor extends Pop3Adaptor {
                              this + " got response: " + response);
             }
 
-            handleResponse(getRequest(), isInitialHandshake);
+            keepAdapting = handleResponse(getRequest(), isInitialHandshake);
 
             isInitialHandshake = false;
          } catch (OutputClosedException e) {

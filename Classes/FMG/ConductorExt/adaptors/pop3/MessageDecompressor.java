@@ -41,8 +41,8 @@ public class MessageDecompressor extends Pop3ResponseAdaptor {
 
    }
 
-   protected void handleResponse(ReadOnlyRequest request, 
-                                boolean isInitialHandshake)
+   protected boolean handleResponse(ReadOnlyRequest request, 
+                                    boolean isInitialHandshake)
                                                  throws AsyncEventException {
       if (! isInitialHandshake && 
           response.getResult().equals(COMPRESSED_RESULT)) {
@@ -50,11 +50,11 @@ public class MessageDecompressor extends Pop3ResponseAdaptor {
          writeResponse();
 
          decompressMessage();
-         return;
+         return true;
       }
 
       // if we didn't handle it above
-      super.handleResponse(request, isInitialHandshake);
+      return super.handleResponse(request, isInitialHandshake);
    }
 
 }

@@ -15,8 +15,8 @@ public class Prioritizer extends Pop3ResponseAdaptor {
       super(window);
    }
 
-   protected void handleResponse(ReadOnlyRequest request,
-                                 boolean isInitialHandshake)
+   protected boolean handleResponse(ReadOnlyRequest request,
+                                     boolean isInitialHandshake)
                                                  throws AsyncEventException {
       // if a PASS request was issued, check for a priority level
       if (! isInitialHandshake && response.successfulResult()) {
@@ -43,7 +43,7 @@ public class Prioritizer extends Pop3ResponseAdaptor {
          }
       }
 
-      super.handleResponse(request, isInitialHandshake);
+      return super.handleResponse(request, isInitialHandshake);
    }
 
 }

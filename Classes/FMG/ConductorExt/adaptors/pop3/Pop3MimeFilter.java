@@ -59,8 +59,8 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
       super(window);
    }
 
-   protected void handleResponse(ReadOnlyRequest request,
-                                 boolean isInitialHandshake)
+   protected boolean handleResponse(ReadOnlyRequest request,
+                                    boolean isInitialHandshake)
                                                  throws AsyncEventException {
       if (! isInitialHandshake && response.successfulResult()) {
 
@@ -90,12 +90,12 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
             // write out all data
             window.contract(currentPos);
 
-            return;
+            return true;
          }
       }
 
       // if we didn't handle it above
-      super.handleResponse(request, isInitialHandshake);
+      return super.handleResponse(request, isInitialHandshake);
    }
 
    private String getBoundaryString(String contentType) {

@@ -193,8 +193,8 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
       ps.flush();
    }
 
-   protected void handleResponse(ReadOnlyRequest request,
-                                 boolean isInitialHandshake)
+   protected boolean handleResponse(ReadOnlyRequest request,
+                                    boolean isInitialHandshake)
                                                  throws AsyncEventException {
       // if a USER request was issued, save the username
       if (! isInitialHandshake && response.successfulResult()) {
@@ -205,7 +205,7 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
          }
       }
 
-      super.handleResponse(request, isInitialHandshake);
+      return super.handleResponse(request, isInitialHandshake);
    }
 
    protected void setUsername(String username) {
