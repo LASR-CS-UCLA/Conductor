@@ -15,7 +15,7 @@ import java.util.Hashtable;
  * mechanism.  It is created at initialization time.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  */
 public class IAC {
 
@@ -66,11 +66,30 @@ public class IAC {
    /**
     * Store an object under a particular key.  Notify all threads that might
     * be waiting for an object to be stored under this key.
+    * @param key The key for storage and retreival
+    * @param o The object to store
     * @return No return value.
     */
    public synchronized void store(String key, Object o) {
       entries.put(key, o);
       notifyAll();
+   }
+
+   /**
+    * Store an object under a particular key.  Only overwrite existing
+    * objects if the overwrite parameter is true.  Notify all threads that
+    * might be waiting for an object to be stored under this key.
+    * @param key The key for storage and retreival
+    * @param o The object to store
+    * @param overwrite Indicates whether to overwrite an existing value
+    * @return No return value.
+    */
+   public synchronized void store(String key, Object o, boolean overwrite) {
+      if (entries.containsKey(key) && ! overwrite) {
+         return;
+      }
+
+      store(key, o);
    }
 
    /**
