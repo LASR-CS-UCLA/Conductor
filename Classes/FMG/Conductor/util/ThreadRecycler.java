@@ -8,17 +8,22 @@ public class ThreadRecycler {
    private ThreadRecycler() {
    }
 
-   public static synchronized void startNewJob(Runnable job) {
+   public static void startNewJob(Runnable job) {
+      startNewJob(job, Thread.NORM_PRIORITY);
+   }
+
+   public static synchronized void startNewJob(Runnable job, int priority) {
       RecyclableThread rthread;
 
       if (ready.isEmpty()) {
          rthread = new RecyclableThread();
-         rthread.setPriority(Thread.NORM_PRIORITY);
          rthread.start();
       } else {
          rthread = (RecyclableThread) ready.firstElement();
          ready.removeElementAt(0);
       }
+
+      rthread.setPriority(priority);
 
       rthread.startJob(job);
    }

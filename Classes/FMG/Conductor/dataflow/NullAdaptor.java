@@ -3,7 +3,7 @@ package FMG.Conductor.dataflow;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.messages.*;
 
-class NullAdaptor extends Thread {
+class NullAdaptor implements Runnable {
 
    Flow flow;
 

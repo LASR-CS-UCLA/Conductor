@@ -2,11 +2,12 @@ package FMG.Conductor.planning.comm;
 
 import java.io.*;
 
+import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.*;
 import FMG.Conductor.planning.messages.*;
 
-public class PlanCommIn extends Thread {
+public class PlanCommIn implements Runnable {
    PlanningInputStream input;
 
    protected PlanCommIn(InputStream is) {
@@ -14,10 +15,7 @@ public class PlanCommIn extends Thread {
    }
 
    public static void createAndStart(InputStream is) {
-      PlanCommIn pci = new PlanCommIn(is);
-//      pci.setPriority(NORM_PRIORITY - 1);
-      pci.setPriority(MIN_PRIORITY + 1);
-      pci.start();
+      ThreadRecycler.startNewJob(new PlanCommIn(is), Thread.MIN_PRIORITY + 1);
    }
 
    public void run() {

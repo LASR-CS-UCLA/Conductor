@@ -1,5 +1,3 @@
-Add thread re-use to all per-connection threads
-
 Make some objects final
 	candidates:
 		MessageQueue

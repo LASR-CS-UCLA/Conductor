@@ -4,6 +4,7 @@ import java.util.Hashtable;
 import java.io.*;
 
 import FMG.Conductor.comm.*;
+import FMG.Conductor.util.*;
 
 public class Flow {
 
@@ -23,7 +24,7 @@ public class Flow {
       this.connID.copy(connID);
       this.name = name;
 
-      (new NullAdaptor(this)).start();
+      ThreadRecycler.startNewJob(new NullAdaptor(this));
    }
 
    public static synchronized void createIfNeeded(ConnID connID) {

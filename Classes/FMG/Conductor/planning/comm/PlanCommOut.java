@@ -3,10 +3,11 @@ package FMG.Conductor.planning.comm;
 import java.io.*;
 import java.net.*;
 
+import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.messages.*;
 
-public class PlanCommOut extends Thread {
+public class PlanCommOut implements Runnable {
    InetAddress addr;
    Socket s;
    PlanningOutputStream output;
@@ -23,17 +24,13 @@ public class PlanCommOut extends Thread {
    }
 
    public static void createAndStart(MessageSync mq, InetAddress addr) {
-      PlanCommOut pco = new PlanCommOut(mq, addr);
-//      pco.setPriority(NORM_PRIORITY + 1);
-      pco.setPriority(MIN_PRIORITY + 1);
-      pco.start();
+      ThreadRecycler.startNewJob(new PlanCommOut(mq, addr), 
+                                 Thread.MIN_PRIORITY + 1);
    }
 
    public static void createAndStart(MessageSync mq, Socket s) {
-      PlanCommOut pco = new PlanCommOut(mq, s);
-//      pco.setPriority(NORM_PRIORITY + 1);
-      pco.setPriority(MIN_PRIORITY + 1);
-      pco.start();
+      ThreadRecycler.startNewJob(new PlanCommOut(mq, s), 
+                                 Thread.MIN_PRIORITY + 1);
    }
 
    public void run() {
