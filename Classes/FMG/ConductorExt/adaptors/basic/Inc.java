@@ -6,21 +6,12 @@ import FMG.Conductor.dataflow.*;
 
 public class Inc extends Adaptor {
 
-   static int instances = 0;
-   static char echochars[] = { '.', ',', ';', ':', '|'};
-
-   char e;
    DataAccessPointer pointer = new DataAccessPointer();
 
    public Inc(AdaptorWindow window) {
       super(window);
       if (Debug.on) {
-         Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                       "New Inc adaptor instantiated");
-
-         if (Debug.getLevel(Debug.ADAPTOR) > Debug.DATA) {
-            e = echochars[(instances++) % echochars.length];
-         }
+         Debug.println(Debug.ADAPTOR, Debug.INFO, this + " instantiated");
       }
    }
 
@@ -43,7 +34,7 @@ public class Inc extends Adaptor {
             int len = window.expand();
             if (Debug.on) {
                Debug.println(Debug.ADAPTOR, Debug.DATA, 
-                             "Inc: moving " + len + " bytes");
+                             this + ": moving " + len + " bytes");
             }
             processWindow(len);
             window.contract(pointer);

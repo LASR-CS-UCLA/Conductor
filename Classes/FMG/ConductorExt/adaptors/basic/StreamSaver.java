@@ -17,7 +17,7 @@ public class StreamSaver extends Adaptor {
       File outFile = pickNewFile();
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                       "StreamSaver saving to file: " + outFile);
+                       this + " saving to file: " + outFile);
       }
 
       try {
@@ -54,7 +54,7 @@ public class StreamSaver extends Adaptor {
                int len = window.expand();
                if (Debug.on) {
                   Debug.println(Debug.ADAPTOR, Debug.DATA,
-                                "NullAdaptor: saving " + len + " bytes");
+                                this + " saving " + len + " bytes");
                }
 
                while (len > 0) {

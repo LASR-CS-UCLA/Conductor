@@ -10,7 +10,7 @@ public class NullAdaptor extends Adaptor {
       super(window);
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                       "New NullAdaptor instantiated");
+                       this + " instantiated");
       }
    }
 
@@ -24,7 +24,7 @@ public class NullAdaptor extends Adaptor {
             int len = window.expand();
             if (Debug.on) {
                Debug.println(Debug.ADAPTOR, Debug.DATA,
-                             "NullAdaptor: moving " + len + " bytes");
+                             this + ": moving " + len + " bytes");
             }
             window.contract(len);
          } catch (InputClosedException e) {

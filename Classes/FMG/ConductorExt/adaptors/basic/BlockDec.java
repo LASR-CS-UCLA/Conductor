@@ -6,20 +6,12 @@ import FMG.Conductor.dataflow.*;
 
 public class BlockDec extends Adaptor {
 
-   static int instances = 0;
-   static char echochars[] = { '.', ',', ';', ':', '|'};
-
-   char e;
    DataAccessPointer pointer = new DataAccessPointer();
 
    public BlockDec(AdaptorWindow window) {
       super(window);
       if (Debug.on) {
-         Debug.println(Debug.ADAPTOR, Debug.INFO, "New BlockDec instantiated");
-
-         if (Debug.getLevel(Debug.ADAPTOR) > Debug.DATA) {
-            e = echochars[(instances++) % echochars.length];
-         }
+         Debug.println(Debug.ADAPTOR, Debug.INFO, this + " instantiated");
       }
    }
 
@@ -46,7 +38,8 @@ public class BlockDec extends Adaptor {
          try {
             window.expand();
             if (Debug.on) {
-               Debug.println(Debug.ADAPTOR, Debug.DATA, window.toString());
+               Debug.println(Debug.ADAPTOR, Debug.DATA, 
+                             this + ": " + window.toString());
             }
 
             while (window.size() > 5) {
@@ -55,14 +48,16 @@ public class BlockDec extends Adaptor {
             }
 
             if (Debug.on) {
-               Debug.println(Debug.ADAPTOR, Debug.DATA, window.toString());
+               Debug.println(Debug.ADAPTOR, Debug.DATA, 
+                             this + ": " + window.toString());
             }
 
             doDec(window.size());
             window.contract(pointer);
 
             if (Debug.on) {
-               Debug.println(Debug.ADAPTOR, Debug.DATA, window.toString());
+               Debug.println(Debug.ADAPTOR, Debug.DATA, 
+                             this + ": " + window.toString());
             }
          } catch (AsyncEventException e) {
             if (window.inputClosed() || window.outputClosed()) {

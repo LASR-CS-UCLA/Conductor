@@ -6,21 +6,12 @@ import FMG.Conductor.dataflow.*;
 
 public class Dec extends Adaptor {
 
-   static int instances = 0;
-   static char echochars[] = { '.', ',', ';', ':', '|'};
-
-   char e;
    DataAccessPointer pointer = new DataAccessPointer();
 
    public Dec(AdaptorWindow window) {
       super(window);
       if (Debug.on) {
-         Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                       "New Dec adaptor instantiated");
-
-         if (Debug.getLevel(Debug.ADAPTOR) > Debug.DATA) {
-            e = echochars[(instances++) % echochars.length];
-         }
+         Debug.println(Debug.ADAPTOR, Debug.INFO, this + " instantiated");
       }
    }
 
