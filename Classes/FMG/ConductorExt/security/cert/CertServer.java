@@ -24,7 +24,7 @@ import FMG.Conductor.extensions.security.util.*;
  * multiSigningMatrix).
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 // TODO: when only null can be returned
@@ -32,7 +32,7 @@ import FMG.Conductor.extensions.security.util.*;
 public class CertServer extends Thread {
 
     /** The port number on which the server listens to the connection request */
-    public  static final int ACCEPTOR_PORT = 4001;
+    public  static final int    DEFAULT_ACCEPTOR_PORT = 4000;
 
     /** The default name for the properties file. */
     private static final String DEFAULT_PROPERTIES_FILE = "./certserver.properties";
@@ -60,6 +60,11 @@ public class CertServer extends Thread {
      *  is of class MultiSigning(@see MultiSigning).
      */
     private static Hashtable  multiSigningMatrix = new Hashtable();
+
+    /**
+     * The port on which the certificate server is listening
+     */
+    private static int        port;
 
     /**
      * The socket with which this CertServer communicates with a certificate client
@@ -91,15 +96,31 @@ public class CertServer extends Thread {
      * @return no return value. The function may never return.
      */
     public static void main(String[] args) {
-        if (args.length > 0) {
-            readPropertiesFile(args[0]);
-        } else {
-            readPropertiesFile(DEFAULT_PROPERTIES_FILE);
-        }
+	int    port     = CertServer.DEFAULT_ACCEPTOR_PORT;;
+	String propFile = new String(DEFAULT_PROPERTIES_FILE);
 
+	int i = 0;
+	while ( i < args.length ) {
+	    if (args[i].equals("-f")) {
+		i++;
+		if ( args[i] == "" )
+		    throw new RuntimeException("Usage error. No prop file specified");
+		propFile = new String(args[i++]);
+	    }
+
+	    if (args[i].equals("-p")) {
+		i++;
+		if ( args[i] == "" )
+		    throw new RuntimeException("Usage error. No port number specified");
+		port = new Integer(args[i++]).intValue();
+	    }
+	}
+
+	readPropertiesFile(propFile);
+	setPort(port);
         getCSPrivateKeys();
         buildCertificates();
-        
+
         (new CertServer()).runServer();
     }
 
@@ -114,9 +135,9 @@ public class CertServer extends Thread {
      */
     public void runServer() {
         try {
-            Debug.println("Listening on port "+ACCEPTOR_PORT);
+            Debug.println("Listening on port "+port);
 
-            ServerSocket s = new ServerSocket(ACCEPTOR_PORT);
+            ServerSocket s = new ServerSocket(port);
             System.out.println("Waiting for connections");
             CertServer t;
             Socket newSocket;
@@ -158,10 +179,12 @@ public class CertServer extends Thread {
                 Hashtable mslist=(Hashtable)multiSigningMatrix.get(request.keyType);
                 MultiSigning ms  = (MultiSigning)mslist.get(request.node);
                 if ( ms == null ) {
-                    // TODO: if the publick key can not be certified ....
                     System.out.println("       "+ getName()+" Can not certify "+ request.node );
-                }
-                ms.genCert(request.signType+request.keyType).writeSelf(dos);
+		    dos.writeBoolean(false);
+                } else {
+		    dos.writeBoolean(true);
+		    ms.genCert(request.signType+request.keyType).writeSelf(dos);
+		}
                 System.out.println("       "+ getName()+" Response sent");
 		request.recycle();    // recycle the certificate request
             }
@@ -207,6 +230,16 @@ public class CertServer extends Thread {
     }
 
     /**
+     * Sets the port on which the cert server listens to cert client request.
+     *
+     * @param port the port number on which the cert server listens.
+     * @return no return value.
+     */
+    private static void setPort(int port) {
+	CertServer.port = port;
+    }
+
+    /**
      * Prepares the certifying information by reading the public key database.
      * <p>
      * This certificate server may provide different type of public keys,
@@ -221,9 +254,16 @@ public class CertServer extends Thread {
     private static void buildCertificates() {
         Enumeration keyTypes   = getKeyTypes();
         Vector      signTokens = getSignTokens();
-        NodeID      aNode;
-        NodeID      myself = NodeID.getNewLocalID();
-        NodeID      authorityForMyself = getAuthorityForMyself();
+        String      aNode;
+        String      myself; 
+        String      authorityForMyself = getAuthorityForMyself();
+
+	try {
+	    myself = InetAddress.getLocalHost().getHostName() + ":" 
+		     + new Integer(port).toString();
+	} catch ( UnknownHostException e ) {
+	    throw new RuntimeException("Unknown host exception");
+	}
 
         while (keyTypes.hasMoreElements()) {
             String    ktype            = (String)keyTypes.nextElement();
@@ -239,7 +279,7 @@ public class CertServer extends Thread {
                 while ( !done) {
                     
                     try {
-                        aNode = new NodeID(readAddress(fis));
+                        aNode = readAddress(fis);
                     } catch (EOFException e) {
                         fis.close();
                         done = true;
@@ -342,21 +382,8 @@ public class CertServer extends Thread {
 
     }
 
-    private static NodeID getAuthorityForMyself() {
-        InetAddress authAddr = null;
-        String authName = props.getProperty("MyAuthority");
-        if ( authName == null )
-            return null;
-
-        try {
-            authAddr = InetAddress.getByName(authName);
-        } catch ( UnknownHostException e ) {
-            System.err.println("Unknown certificate server name");
-            System.exit(1);
-            return null;
-        }
-
-        return new NodeID(authAddr);
+    private static String getAuthorityForMyself() {
+	return props.getProperty("MyAuthority");
     }
 
     /**
@@ -369,7 +396,7 @@ public class CertServer extends Thread {
      *            java.io.EOFException if end of file is reached when
      *                                 readig from the stream 
      */
-    private static InetAddress readAddress(InputStream is) 
+    private static String readAddress(InputStream is) 
         throws EOFException, IOException {
         byte[] buf = new byte[100];
         int b;
@@ -381,7 +408,7 @@ public class CertServer extends Thread {
         if (b<0) {
             throw new EOFException("Done with input file");
         }
-        return InetAddress.getByName(new String(buf,0,i));
+        return new String(buf,0,i);
     }
     
     
