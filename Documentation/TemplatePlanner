@@ -1,0 +1,49 @@
+1. Introduction
+
+The template planner allows dynamic planning based on a set of templates
+that describe possible solutions to network problems.
+
+
+2. Attributes
+
+names
+values
+assignments
+comparisons
+aggregated comparisons
+mods
+
+
+3. Templates
+
+File name:
+	TemplatePlanner.TemplateDir=./templates
+
+File format:
+	Protocol.i=range
+	DataMod.n=string
+	NumNodes=int
+
+For each node n:
+	Node.n.UpAdaptor.i=classname
+	Node.n.DownAdaptor.i=classname
+	Node.n.Requirement.i=attribute comparison
+
+For each link n:
+	Link.n.Effect.i=attribute mod
+
+
+4. User Input
+
+in planning info from first node:
+	UserPrefs.DataMods.Preferred.i=string
+	UserPrefs.DataMods.Bad.i=string
+	UserPrefs.LinkRequirements.i=aggregated attribute comparison
+
+
+5. Node Input
+
+in planning info from each node:
+	NextLinkProps.Quality.i=attribute
+if no next props for a link, then
+	PrevLinkProps.Quality.i=attribute
