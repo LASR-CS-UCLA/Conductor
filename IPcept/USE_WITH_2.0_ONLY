@@ -1,4 +1,0 @@
-This version of IPcept is for use with version 2.0 (and perhaps prior) of 
-the Linux kernel.  It should NOT be used with version 2.2 of the kernel.
-
-A new IPcept module, external to the Conductor code, supports 2.2.
