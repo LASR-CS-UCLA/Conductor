@@ -4,7 +4,7 @@ Getting         started with Conductor
 </title>
 <body>
 <h1>Getting started with Conductor 
-             <font size=1>(Last updated: $Date: 2000/10/20 17:20:14 $)</font> </h1>
+             <font size=1>(Last updated: $Date: 2000/10/28 18:41:19 $)</font> </h1>
 
 <h2>1.  Preparing your environment</h2>
 
@@ -256,9 +256,10 @@ directory.
 Conductor must run as <em>root</em> (<code>sudo</code> is acceptable) at
 all nodes other than the server node (though it can also be used there,
 if you wish).  The <code>-v</code> option provides debugging output.
-Additional v's mean more verbosity.  The port number, when specified
-indicates the port number of locally initiated connections that Conductor
-will capture.  It is only required on the client node.
+Additional v's mean more verbosity.  The port number (or service name), when 
+specified indicates the destination port number of locally initiated 
+connections that Conductor will capture.  It is only required on the 
+client node.
 <p>
 So, for example, if the client is <em>yeager</em> and the server is 
 <em>hinge</em>, the following two commands start up conductor on the 

@@ -14,6 +14,7 @@ TARGETS = IntP.class \
           Hashlist.class \
           SparseTable.class \
           PropsLoader.class \
+          ExternalInfo.class \
 
 PROJECT_DIR=../../../..
 

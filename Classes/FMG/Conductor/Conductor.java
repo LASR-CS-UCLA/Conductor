@@ -27,7 +27,7 @@ import FMG.Conductor.dataflow.comm.*;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.39 $
+ * @version $Revision: 1.40 $
  */
 
 public class Conductor {
@@ -216,6 +216,7 @@ public class Conductor {
       System.out.println("Notes:");
       System.out.println("     <port> is a port number to intercept.");
       System.out.println("           - only root can perform interception");
+      System.out.println("           - by number or service name");
       System.out.println("     -v: verbose mode");
       System.out.println("           - more v's give more verbosity");
       System.out.println("     -V: set the verbosity of a module to the " + 
@@ -385,10 +386,10 @@ public class Conductor {
             continue;
          }
 
-         try {
-            Interceptor.createAndStart(Integer.parseInt(args[i]), 
-                                       sessionTable);
-         } catch (NumberFormatException e) {
+         int port = ExternalInfo.getServicePort(args[i]);
+         if (port != -1) {
+            Interceptor.createAndStart(port, sessionTable);
+         } else {
             Debug.println(Debug.WARNING, "WARNING: unknown port " + args[i] +
                                          ", not intercepting");
          }

@@ -2,7 +2,7 @@
 <title>Conductor Command-line Options</title>
 <body>
 <h1>Conductor Command-line Options 
-                <font size=1>(Last updated: $Date: 2000/10/28 17:35:16 $)</font> </h1>
+                <font size=1>(Last updated: $Date: 2000/10/28 18:41:19 $)</font> </h1>
 <h2>1. Usage</h2>
 
 Conductor's usage is as follows:
@@ -19,11 +19,13 @@ Conductor's usage is as follows:
 <h2>2. Interception ports</h2>
 
 One or more port numbers can be specified for interception by Conductor.
+Ports can be specified by number of by service name (as specified in 
+/etc/services or similar).
 Locally initiated connections that are destined for a matching remote
 port number will be intercepted by Conductor.  
 <p>
-Zero or more port numbers can be specified.  If any port numbers are
-specified, Conductor must be run as <em>root</em>.
+Zero or more port numbers can be specified.  To perform interception,
+Conductor must be run as <em>root</em>.
 <p>
 
 <h2>3. Conductor options</h2>
