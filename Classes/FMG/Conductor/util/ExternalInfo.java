@@ -4,7 +4,7 @@ package FMG.Conductor.util;
  * Obtain system information or other information external to Conductor.
  *
  * @author Mark Yarvis (yarvis@fmg.c.sucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 
 public class ExternalInfo {
@@ -93,5 +93,13 @@ public class ExternalInfo {
     * @return The uid for the named user, or -1 if no such user exists.
     */
    static native int getUsersID(String username);
+
+   /**
+    * Get the gid of the default group for the named user.
+    * @param username The name of a user of the system.
+    * @return The gid of the default group for the named user, 
+    *         or -1 if no such user exists.
+    */
+   static native int getUsersDefaultGroup(String username);
 
 }

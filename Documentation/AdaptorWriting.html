@@ -2,7 +2,7 @@
 <title>Writing Adaptors for Conductor</title>
 <body>
 <h1>Writing Adaptors for Conductor 
-            <font size=1>(Last updated: $Date: 2000/12/14 23:41:04 $)</font> </h1>
+            <font size=1>(Last updated: $Date: 2000/12/16 18:44:50 $)</font> </h1>
 <h2>1. Introduction</h2>
 
 Adaptors operate on one direction of data flow.  Each adaptors should be
@@ -287,7 +287,54 @@ results back to the window.  However, since Conductor cannot determine
 what modifications (if any) were performed on the data, all data processed
 in this way becomes a single semantic segment.
 
-<h2>7. Controlling Downstream Buffering</h2>
+<h2>7. Filesystem Access</h2>
+
+All adaptor filesystem accesses should be made through the 
+<a href="Classes/FMG/Conductor/util/StorageAccess.html"><code>StorageAccess
+</code></a> object.  (Currently nothing prevents an adaptor from simply
+using the <code>java.io</code> classes, but someday this should be fixed.)
+<p>
+The <code>StorageAccess</code> object provides both authenticated and
+unauthenticated access to the file system.  Unauthenticated access is
+allowed only within a Conductor "working directory," which is, by default,
+located in <code>/tmp/conductor/anonymous</code>.  Authenitcate access to
+a user's personal working directory is also allowed.  A user's personal
+working directory is typically a sub-directory called "conductor" in
+their home directory.  If the user's home directory is not available,
+a sub-directory is created for the user in the working area, typically
+<code>/tmp/conductor/<var>username</var></code>.  In addition, authenticated 
+users may access any arbitrary files in the filesystem that are accessible by 
+the authenticated user.
+<p>
+The working directory can (optionally) be divided according to Conductor
+module.  In particular, each adaptor may wish to use a unique module name
+to prevent storage conflicts.  Four constructors are available for the
+StorageAccess object to create unauthenticated or authenticated objects
+with or without a specific module name.
+<p>
+Once created, a StorageAccess object allows files to be open for reading
+and writing.  An authenticated user can use 
+<a href="Classes/FMG/Conductor/util/StorageAccess.html#writeFile(java.lang.String)">
+<code>writeFile(<var>String</var>)</code></a> and 
+<a href="Classes/FMG/Conductor/util/StorageAccess.html#readFile(java.lang.String)">
+<code>readFile(<var>String</var>)</code></a> to gain access to arbitrary 
+files in the file system (subject to the rights of that user).  All users 
+can use
+<a href="Classes/FMG/Conductor/util/StorageAccess.html#writeWorkingFile(java.lang.String)">
+<code>writeWorkingFile(<var>String</var>)</code></a>, 
+<a href="Classes/FMG/Conductor/util/StorageAccess.html#writeWorkingFile(java.lang.String, boolean)">
+<code>writeWorkingFile(<var>String</var>, <var>boolean</var>)</code></a>, 
+and 
+<a href="Classes/FMG/Conductor/util/StorageAccess.html#readWorkingFile(java.lang.String)">
+code>readWorkingFile(<var>String</var>)</code></a> to obtain access to files 
+in their working area.  These methods return objects of type 
+<a href="Classes/FMG/Conductor/util/StorageAccess.ReadAccess.html">
+<code>StorageAccess.ReadAccess</code></a> or 
+<a href="Classes/FMG/Conductor/util/StorageAccess.WriteAccess.html">
+<code>StorageAccess.WriteAccess</code></a>, which simply provide access
+to an input or output stream and the absolute name of the file.
+
+<h2>8. Controlling Downstream Buffering</h2>
 
 Data written by adaptors is buffered downstream before it is transmitted
 over the physical chanel.  Conductor provides buffering between adaptors
@@ -312,7 +359,7 @@ are <code>MAX_BUFFERING</code>, <code>MIN_BUFFERING</code>, and
 <b>Note</b>: This method has only been tested for use in the last adaptor
 on a particular node.  Use with care.
 
-<h2>8. Security Adaptors</h2>
+<h2>9. Security Adaptors</h2>
 
 Conductor can provide a secure planning mechanism.  When secure planning
 is used, Conductor can also provide key distribution for encryption and

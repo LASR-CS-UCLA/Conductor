@@ -115,3 +115,22 @@ JNIEXPORT jint JNICALL Java_FMG_Conductor_util_ExternalInfo_getUsersID
 
    return (jint) (entry->pw_uid);
 }
+
+/* 
+ * Class:     FMG_Conductor_util_ExternalInfo
+ * Method:    getUsersDefaultGroup
+ * Signature: (Ljava/lang/String;)I
+ */
+JNIEXPORT jint JNICALL Java_FMG_Conductor_util_ExternalInfo_getUsersDefaultGroup
+  (JNIEnv * env, jclass thisClass, jstring username) {
+   const char *name = env->GetStringUTFChars(username, 0);
+
+   // lookup the entry
+   struct passwd * entry = getpwnam(name);
+
+   // tell VM I no longer need username
+   env->ReleaseStringUTFChars(username, name);
+
+   return (jint) (entry->pw_gid);
+}
+

@@ -39,6 +39,14 @@ JNIEXPORT jboolean JNICALL Java_FMG_Conductor_util_ExternalInfo_verifyPassword
 JNIEXPORT jint JNICALL Java_FMG_Conductor_util_ExternalInfo_getUsersID
   (JNIEnv *, jclass, jstring);
 
+/*
+ * Class:     FMG_Conductor_util_ExternalInfo
+ * Method:    getUsersDefaultGroup
+ * Signature: (Ljava/lang/String;)I
+ */
+JNIEXPORT jint JNICALL Java_FMG_Conductor_util_ExternalInfo_getUsersDefaultGroup
+  (JNIEnv *, jclass, jstring);
+
 #ifdef __cplusplus
 }
 #endif

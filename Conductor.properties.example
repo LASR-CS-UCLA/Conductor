@@ -1,5 +1,8 @@
 # This is a sample Conductor.properties file.  Uncomment and modify the
 # properites you want to change.
+#
+# See Conductor/Documentation/ConductorProperties.html for more details.
+#
 
 #
 # Properties for the main Conductor code
@@ -18,6 +21,8 @@
 #MeasurementMask=0x1
 #SocketSendBufferLimit=1024
 #ConductorNetFile=./config/ConductorNet
+#GlobalWorkingDir=/tmp/conductor
+#HomeWorkingDir=conductor
 
 #
 # Debugging properties

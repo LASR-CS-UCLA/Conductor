@@ -26,10 +26,10 @@ JNIEXPORT jboolean JNICALL Java_FMG_Conductor_util_StorageAccess_userCanWrite
 /*
  * Class:     FMG_Conductor_util_StorageAccess
  * Method:    changeOwnership
- * Signature: (Ljava/lang/String;I)Z
+ * Signature: (Ljava/lang/String;II)Z
  */
 JNIEXPORT jboolean JNICALL Java_FMG_Conductor_util_StorageAccess_changeOwnership
-  (JNIEnv *, jclass, jstring, jint);
+  (JNIEnv *, jclass, jstring, jint, jint);
 
 #ifdef __cplusplus
 }

@@ -31,10 +31,10 @@ JNIEXPORT jboolean JNICALL Java_FMG_Conductor_util_StorageAccess_userCanWrite
  * Signature: (Ljava/lang/String;I)Z
  */
 JNIEXPORT jboolean JNICALL Java_FMG_Conductor_util_StorageAccess_changeOwnership
-  (JNIEnv *env, jclass thisClass, jstring filename, jint uid) {
+  (JNIEnv *env, jclass thisClass, jstring filename, jint uid, jint gid) {
    const char *file = env->GetStringUTFChars(filename, 0);
 
-   int result = chown(file, (uid_t) uid, (gid_t) -1);
+   int result = chown(file, (uid_t) uid, (gid_t) gid);
 
    // tell VM I no longer need username
    env->ReleaseStringUTFChars(filename, file);

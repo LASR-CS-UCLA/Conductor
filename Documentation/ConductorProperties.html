@@ -1,7 +1,7 @@
 <html>
 <title>Conductor Properties</title>
 <body>
-<h1>Conductor Properties  <font size=1>(Last updated: $Date: 2000/10/18 22:53:37 $)</font> </h1>
+<h1>Conductor Properties  <font size=1>(Last updated: $Date: 2000/12/16 18:44:50 $)</font> </h1>
 
 Conductor is configured using the properties file.  By default the name of
 the properties file is Conductor.properties, which should be located in the
@@ -165,6 +165,23 @@ The following properties are used to configure Conductor's behavior:
           bytes are read and written during the transmission of each
           message.  This feature requries a one-byte-per-message overhead,
           so it is normally turned off.</td>
+   </tr>
+   <tr>
+      <td>GlobalWorkingDir</td>
+      <td>filename</td>
+      <td>/tmp/conductor</td>
+      <td>A directory where working files created by Conductor adaptors 
+          are stored for unauthenticated users or authenticated users with
+          no local home directory.  Note that authenticated users will by
+          default have their files stored within their home directory.</td>
+   </tr>
+   <tr>
+      <td>HomeWorkingDir</td>
+      <td>filename</td>
+      <td>conductor</td>
+      <td>The name of the subdirectory in user's home directory in which
+          working files are stored by adaptors operating on bahalf of that 
+          user.</td>
    </tr>
 </table>
 
