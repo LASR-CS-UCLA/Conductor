@@ -30,9 +30,9 @@ public abstract class HttpAdaptor extends Adaptor {
             preP.insertPointer(postP);
 
             // move postP to end of line
-            findEndOfLine(postP);
+            len = findEndOfLine(postP);
 
-            len = preP.distanceTo(postP, Direction.up);
+//            len = preP.distanceTo(postP, Direction.up);
          } catch (AsyncEventException e) {
             postP.removeSelf();
             throw e;
@@ -44,7 +44,8 @@ public abstract class HttpAdaptor extends Adaptor {
          return window;
       }
       
-      protected void findEndOfLine(DataAccessPointer p)
+      // returns distance moved
+      protected int findEndOfLine(DataAccessPointer p)
                                               throws AsyncEventException {
          int len = p.movePastByte((byte) '\n');
          if (len == -1) {
@@ -57,6 +58,8 @@ public abstract class HttpAdaptor extends Adaptor {
                throw new RuntimeException("This shouldn't happen!");
             }
          }
+
+         return len;
       }
       
       DataAccessPointer getPrePointer() {
@@ -65,6 +68,14 @@ public abstract class HttpAdaptor extends Adaptor {
 
       DataAccessPointer getPostPointer() {
          return postP;
+      }
+
+      // for use when len is not yet valid
+      boolean isEmptyLine(int prelimLen) {
+         // empty header line is only \r\n or \n
+         return (((prelimLen==1) && (preP.getByte(0) == '\n')) ||
+                 ((prelimLen==2) && (preP.getByte(0) == '\r') &&
+                                    (preP.getByte(1) == '\n')));
       }
       
       boolean isEmptyLine() {
@@ -104,18 +115,29 @@ public abstract class HttpAdaptor extends Adaptor {
          }
       }
 
-      protected void findEndOfLine(DataAccessPointer p) 
+      // returns distance moved
+      protected int findEndOfLine(DataAccessPointer p) 
                                                throws AsyncEventException {
-         // the following line is a hack!
+         // the following line is a hack! (I should have direct access)
          AdaptorWindow window = getWindow();
 
+         int dist = 0;
+
          do {
-            super.findEndOfLine(p);
+            dist += super.findEndOfLine(p);
+
+            // disallow continuation on empty lines
+            if (isEmptyLine(dist)) {
+               return dist;
+            }
+
             // make sure there's at least 1 byte available
             if (window.countRemaining(p) < 1) {
                window.expand(1);
             }
          } while (Bytes.isWhitespace(p.getByte(0))); // handle continuation
+
+         return dist;
       }
 
       String getName() {
