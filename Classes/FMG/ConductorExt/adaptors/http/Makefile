@@ -1,10 +1,10 @@
-SUBDIRS = image
+SUBDIRS =
 
 TARGETS = \
-          GifColorReduceFilter.class \
+          HttpAdaptor.class \
+          HttpRequestAdaptor.class \
           HttpResponseAdaptor.class \
           HttpResponseReducer.class \
-          HttpGifReducer.class \
 
 PROJECT_DIR=../../../../..
 

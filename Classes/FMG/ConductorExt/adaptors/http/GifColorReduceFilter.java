@@ -1,29 +1,19 @@
-//package adaptors.http.gif;
 package FMG.ConductorExt.adaptors.http;
 
-import FMG.ConductorExt.adaptors.http.image.*;
-//import image.GifImageStreamFilter;
-//import image.GifImageStreamConsumer;
-//import image.ImageStreamProducer;
-import java.awt.image.IndexColorModel;
+import java.awt.image.*;
 import java.awt.image.ColorModel;
 import java.io.IOException;
 
-public class GifColorReduceFilter extends GifImageStreamFilter {
+public class GifColorReduceFilter extends ImageFilter {
 
    private int[] conversion;
    protected int numColors;
 
 
-    public GifColorReduceFilter(ImageStreamProducer ip) {
-       this(ip, 2);
-    }
-
-    public GifColorReduceFilter(ImageStreamProducer ip, int num_colors) {
-       super(ip);
+    public GifColorReduceFilter(int num_colors) {
+       super();
        numColors = num_colors;
     }
-
 
     private int closestIndex (int red, int green, int blue, byte[] colorMap,
                               int numColors) {

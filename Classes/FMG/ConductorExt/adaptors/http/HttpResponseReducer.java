@@ -18,123 +18,47 @@ public class HttpResponseReducer extends HttpResponseAdaptor {
       super(window);
    }
 
-   public void handleHttpFlow() {
-      while (true) {
-         try {
-            if (Debug.on) {
-               Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                             instanceNum + 
-                             ": HttpResponseReducer: reading headers");
-            }
-
-            readHeaders();
-
-            if (Debug.on) {
-               Enumeration names = getHeaderNames();
-               while (names.hasMoreElements()) {
-                  String name = (String) names.nextElement();
-                  Debug.println(Debug.ADAPTOR, Debug.EXTRAINFO, 
-                                instanceNum + ": Header: " + 
-                                name + "=" + getHeaderValue(name));
-               }
-
-               Debug.println(Debug.ADAPTOR, Debug.INFO, instanceNum + 
-                             ": HttpResponseReducer: handling content");
-            }
-
-            String contentType = getHeaderValue("Content-Type");
-            String contentEncoding = getHeaderValue("Content-Encoding");
-System.out.println(instanceNum + ": Content type is " + contentType);
-
-            if (contentType == null) {
-System.out.println(instanceNum + ": No content");
-               writeHeaders();
-               continue;
-            }
-
-            String contentLengthStr = getHeaderValue("Content-Length");
-            int contentLength = (contentLengthStr == null ? 
-                                      Integer.MAX_VALUE :
-                                      Integer.parseInt(contentLengthStr));
-
-            if (contentType.toLowerCase().startsWith("text/html") &&
-                contentEncoding == null) {
+   protected void handleContent(int contentLength, String contentType,
+                                                   String contentEncoding)  
+                                              throws AsyncEventException {
+      if (contentType.startsWith("text/html") &&
+          contentEncoding == null) {
 System.out.println(instanceNum + "Handling HTML");
+         String contentLengthStr = getHeaderValue("Content-Length");
 
-               if (contentLengthStr == null) {
-                  writeHeaders();
-                  markHtmlTitle();
-               } else {
-                  contentLength += markHtmlTitle();
-                  replaceHeaderValue("Content-Length", "" + contentLength);
-                  writeHeaders();
-               }
+         if (contentLengthStr == null) {
+            writeHeaders();
+            markHtmlTitle();
+         } else {
+            contentLength += markHtmlTitle();
+            replaceHeaderValue("Content-Length", "" + contentLength);
+            writeHeaders();
+         }
 
-               forwardContent(contentLength);
+         forwardContent(contentLength);
 
 System.out.println(instanceNum + "Done with HTML");
-            } else if (contentType.toLowerCase().startsWith("image/gif")) {
+      } else if (contentType.startsWith("image/gif")) {
 System.out.println(instanceNum + "Handling GIF");
-               writeHeaders();
+         writeHeaders();
 
-               handleGif(contentLength);
+         handleGif(contentLength);
 
 System.out.println(instanceNum + "Done with GIF");
-            } else if (contentType.toLowerCase().startsWith("image/jpeg")) {
+      } else if (contentType.startsWith("image/jpeg")) {
 System.out.println(instanceNum + "Handling JPEG");
 
-               handleJpeg(contentLength);
+         handleJpeg(contentLength);
 
 System.out.println(instanceNum + "Done with JPEG");
-            } else {  // I don't know what it is, just forward it
+      } else {  // I don't know what it is, just forward it
 System.out.println(instanceNum + "Handling unknown data");
-               writeHeaders();
-               forwardContent(contentLength);
+         writeHeaders();
+         forwardContent(contentLength);
 System.out.println(instanceNum + "Done with unknwon data");
-            }
+      }
 
 System.out.println(instanceNum + ": Done with content");
-         } catch (OutputClosedException e) {
-            Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                          "HttpResponseReducer: output closed unexpectedly");
-            return;
-         } catch (InputClosedException e) {
-            if (Debug.on) {
-               Debug.print(Debug.ADAPTOR, Debug.INFO, ")");
-            }
-            window.contract();
-            window.closeOutput();
-            Debug.println(Debug.ADAPTOR, Debug.INFO, 
-                          "HttpResponseReducer: closed");
-            return;
-         } catch (PlanChangedException e) {
-            throw new RuntimeException("Case not handled.");
-         } catch (AsyncEventException e) {
-             Debug.println(Debug.ADAPTOR, Debug.WARNING, 
-                           "Got an unexpected exception");
-             return;
-         }
-      }
-   }
-
-   protected void forwardContent(int contentLen) throws AsyncEventException {
-      int availableBytes = window.countRemaining(currentPos);
-
-      while (contentLen > 0) {
-         if (availableBytes == 0) {
-            availableBytes = window.expand();
-         }
-
-         if (contentLen < availableBytes) {
-            availableBytes = contentLen;
-         }
-
-         contentLen -= availableBytes;
-         
-         currentPos.advance(availableBytes);
-         window.contract(currentPos);
-         availableBytes = 0;
-      }
    }
 
    int markHtmlTitle() throws AsyncEventException {
@@ -233,15 +157,6 @@ IOManager.dumpAllDatapaths();
       }
 
       return true;
-   }
-
-   private byte toLowerCase(byte b) {
-      if ((b >= 'A') && (b <= 'Z')) {
-         b += (byte) 'a' - (byte) 'A';
-         return b;
-      } else {
-         return b;
-      }
    }
 
 // TODO: it would be nice to constrain my movement to a given distance
