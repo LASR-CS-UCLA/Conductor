@@ -18,7 +18,7 @@ import FMG.Conductor.Conductor;
  * locally.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $      
+ * @version $Revision: 1.4 $      
  */
 public class KeyDistroSecurityBox extends SecurityBox {
 
@@ -79,19 +79,33 @@ public class KeyDistroSecurityBox extends SecurityBox {
    }
 
    private void readPublicKeys(Hashtable keyTable) {
-      BufferedReader in = null;
+      InputStream is = null;
       try {
-         in = new BufferedReader(
-                  new InputStreamReader(
-                           new FileInputStream(PUBLIC_KEY_FILE)));
+         is = new FileInputStream(PUBLIC_KEY_FILE);
+         StringBuffer sb = new StringBuffer();
 
-         String line;
-         while ((line = in.readLine()) != null) {
-            int spacePos = line.indexOf(' ');
-            NodeID node = new NodeID(line.substring(0, spacePos));
-            byte[] keyBytes = line.substring(spacePos+1).getBytes();
-            PublicKey key = KeySerializer.getPubKey(keyBytes, PUBLIC_KEY_TYPE);
+         while (true) {
+            sb.setLength(0);
+            while (true) {
+               int c = is.read();
+               if (c == ' ') {
+                  break;
+               }
+               if (c == -1) {  // end of stream
+                  return;
+               }
+               sb.append((char) c);
+            }
+
+            NodeID node = new NodeID(sb.toString());
+            PublicKey key = KeySerializer.readPubKey(is, PUBLIC_KEY_TYPE);
+
             publicKeys.put(node, key);
+
+            int eol = is.read();
+            if (eol == -1) {
+               return;
+            }
          }
 
       } catch (IOException e) {
@@ -99,8 +113,8 @@ public class KeyDistroSecurityBox extends SecurityBox {
                                     PRIVATE_KEY_FILE + ":" + e);
       } finally {
          try {
-            if (in != null) {
-               in.close();
+            if (is != null) {
+               is.close();
             }
          } catch (IOException ignore) {}
       }
