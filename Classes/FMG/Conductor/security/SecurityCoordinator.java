@@ -51,7 +51,7 @@ import FMG.Conductor.comm.*;
  *       This should be fixed.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
  */
 
 public final class SecurityCoordinator {
@@ -213,10 +213,9 @@ public final class SecurityCoordinator {
          // Try to tell our neighbor what kind of security box to use
          selector = SecuritySelector.getNewMessage(session.getConnID(), 
                                                    defaultBoxDescription);
-         if (path.sendSToNet(selector)) {
-            // Assume it was received sucessfully.
-            selector = null;
-         }
+
+         // The selector will be sent in sendSToNet before the first message 
+         // is sent.
       }
    }
 
