@@ -1,0 +1,13 @@
+Fix the main code to handle new message handling and message io streams
+	- make sure creation and reclaimation happens at the right times
+	- make sure that sub-objects are not kept without copying
+		- should we do the copy in an accessor?
+
+Create a new class to replace InetAddress
+
+Give higher priority to threads further down the chain
+
+Make some objects final
+	candidates:
+		MessageQueue
+		MessageSync

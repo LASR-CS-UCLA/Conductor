@@ -3,4 +3,9 @@ export CLASSPATH=/h/users/yarvis/Classes:.
 export LD_LIBRARY_PATH=/h/users/yarvis/Conductor/lib
 export PATH=${PATH}:/usr/local/java/bin
 
-java $*
+if [ $1 = "debug" ]; then
+   shift
+   /home/yarvis/Download/Java/jd/jd.sh $*
+else
+   java $*
+fi

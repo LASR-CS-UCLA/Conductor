@@ -28,3 +28,4 @@ core
 # CVS default ignores end
 Test
 *.class
+.jdproperties
