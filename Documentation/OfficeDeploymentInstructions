@@ -1,0 +1,69 @@
+** To get Conductor running on a client host:
+
+1. Install java on client:
+	client%  rpm -ihv /h/src/rpms_7.0/java/IBMJava2-SDK-1.3-5.0.i386.rpm
+	client%  ln -sf /opt/IBMJava2-13 /usr/local/java
+
+2. Optional: set up a key for this user (for KeyDistroSecurityBox)
+	lever%  export CLASSPATH=/usr/local/Conductor/lib/Conductor.jar:\
+                                  /usr/local/JavaClasses/cryptix-3.2.0.jar
+        lever%  java FMG.ConductorExt.security.keydistro.MakeKeys 
+                     client PrivateKey.client PublicKeys
+
+3. Make sure the client is covered in config/ConductorNet
+	lever%  vi /usr/local/Conductor/config/ConductorNet
+
+4. Add client to CONDUCTOR_HOSTS in distfile:
+	lever%  vi /usr/local/etc/distfiles/distfile.redhat-7.0
+
+5. Rdist files to client:
+	lever%  /usr/local/etc/linux_rdist client
+
+
+** To set up adaptation of the POP protocol:
+
+1. On client, specify ports to capture:
+	client%  echo "pop-3" >> /usr/local/Conductor/config/capture_ports
+
+2. Restart Conductor:
+	client%  /etc/rc.d/init.d/conductor restart
+
+3. For POP adaptation, backup the user's e-mail as it comes in:
+	lever%  ls -al ~/.procmailrc      # make sure it isn't already there
+	lever%  cp ~yarvis/.procmailrc.example ~/.procmailrc
+
+4. Set up a POP client for the user.
+   If using fetchmail, 
+	client%  cp ~yarvis/.fetchmailrc.example ~/.fetchmailrc
+   Optionally, set up an alias for startx:
+	alias startx='fetchmail -a -d 300; /usr/X11R6/bin/startx'
+
+
+** The contents of files mentioned above are given for future reference:
+
+.procmailrc.example:
+----- cut here -----
+MAILDIR=$HOME/mail   #you'd better make sure it exists
+LOGFILE=$MAILDIR/procmail.log.lever   #recommended
+
+:0 c
+backup
+
+:0 ic
+| cd backup && rm -f dummy `ls -t msg.* | sed -e 1,32d`
+----- cut here -----
+
+.fetchmailrc.example:
+----- cut here -----
+#
+# secure method
+#
+skip lever via localhost port 1234 protocol pop3 
+      mda "/usr/bin/procmail -f -" 
+      preconnect "ssh -f -L 1234:localhost:110 lever.cs.ucla.edu sleep 20 </dev/null >/dev/null";
+#
+# insecure method (use with Conductor!):
+#
+poll use-conductor via lever.cs.ucla.edu protocol pop3
+      mda "/usr/bin/procmail -f -"
+----- cut here -----
