@@ -16,7 +16,7 @@ import FMG.Conductor.extensions.security.util.Signer;
  * algorithm and signing algorithm to use. 
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  * @see CertificateData, SignToken;
  */
 public class MultiSigning {
@@ -39,22 +39,23 @@ public class MultiSigning {
      *                   sign the certificate data
      */
     public MultiSigning(NodeID      node, 
-			NodeID      authority, 
-			byte[]      pubkey, 
-			Vector      signTokens) {
+                        NodeID      authority,
+                        NodeID      authorityForAuthority,
+                        byte[]      pubkey, 
+                        Vector      signTokens) {
 
-	int i=0;
+        int i=0;
 
-	certData = CertificateData.make(node, authority, pubkey);
-	
-	while ( i < signTokens.size() ) {
-	    SignToken  token   = (SignToken)(signTokens.elementAt(i++));
-	    String     signAlg = token.getSignAlg();
-	    String     pkeyAlg = token.getPkeyAlg();
-	    PrivateKey privKey = token.getPrivKey();
-	    byte[]     sig     = Signer.calcSig(certData, signAlg, privKey);
-	    sigs.put(signAlg+pkeyAlg, sig);
-	}
+        certData = CertificateData.make(node, authority, authorityForAuthority, pubkey);
+        
+        while ( i < signTokens.size() ) {
+            SignToken  token   = (SignToken)(signTokens.elementAt(i++));
+            String     signAlg = token.getSignAlg();
+            String     pkeyAlg = token.getPkeyAlg();
+            PrivateKey privKey = token.getPrivKey();
+            byte[]     sig     = Signer.calcSig(certData, signAlg, privKey);
+            sigs.put(signAlg+pkeyAlg, sig);
+        }
     }
 
     /**
@@ -69,13 +70,13 @@ public class MultiSigning {
     //TODO: if sig is null.
     public Certificate genCert(String howToSign) {
 
-	byte[] sig = (byte[])sigs.get(howToSign);
-	/**
-	 *  if ( sig == null ) 
-	 *     System.out.println("not found");
-	 */
+        byte[] sig = (byte[])sigs.get(howToSign);
+        /**
+         *  if ( sig == null ) 
+         *     System.out.println("not found");
+         */
 
-	return Certificate.make(certData, sig);
+        return Certificate.make(certData, sig);
     }
 
     

@@ -13,7 +13,7 @@ import FMG.Conductor.extensions.security.util.KeySerializer;
  * algorithm, and the private key of the certificate server.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  *
  * @see MultiSigning
  */
@@ -39,7 +39,7 @@ public class SignToken {
      * @return the public key algorithm name
      */
     String getPkeyAlg() {
-	return pkeyAlgo;
+        return pkeyAlgo;
     }
 
     /**
@@ -48,7 +48,7 @@ public class SignToken {
      * @return the signing algorithm name
      */
     String getSignAlg() {
-	return signAlgo;
+        return signAlgo;
     }
 
     /**
@@ -57,7 +57,7 @@ public class SignToken {
      * @return the private key used to sign
      */
     PrivateKey getPrivKey() {
-	return privKey;
+        return privKey;
     }
 
     /**
@@ -70,26 +70,26 @@ public class SignToken {
      *                      name as the key
      */
     public SignToken(String signMethod, Hashtable csPrivateKeys) {
-	int index = signMethod.indexOf(':');
-	if ( index == -1 ) {
-	    System.err.println("ERROR of signing method from the property file");
-	    System.exit(1);
-	}
+        int index = signMethod.indexOf(':');
+        if ( index == -1 ) {
+            System.err.println("ERROR of signing method from the property file");
+            System.exit(1);
+        }
 
-	signAlgo = new String( signMethod.substring(0, index) );
-	pkeyAlgo = new String( signMethod.substring(index+1)  );
-	privKey  = (PrivateKey)csPrivateKeys.get(pkeyAlgo);
+        signAlgo = new String( signMethod.substring(0, index) );
+        pkeyAlgo = new String( signMethod.substring(index+1)  );
+        privKey  = (PrivateKey)csPrivateKeys.get(pkeyAlgo);
     }
 
     /*
     public SignToken(PrivateKey priv) {
-	SignToken( DEFAULT_PKEY_ALGO, DEFAULT_SIGN_ALGO, priv);
+        SignToken( DEFAULT_PKEY_ALGO, DEFAULT_SIGN_ALGO, priv);
     }
 
     public SignToken(String pkeyAlgo, String signAlgo, Privatekey priv) {
-	this.pkeyAlgo = pkeyAlgo;
-	this.signAlgo = signAlgo;
-	this.privKey  = priv;
+        this.pkeyAlgo = pkeyAlgo;
+        this.signAlgo = signAlgo;
+        this.privKey  = priv;
     }
     */
 }
