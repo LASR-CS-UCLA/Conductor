@@ -1,11 +1,12 @@
-package FMG.Conductor.planning.messages;
+package FMG.Conductor.planning.comm;
 
 import java.util.Hashtable;
-import java.io.*;
+import java.io.OutputStream;
 
 import FMG.Conductor.comm.*;
+import FMG.Conductor.planning.messages.*;
 
-public class PlanningOutputStream extends MessageOutputStream {
+public class PlanningOutputStream extends BasicMessageOutputStream {
    protected static Class[] recognizedMessages = {
       PlanPathInitMessage.class,
       PlanningInfo.class,

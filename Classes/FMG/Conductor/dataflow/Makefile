@@ -1,7 +1,7 @@
 SUBDIRS = comm messages
 
 TARGETS = Flow.class \
-          DataCommMgr.class \
+          NullAdaptor.class \
 
 .SUFFIXES: .java .class
 

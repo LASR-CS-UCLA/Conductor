@@ -1,4 +1,6 @@
-TARGETS = PathAcceptor.class \
+TARGETS = PlanningInputStream.class \
+          PlanningOutputStream.class \
+          PathAcceptor.class \
           PathFinder.class \
           PlanCommIn.class \
           PlanCommOut.class \

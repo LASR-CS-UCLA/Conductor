@@ -1,15 +1,16 @@
-package FMG.Conductor.comm;
+package FMG.Conductor.dataflow.comm;
 
 import java.net.*;
 import java.io.*;
+
 import FMG.Conductor.net.*;
 import FMG.Conductor.planning.*;
 import FMG.Conductor.planning.messages.RootStartup;
 import FMG.Conductor.dataflow.*;
+import FMG.Conductor.comm.*;
 
 public class Interceptor extends Thread {
    ServerSocket server;
-   DataCommMgr dcm = DataCommMgr.getDataCommMgr();
    NodeID localhost = NodeID.getNewLocalID();
 
    protected Interceptor(int port) {
@@ -42,7 +43,10 @@ System.out.println("Intercepted a connection for " +
 
             /* setup flow and attach */
             Flow.createIfNeeded(id);
-            dcm.acceptRawIncoming(id, s);
+            Flow.findUpFlow(id).setInput(new RawDataInputStream(
+                                                      s.getInputStream()));
+            Flow.findDownFlow(id).setOutput(new RawDataOutputStream(
+                                                      s.getOutputStream()));
 
             /* setup flow and start planning */
             Path p = new Path(id, localhost,

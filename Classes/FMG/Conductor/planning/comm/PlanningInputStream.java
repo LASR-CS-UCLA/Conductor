@@ -1,11 +1,12 @@
-package FMG.Conductor.planning.messages;
+package FMG.Conductor.planning.comm;
 
-import java.lang.reflect.*;
-import java.io.*;
+import java.lang.reflect.Method;
+import java.io.InputStream;
 
 import FMG.Conductor.comm.*;
+import FMG.Conductor.planning.messages.*;
 
-public class PlanningInputStream extends MessageInputStream {
+public class PlanningInputStream extends BasicMessageInputStream {
 
    private static Method[] carray = makeCreatorsArray(
                                PlanningOutputStream.recognizedMessages);

@@ -63,7 +63,7 @@ public class PlanDistro extends PlanningMessage {
       for (int i=0; i<num; i++) {
          s.append((NodeID) nodes.elementAt(i));
          if (i<(num-1)) {
-            s.append(",");
+            s.append(", ");
          }
       }
       s.append(")");

@@ -1,8 +1,10 @@
-TARGETS = DataCommIn.class \
-          DataCommOut.class \
-          DataCommServer.class \
-          RawDataCommIn.class \
-          RawDataCommOut.class \
+TARGETS = DataFlowInputStream.class \
+          DataFlowOutputStream.class \
+          RawDataInputStream.class \
+          RawDataOutputStream.class \
+          DataConnectionAcceptor.class \
+          DataConnectionMaker.class \
+          Interceptor.class \
 
 .SUFFIXES: .java .class
 

@@ -1,44 +1,44 @@
 package FMG.Conductor.dataflow;
 
 import java.util.Hashtable;
+import java.io.*;
 
 import FMG.Conductor.comm.*;
-import FMG.Conductor.dataflow.comm.*;
-import FMG.Conductor.dataflow.messages.*;
 
-public class Flow extends Thread {
+public class Flow {
+
    protected static Hashtable upFlowList = new Hashtable();
    protected static Hashtable downFlowList = new Hashtable();
 
-   protected ConnID connID;
-   protected MessageSync in = new MessageSync();
-   protected MessageSync out = new MessageSync();
+   MessageInputStream is = null;
+   MessageOutputStream os = null;
 
-   private String name;
+   Object inputLock = new Object();
+   Object outputLock = new Object();
 
-   protected Flow(ConnID connID, String name) {
-      this.connID = connID;
+   ConnID connID = new ConnID();
+   String name;
+
+   public Flow(ConnID connID, String name) {
+      this.connID.copy(connID);
       this.name = name;
+
+      (new NullAdaptor(this)).start();
    }
 
    public static synchronized void createIfNeeded(ConnID connID) {
       if (!upFlowList.containsKey(connID)) {
-System.out.println("Starting up flow");
+System.out.println("Creating up flow");
          Flow f = new Flow(connID, "up");
-f.setPriority(NORM_PRIORITY);
-         f.start();
          upFlowList.put(connID, f);
       }
 
       if (!downFlowList.containsKey(connID)) {
-System.out.println("Starting down flow");
+System.out.println("Creating down flow");
          Flow f = new Flow(connID, "down");
-f.setPriority(NORM_PRIORITY);
-         f.start();
          downFlowList.put(connID, f);
       }
    }
-
 
    public static synchronized Flow findUpFlow(ConnID connID) {
       return (Flow) upFlowList.get(connID);
@@ -48,38 +48,60 @@ f.setPriority(NORM_PRIORITY);
       return (Flow) downFlowList.get(connID);
    }
 
-   public MessageSync getIn() {
-      return in;
-   }
-
-   public MessageSync getOut() {
-      return out;
-   }
-
-   public void run() {
-      int count = 0;
-      Message m = null;
-
-System.out.println("Flow(" + name + "): starting up");
-
-      try {
-         while (! (m instanceof DataFlowClose)) {
-            try {
-               m = in.getMessage();
-//System.out.print(".");
-               out.putMessage(m);
-               count++;
-            } catch (InterruptedException e) { }
-         }
-      } catch (MessageFlowClosed e) {
-         System.out.println("Flow(" + name + ") closed (passed " + 
-                            count + " data messages)\n");
+   public void setInput(MessageInputStream is) {
+      synchronized(inputLock) {
+// TODO: close old one if it exists?
+System.out.println("Flow " + name + " got input stream");
+         this.is = is;
+         inputLock.notifyAll();
       }
+   }
 
-      System.out.println("Flow(" + name + "): got close after " + 
-                         count + " messages");
+   public void setOutput(MessageOutputStream os) {
+      synchronized(outputLock) {
+// TODO: close old one if it exists?
+System.out.println("Flow " + name + " got output stream");
+         this.os = os;
+         outputLock.notifyAll();
+      }
+   }
 
-      out.close();
-      in.close();
+   public Message receiveMessage() {
+      synchronized(inputLock) {
+         while (true) {
+            while (is == null) {
+               try {
+                  inputLock.wait();
+               } catch (InterruptedException e) {}
+            }
+
+            try {
+               return is.readMessage();
+            } catch (IOException e) {
+// TODO: Try to establish new connection?
+               is = null;
+            }
+         }
+      }
+   }
+
+   public synchronized void sendMessage(Message m) {
+      synchronized (outputLock) {
+         while (true) {
+            while (os == null) {
+               try {
+                  outputLock.wait();
+               } catch (InterruptedException e) {}
+            }
+
+            try {
+               os.writeMessage(m);
+               return;
+            } catch (IOException e) {
+// TODO: Try to establish new connection?
+               os = null;
+            }
+         }
+      }
    }
 }

@@ -5,8 +5,6 @@ TARGETS = PlanningMessage.class \
           PlanningInfo.class \
           PlanningDone.class \
           PlanDistro.class \
-          PlanningOutputStream.class \
-          PlanningInputStream.class \
 
 .SUFFIXES: .java .class
 

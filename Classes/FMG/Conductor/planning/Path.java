@@ -9,6 +9,7 @@ import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.comm.*;
 import FMG.Conductor.planning.messages.*;
 import FMG.Conductor.dataflow.*;
+import FMG.Conductor.dataflow.comm.*;
 
 // TODO: when a path dies, cancel outstanding timer events
 
@@ -19,7 +20,6 @@ public class Path implements Timeable {
    static Hashtable pathList = new Hashtable();
    static Timer timer = Timer.createTimer();
    static PlanCommMgr commMgr;
-   static DataCommMgr dcm = DataCommMgr.getDataCommMgr();
    static NodeID localhost = NodeID.getNewLocalID();
 
    ConnID connID = new ConnID();
@@ -50,7 +50,8 @@ public class Path implements Timeable {
       if (targetAddr.equals(localhost)) {
          // establish local connection
          Flow.createIfNeeded(connID);
-         dcm.connectToRaw(connID, targetAddr, targetPort);
+         DataConnectionMaker.connectToRaw(connID, targetAddr.getAddress(), 
+                                                                targetPort);
 
          // i'm the planner
          isPlannerNode = true;
@@ -221,7 +222,8 @@ System.out.println("Seeking route for " + connID + " from " + source +
                 ! ((NodeID) nodes.nextElement()).equals(localhost)) { }
          if (nodes.hasMoreElements()) {
             NodeID nextNode = (NodeID) nodes.nextElement();
-            dcm.connectTo(plan.connID, nextNode);
+            DataConnectionMaker.connectToNext(plan.connID, 
+                                              nextNode.getAddress());
          } else {
             System.out.println("Couldn't get next node from plan");
          }

@@ -2,8 +2,6 @@ TARGETS = DataFlowMessage.class \
           DataFlowInit.class \
           RawData.class \
           DataFlowClose.class \
-          DataFlowOutputStream.class \
-          DataFlowInputStream.class \
 
 .SUFFIXES: .java .class
 
