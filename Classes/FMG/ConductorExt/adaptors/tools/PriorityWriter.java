@@ -19,14 +19,15 @@ public class PriorityWriter {
 
    protected long lowerPriStartDelay = 0;
 
-   protected class PrioritySync {
-      Hashlist inactiveList = new Hashlist();
-      Vector waitList = new Vector();
-      PriorityWriter currentJob = null;
-      Object schedLock = new Object();
+   protected static class PrioritySync {
+      protected Hashlist inactiveList = new Hashlist();
+      protected Vector waitList = new Vector();
+      protected PriorityWriter currentJob = null;
+      protected Object schedLock = new Object();
 
       protected int lastJobPriority = Integer.MIN_VALUE;
       protected long lowerPriStartTime = 0;
+      protected PriorityWriter lastJob;
 
       void createWriteJob(PriorityWriter writer) {
          inactiveList.addElement(writer);
@@ -41,23 +42,12 @@ public class PriorityWriter {
          waitList.addElement(myJob);
 
          schedule();
-// - or perhaps when a job finishes, it could specify that no job with lower 
-//   priority can run before X msec from now
-// - any lower priority job taking over will loop around a sleep until the
-//   time has expired (it might get updated in the mean time) and will only 
-//   run if it's still the chosen job
-
-         performDelayWait(myJob);
 
          while (true) {
+
+            performDelayWait(myJob);
+
             if (currentJob == myJob) {
-// TODO: add code here that allows me to wait to ensure I hold the lock
-//       for some period before I try to use it
-//           -- use a timestamp in the scheduler to tell us when the job 
-//              last changed
-//                -- look around a sleep call to ensure it's been us for 
-//                   long enough
-// - what about lower priority jobs?
                AsyncEventException thrown = null;
                boolean res = false;
 
@@ -100,18 +90,22 @@ public class PriorityWriter {
                      Debug.println(Debug.ADAPTOR, Debug.DETAIL,
                                    this + " is running");
                   }
-                  performDelayWait(myJob);
                }
             }
          }
       }
 
-      protected void performDelayWait(PriorityWriter myJob) {
+      protected final void performDelayWait(PriorityWriter myJob) {
          if (myJob.priority < lastJobPriority) {
             while (true) {
                long time = System.currentTimeMillis();
                if (time > lowerPriStartTime) {
                   return;
+               }
+               if (Debug.on) {
+                  Debug.println(Debug.ADAPTOR, Debug.DETAIL,
+                                "Waiting delay time " + 
+                                (lowerPriStartTime - time));
                }
                try {
                   Thread.currentThread().sleep(lowerPriStartTime - time);
@@ -134,14 +128,14 @@ public class PriorityWriter {
             if (newJob != currentJob) {       // has a new job been scheduled?
 
                // set up start time for lower priority jobs
-               if (currentJob != null) {
+               if (lastJob != null) {
                   lowerPriStartTime = System.currentTimeMillis() + 
-                                           currentJob.lowerPriStartDelay;
-                  lastJobPriority = currentJob.priority;
+                                           lastJob.lowerPriStartDelay;
+                  lastJobPriority = lastJob.priority;
                }
+               lastJob = newJob;
 
                currentJob = newJob;
-
                if (Debug.on) {
                   Debug.println(Debug.ADAPTOR, Debug.DETAIL, 
                                 "New current job is " + currentJob);
