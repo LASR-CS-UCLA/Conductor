@@ -106,7 +106,7 @@ import FMG.Conductor.dataflow.comm.FastPathIO;
  * again.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.60 $
+ * @version $Revision: 1.61 $
  */
 
 public class Path extends Job implements Timeable {
@@ -760,6 +760,11 @@ public class Path extends Job implements Timeable {
          if (Measure.on && ((Measure.mask & Measure.PLANNING) != 0) && 
              isRootNode) {
             long planningDoneTime = Measure.getTime();
+
+            Measure.TimeOfDay tod = Measure.getTimeOfDay();
+            Measure.println("Path: Planning completed after " + 
+                            tod.secs + "." + tod.usecsString());
+
             Measure.println("Path: Planning completed after " + 
                             (planningDoneTime - planningStartTime) + 
                             " ms", planningDoneTime);
