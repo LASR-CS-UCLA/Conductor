@@ -40,7 +40,7 @@
 # Properties for StaticMonitor
 #
 #StaticMonitor.ConfigFile=./config/NodeInfo
-StaticMonitor.ConfigFile.22=./config/NodeInfo.ssh
+#StaticMonitor.ConfigFile.22=./config/NodeInfo.ssh
 
 #
 # Properties for BasicMonitor
