@@ -28,7 +28,7 @@ import FMG.Conductor.iface.Interface;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.44 $
+ * @version $Revision: 1.45 $
  */
 
 public class Conductor {
@@ -130,6 +130,9 @@ public class Conductor {
     *         property is not defined, null is returned.
     */
    public static String getProperty(String name) {
+      if (props == null) {
+         return null;
+      }
       return props.getProperty(name);
    }
 
@@ -144,6 +147,9 @@ public class Conductor {
     *         as defaultValue is returned.
     */
    public static String getProperty(String name, String defaultValue) {
+      if (props == null) {
+         return null;
+      }
       return props.getProperty(name, defaultValue);
    }
 
