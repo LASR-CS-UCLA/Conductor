@@ -5,4 +5,4 @@ start:
 	sudo /sbin/insmod IPcept.o
 
 stop:
-	sudo /sbin/rmmod IPcept.o
+	sudo /sbin/rmmod IPcept
