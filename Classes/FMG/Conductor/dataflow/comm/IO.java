@@ -97,10 +97,6 @@ public abstract class IO extends StreamAccessor {
 
          if (newElem.handleExit(this) && 
              ((upstreamBoundary == null) || (upstreamClosed))) {
-// TODO: figure out what to do here
-//              newElem.recycle();
-//System.out.println("WARNING: Tried to send " + m + " along closed path!!");
-//              return;
             throw new RuntimeException("Case not handled");
          }
 
