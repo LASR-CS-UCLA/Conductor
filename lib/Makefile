@@ -5,7 +5,7 @@ PROJECT_DIR = ..
 include ../Makefile.in
 
 local::
-	@[ ! -f "$(LIB_AA)" ] || echo "make libcondaa.so" && make libcondaa.so
+	@[ ! -f "$(LIB_AA)" ] || make libcondaa.so
 
 INCLUDES = -I$(PROJECT_DIR)/java_home/include/ \
            -I$(PROJECT_DIR)/java_home/linux/ \
@@ -63,6 +63,7 @@ MAKE_JNI_HEADERS =                                      \
     $(PROJECT_DIR)/java_home/bin/javah -jni $$TARGET )
 
 CLASS_BASE_DIR=$(PROJECT_DIR)/Classes/FMG/Conductor
+EXT_BASE_DIR=$(PROJECT_DIR)/Classes/FMG/ConductorExt
 
 FMG_Conductor_util_Measure.h: $(CLASS_BASE_DIR)/util/Measure.class
 	$(MAKE_JNI_HEADERS)
@@ -75,11 +76,11 @@ FMG_Conductor_net_SocketOps.h: $(CLASS_BASE_DIR)/net/SocketOps.class
 	$(MAKE_JNI_HEADERS)
 
 FMG_ConductorExt_adaptors_tools_RegEx.h: \
-             $(PROJECT_DIR)/Classes/FMG/ConductorExt/adaptors/tools/RegEx.class 
+             $(EXT_BASE_DIR)/adaptors/tools/RegEx.class 
 	$(MAKE_JNI_HEADERS)
 
 FMG_ConductorExt_adaptors_tools_image_RenderAsciiImage.h : \
-   $(PROJECT_DIR)/Classes/FMG/ConductorExt/adaptors/tools/image/RenderAsciiImage.class
+             $(EXT_BASE_DIR)/adaptors/tools/image/RenderAsciiImage.class
 	$(MAKE_JNI_HEADERS)
 
 .SUFFIXES: .java .class
