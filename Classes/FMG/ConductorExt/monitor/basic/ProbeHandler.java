@@ -27,7 +27,7 @@ class ProbeHandler extends Thread {
 
    NodeID thisNode = NodeID.getNewLocalID();
 
-   DatagramSocket s;
+   private DatagramSocket s;
    private ByteArrayOutputStream baos = new ByteArrayOutputStream();
    private DataOutputStream dos = new DataOutputStream(baos);
 
@@ -35,12 +35,20 @@ class ProbeHandler extends Thread {
                 Conductor.getIntProperty("BasicMonitor.MonitorPort", 4447);
    static final int MAX_PACKET_LEN = 200;
 
-   static void createAndStart(BasicMonitor monitor) {
-      (new ProbeHandler(monitor)).start();
+   static ProbeHandler createAndStart(BasicMonitor monitor) {
+      ProbeHandler ph = new ProbeHandler(monitor);
+      ph.start();
+      return ph;
    }
 
    protected ProbeHandler(BasicMonitor monitor) {
       this.monitor = monitor;
+
+      try {
+         s = new DatagramSocket(MONITOR_PORT);
+      } catch (IOException e) {
+         throw new RuntimeException("Monitor couldn't get port");
+      }
    }
 
    protected void handleFirstProbe(DataInputStream dis, long receiveTime) {
@@ -50,8 +58,9 @@ class ProbeHandler extends Thread {
          int probeId = dis.readInt();
          long sentTime = dis.readLong();
 
-System.out.println("Got first probe from " + sourceNode);
+// System.out.println("Got first probe from " + sourceNode);
 
+/* TODO: if it wasn't for me, I should forward it */
          firstPacketHistory.put(sourceNode, 
                                 new FirstPacketInfo(probeId, 
                                                     sentTime, receiveTime));
@@ -69,22 +78,29 @@ System.out.println("Got first probe from " + sourceNode);
          int probeId = dis.readInt();
          long sentTime = dis.readLong();
 
-System.out.println("Got second probe from " + sourceNode);
+// System.out.println("Got second probe from " + sourceNode);
+/* TODO: if it wasn't for me, I should forward it */
 
          FirstPacketInfo savedInfo = 
                      (FirstPacketInfo) firstPacketHistory.remove(sourceNode);
          if ((savedInfo != null) && (probeId == savedInfo.seqNum)) {
-            baos.reset();
-            dos.write(3);                                  /* send response */
-            thisNode.writeSelf(dos);
-            dos.writeLong(savedInfo.sendTime);
-            dos.writeLong(receiveTime - savedInfo.receiveTime);
+            synchronized (this) {
+               baos.reset();
+               dos.write(3);                           /* response pkt */
+               thisNode.writeSelf(dos);                /* local node id */
+               dos.writeInt(probeId);                  /* the probe id */
+               dos.writeLong(sentTime);                /* 2nd pkt send time */
+               dos.writeLong(receiveTime);             /* 2nd pkt recv time */
+               dos.writeLong(receiveTime - savedInfo.receiveTime);
+                                                       /* inter-pkt recv time */
 
-System.out.println("Sending ack to " + sourceNode);
+// System.out.println("Sending ack to " + sourceNode);
 
-            byte[] buf = baos.toByteArray();
-            s.send(new DatagramPacket(buf, buf.length, 
-                                      sourceNode.getAddress(), MONITOR_PORT));
+               byte[] buf = baos.toByteArray();
+               s.send(new DatagramPacket(buf, buf.length, 
+                                         sourceNode.getAddress(), 
+                                         MONITOR_PORT));
+            }
          }
       } catch (IOException e) {
          if (Debug.level > Debug.WARNING) {
@@ -97,14 +113,18 @@ System.out.println("Sending ack to " + sourceNode);
       try {
          NodeID sourceNode = new NodeID();
          sourceNode.readSelf(dis);
+         int probeId = dis.readInt();
          long origSentTime = dis.readLong();
+         long remoteReceiveTime = dis.readLong();
          long interPacketTime = dis.readLong();
 
-System.out.println("Got probe ack from " + sourceNode);
+// System.out.println("Got probe ack from " + sourceNode);
+/* TODO: if it wasn't for me, I should forward it */
 
          //     give results to monitor
-         monitor.handleProbeResults(sourceNode, 
+         monitor.handleProbeResults(sourceNode, probeId,
                                     receiveTime - origSentTime, 
+                                    remoteReceiveTime - origSentTime,
                                     interPacketTime);
       } catch (IOException e) {
          if (Debug.level > Debug.WARNING) {
@@ -113,14 +133,34 @@ System.out.println("Got probe ack from " + sourceNode);
       }
    }
 
-   public void run() {
+   protected DatagramPacket createProbe(InetAddress targetAddress, 
+                                        int probeId, int probeNum) {
       try {
-         s = new DatagramSocket(MONITOR_PORT);
+         baos.reset();
+         dos.write(probeNum);
+         thisNode.writeSelf(dos);
+         dos.writeInt(probeId);
+         dos.writeLong(System.currentTimeMillis());
+         byte[] buf = baos.toByteArray();
+         return new DatagramPacket(buf, buf.length, targetAddress, 
+                                   MONITOR_PORT);
       } catch (IOException e) {
-         System.err.println("Monitor couldn't get port");
-         return;
+         throw new RuntimeException("This shouldn't happen");
       }
+   }
 
+   public synchronized void sendProbe(InetAddress targetAddress, int probeId) {
+      try {
+         s.send(createProbe(targetAddress, probeId, 1));
+         s.send(createProbe(targetAddress, probeId, 2));
+      } catch (IOException e) {
+         if (Debug.level > Debug.WARNING) {
+            Debug.println("Monitor: probe send failed.");
+         }
+      }
+   }
+
+   public void run() {
       byte[] buf = new byte[MAX_PACKET_LEN];
       ByteArrayInputStream bais = new ByteArrayInputStream(buf);
       DataInputStream dis = new DataInputStream(bais);

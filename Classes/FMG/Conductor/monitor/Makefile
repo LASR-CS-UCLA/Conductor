@@ -1,6 +1,8 @@
 SUBDIRS = basic
 
-TARGETS = EnvMonitor.class \
+TARGETS = LinkParams.class \
+          EnvMonitor.class \
+          DefaultMonitor.class \
 
 .SUFFIXES: .java .class
 

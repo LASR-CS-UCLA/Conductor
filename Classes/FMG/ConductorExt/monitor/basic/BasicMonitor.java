@@ -4,16 +4,19 @@ import java.util.*;
 import java.io.*;
 import java.net.*;
 
-import FMG.Conductor.util.Debug;
+import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.Conductor;
 import FMG.Conductor.planning.messages.PlanningInfo;
 import FMG.Conductor.monitor.EnvMonitor;
+import FMG.Conductor.monitor.LinkParams;
 
 public class BasicMonitor extends EnvMonitor implements Runnable {
 
-   public static final long PROBE_FREQ =
-                     Conductor.getIntProperty("BasicMonitor.ProbeFreq", 20000);
+   private static final long SAMPLE_FREQ = 
+                    Conductor.getIntProperty("BasicMonitor.SampleFreq", 5000);
+   private static final long PROBE_FREQ =
+                    Conductor.getIntProperty("BasicMonitor.ProbeFreq", 20000);
 
    private Hashtable nextNodes = new Hashtable();
    private NodeID thisNode = NodeID.getNewLocalID();
@@ -21,23 +24,47 @@ public class BasicMonitor extends EnvMonitor implements Runnable {
    private ByteArrayOutputStream baos = new ByteArrayOutputStream();
    private DataOutputStream dos = new DataOutputStream(baos);
 
+   private Random rand = new Random();
+
+   private ProbeHandler probeHandler;
+
    public BasicMonitor() {
-      ProbeHandler.createAndStart(this);
+      probeHandler = ProbeHandler.createAndStart(this);
       (new Thread(this)).start();
    }
 
    public PlanningInfo getLocalInfo(ConnID connID, NodeID nodeID, 
                                     NodeID prevNode, NodeID nextNode, 
                                     boolean isPlanner, boolean isRoot) {
+      if (nextNode != null) {
+         CommStats nodeStats = (CommStats) nextNodes.get(nextNode);
+         if (nodeStats==null) {
+            System.out.println("No stats, can't make prediction to " + 
+                               nextNode + " yet");
+         } else {
+            nodeStats.predictLocalCharacteristics(true);
+         }
+      }
+
+      if (prevNode != null) {
+         CommStats nodeStats = (CommStats) nextNodes.get(prevNode);
+         if (nodeStats==null) {
+            System.out.println("No stats, can't make prediction to " + 
+                               prevNode + " yet");
+         } else {
+            nodeStats.predictLocalCharacteristics(true);
+         }
+      }
+
       return PlanningInfo.getNewMessage(connID, nodeID, prevNode, nextNode, 
                                         isPlanner, isRoot);
    }
 
    public synchronized void registerOutputStream(NodeID nextNode, 
                                     BasicMessageOutputStream outputStream) {
-      CommStats nodeStats = (CommStats) nextNodes.get(nextNode);
+      nextNode = nextNode.duplicate();
 
-System.out.println("Monitor: registering " + nextNode);
+      CommStats nodeStats = (CommStats) nextNodes.get(nextNode);
 
       if (nodeStats == null) {
          nodeStats = new CommStats(nextNode);
@@ -55,39 +82,51 @@ System.out.println("Monitor: registering " + nextNode);
       }
    }
 
-   void handleProbeResults(NodeID sourceNode, long delay, 
-                                              long interPacketTime) {
+   /* TODO: should allow other characteristics as well */
+   public synchronized void registerDatapath(ConnID connID, NodeID nextNode, 
+                                             LinkParams request) {
+      nextNode = nextNode.duplicate();
+      connID = connID.duplicate();
+
+      CommStats nodeStats = (CommStats) nextNodes.get(nextNode);
+      if (nodeStats == null) {
+         nodeStats = new CommStats(nextNode);
+         nextNodes.put(nextNode, nodeStats);
+      }
+
+      nodeStats.addDatapath(connID, request);
+   }
+
+   public synchronized void unregisterDatapath(ConnID connID, 
+                                               NodeID nextNode) {
+      CommStats nodeStats = (CommStats) nextNodes.get(nextNode);
+      if (nodeStats != null) {
+         nodeStats.removeDatapath(connID);
+      }
+   }
+
+   /* rtt is measured from local time only
+     forwardDelay includes clock skew between the two nodes
+     interpacket time is measured with remote time only
+    */
+   void handleProbeResults(NodeID sourceNode, int probeId, long rtt, 
+                           long forwardDelay, long interPacketTime) {
+      CommStats nodeStats = (CommStats) nextNodes.get(sourceNode);
+      if (nodeStats.probeCount() != probeId) {
+         System.out.println("##############################################");
+         System.out.println("########### ack id " + probeId + 
+                            " is behind probe count " + 
+                            nodeStats.probeCount());
+         System.out.println("##############################################");
+      }
+
       ((CommStats) nextNodes.get(sourceNode)).
-                        updateWithProbeResults(delay, interPacketTime);
+                        updateWithProbeResults(rtt, forwardDelay, 
+                                               interPacketTime);
    }
 
-   protected DatagramPacket createProbe(CommStats nodeStats, int probeNum) {
-      try {
-         baos.reset();
-         dos.write(probeNum);                                /* the probe # */
-         thisNode.writeSelf(dos);                             /* my node id */
-         dos.writeInt(nodeStats.probeCount());                  /* probe id */
-         dos.writeLong(System.currentTimeMillis());           /* probe time */
-         byte[] buf = baos.toByteArray();
-         return new DatagramPacket(buf, buf.length, 
-                                   nodeStats.nodeAddress(), 
-                                   ProbeHandler.MONITOR_PORT);
-      } catch (IOException e) {
-         throw new RuntimeException("This shouldn't happen");
-      }
-   }
-
-   protected void doProbe(DatagramSocket s, CommStats nodeStats) {
-      try {
-         s.send(createProbe(nodeStats, 1));
-         s.send(createProbe(nodeStats, 2));
-      } catch (IOException e) {
-         if (Debug.level > Debug.WARNING) {
-            Debug.println("Monitor: probe send failed.");
-         }
-      }
-
-      nodeStats.incProbeCount();
+   private long approximately(long num) {
+      return (num + (rand.nextLong() % (num / 10)));
    }
 
    public void run() {
@@ -101,23 +140,43 @@ System.out.println("Monitor: registering " + nextNode);
          throw new RuntimeException("This shouldn't happen");
       }
 
+      long nextSampleTime = 0;
+      long nextProbeTime = 0;
       while (true) {
-         long startTime = System.currentTimeMillis();
+         long wakeupTime = System.currentTimeMillis();
 
          Enumeration nodeStats = nextNodes.elements();
 
          while (nodeStats.hasMoreElements()) {
             CommStats cs = (CommStats) nodeStats.nextElement();
-            doProbe(s, cs);
-            cs.updateLocalInfo();
+            if (wakeupTime > nextProbeTime) {
+               cs.incProbeCount();
+               probeHandler.sendProbe(cs.nodeAddress(), cs.probeCount());
+            }
+            if (wakeupTime > nextSampleTime) {
+               cs.updateLocalInfo();
+               cs.predictLocalCharacteristics(false);
+            }
          }
 
-         // wait for next probe time
+         
+         if (PROBE_FREQ == SAMPLE_FREQ) {
+            /* keep them in sync */
+            nextSampleTime = wakeupTime + approximately(SAMPLE_FREQ);
+            nextProbeTime = nextSampleTime;
+         } else {
+            if (wakeupTime > nextSampleTime) {
+               nextSampleTime = wakeupTime + approximately(SAMPLE_FREQ);
+            }
+
+            if (wakeupTime > nextProbeTime) {
+               nextProbeTime = wakeupTime + approximately(PROBE_FREQ);
+            }
+         }
+
          try {
-            /* probe freq +- a random element - time spent working */
-            myThread.sleep(PROBE_FREQ
-                           + (rand.nextLong() % (PROBE_FREQ / 10))
-                           - (System.currentTimeMillis() - startTime));
+            myThread.sleep(Math.min(nextProbeTime, nextSampleTime) - 
+                           wakeupTime);
          } catch (InterruptedException ignore) {}
       }
    }
