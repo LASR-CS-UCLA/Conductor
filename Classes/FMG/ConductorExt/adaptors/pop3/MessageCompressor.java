@@ -22,7 +22,7 @@ import java.util.zip.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $      
+ * @version $Revision: 1.6 $      
  */
 public class MessageCompressor extends Pop3ResponseAdaptor {
 
@@ -61,18 +61,10 @@ public class MessageCompressor extends Pop3ResponseAdaptor {
             Debug.println(Debug.ADAPTOR, Debug.INFO, 
                           this + ": Message compressed from " + origLen + 
                           " to " + newLen + " bytes (" + 
-                          percentChange(origLen, newLen) + "%)");
+                          Debug.percentChange(origLen, newLen) + "%)");
          }
       } catch (IOException e) {
          throw new RuntimeException("This shouldn't happen");
-      }
-   }
-
-   private final int percentChange(int origSize, int newSize) {
-      if (origSize == 0) {
-         return 0;
-      } else {
-         return (((origSize - newSize) * 100) / origSize);
       }
    }
 

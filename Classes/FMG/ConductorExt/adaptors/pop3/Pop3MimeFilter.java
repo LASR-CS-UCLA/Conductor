@@ -18,7 +18,7 @@ import FMG.Conductor.util.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $      
+ * @version $Revision: 1.11 $      
  */
 public class Pop3MimeFilter extends Pop3ResponseAdaptor {
 
@@ -88,14 +88,24 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
             // delineate entire message
             MultiLine data = new MultiLine(currentPos);
 
+            int origLen = data.length();
+
             // mark content end (not including ending .)
             DataAccessPointer contentEnd = new DataAccessPointer();
             data.getPrePointer().insertPointer(contentEnd);
-            contentEnd.advance(data.length() - 3);
+            contentEnd.advance(origLen - 3);
 
             // recursively handle message
             Header header = new Header(data.getPrePointer());
             handleMessagePart(header, contentEnd);
+
+            if (Debug.on) {
+               int newLen = data.length();
+               Debug.println(Debug.ADAPTOR, Debug.INFO, 
+                             this + ": Message size changed from " + origLen + 
+                             " to " + newLen + " (" + 
+                             Debug.percentChange(origLen, newLen) + "%)");
+            }
 
             // clean up
             contentEnd.removeSelf();
@@ -105,10 +115,6 @@ public class Pop3MimeFilter extends Pop3ResponseAdaptor {
                 response.getArg(1).equalsIgnoreCase("octets")) {
                // adjust the response line
                int messageLen = data.length() - 3;
-               if (Debug.on) {
-                  Debug.println(Debug.ADAPTOR, Debug.MOREINFO,
-                                "The new message length is " + messageLen);
-               }
                response.replaceArg(0, "" + messageLen);
             }
 
