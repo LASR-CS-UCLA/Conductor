@@ -18,7 +18,7 @@ import FMG.Conductor.Conductor;
  * whether or not this is more efficient than System.getTimeMillis().
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 
 public final class Measure {
@@ -171,4 +171,17 @@ public final class Measure {
     * @return No return value.
     */
    public static native long getTime();
+
+   public static class TimeOfDay {
+      public int secs;
+      public int usecs;
+
+      TimeOfDay(int secs, int usecs) {
+         this.secs = secs;
+         this.usecs = usecs;
+      }
+   }
+
+   public static native TimeOfDay getTimeOfDay();
+
 }
