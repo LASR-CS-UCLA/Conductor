@@ -18,7 +18,7 @@ import FMG.Conductor.dataflow.*;
  * is global per node.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $      
+ * @version $Revision: 1.9 $      
  */
 
 public class PriorityWriter {
@@ -239,7 +239,7 @@ public class PriorityWriter {
    
          // get more data if some is ready
          if (window.dataAvailable()) {
-            winSize += window.expand();
+            winSize += window.expand(0);
             return doAWriteCycle();
          }
 

@@ -11,7 +11,7 @@ import FMG.Conductor.dataflow.messages.DataFragment;
  * to each.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $
+ * @version $Revision: 1.10 $
  *
  * @see FMG.Conductor.dataflow.DownstreamBoundary
  */
@@ -167,6 +167,11 @@ public class UpstreamBoundary extends Boundary {
       }
    }
 
+   /**
+    * Returns true if there are any data bytes upstream of this boundary.  
+    * WARNING: there is no guarantee that the data bytes contained are not
+    * of zero-length.
+    */
    public boolean dataAvailable() {
       return (spaceRemaining.val != queuingLimit);
    }

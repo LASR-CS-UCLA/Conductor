@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.messages.Shutdown;
  * that it falls on segment boundaries.  How transparent is this?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.35 $
+ * @version $Revision: 1.36 $
  */
 
 public class AdaptorWindow extends StreamAccessor {
@@ -235,6 +235,11 @@ public class AdaptorWindow extends StreamAccessor {
       downstreamBoundary.putOneOut(bc);
    }
 
+   /**
+    * Is there data available upstream?  Warning: this method can return 
+    * true if an empty DataFragment is upstream.  Thus, a call to expand() 
+    * may still block.  Consider using expand(0) instead.
+    */
    public boolean dataAvailable() {
       return upstreamBoundary.dataAvailable();
    }
@@ -253,7 +258,8 @@ public class AdaptorWindow extends StreamAccessor {
 
    /**
     * Wait for some number of bytes to become available upstream and then 
-    * move all available bytes into the window.
+    * move all available bytes into the window.  To avoid blocking, pass
+    * 0 as the number of bytes desired.
     * @exception FMG.Conductor.dataflow.AsyncEventException is thrown
     *                   if an event enters the window and is not
     *                   completely handled within this call.
@@ -278,13 +284,23 @@ public class AdaptorWindow extends StreamAccessor {
             bytesAdded += upstreamBoundary.movePastBytes();
          }
 
-         /* are we done? */
-         if (bytesAdded >= bytesDesired) {
+         /* 
+          * We're done if we have at least the requested number of bytes.
+          *
+          * But, if the user requested 0 (or less) bytes and no bytes
+          * were available, check for downward events before returning.
+          */
+         if ((bytesAdded >= bytesDesired) &&
+             ((bytesDesired > 0) || (bytesAdded > 0))) {
             return bytesAdded;
          }
 
          if (upNeedsService) {
             checkForDownwardEvent();
+         }
+
+         if (bytesDesired <= 0) {
+            return bytesAdded;  // will this ever be non-zero?
          }
 
          waitForServiceRequest();

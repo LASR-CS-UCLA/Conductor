@@ -167,7 +167,7 @@ public class WebPrioritizer extends Adaptor implements PriorityWriter {
          contentBytesWritten += winSize;
 
          if (window.dataAvailable()) {
-            window.expand();
+            window.expand(0);
          }
 
 //System.out.println("Job of priority " + contentLen + " has " + window.size() + " bytes left");
