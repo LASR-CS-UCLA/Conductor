@@ -20,18 +20,18 @@ class AttrCompList {
          } else if ((funcPos = text.indexOf("!=")) != -1) {
             funcLen = 2;
             func = ValueComp.CMP_NEQ;
-         } else if ((funcPos = text.indexOf(">")) != -1) {
-            funcLen = 1;
-            func = ValueComp.CMP_GT;
          } else if ((funcPos = text.indexOf(">=")) != -1) {
             funcLen = 2;
             func = ValueComp.CMP_GE;
-         } else if ((funcPos = text.indexOf("<")) != -1) {
+         } else if ((funcPos = text.indexOf(">")) != -1) {
             funcLen = 1;
-            func = ValueComp.CMP_LT;
+            func = ValueComp.CMP_GT;
          } else if ((funcPos = text.indexOf("<=")) != -1) {
             funcLen = 2;
             func = ValueComp.CMP_LE;
+         } else if ((funcPos = text.indexOf("<")) != -1) {
+            funcLen = 1;
+            func = ValueComp.CMP_LT;
          } else {
             throw new FieldFormatException("Bad or missing modifier function");
          }
