@@ -40,7 +40,7 @@ import FMG.Conductor.util.Debug;
  *       This should be fixed.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 
 public final class SecurityCoordinator {
@@ -125,8 +125,8 @@ public final class SecurityCoordinator {
 
          if (defaultBoxName == null) {
             if (Debug.level > Debug.WARNING) {
-               Debug.println("Warning: No security boxes found.");
-               Debug.println("         Security disabled!");
+               Debug.println("Warning: No security boxes found.  " + 
+                             "Security disabled!");
             }
             securityEnabled = false;
          }
