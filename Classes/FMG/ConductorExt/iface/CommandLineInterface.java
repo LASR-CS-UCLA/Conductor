@@ -88,11 +88,15 @@ public class CommandLineInterface extends Interface {
                ThreadRecycler.killUnusedThreads();
                System.out.println("Done.");
 
+            } else if (s.equals("r")) {
+               Recycler.dumpRecyclingInfo();
+
             } else if (s.startsWith("?") || s.startsWith("h")) {
                System.out.println("Available commands:");
                System.out.println("   v <level>    - set verbosity to <level>");
                System.out.println("   m <mask>     - enable measurements");
                System.out.println("   m off        - disable measurements");
+               System.out.println("   r            - display recycling status");
                System.out.println("   threads      - print threads");
                System.out.println("   threadkill   - kill all cached threads");
                System.out.println("   datapaths    - dump datapaths");

@@ -1,6 +1,7 @@
 package FMG.Conductor.util;
 
 import java.util.Vector;
+import java.util.Enumeration;
 
 /**
  * The Recycler class allows the cost of creating objects to be saved by
@@ -17,12 +18,17 @@ import java.util.Vector;
  *       for reuse).
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.14 $
+ * @version $Revision: 1.15 $
  *
  * @see FMG.Conductor.util.Recyclable
  */
 
 public final class Recycler {
+
+   /** A list of all recyclers in the system. For debugging only. */
+   protected static Vector allRecyclers = new Vector();
+
+
    /** The cache of previously created objects */
    protected Vector cache = new Vector();
 
@@ -59,6 +65,9 @@ public final class Recycler {
       }
 
       this.objectClass = objectClass;
+
+      // For debugging
+      allRecyclers.addElement(this);
    }
 
    /** 
@@ -156,6 +165,34 @@ public final class Recycler {
          }
       } else {
          cache.addElement(o);
+      }
+   }
+
+   /**
+    * Create a human readable string representing the state of this recycler.
+    * For debugging use only.
+    * @return A new string representing this object.
+    */
+   public String toString() {
+      StringBuffer sb = new StringBuffer("Recycler[");
+      sb.append(objectClass.getName());
+      sb.append(", created: ");
+      sb.append(numInstantiated);
+      sb.append(", cached: ");
+      sb.append(cache.size());
+      sb.append("]");
+      return sb.toString();
+   }
+
+   /**
+    * Dump human-readable info about the status of all recycler objects.
+    * For debugging use only.
+    * @return No return value.
+    */
+   public static void dumpRecyclingInfo() {
+      Enumeration e = allRecyclers.elements();
+      while (e.hasMoreElements()) {
+         Debug.println(((Recycler) e.nextElement()).toString());
       }
    }
 }
