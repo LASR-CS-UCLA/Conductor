@@ -27,7 +27,7 @@ public class TemplatePlanner extends Planner {
    protected static final String TEMPLATE_DIRECTORY_PROP = 
                                       "TemplatePlanner.TemplateDir";
 
-   protected static final String DEFAULT_TEMPLATE_DIR = "./templates";
+   protected static final String DEFAULT_TEMPLATE_DIR = "./config/templates";
 
    protected static final String TEMPLATE_FILE_EXTENSION = ".t";
 

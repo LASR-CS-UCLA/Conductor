@@ -68,7 +68,7 @@ import FMG.Conductor.Conductor;
  * user-friendly.  Use it at your own risk.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
  */
 
 public class StaticPlanner extends Planner {
@@ -87,7 +87,7 @@ public class StaticPlanner extends Planner {
    /** The name of the configuration file for this class. */
    private static final String DEFAULT_CONFIG_FILE = 
                     Conductor.getFilenameProperty("StaticPlanner.ConfigFile", 
-                                                  "./adaptors.cfg");
+                                                  "./config/adaptors.cfg");
 
    /** 
     * Indicates whether or not all nodes should be included in the plan.  

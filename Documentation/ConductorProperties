@@ -71,7 +71,7 @@ The following properties are used to configure Conductor's behavior:
 	  planning messages.
 
 	SecurityConfig
-	  Type: filename  Default: ./security.cfg
+	  Type: filename  Default: ./config/security.cfg
 	  The name of the configuration file for secure planning.
 
 	MeasurementMask
@@ -87,7 +87,7 @@ The following properties are used to configure Conductor's behavior:
 	  sockets by setting the SO_SNDBUF socket option.
 
         ConductorNetFile
-	  Type: filename  Default: ./ConductorNet
+	  Type: filename  Default: ./config/ConductorNet
 	  Enabled by the -E option, this file specifies which nodes and 
           networks are part of the Conductor network, and which are not.
 
@@ -101,7 +101,7 @@ The following properties are used to configure Conductor's behavior:
 The following properties are interpreted by Conductor modules:
 
 	StaticMonitor.ConfigFile
-	  Type: filename  Default: ./planning_info.cfg
+	  Type: filename  Default: ./config/planning_info.cfg
 	  The file from which planning information should be read from
 	  for this node.
 

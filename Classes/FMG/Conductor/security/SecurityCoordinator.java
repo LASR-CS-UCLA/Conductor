@@ -51,7 +51,7 @@ import FMG.Conductor.comm.*;
  *       This should be fixed.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $
+ * @version $Revision: 1.10 $
  */
 
 public final class SecurityCoordinator {
@@ -312,7 +312,8 @@ public final class SecurityCoordinator {
     *         the user or the default value.
     */
    private static String configFileName() {
-      return Conductor.getFilenameProperty("SecurityConfig", "./security.cfg");
+      return Conductor.getFilenameProperty("SecurityConfig", 
+                                           "./config/security.cfg");
    }
 
    /**

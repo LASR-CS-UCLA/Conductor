@@ -32,7 +32,7 @@ import FMG.Conductor.Conductor;
  * the public key algorithm and the signing algorithm;
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 
 public class HierSecurityBox extends SecurityBox {
@@ -542,7 +542,7 @@ public class HierSecurityBox extends SecurityBox {
     private static String configDirName() {
       // Get the file name from the properties
       return Conductor.getFilenameProperty("HierSecurityBox.ConfigDir", 
-                                           "./hiersec.cfg");
+                                           "./config/hiersec.cfg");
     }
     
     /**

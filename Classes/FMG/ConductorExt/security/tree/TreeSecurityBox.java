@@ -16,7 +16,7 @@ import FMG.Conductor.extensions.security.tree.messages.*;
 
 /**
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 
 public class TreeSecurityBox extends ExtensionSecurityBox {
@@ -193,7 +193,7 @@ public class TreeSecurityBox extends ExtensionSecurityBox {
      */
     private static String configDir() {
       return Conductor.getFilenameProperty("TreeSecurityBox.ConfigDir",
-                                           "./treesec.cfg");
+                                           "./config/treesec.cfg");
     }
 
     /**

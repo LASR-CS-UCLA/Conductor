@@ -178,7 +178,7 @@ public class ChainSecurityBox extends ExtensionSecurityBox {
      */
     private static String configDir() {
       return Conductor.getFilenameProperty("ChainSecurityBox.ConfigDir",
-                                           "./chainsec.cfg");
+                                           "./config/chainsec.cfg");
     }
 
     /**

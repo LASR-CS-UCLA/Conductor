@@ -1,0 +1,24 @@
+HOME_INSTALL_DIR = /usr/local/Conductor
+BIN_INSTALL_DIR = /usr/local/sbin
+
+all:: local
+	@for dir in $(SUBDIRS); do \
+	   (cd $$dir; make all) \
+	done
+
+local:: $(TARGETS)
+
+cleanlocal::
+	rm -f $(TARGETS)
+
+clean:: cleanlocal
+	@for dir in $(SUBDIRS); do \
+	   (cd $$dir; make clean) \
+	done
+
+installlocal:: $(TARGETS)
+
+install:: installlocal
+	@for dir in $(SUBDIRS); do \
+	   (cd $$dir; make install) \
+	done

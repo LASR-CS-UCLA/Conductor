@@ -1,20 +1,56 @@
 #!/bin/sh
 
-# Figure out where Conductor lives
-PROG=`which $0`
-if [ $? -ne 0 ]; then
-   PROG=$0
-fi
-CONDUCTOR_HOME=`dirname $PROG`
+# Where is IPcept installed?
+IPCEPT_CLASSES=/usr/local/JavaClasses/IPcept.jar
+IPCEPT_LIB=/usr/local/lib/libIPceptCtl.so
 
-PROP_FILE=${CONDUCTOR_HOME}/Conductor.properties
-
+# where is Java installed?
 JAVA_HOME=/usr/local/java
 JAVA_BIN=$JAVA_HOME/bin
 
-export CLASSPATH=$JAVA_HOME/lib/classes.zip:${CONDUCTOR_HOME}/JavaClasses:/usr/local/JavaClasses:${CLASSPATH}
+######################################################################
+##  WARNING: Modifications below this line are at your own risk!
+######################################################################
+
+# Where is Conductor installed? (normally modified by "make install")
+INSTALL_DIR=
+
+if [ -z "$INSTALL_DIR" ]; then
+
+   # Conductor is not installed.  Home is wherever we run from.
+   PROG=`which $0`
+   if [ $? -ne 0 ]; then
+      PROG=$0
+   fi
+   CONDUCTOR_HOME=`dirname $PROG`
+
+   CONDUCTOR_CLASSES=JavaClasses
+
+else
+
+   # Conductor is not installed.  Home is INSTALL_DIR.
+   CONDUCTOR_HOME=$INSTALL_DIR
+
+   CONDUCTOR_CLASSES=lib/Conductor.jar
+
+   cd ${CONDUCTOR_HOME}
+
+fi
+
+PROP_FILE=./Conductor.properties
+INTERCEPT=${CONDUCTOR_HOME}/bin/intercept
+
+if [ -r ${IPCEPT_CLASSES} ]; then
+   export CLASSPATH=${IPCEPT_CLASSES}:${CLASSPATH}
+fi
+
+if [ -r ${IPCEPT_LIB} ]; then
+   export LD_LIBRARY_PATH=`dirname ${IPCEPT_LIB}`:$LD_LIBRARY_PATH
+fi
+
+export CLASSPATH=${CONDUCTOR_HOME}/${CONDUCTOR_CLASSES}:${CLASSPATH}
+export LD_LIBRARY_PATH=${CONDUCTOR_HOME}/lib:${LD_LIBRARY_PATH}
 export PATH=${PATH}:$JAVA_BIN
-export LD_LIBRARY_PATH=${CONDUCTOR_HOME}/lib:/usr/local/lib:${LD_LIBRARY_PATH}
 
 function usage() {
    echo ""
@@ -79,10 +115,10 @@ if [ "`whoami`" = "root" ]; then
    ACCEPTOR_PORT=`getProp AcceptorPort 4444`
    ICEPT_ARGS="$ACCEPTOR_PORT $ACCEPTOR_PORT UDP"
 
-   trap "${CONDUCTOR_HOME}/intercept stop $ICEPT_ARGS" EXIT
+   trap "${INTERCEPT} stop $ICEPT_ARGS" EXIT
 
    echo "intercepting UDP path finder messages (port $ACCEPTOR_PORT)"
-   ${CONDUCTOR_HOME}/intercept start $ICEPT_ARGS
+   ${INTERCEPT} start $ICEPT_ARGS
 fi
 
 $PRE_PROG $PROG $OPTS FMG.Conductor.Conductor $APP_OPTS

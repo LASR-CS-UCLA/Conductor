@@ -14,10 +14,10 @@
 #ThreadCacheLimit=100
 #ReliabilityEnabled=true
 #UseSecurePlanning=true
-#SecurityConfig=./security.cfg_${HOSTNAME}
+#SecurityConfig=./config/security.cfg_${HOSTNAME}
 #MeasurementMask=0x1
 #SocketSendBufferLimit=1024
-#ConductorNetFile=./ConductorNet
+#ConductorNetFile=./config/ConductorNet
 
 #
 # Debugging properties
@@ -27,14 +27,14 @@
 #
 # Properties for StaticPlanner
 #
-#StaticPlanner.ConfigFile=./adaptors.cfg
-#StaticPlanner.ConfigFile.80=./adaptors.cfg.www
+#StaticPlanner.ConfigFile=./config/adaptors.cfg
+#StaticPlanner.ConfigFile.80=./config/adaptors.cfg.www
 #StaticPlanner.IncludeAllNodes=true
 
 #
 # Properties for StaticMonitor
 #
-#StaticMonitor.ConfigFile=./planning_info.cfg
+#StaticMonitor.ConfigFile=./config/planning_info.cfg
 
 #
 # Properties for BasicMonitor
@@ -46,4 +46,4 @@
 #
 # Properties for TemplatePlanner
 #
-#TemplatePlanner.TemplateDir=./templates
+#TemplatePlanner.TemplateDir=./config/templates

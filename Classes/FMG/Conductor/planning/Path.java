@@ -108,7 +108,7 @@ import FMG.Conductor.dataflow.comm.FastPathIO;
  * TODO: when a path dies, cancel outstanding timer events.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.47 $
+ * @version $Revision: 1.48 $
  */
 
 public class Path extends Job implements Timeable {
@@ -137,7 +137,8 @@ public class Path extends Job implements Timeable {
 
    /** Name of the file from which to read conductor network membership */
    private static final String CONDUCTOR_NET_FILE = 
-          Conductor.getFilenameProperty("ConductorNetFile","./ConductorNet");
+          Conductor.getFilenameProperty("ConductorNetFile",
+                                        "./config/ConductorNet");
 
    /** 
     * The list of nodes/nets that are part of the Conductor net.  This 

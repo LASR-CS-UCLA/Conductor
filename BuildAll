@@ -32,16 +32,7 @@ echo "OK"
 # Create or replace class hierarchy and symlink
 echo "Building the class directory structure."
 
-rm -f JavaClasses/FMG/Conductor
-
-if [ ! -d JavaClasses ]; then
-   mkdir JavaClasses
-   if [ ! -d JavaClasses/FMG ]; then
-      mkdir JavaClasses/FMG
-   fi
-fi
-
-(cd JavaClasses/FMG ; ln -s ../../Classes Conductor)
+make JavaClasses
 
 if [ $? -ne 0 ]; then
    echo "Failed!"
