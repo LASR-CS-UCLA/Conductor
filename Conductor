@@ -1,10 +1,24 @@
 #!/bin/sh
 
+PROP_FILE=./Conductor.properties
+
 ## no longer needed, I hope
 #export CLASSPATH=/h/users/yarvis/Classes:.
 #export PATH=${PATH}:/usr/local/java/bin
 
 export LD_LIBRARY_PATH=./lib
+
+function getProp() {
+   param=$1
+   default=$2
+   result=""
+
+   if [ -r $PROP_FILE ]; then
+      result=`grep "^${param}=" $PROP_FILE | awk -F= '{print $2}'`
+   fi
+
+   echo ${result:-$default}
+}
 
 if [ "$1" = "jd" ]; then
    shift
@@ -21,8 +35,9 @@ fi
 
 if [ "`whoami`" = "root" ]; then
    trap intercept EXIT
-   echo "intercepting UDP path finder messages"
-   intercept 4444 4444 udp
+   ACCEPTOR_PORT=`getProp AcceptorPort 4444`
+   echo "intercepting UDP path finder messages (port $ACCEPTOR_PORT)"
+   intercept $ACCEPTOR_PORT $ACCEPTOR_PORT udp
 fi
 
 $PROG $*
