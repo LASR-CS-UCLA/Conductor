@@ -10,7 +10,7 @@ class ProblemVectorNode {
     // Address of the Node
     public String NodeIDN;
     // Node # in this session from left to right starting with 0
-    public int NodeId;
+    //public int NodeId;
     // Next neighbor, after adjacent link
     // This parameter is needed for the composition of the session
     // path of separate links and nodes
@@ -95,25 +95,25 @@ class ProblemVectorNode {
 	AdaptationDesired=new String(PAdaptationDesired);
     }
 
-    public ProblemVectorNode(String File, 
-			     NodeID PN,
-			     NodeID N, 
-			     NodeID NN) {
+    public ProblemVectorNode(String File, NodeID NID) {
 
 	try {
 	    DataInputStream inFile;
 	    inFile = new DataInputStream(
 		     new BufferedInputStream(
-		     new FileInputStream("ProblemVector")));
-	    ReadProblemVectorNode(inFile);
+		     new FileInputStream("/h/users/arudenko/ProblemVector")));
+	    for(;;) {
+		ReadProblemVectorNode(inFile);
+		//this.Print();
+		if(NodeIDN==null) {
+		    System.out.println("Record not found! "+NID.toString());
+		}
+		if(NodeIDN.indexOf(NID.toString())==0) break;
+	    }
+	    inFile.close();
 	} catch (IOException e) { 
 	    System.out.println("IO is suffered ");
 	}
-
-	NodeIdentification=N;
-	NodeIDN=N.toString();
-	NextNeighbor=NN.toString();
-	PrevNeighbor=PN.toString();
     }
 
     public void ReadProblemVectorNode(DataInputStream inFile) {
@@ -234,7 +234,11 @@ class ProblemVectorNode {
 		    new String(line.substring(line.indexOf(":")+1,line.length()));
 	    }
 	    line=inFile.readLine();//We read the list of desired Ad-ns.
-	    //but so far it is not implemented yet
+	    if(line.indexOf("AdaptationDesired:")==0) {
+		AdaptationDesired=
+		    new String(line.substring(line.indexOf(":")+1,line.length()));
+		//but so far it is not implemented yet
+	    }
 	} catch (IOException e) {
 	    System.out.println("can't close file");
 	}
@@ -272,10 +276,88 @@ class ProblemVectorNode {
     public void TakeResources(AdaptationEntity AE) {
 	RestRNode.TakeResources(AE);
     }
+    public void addAddresses(NodeID PN,NodeID N,NodeID NN) {
+	NodeIdentification=N;
+	NodeIDN=N.toString();
+	NextNeighbor=NN.toString();
+	PrevNeighbor=PN.toString();
+    }
 
     public void sendSelf(DataOutputStream is) throws IOException {
+	String str=new String();
+	byte[] buf;
+	is.writeInt(Source);
+	//public int Destination;
+	is.writeInt(Destination);
+	//public int Throughput;
+	is.writeInt(Throughput);
+	//public float LinkUnsafety;
+	is.writeFloat(LinkUnsafety);
+	//public float ErrorLink;
+	is.writeFloat(ErrorLink);
+	//int Authentication;
+	is.writeInt(Authentication);
+	//public String AddressAuthentication;
+	str=AddressAuthentication;
+	buf=new byte[str.length()];
+	str.getBytes(0,str.length(),buf,0);
+	is.write(buf);
+	//public ResourceNode RNode;
+	RNode.sendSelf(is);
+	//public ResourceNode RestRNode;
+	//public int Wireless;
+	is.writeInt(Wireless);
+	//public int ThroughputDesired;
+	is.writeInt(ThroughputDesired);
+	//public String FormatDesired;
+	str=FormatDesired;
+	buf=new byte[str.length()];
+	str.getBytes(0,str.length(),buf,0);
+	is.write(buf);
+	//public String FormatIncome;
+	str=FormatIncome;
+	buf=new byte[str.length()];
+	str.getBytes(0,str.length(),buf,0);
+	is.write(buf);
+	//public String AdaptationDesired;
+	str=AdaptationDesired;
+	buf=new byte[str.length()];
+	str.getBytes(0,str.length(),buf,0);
+	is.write(buf);
     }
 
     public void receiveSelf(DataInputStream os) throws IOException {
+	byte[] buf=new byte[1];
+	Source=os.readInt();
+	//public int Destination;
+	Destination=os.readInt();
+	//public int Throughput;
+	Throughput=os.readInt();
+	//public float LinkUnsafety;
+	LinkUnsafety=os.readFloat();
+	//public float ErrorLink;
+	ErrorLink=os.readFloat();
+	//int Authentication;
+	Authentication=os.readInt();
+	//public String AddressAuthentication;
+	os.read(buf);
+	AddressAuthentication=new String(buf,0);
+	//public ResourceNode RNode;
+	RNode.receiveSelf(os);
+	//public ResourceNode RestRNode;
+	RestRNode=new ResourceNode(RNode);
+	//public int Wireless;
+	Wireless=os.readInt();
+	//public int ThroughputDesired;
+	ThroughputDesired=os.readInt();
+	//public String FormatDesired;
+	os.read(buf);
+	FormatDesired=new String(buf,0);
+	//public String FormatIncome;
+	os.read(buf);
+	FormatIncome=new String(buf,0);
+	//public String AdaptationDesired;
+	os.read(buf);
+	AdaptationDesired=new String(buf,0);
     }
 }

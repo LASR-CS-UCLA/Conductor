@@ -30,4 +30,7 @@ public class PlanInfo extends PlanningInfo {
       PVN.sendSelf(os);
    }
 
+   public void recycle() {
+   }
+
 }

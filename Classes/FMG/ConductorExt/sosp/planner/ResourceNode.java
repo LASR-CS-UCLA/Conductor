@@ -50,4 +50,15 @@ class ResourceNode {
 	HD=HD-AE.Adapter.AdapterDesires.HD;
 
     }
+    public void sendSelf(DataOutputStream is) throws IOException {
+	is.writeInt(CPUPower);
+	is.writeInt(Memory);
+	is.writeInt(HD);
+    }
+
+    public void receiveSelf(DataInputStream os) throws IOException {
+	CPUPower=os.read();
+	Memory=os.read();
+	HD=os.read();
+    }
 }

@@ -14,7 +14,7 @@ class Encrypt {
     }
     public AdaptationVector evaluate(ProblemVectorNode PVN, 
 				    AdapterDB ADB) {
-	RulesAssociation RulesA=new RulesAssociation("RulesEncrypt1");
+	RulesAssociation RulesA=new RulesAssociation("/h/users/arudenko/RulesEncrypt1");
 	if(PVN.LinkUnsafety < Requirement) {
 	    // Define Problem
 	    // Fetch Htable of solutions from AdapterDB

@@ -7,17 +7,19 @@ import FMG.Conductor.planning.comm.PlanningOutputStream;
 
 public class EnvMonitorExt extends EnvMonitor {
 
+    public ProblemVectorNode PVN;
+
    static {
       PlanningOutputStream.addMessageClass(PlanInfo.class);
    }
+    public EnvMonitorExt() {
+	PVN=new ProblemVectorNode("",NodeID.getNewLocalID());
+    }
 
    public PlanningInfo getLocalInfo(ConnID connID, NodeID nodeID, 
                                     NodeID prevNode, NodeID nextNode, 
                                     boolean isPlanner, boolean isRoot) {
-       ProblemVectorNode PVN=new ProblemVectorNode("LocalInfo",
-						   prevNode,
-						   nodeID,
-						   nextNode);
+
        return PlanInfo.getNewMessage(connID, nodeID, prevNode, nextNode, 
 					 isPlanner, isRoot,PVN);
    }

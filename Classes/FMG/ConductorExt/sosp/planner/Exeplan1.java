@@ -11,7 +11,7 @@ public class Exeplan1 {
 
 	VAS=new VectorAdaptationStack();
 	VOS=new VectorOfStacks();
-	RulesO=new RulesOrder("RulesOrder1");
+	RulesO=new RulesOrder("/h/users/arudenko/RulesOrder1");
 
 	for(int i=0;i<AV.size();i++) {
 	    AdapterEntityStack AES=(AdapterEntityStack)AV.elementAt(i);
@@ -232,9 +232,16 @@ public class Exeplan1 {
 		Adaptation A1=new Adaptation(ae.Adapter);
 		AV1.addElement(A1);
 		if(ae.Adapter.Unary==0 && 
-		   ae.Adapter.AdapterID.indexOf("Trigger_")!=0) {
+		   ae.Adapter.AdapterID.indexOf("Trigger_")==-1) {
 		    Adaptation A2=new Adaptation(ae.Adapter);
-		    A2.Name("Un_"+A2.AdapterID);
+		    String s=A2.AdapterID;
+		    if(s.indexOf(".")>-1) {
+			s=s.substring(0,s.lastIndexOf("."))+"Un_"+
+			    s.substring(s.lastIndexOf("."),s.length());
+		    } else {
+			s="Un_"+s;
+		    }
+		    A2.Name(s);
 		    AV2.insertElementAt(A2,0);
 		}
 		// Again, I beleive that it is enough to modify VOS
