@@ -5,27 +5,30 @@
 <h2>1. Introduction</h2>
 
 Adaptors operate on one direction of data flow.  Each adaptors should be
-a subclass of Adaptor and should implement <code>handleFlow()</code>.  Each 
-adaptor has its own thread.  The <code>handleFlow()</code> method is called 
-at the start of the life of the thread.  When <code>handleFlow()</code> 
-returns, the adaptor will be removed from the data stream.  If the stream 
-has not closed when <code>handleFlow()</code> returns, data will continue 
-to flow unadapted.
+a subclass of the <a href="Classes/FMG.Conductor.dataflow.Adaptor.html">
+<code>Adaptor</code></a> class and should implement 
+<a href="Classes/FMG.Conductor.dataflow.Adaptor.html#handleFlow()">
+<code>handleFlow()</code></a>.  Each adaptor has its own thread.
+The <code>handleFlow()</code> method is called at the start of the life
+of the thread.  When <code>handleFlow()</code> returns, the adaptor
+will be removed from the data stream.  If the stream has not closed when
+<code>handleFlow()</code> returns, data will continue to flow unadapted.
 
 <h2>2. The Adaptor Window</h2>
 
-The part of the data stream that an adaptor has access to is called a
-<em>window</em>.  An instance variable <var>window</var> is inherited by
-all adaptors from the Adaptor base class, providing all window operations.
-A window has two pointers into the data stream, a head and a tail.
-Adaptors adjust their view on the data stream by moving their head
-and tail along the stream using the <code>window.expand()</code> and
-<code>window.contract()</code> operations.  The <code>expand()</code>
-operation adds more bytes to the window by moving the tail.  The
-<code>contract()</code> operation shrinks the window by moving the head
-(passing those bytes to the next window).  You can think of this as the
-adaptor window moving along the data stream (or the data stream moving
-past the window ... it's all relative).
+The part of the data stream that an adaptor has access
+to is called a <em>window</em>.  An instance variable <a
+href="Classes/FMG.Conductor.dataflow.Adaptor.html#window">
+<var>window</var></a> is inherited by all adaptors from the Adaptor
+base class, providing all window operations.  A window has two pointers
+into the data stream, a head and a tail.  Adaptors adjust their view on
+the data stream by moving their head and tail along the stream using
+the <code>window.expand()</code> and <code>window.contract()</code>
+operations.  The <code>expand()</code> operation adds more bytes to the
+window by moving the tail.  The <code>contract()</code> operation shrinks
+the window by moving the head (passing those bytes to the next window).
+You can think of this as the adaptor window moving along the data stream
+(or the data stream moving past the window ... it's all relative).
 
 <pre>
                  window      window
@@ -40,31 +43,51 @@ past the window ... it's all relative).
                expand()        contract()
 </pre>
 
-Several versions of <code>expand()</code> are provided.  With no arguments,
-expand will block until at least one byte is available and then expand
-as far as possible.  If an integer option is specified, the window is
-expanded by at least that number of bytes (perhap more).  If a byte
-argument is provided, the window will expand until the specified byte
-is added to the window.  Each of these forms returns the number of bytes
-added to the window.
+Several flavors of <code>expand()</code> are provided: 
+<a href="Classes/FMG.Conductor.dataflow.AdaptorWindow.html#expand()")
+<code>expand()</code></a>, 
+<a href="Classes/FMG.Conductor.dataflow.AdaptorWindow.html#expand(int)")
+<code>expand(<var>int</var>)</code></a>, 
+<a href="Classes/FMG.Conductor.dataflow.AdaptorWindow.html#expand(byte)")
+<code>expand(<var>byte</var>)</code></a>.  
+With no arguments, expand will block until at least one byte is available
+and then expand as far as possible.  If an integer option is specified,
+the window is expanded by at least that number of bytes (perhap more).
+If a byte argument is provided, the window will expand until the specified
+byte is added to the window.  Each of these forms returns the number of
+bytes added to the window.  
 <p>
-Several versions of <code>contract()</code> are provided.  With no
-arguments, all data in the window is pushed out of the window.  When an
-integer argument is provided, that number of bytes are pushed off the
-head of the window.  If a <code>Pointer</code> is given as an argument,
-the window is contracted up to that pointer (see <a href=#SEC4>Section 4</a>).
+Several flavors of <code>contract()</code> are provided:
+<a href="Classes/FMG.Conductor.dataflow.AdaptorWindow.html#contract()">
+<code>contract()</code></a>,
+<a href="Classes/FMG.Conductor.dataflow.AdaptorWindow.html#contract(FMG.Conductor.dataflow.Pointer)">
+<code>contract(<var>Pointer</var>)</code></a>,
+<a href="Classes/FMG.Conductor.dataflow.AdaptorWindow.html#contract(int)">
+<code>contract(<var>int</var>)</code></a>.  With no arguments, all data
+in the window is pushed out of the window.  When an integer argument
+is provided, that number of bytes are pushed off the head of the window.
+If a <code>Pointer</code> is given as an argument, the window is contracted
+up to that pointer (see <a href=#SEC4>Section 4</a>).
 
 <h2>3. Events</h2>
 
-One or both of these methods can throw <code>AsyncEventException</code>.
-When this occurs, one of the following happened:  the downstream endpoint
-closed, the upstream endpoint closed, or <code>SwitchPlan</code> occurred.
-By calling <code>inputClosed()</code>, <code>outputClosed()</code>,
-and <code>switchPlanInWindow()</code>, it is possible to determine what
+One or both of these methods can throw 
+<a href="Classes/FMG.Conductor.dataflow.AsyncEventException.html">
+<code>AsyncEventException</code></a>.  When this occurs, one of the 
+following happened:  the downstream endpoint closed, the upstream endpoint 
+closed, or <code>SwitchPlan</code> occurred.  By calling 
+<a href="Classes/FMG.Conductor.dataflow.AdaptorWindow.html#inputClosed()">
+<code>inputClosed()</code></a>, 
+<a href="Classes/FMG.Conductor.dataflow.AdaptorWindow.html#outputClosed()">
+<code>outputClosed()</code></a>, and 
+<a href="Classes/FMG.Conductor.dataflow.AdaptorWindow.html#switchPlanInWindow()">
+<code>switchPlanInWindow()</code></a>, it is possible to determine what
 event occurred.  When the input closes, no more data will be available
 for <code>expand()</code> operations.  Final data manipulation should be
 done, the window should be contracted, and the output should be closed
-using <code>closeOutput()</code>.  If the output closes, no more data can
+using 
+<a href="Classes/FMG.Conductor.dataflow.AdaptorWindow.html#closeOutput()">
+<code>closeOutput()</code></a>.  If the output closes, no more data can
 be output using <code>contract()</code>.  Normally, the adaptor should
 exit at this point.
 <p>
@@ -77,22 +100,28 @@ provides a nice framework for handling exceptions.
 
 <h2><a name=SEC4>4. Data Access</a></h2>
 
-Access to the window is possible using one or more
-<code>DataAccessPointer</code> objects.  The <code>DataAccessPointer</code>
-can be moved within the window and allows the adaptor to read and modify
-data relative to the position of the pointer.
-<p>
+Access to the window is possible using one or more 
+<a href="Classes/FMG.Conductor.dataflow.DataAccessPointer.html">
+<code>DataAccessPointer</code></a> objects.  A
+<code>DataAccessPointer</code> can be moved within the window to allow
+an adaptor to read and modify data relative to the position of the pointer.
+<p> 
+
 Several window operations are provided to operate on pointers.
 
 <dl>
-   <dt><code>insertPointer(<var>Pointer</var>)</code></dt>
+   <dt><a href="Classes/FMG.Conductor.dataflow.AdaptorWindow.html#insertPointer(FMG.Conductor.dataflow.Pointer)")
+       <code>insertPointer(<var>Pointer</var>)</code></a></dt>
    <dd>Insert a pointer at the head of the window.</dd>
-   <dt><code>contract(<var>Pointer</var>)</code></dt>
+   <dt><a href="Classes/FMG.Conductor.dataflow.AdaptorWindow.html#contract(FMG.Conductor.dataflow.Pointer)")
+       <code>contract(<var>Pointer</var>)</code></a></dt>
    <dd>Contract the window up to the position of the pointer.</dd>
-   <dt><code>getPosition(<var>Pointer</var>)</code></dt>
+   <dt><a href="Classes/FMG.Conductor.dataflow.AdaptorWindow.html#getPosition(FMG.Conductor.dataflow.Pointer)")
+       <code>getPosition(<var>Pointer</var>)</code></a></dt>
    <dd>Count the number of bytes from the head of the window to
       the pointer. </dd>
-   <dt><code>countRemaining(<var>Pointer</var>)</code></dt>
+   <dt><a href="Classes/FMG.Conductor.dataflow.AdaptorWindow.html#countRemaining(FMG.Conductor.dataflow.Pointer)")
+       <code>countRemaining(<var>Pointer</var>)</code></a></dt>
    <dd>Count the number of bytes from the pointer to the tail of
        the window.</dd>
 </dl>
@@ -101,14 +130,18 @@ A pointer can be moved within the window using the following pointer
 operators:
 
 <dl>
-   <dt><code>moveToByte(<var>byte</var>)</code></dt>
+   <dt><a href="Classes/FMG.Conductor.dataflow.DataAccessPointer.html#moveToByte(byte)">
+       <code>moveToByte(<var>byte</var>)</code></a></dt>
    <dd>Advance the pointer to immediately before the next instance 
        of the given byte.</dd>
-   <dt><code>movePastByte(<var>byte</var>)</code></dt>
+   <dt><a href="Classes/FMG.Conductor.dataflow.DataAccessPointer.html#movePastByte(byte)">
+       <code>movePastByte(<var>byte</var>)</code></a></dt>
    <dd>Advance the pointer to immediately after the next instance
        of the given byte.</dd>
-   <dt><code>advance(<var>int</var>)</code></dt>
-   <dd>Advance the pointer past int bytes.</dd>
+   <dt><code>advance(<var>int</var>)</code> </dt>
+   <dd>Advance the pointer past int bytes.
+       (A method of <a href=Classes/FMG.Conductor.dataflow.Pointer.html>
+       <code>FMG.Conductor.Dataflow.Pointer</code></a>)</font> </dd>
 </dl>
 
 Care should be taken to ensure that no attempt is made to advance beyond
@@ -117,12 +150,16 @@ the tail of the window.
 Access to the data stream is possible using the following pointer operators:
 
 <dl>
-   <dt><code>distanceTo(<var>byte</var>)</code>
+   <dt><a href=Classes/FMG.Conductor.dataflow.StreamElem.html#distanceTo(byte)>
+       <code>distanceTo(<var>byte</var>)</code></a></dt>
    <dd>Determine the distance to the next instance of the given byte.</dd>
-   <dt><code>getByte(<var>int</var>)</code></dt>
+   <dt>
+    <a href=Classes/FMG.Conductor.dataflow.DataAccessPointer.html#getByte(int)>
+    <code>getByte(<var>int</var>)</code></a></dt>
    <dd>Get the byte at a position relative to the pointer.</dd>
-   <dt><code>getBytes(<var>byte[]</var>, <var>int</var>, <var>int</var>, 
-                       <var>int</var>)</code></dt>
+   <dt><a href="Classes/FMG.Conductor.dataflow.DataAccessPointer.html#getBytes(byte[], int, int, int)">
+       <code>getBytes(<var>byte[]</var>, <var>int</var>, <var>int</var>, 
+                       <var>int</var>)</code></a></dt>
    <dd>Copy a chunk of bytes from the stream into the given byte 
        array.</dd>
 </dl>
@@ -130,10 +167,12 @@ Access to the data stream is possible using the following pointer operators:
 Modifications to the data stream are possible using the following operators:
 
 <dl>
-   <dt><code>replaceByte(<var>int</var>, <var>byte</var>)</code></dt>
+   <dt><a href="Classes/FMG.Conductor.dataflow.DataAccessPointer.html#replaceByte(int, byte)">
+      <code>replaceByte(<var>int</var>, <var>byte</var>)</code></a></dt>
    <dd>Replace a byte at the given position with the given new value.</dd>
-   <dt><code>replaceByte(<var>byte[]</var>, <var>int</var>, <var>int</var>, 
-                          <var>int</var>, <var>int</var>)</code></dt>
+   <dt><a href="Classes/FMG.Conductor.dataflow.DataAccessPointer.html#replaceBytes(byte[], int, int, int, int)">
+       <code>replaceBytes(<var>byte[]</var>, <var>int</var>, <var>int</var>, 
+                          <var>int</var>, <var>int</var>)</code></a></dt>
    <dd>Replace a group of bytes at the given position with another 
        group of bytes from the given array.</dd>
 </dl>
@@ -149,39 +188,56 @@ more) replace operation(s).
 <p>
 For operations that require multiple operations which form a single semantic
 operation or for operations that extend beyond the edge of the window, use
-the <code>BlockModPointer</code>.  The <code>BlockModPointer</code> adds
-the methods <code>blockmodStart()</code> and <code>blockModEnd()</code>.
-When in block modification mode, the pointer causes all segments operated
-on to become part of a single segment.  Also, all data passed as the
-<code>BlockModPointer</code> advances while in block modification mode
-will become part of that segment.
+the <a href=Classes/FMG.Conductor.dataflow.BlockModPointer.html>
+<code>BlockModPointer</code></a>.  The <code>BlockModPointer</code> adds
+the methods 
+<a href=Classes/FMG.Conductor.dataflow.BlockModPointer.html#blockModStart()>
+<code>blockmodStart()</code></a> and 
+<a href=Classes/FMG.Conductor.dataflow.BlockModPointer.html#blockModEnd()>
+<code>blockModEnd()</code></a>.  When in block modification mode, the
+pointer causes all segments operated on to become part of a single segment.
+Also, all data passed as the <code>BlockModPointer</code> advances while
+in block modification mode will become part of that segment.
+<p>
+When a pointer is no longer needed, it can be removed from the window
+using <code>removeSelf()</code>.
 
 <h2>5. Inter-adaptor Communication</h2>
 
 Adaptors can communicate with one another using the inter-adaptor
 communication facility.  Inter-adaptor communiation is localized to each
 node.  No inter-node communication facility is currently present, besides
-the data stream itself.  The <code>IAC</code> is actually two caches.
+the data stream itself.  The <a href="Classes/FMG.Conductor.dataflow.IAC.html">
+<code>IAC</code></a> object is used to provide two caches to each stream.
 One cache is for stream-specific data, the other is for node-global data.
-The window methods <code>getStreamIAC()</code> and <code>getNodeIAC()</code>
-are provided to obtain access to <code>IAC</code> objects.
+The <code>Adaptor</code> methods 
+<a href="Classes/FMG.Conductor.dataflow.Adaptor.html#getStreamIAC()">
+<code>getStreamIAC()</code></a> and 
+<a href="Classes/FMG.Conductor.dataflow.Adaptor.html#getNodeIAC()">
+<code>getNodeIAC()</code></a> are provided to obtain access to 
+<code>IAC</code> objects.
 <p>
-Each IAC object provides the following operations:
+Each <code>IAC</code> object provides the following operations:
 
 <dl>
-   <dt><code>lookup(<var>String</var>)</code></dt>
+   <dt><a href="Classes/FMG.Conductor.dataflow.IAC.html#lookup(java.lang.String)">
+       <code>lookup(<var>String</var>)</code></a></dt>
    <dd>Get an object stored under a particular key.  If it's not
        present, return null.</dd>
-   <dt><code>waitFor(<var>String</var>)</code></dt>
+   <dt><a href="Classes/FMG.Conductor.dataflow.IAC.html#waitFor(java.lang.String)">
+       <code>waitFor(<var>String</var>)</code></a></dt>
    <dd>Get an object stored under a particular key.  If it's not
        present, wait for it to be stored.</dd>
-   <dt><code>store(<var>String</var>, <var>Object</var>)</code></dt>
+   <dt><a href="Classes/FMG.Conductor.dataflow.IAC.html#store(java.lang.String, java.lang.Object)">
+       <code>store(<var>String</var>, <var>Object</var>)</code></a></dt>
    <dd>Store an object under a particular key.  If another object
        exists with that key, overwrite it.</dd>
-   <dt><code>store(<var>String</var>, <var>Object</var>, 
-                   <var>boolean</var>)</code></dt>
+   <dt><a href="Classes/FMG.Conductor.dataflow.IAC.html#store(java.lang.String, java.lang.Object, boolean)">
+       <code>store(<var>String</var>, <var>Object</var>, 
+                   <var>boolean</var>)</code></a></dt>
    <dd>Store an object under a particular key, with optional overwrite.</dd>
-   <dt><code>remove(<var>String</var>)</code></dt>
+   <dt><a href="Classes/FMG.Conductor.dataflow.IAC.html#remove(java.lang.String)">
+       <code>remove(<var>String</var>)</code></a></dt>
    <dd>Remove an object stored under a particular key.</dd>
 </dl>
 
@@ -211,13 +267,18 @@ Key generation is accomplished through a call to
 key is security delivered to each node that requires a key with that
 key label.  The keys are delivered to adaptors using the IAC mechanism.
 Thus, each adaptor can obtain the key by calling
+<p>
 
 <pre>
 	(byte[])getStreamIAC().waitFor(getKeyLabel())
 </pre>
 
-Click <a href="SecurePlanning.html">here</a> for more information on secure
-planning.
+More information about these methods may be found in 
+<a href=Classes/FMG.Conductor.security.SecurityBox.html>the class 
+documentation for the SecurityBox class</a>.
+<p>
+More information on secure planning is also available 
+<a href="SecurePlanning.html">here</a>.
 
 </body>
 </html>
