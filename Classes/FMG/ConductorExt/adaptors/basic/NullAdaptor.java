@@ -6,20 +6,11 @@ import FMG.Conductor.dataflow.*;
 
 public class NullAdaptor extends Adaptor {
 
-   static int instances = 0;
-   static char echochars[] = { '.', ',', ';', ':', '|'};
-
-   char e;
-
    public NullAdaptor(AdaptorWindow window) {
       super(window);
       if (Debug.on) {
          Debug.println(Debug.ADAPTOR, Debug.INFO, 
                        "New NullAdaptor instantiated");
-
-         if (Debug.getLevel(Debug.ADAPTOR) > Debug.DATA) {
-            e = echochars[(instances++) % echochars.length];
-         }
       }
    }
 
@@ -36,18 +27,24 @@ public class NullAdaptor extends Adaptor {
                              "NullAdaptor: moving " + len + " bytes");
             }
             window.contract(len);
+         } catch (InputClosedException e) {
+            window.contract();
+            window.closeOutput();
+            if (Debug.on) {
+               Debug.print(Debug.ADAPTOR, Debug.INFO, ")");
+            }
+            return;
+         } catch (OutputClosedException e) {
+            if (Debug.on) {
+               Debug.print(Debug.ADAPTOR, Debug.INFO, ")");
+            }
+            window.closeOutput();
+            return;
+         } catch (PlanChangedException e) {
+             window.contract();
+             window.advanceSwitchPlan();
          } catch (AsyncEventException e) {
-            if (window.inputClosed() || window.outputClosed()) {
-               if (Debug.on) {
-                  Debug.print(Debug.ADAPTOR, Debug.INFO, ")");
-               }
-               window.closeOutput();
-               return;
-            }
-            if (window.switchPlanInWindow()) {
-                window.contract();
-                window.advanceSwitchPlan();
-            }
+            throw new RuntimeException("Unexpected exception: " + e);
          }
       }
    }
