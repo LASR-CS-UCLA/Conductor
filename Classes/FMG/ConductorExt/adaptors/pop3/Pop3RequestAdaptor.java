@@ -5,13 +5,13 @@ import FMG.Conductor.util.*;
 
 public class Pop3RequestAdaptor extends Pop3Adaptor {
 
-   protected class Command extends LineWithArgs {
-      public Command(DataAccessPointer startPointer)
+   protected class Request extends LineWithArgs implements ReadOnlyRequest {
+      public Request(DataAccessPointer startPointer) 
                                              throws AsyncEventException {
          super(startPointer);
       }
 
-      String getCommand() {
+      public String getCommand() {
          return getElement(0);
       }
 
@@ -23,12 +23,12 @@ public class Pop3RequestAdaptor extends Pop3Adaptor {
          replaceElement(0, newCommand);
       }
 
-      void replaceAll(String newCommandLine) {
-         replaceAll(newCommandLine.getBytes());
+      void replaceAll(String newRequest) {
+         replaceAll(newRequest.getBytes());
       }
 
-      void replaceAll(byte[] newCommandLine) {
-         replaceBytes(newCommandLine);
+      void replaceAll(byte[] newRequest) {
+         replaceBytes(newRequest);
       }
 
    }
@@ -37,22 +37,26 @@ public class Pop3RequestAdaptor extends Pop3Adaptor {
       super(window);
    }
 
-   public void handleCommand(Command command) {
-      setRequestCommand(command.getCommand());
+   public void handleRequest(Request request) {
+      request.cacheSelf();
+      shareRequest(request);
    }
 
    public void handleProtocol() {
       while (true) {
          try {
-            Command command = new Command(currentPos);
+System.out.println(this + " Looking for request");
+            Request request = new Request(currentPos);
+System.out.println(this + " handling request: " + request);
 
-            handleCommand(command);
+            handleRequest(request);
 
-            DataAccessPointer postP = command.getPostPointer();
+            DataAccessPointer postP = request.getPostPointer();
             currentPos.removeSelf();
             postP.insertPointer(currentPos);
             postP.removeSelf();
             window.contract(currentPos);
+System.out.println(this + " forwarded request");
          } catch (OutputClosedException e) {
             Debug.println(Debug.ADAPTOR, Debug.INFO,
                           this + ": output closed unexpectedly");

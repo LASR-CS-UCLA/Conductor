@@ -6,9 +6,15 @@ import FMG.ConductorExt.adaptors.ProtocolAdaptor;
 
 public abstract class Pop3Adaptor extends ProtocolAdaptor {
 
-   private final static String DEFAULT_COMM_TAG_NAME = "POP3.CurrentCommand";
+   private final static String DEFAULT_COMM_TAG_NAME = "POP3.CurrentRequest";
 
    private IAC iac = getStreamIAC();
+
+   protected interface ReadOnlyRequest {
+      public String getCommand();
+      public int getNumArgs();
+      public String getArg(int argNum);
+   }
 
    protected class LineWithArgs extends ElementalLine {
       public LineWithArgs(DataAccessPointer startPointer)
@@ -17,7 +23,7 @@ public abstract class Pop3Adaptor extends ProtocolAdaptor {
       }
 
       // argument numbering starts at 0
-      String getArg(int argNum) {
+      public String getArg(int argNum) {
          return getElement(argNum + 1);
       }     
 
@@ -29,7 +35,7 @@ public abstract class Pop3Adaptor extends ProtocolAdaptor {
          replaceElement(argNum + 1, newArg);
       }
 
-      int getNumArgs() {
+      public int getNumArgs() {
          return getNumElements() - 1;
       }
 
@@ -39,16 +45,20 @@ public abstract class Pop3Adaptor extends ProtocolAdaptor {
       super(window);
    }
 
-   protected String getCommandTag() {
+   // change this function if you want more than one adaptor for the same 
+   // pop3 stream (particularly if it's going to modify the command)
+   protected String getCommTag() {
       return DEFAULT_COMM_TAG_NAME;
    }
 
-   protected void setRequestCommand(String command) {
-      iac.store(getCommandTag(), command);
+   protected void shareRequest(ReadOnlyRequest request) {
+System.out.println(this + " Sharing request: " + request);
+      iac.store(getCommTag(), request);
    }
 
-   protected String getRequestCommand() {
-      return (String) iac.lookup(getCommandTag());
+   protected ReadOnlyRequest getRequest() {
+System.out.println(this + " Getting request");
+      return (ReadOnlyRequest) iac.lookup(getCommTag());
    }
 
 }

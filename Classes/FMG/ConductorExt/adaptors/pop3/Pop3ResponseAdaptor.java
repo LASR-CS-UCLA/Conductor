@@ -8,8 +8,6 @@ public class Pop3ResponseAdaptor extends Pop3Adaptor {
    private static final byte[] OK_RESULT = "+OK".getBytes();
    private static final byte[] ERR_RESULT = "-ERR".getBytes();
 
-   private static final String[] multiLineCommands = { "LIST", "TOP" };
-
    protected class Response extends LineWithArgs {
       Response(DataAccessPointer startPointer) 
                                              throws AsyncEventException {
@@ -64,20 +62,24 @@ public class Pop3ResponseAdaptor extends Pop3Adaptor {
       super(window);
    }
 
-   protected boolean isMultiLineCommand(String command) {
-      for (int i = 0; i < multiLineCommands.length; i++) {
-         if (command.equalsIgnoreCase(multiLineCommands[i])) {
-            return true;
-         }
-      }
-      return false;
+   protected boolean hasMultiLineResponse(ReadOnlyRequest request) {
+      String command = request.getCommand();
+      int numArgs = request.getNumArgs();
+
+      return (command.equalsIgnoreCase("TOP") ||
+              command.equalsIgnoreCase("RETR") || 
+              ((numArgs == 0) && (command.equalsIgnoreCase("LIST") || 
+                                  command.equalsIgnoreCase("VIDL"))
+             ));
    }
 
 
    // "content" length
-   protected int handleResponse(Response result) throws AsyncEventException {
-      if (result.successfulResult() && 
-          isMultiLineCommand(getRequestCommand())) {
+   protected int handleResponse(Response result, boolean isInitialHandshake) 
+                                                 throws AsyncEventException {
+      if ((!isInitialHandshake) && 
+          result.successfulResult() && 
+          hasMultiLineResponse(getRequest())) {
          MultiLine data = new MultiLine(result.getPostPointer());
          int len = data.length();
          data.getPostPointer().removeSelf();
@@ -88,11 +90,14 @@ public class Pop3ResponseAdaptor extends Pop3Adaptor {
    }
 
    protected void handleProtocol() {
+      boolean isInitialHandshake = true;
       while (true) {
          try {
+System.out.println(this + " Looking for response");
             Response response = new Response(currentPos);
+System.out.println(this + " got response: " + response);
 
-            int contentLen = handleResponse(response);
+            int contentLen = handleResponse(response, isInitialHandshake);
 
             currentPos.removeSelf();
             DataAccessPointer postP = response.getPostPointer();
@@ -100,6 +105,8 @@ public class Pop3ResponseAdaptor extends Pop3Adaptor {
             postP.removeSelf();
             currentPos.advance(contentLen);
             window.contract(currentPos);
+System.out.println(this + " forwarding response");
+            isInitialHandshake = false;
          } catch (OutputClosedException e) {
             Debug.println(Debug.ADAPTOR, Debug.INFO,
                           this + ": output closed unexpectedly");
