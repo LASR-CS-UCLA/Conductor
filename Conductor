@@ -16,6 +16,15 @@ export CLASSPATH=$JAVA_HOME/lib/classes.zip:${CONDUCTOR_HOME}/JavaClasses:${CLAS
 export PATH=${PATH}:$JAVA_BIN
 export LD_LIBRARY_PATH=${CONDUCTOR_HOME}/lib:${LD_LIBRARY_PATH}
 
+function usage() {
+   echo ""
+   echo "Additional options:"
+   echo "   -jdb      Debug Conductor under jdb"
+   echo "   -nice     Runn Conductor with maximum niceness"
+   echo "   -strace   Trace Conductor with strace"
+   echo "   --*       Pass an option to JDK (ex, --nojit)"
+}
+
 function getProp() {
    param=$1
    default=$2
@@ -31,8 +40,10 @@ function getProp() {
 PRE_PROG=
 PROG=java
 OPTS=
+APP_OPTS=
+POST_PROG=
 
-while true; do
+while [ $# -gt 0 ]; do
    case "$1" in
       -jdb)
          shift
@@ -46,13 +57,19 @@ while true; do
          shift
          PRE_PROG="$PRE_PROG strace"
          ;;
+      -\?)
+         APP_OPTS="$APP_OPTS -?"
+         POST_PROG=usage
+         shift
+         ;;
       --*)
          NEW_OPT=`echo $1 | awk '{print substr($0, 2)}'`
          OPTS="$OPTS $NEW_OPT"
          shift
          ;;
       *)
-         break
+         APP_OPTS="$APP_OPTS $1"
+         shift
          ;;
       esac
 done
@@ -67,4 +84,5 @@ if [ "`whoami`" = "root" ]; then
    ${CONDUCTOR_HOME}/intercept start $ICEPT_ARGS
 fi
 
-$PRE_PROG $PROG $OPTS FMG.Conductor.Conductor $*
+$PRE_PROG $PROG $OPTS FMG.Conductor.Conductor $APP_OPTS
+$POST_PROG
