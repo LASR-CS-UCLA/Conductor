@@ -17,7 +17,7 @@ import FMG.Conductor.dataflow.messages.Shutdown;
  * the StreamAccessor is notified.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  *
  * @see FMG.Conductor.dataflow.Boundary
  */
@@ -314,6 +314,7 @@ public class StreamAccessor {
     */
    public boolean handleEventEntry(RetransRequest sd)
                                         throws AsyncEventException {
+      downstreamBoundary.eraseSegmentation();
       return true;
    }
 
@@ -441,6 +442,7 @@ public class StreamAccessor {
     *         flow is not closed before swappin the message past the boundary.
     */
    public boolean handleEventExit(RetransRequest sd) {
+      upstreamBoundary.eraseSegmentation();
       return false;
    }
 

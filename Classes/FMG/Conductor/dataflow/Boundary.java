@@ -8,7 +8,7 @@ import FMG.Conductor.dataflow.messages.DataFragment;
  * StreamElments from moving past.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.13 $
+ * @version $Revision: 1.14 $
  */
 
 public abstract class Boundary extends Pointer {
@@ -38,6 +38,11 @@ public abstract class Boundary extends Pointer {
       if (amBetweenSegments) {
          lastSegmentID = df.segmentID();
       }
+   }
+
+   protected final void eraseSegmentation() {
+      amBetweenSegments = true;
+      lastSegmentID = -1;
    }
 
    /**

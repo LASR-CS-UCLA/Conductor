@@ -37,7 +37,7 @@ import FMG.Conductor.dataflow.messages.Shutdown;
  * that it falls on segment boundaries.  How transparent is this?
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.37 $
+ * @version $Revision: 1.38 $
  */
 
 public class AdaptorWindow extends StreamAccessor {
@@ -170,6 +170,7 @@ public class AdaptorWindow extends StreamAccessor {
          // it must have come back as a RetransRequest
          RetransRequest rr = 
             (RetransRequest) upstreamBoundary.next(Direction.down);
+         rr.handleExit(this);
          rr.unlink();
          upstreamBoundary.putOneOut(rr);
 
@@ -202,6 +203,7 @@ public class AdaptorWindow extends StreamAccessor {
       }
 
       rr.proceed();
+      rr.handleExit(this);
       rr.unlink();
       upstreamBoundary.putOneOut(rr);
 
@@ -691,6 +693,7 @@ public class AdaptorWindow extends StreamAccessor {
       if (downstreamBoundary.isBetweenSegments()) {
          RetransRequest rr = 
             RetransRequest.getNewMessage(downstreamBoundary.lastSegmentID());
+         rr.handleExit(this);
          upstreamBoundary.putOneOut(rr);
       } else {
          SignalFailure sf = SignalFailure.getNewMessage();
