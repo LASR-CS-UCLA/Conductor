@@ -108,7 +108,7 @@ import FMG.Conductor.dataflow.comm.FastPathIO;
  * again.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.73 $
+ * @version $Revision: 1.74 $
  */
 
 public class Path extends Job {
@@ -516,6 +516,11 @@ public class Path extends Job {
          timer.schedule(new TimeoutHandler(), delay);
       } catch (IllegalStateException e) {
          // handle the case in which the timer thread terminated
+         if (Debug.on) {
+            Debug.println(Debug.PLANNING, Debug.WARNING, 
+                          "WARNING: Timer thread went away ... "
+                          + "creating new timer");
+         }
          timer = new Timer();
          timer.schedule(new TimeoutHandler(), delay);
          // it shouldn't fail again, so if it does, let it thrown an exception
