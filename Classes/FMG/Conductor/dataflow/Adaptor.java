@@ -22,10 +22,19 @@ import FMG.Conductor.util.*;
  * <code>handleFlow()</code> and ends when that method returns.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  */
 
 public abstract class Adaptor extends Job {
+
+   /** The last created instance of an adaptor. For debugging purposes only! */
+   private static int lastInstance = 0;
+
+   /** The instance number of this adaptor. For debugging purposes only! */
+   protected int instanceNum = lastInstance++;
+
+   /** A string identifier for this object. For debugging purposes only! */
+   private String objectID;
 
    /** This adpator's window onto the data stream. */
    protected AdaptorWindow window;
@@ -35,6 +44,15 @@ public abstract class Adaptor extends Job {
 
    /** The session with which an adaptor is associated. */
    private Session session;
+
+   {
+      // initialize the object id with the class basename and the istanceID
+      String name = getClass().getName();
+      int nameStart = name.lastIndexOf('.') + 1;
+      name = name.substring(nameStart, name.length());
+
+      objectID = name + '#' + instanceNum;
+   }
 
    /**
     * Create a new adaptor.
@@ -122,5 +140,9 @@ public abstract class Adaptor extends Job {
       } catch (IllegalAccessException e) {
          throw new RuntimeException(e.toString());
       }
+   }
+
+   public String toString() {
+      return objectID;
    }
 }
