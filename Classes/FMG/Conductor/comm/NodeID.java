@@ -19,6 +19,9 @@ public class NodeID {
 
    public NodeID() {
       address = new byte[4];
+      for (int i=0; i<4; i++) {
+         address[i]=0;
+      }
    }
 
    public static NodeID getNewLocalID() {
@@ -98,5 +101,10 @@ public class NodeID {
       } else {
          return false;
       }
+   }
+
+   public boolean isNull() {
+      return ((address[0] == 0) && (address[1] == 0) &&
+              (address[2] == 0) && (address[3] == 0));
    }
 }

@@ -81,8 +81,12 @@ public class StaticPlanner extends Planner {
       // TODO: once we can handle different nodes in each direction 
       //       (reliably), we really should consider each direction 
       //       individuallly
-      if ((upAdaptors.length != 0) || (downAdaptors.length != 0)) {
-         // add info toward plan
+      //
+      // Other than first and last node, don't include nodes that don't have
+      // adaptors in either direction
+      if ((upAdaptors.length != 0) || (downAdaptors.length != 0) || 
+          (pi.nextNode.isNull()) || (pi.prevNode.isNull())) {
+         // add info into plan
          plan.addNode(pi.node, upAdaptors, Direction.up);
          plan.insertNode(pi.node, downAdaptors, Direction.down);
       }
