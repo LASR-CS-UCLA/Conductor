@@ -42,7 +42,7 @@ import FMG.Conductor.Conductor;
  * user-friendly.  Use it at your own risk.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  */
 
 public class StaticPlanner extends Planner {
@@ -65,14 +65,18 @@ public class StaticPlanner extends Planner {
     * each list is an array of strings.  Each string is the name of one of 
     * the adaptors to install on a node.
     */
-   Vector upConfig = new Vector();
+   static Vector upConfig = new Vector();
 
    /**
     * A vector of adaptor lists for the downstream direction.  Each element 
     * of each list is an array of strings.  Each string is the name of one of 
     * the adaptors to install on a node.
     */
-   Vector downConfig = new Vector();
+   static Vector downConfig = new Vector();
+
+   static {
+      readConfigFile();
+   }
 
    /**
     * Create a StaticPlanner.  Record the connection ID and read the 
@@ -80,7 +84,6 @@ public class StaticPlanner extends Planner {
     */
    public StaticPlanner(ConnID connID) {
       super(connID);
-      readConfigFile();
    }
 
    /**
@@ -97,8 +100,8 @@ public class StaticPlanner extends Planner {
     * @exception java.io.IOException if an error occurs while reading the
     *                                config file.
     */
-   private void readAdaptorsForNode(BufferedReader config, Vector list) 
-                                                    throws IOException {
+   private static void readAdaptorsForNode(BufferedReader config, Vector list) 
+                                                        throws IOException {
       String line = config.readLine();
       StringTokenizer st = new StringTokenizer(line," \t\n\r", false);
       String[] adaptors = new String[st.countTokens()];
@@ -118,7 +121,7 @@ public class StaticPlanner extends Planner {
     * called!!!
     * @return No return value.
     */
-   private void readConfigFile() {
+   private static void readConfigFile() {
       try {
          BufferedReader config = new BufferedReader(
                                   new FileReader(CONFIG_FILE));
