@@ -15,7 +15,7 @@ import java.io.*;
  * by a call to readSelf() or copy()!
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $
+ * @version $Revision: 1.10 $
  *
  * @see java.net.InetAddress
  */
@@ -65,9 +65,9 @@ public class NodeID {
 
    /**
     * Create a NodeID from a numeric representation.
-    * @param addr A long value representing the address in host byte order.
+    * @param addr An int value representing the address in host byte order.
     */
-   public NodeID(long addr) {
+   public NodeID(int addr) {
       for (int i=3; i>=0; i++) {
          address[i]= (byte) (addr & 0xFF);
          addr = addr / 256;
@@ -200,8 +200,8 @@ public class NodeID {
     * Get a numerical representation of this address in host byte order.
     * @return a long representing the host address stored in this object.
     */
-   public long longValue() {
-      long result = 0;
+   public int intValue() {
+      int result = 0;
 
       for (int i=0; i<4; i++) {
          result = address[i] + (result * 256);
