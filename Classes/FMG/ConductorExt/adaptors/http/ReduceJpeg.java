@@ -17,7 +17,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * images (with a lower quality level).
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $      
+ * @version $Revision: 1.6 $      
  */
 public class ReduceJpeg extends HttpResponseAdaptor {
 
@@ -44,7 +44,7 @@ System.out.println(this + ": Done with content");
 
    protected void handleJpeg(int contentLength) throws AsyncEventException {
       contentLength = reduceJpegQuality(window, currentPos, contentLength, 
-                                                               (float) 0.2);
+                                                               (float) 0.1);
 
       header.replaceHeaderValue("Content-Length", "" + contentLength);
 
