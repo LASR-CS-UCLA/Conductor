@@ -52,6 +52,6 @@ public class Cache extends StreamElem {
 // Handle retransmission requests here (but return early!)
       }
       swap(dir);
-      return se.proceed();
+      return se.proceed() + next(dir).proceed();
    }
 }
