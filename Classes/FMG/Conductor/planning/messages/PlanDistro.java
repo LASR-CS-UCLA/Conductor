@@ -15,7 +15,6 @@ public class PlanDistro extends PlanningMessage {
       NodeID node = new NodeID();
       int numAdaptors = 0;
       String[] adaptors = new String[MAX_ADAPTORS];
-      boolean[] installed = new boolean[MAX_ADAPTORS];
 
       NodePlan(NodeID node, String[] adaptors) {
          this.node.copy(node);
@@ -51,6 +50,19 @@ public class PlanDistro extends PlanningMessage {
             os.writeUTF(adaptors[i]);
          }
       }
+
+      public String toString() {
+         StringBuffer s = new StringBuffer(node + "{");
+         for (int i=0; i<numAdaptors; i++) {
+            s.append(adaptors[i]);
+            if (i < (numAdaptors-1)) {
+               s.append(',');
+            }
+         }
+         s.append('}');
+         return s.toString();
+      }
+
    }
 
    protected Vector upNodes = new Vector();
@@ -59,10 +71,10 @@ public class PlanDistro extends PlanningMessage {
 
    private static Recycler recycler = new Recycler(PlanDistro.class);
 
+   NodeID localhost = NodeID.getNewLocalID();
+
    public static PlanDistro getNewMessage(ConnID connID, int version) {
       PlanDistro m = (PlanDistro) recycler.getOne();
-      m.upNodes.removeAllElements();
-      m.downNodes.removeAllElements();
       m.initMessage(connID);
       m.version = version;
       return m;
@@ -71,8 +83,6 @@ public class PlanDistro extends PlanningMessage {
    public static PlanDistro getNewMessage(DataInputStream is) 
                                                      throws IOException {
       PlanDistro m = (PlanDistro) recycler.getOne();
-      m.upNodes.removeAllElements();
-      m.downNodes.removeAllElements();
       m.receiveSelf(is);
       return m;
    }
@@ -129,7 +139,6 @@ public class PlanDistro extends PlanningMessage {
    }
 
    public NodeID getNextNode(Direction direction) {
-      NodeID localhost = NodeID.getNewLocalID();
       Vector nodes;
 
       if (direction.isUp()) {
@@ -148,17 +157,54 @@ public class PlanDistro extends PlanningMessage {
       return null;
    }
 
+   public String[] getLocalAdaptors(Direction direction) {
+      Vector nodes;
+
+      if (direction.isUp()) {
+         nodes = upNodes;
+      } else {
+         nodes = downNodes;
+      }
+
+      int num = nodes.size();
+      for (int i=0; i<num; i++) {
+         if (((NodePlan) nodes.elementAt(i)).node.equals(localhost)) {
+            return ((NodePlan) nodes.elementAt(i)).adaptors;
+         }
+      }
+
+      return null;
+   }
+
    public String toString() {
       int num = upNodes.size();
-      StringBuffer s = new StringBuffer("PlanDistro(");
+      StringBuffer s = new StringBuffer("PlanDistro(up:");
 
       for (int i=0; i<num; i++) {
-         s.append(((NodePlan) upNodes.elementAt(i)).node);
+         s.append((NodePlan) upNodes.elementAt(i));
+
          if (i<(num-1)) {
             s.append(", ");
          }
       }
+
+      s.append(";down:");
+      num = downNodes.size();
+      for (int i=0; i<num; i++) {
+         s.append((NodePlan) downNodes.elementAt(i));
+
+         if (i<(num-1)) {
+            s.append(", ");
+         }
+      }
+
       s.append(")");
       return s.toString();
+   }
+
+   public void recycling() {
+      super.recycling();
+      upNodes.removeAllElements();
+      downNodes.removeAllElements();
    }
 }

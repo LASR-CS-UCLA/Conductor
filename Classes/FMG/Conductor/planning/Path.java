@@ -175,14 +175,19 @@ public class Path implements Timeable {
                plan = PlanDistro.getNewMessage(connID,nextVersion);
             }
 
+//            String[] dummyAdaptors = { "NullAdaptor" };
+            String[] dummyAdaptors = { };
+
             // add info toward plan
-            plan.addNode(((PlanningInfo) m).node, null, Direction.up);
-            plan.insertNode(((PlanningInfo) m).node, null, Direction.down);
+            plan.addNode(((PlanningInfo) m).node, dummyAdaptors, Direction.up);
+            plan.insertNode(((PlanningInfo) m).node, dummyAdaptors, 
+                                                     Direction.down);
             m.recycle();
          } else {
             // forward info to planner
             try {
-               handleMessage(plan);
+// TODO: this is a bug, right?
+//               handleMessage(plan);
                sendS(m);
             } catch (MessageFlowClosed e) {
                Debug.println(1, "Plan path to server is closed!!!");

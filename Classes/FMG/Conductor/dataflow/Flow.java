@@ -62,16 +62,14 @@ public class Flow {
    }
 
    public void setInput(IO input) {
-      Debug.println(2, "Setting input for " + 
-                    (direction.isUp() ? "UP" : "DOWN") +
-                    " flow to " + input );
+      Debug.println(2, "Setting input for " + direction + 
+                       " flow to " + input );
       this.input = input;
    }
 
    public void setOutput(IO output) {
-      Debug.println(2, "Setting output for " + 
-                    (direction.isUp() ? "UP" : "DOWN") +
-                    " flow to " + output );
+      Debug.println(2, "Setting output for " + direction + 
+                       " flow to " + output );
       this.output = output;
    }
 

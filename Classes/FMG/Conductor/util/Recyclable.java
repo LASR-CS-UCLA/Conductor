@@ -20,10 +20,15 @@ public class Recyclable {
       }
 
       if (handles == 1) {
+         recycling();
          recycler.reclaim(this);
       } else {
          handles--;
       }
+   }
+
+   // method called for cleanup just before object is reclaimed
+   public void recycling() {
    }
 
 }

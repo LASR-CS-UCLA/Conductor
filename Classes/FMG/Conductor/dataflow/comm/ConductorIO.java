@@ -9,7 +9,6 @@ import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.messages.*;
 import FMG.Conductor.planning.messages.PlanDistro;
-import FMG.Conductor.planning.Path;
 
 public class ConductorIO extends IO {
 
@@ -39,10 +38,7 @@ public class ConductorIO extends IO {
    }
 
    public boolean verifyNextInPlan(SwitchPlan m) {
-      PlanDistro plan = Path.findPath(m.connID).getPlan(m.version);
-      Direction direction = (m.secondLeg ? Direction.up : Direction.down);
-
-      return (plan.getNextNode(direction).equals(nextNode));
+      return m.getPlan().getNextNode(m.direction()).equals(nextNode);
    }
 
    // Called in the input thread only in the case of a passive startup
@@ -124,12 +120,9 @@ public class ConductorIO extends IO {
    // Called in the output thread only in the case of an active startup
    private void doActiveStartup() {
       try {
-         PlanDistro plan = Path.findPath(activeStartupMessage.connID).
-                                getPlan(activeStartupMessage.version);
-         nextNode = plan.getNextNode(activeStartupMessage.secondLeg ?
-                                     Direction.up : Direction.down);
+         nextNode = activeStartupMessage.getPlan().getNextNode(
+                                             activeStartupMessage.direction());
          s = new Socket(nextNode.getAddress(), ConductorServer.CONDUCTOR_PORT);
-         plan.recycle();
 
          is = new DataFlowInputStream(s.getInputStream());
          os = new DataFlowOutputStream(s.getOutputStream());

@@ -27,4 +27,8 @@ public class Direction {
       return (isUp == other.isUp);
    }
 
+   public String toString() {
+      return (isUp ? "up" : "down");
+   }
+
 }

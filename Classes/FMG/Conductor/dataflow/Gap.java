@@ -1,6 +1,6 @@
 package FMG.Conductor.dataflow;
 
-import java.util.Vector;
+import java.util.*;
 
 import FMG.Conductor.dataflow.messages.*;
 import FMG.Conductor.dataflow.comm.*;
@@ -40,27 +40,41 @@ public class Gap {
       if (m instanceof DataFlowClose) {  // if close, close input
          inputClosed = true;
          prevHandler.setNextGap(null);
-      } 
 
-      if (nextHandler == null) {         // if we have nowhere to go, hook up
-         if (! (m instanceof SwitchPlan)) {
-            throw new RuntimeException("ERROR: This shouldn't happen.");
+      } else if (m instanceof SwitchPlan) {
+         SwitchPlan sp = (SwitchPlan) m;
+         String next;
+
+         // TODO: Fix to handle re-planning
+         Enumeration adaptors = ((SwitchPlan) m).getAdaptors();
+         while (adaptors.hasMoreElements()) {
+System.out.println("** Would now install adaptor " + adaptors.nextElement() + 
+                   " in direction " + sp.direction());
+// TODO: hook up adaptors and gaps in front of this gap
          }
 
-         IO oppositeInput = flow.getOppositeInput();
+         // TODO: Fix to handle changes in next-node
+         if (nextHandler == null) {      // if we have nowhere to go, hook up
+            if (! (mq.isEmpty())) {
+               throw new RuntimeException("ERROR: This shouldn't happen.");
+            }
 
-         // find or create an IO to connect through
-         if ((oppositeInput != null) && 
-             (oppositeInput.verifyNextInPlan((SwitchPlan) m))) {
-            // existing IO (in opposite direction) is correct, use it
-            flow.setOutput(flow.getOppositeInput());
-            hookupNextHandler(oppositeInput);
-         } else {
-            // create and hook up a new IO
-            ConductorIO newIO = new ConductorIO((SwitchPlan) m);
-            flow.setOutput(newIO);
-            hookupNextHandler(newIO);
-            return;   // don't enqueue
+            IO oppositeInput = flow.getOppositeInput();
+
+// TODO: change to put onus on SwitchPlan (sp.verifyCorrectIO(oppositeInput))?
+            // find or create an IO to connect through
+            if ((oppositeInput != null) && 
+                (oppositeInput.verifyNextInPlan((SwitchPlan) m))) {
+               // existing IO (in opposite direction) is correct, use it
+               flow.setOutput(flow.getOppositeInput());
+               hookupNextHandler(oppositeInput);
+            } else {
+               // create and hook up a new IO
+               ConductorIO newIO = new ConductorIO((SwitchPlan) m);
+               flow.setOutput(newIO);
+               hookupNextHandler(newIO);
+               return;   // don't enqueue
+            }
          }
 
       }
@@ -105,11 +119,6 @@ public class Gap {
 
    public synchronized DataFlowMessage getMessage() {
       DataFlowMessage m = (DataFlowMessage) mq.dequeue();
-
-      // Handle plan changes (both adaptor insertions and IO changes) here
-      if (m instanceof SwitchPlan) {
-// TODO: finish
-      }
 
       if (m instanceof DataFlowClose) {
          outputClosed = true;

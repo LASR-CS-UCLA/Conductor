@@ -7,7 +7,6 @@ import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.dataflow.messages.*;
 import FMG.Conductor.planning.messages.PlanDistro;
-import FMG.Conductor.planning.*;
 import FMG.Conductor.util.*;
 
 public class RawIO extends IO {
@@ -45,9 +44,7 @@ public class RawIO extends IO {
    }
 
    public boolean verifyNextInPlan(SwitchPlan m) {
-      PlanDistro plan = Path.findPath(m.connID).getPlan(m.version);
-      Direction direction = (m.secondLeg ? Direction.up : Direction.down);
-      return (plan.getNextNode(direction) == null);
+      return (m.getPlan().getNextNode(m.direction()) == null);
    }
 
    public void handlePlan(SwitchPlan m) {
