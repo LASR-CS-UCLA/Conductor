@@ -31,7 +31,7 @@ import FMG.Conductor.dataflow.Session;
  * node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.24 $
+ * @version $Revision: 1.25 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PlanningMessage
@@ -146,15 +146,15 @@ public class PlanComm extends Job {
 
       s.setKeepAlive(true);
 
+      /* on passive startup side, read local host id as first data */
+      InputStream rawInput = s.getInputStream();
+      node.readSelf(rawInput);
+
       if (Debug.on) {
          Debug.println(Debug.PLANNING, Debug.INFO, 
                        "PlanComm: Accepted a new planning comm channel " + 
                        "from node " + node + "(" + address + ")");
       }
-
-      /* on passive startup side, read local host id as first data */
-      InputStream rawInput = s.getInputStream();
-      node.readSelf(rawInput);
 
       input = new PlanningInputStream(rawInput);
 
