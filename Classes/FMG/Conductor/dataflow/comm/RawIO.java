@@ -23,7 +23,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.33 $
+ * @version $Revision: 1.34 $
  */
 public class RawIO extends IO {
 
@@ -78,6 +78,7 @@ public class RawIO extends IO {
    /** is reliability enabled in this instance of Conductor? */
    private static boolean reliabilityEnabled = Conductor.reliabilityEnabled();
 
+   /** Messages read from the socket before the data stream has been set up. */
    MessageQueue preStartQueue = new MessageQueue();
 
 
