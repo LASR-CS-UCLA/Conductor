@@ -104,7 +104,7 @@ public class PLAN extends Planner{
 	  
 	    P=new Planning(PV,GV,ADB);
 	    StackVLR=P.GetResultLR();
-	    System.out.println("RESULT OF PLANNING LeftRight");
+	    //System.out.println("RESULT OF PLANNING LeftRight");
 	    //StackVLR.Print();
 	    StackVRL=P.GetResultRL();
 	    //System.out.println("RESULT OF PLANNING RightLeft");
