@@ -30,7 +30,7 @@ import FMG.Conductor.dataflow.Session;
  * node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.19 $
+ * @version $Revision: 1.20 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PlanningMessage
@@ -83,6 +83,8 @@ public class PlanComm extends Job {
       s = new Socket(address.getAddress(), 
                      PlanCommServer.PLAN_COMM_SERVER_PORT);
 
+      s.setKeepAlive(true);
+
       output = new PlanningOutputStream(s.getOutputStream());
 
       /* start input job */
@@ -111,6 +113,8 @@ public class PlanComm extends Job {
 
       // get the interface address from the socket
       this.address.setBytes(s.getInetAddress().getAddress());
+
+      s.setKeepAlive(true);
 
       if (Debug.on) {
          Debug.println(Debug.PLANNING, Debug.INFO, 
@@ -181,13 +185,12 @@ public class PlanComm extends Job {
          if (Debug.on) {
             Debug.println(Debug.PLANNING, Debug.INFO, 
                           "PlanComm: input stream from " + node + 
-                          " failed");
+                          " failed on input");
          }
          // remove self from eligible list
          commMgr.removeCommObj(node, this);
-         try {
-            s.close();
-         } catch (IOException ignore) {}
+
+         closeConnection();
       }
    }
 
@@ -203,11 +206,25 @@ public class PlanComm extends Job {
     *                                message to the socket.
     */
    public void sendMessage(PlanningMessage m) throws IOException {
-      if (Debug.on) {
-         Debug.println(Debug.PLANNING, Debug.DATA, "## Sending: " + m);
+      try {
+         if (Debug.on) {
+            Debug.println(Debug.PLANNING, Debug.DATA, "## Sending: " + m);
+         }
+         output.writeMessage(m);
+         m.recycle();
+      } catch (IOException e) {
+         if (Debug.on) {
+            Debug.println(Debug.PLANNING, Debug.INFO, 
+                          "PlanComm: input stream from " + node + 
+                          " failed on output");
+         }
+         // remove self from eligible list
+         commMgr.removeCommObj(node, this);
+
+         closeConnection();
+
+         throw e;
       }
-      output.writeMessage(m);
-      m.recycle();
    }
 
    /**
