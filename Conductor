@@ -134,6 +134,8 @@ fi
 if [ "$SAVE_PID" = y ]; then
    rm -f /var/run/conductor.pid
 
+   ulimit -c 0
+
    $PRE_PROG $PROG $OPTS FMG.Conductor.Conductor $APP_OPTS &
    PID=$!
 
