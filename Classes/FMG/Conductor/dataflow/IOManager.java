@@ -43,7 +43,7 @@ import java.io.*;
  *                 IO objects in pairs?
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.31 $
+ * @version $Revision: 1.32 $
  *
  * @see FMG.Conductor.dataflow.comm.Interceptor
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -323,6 +323,7 @@ public class IOManager {
     */
    public void connectionFailed() {
       if (dir.isUp()) {
+         session.path.nextNodeFailed();
          session.path.triggerPlanning();
       }
    }

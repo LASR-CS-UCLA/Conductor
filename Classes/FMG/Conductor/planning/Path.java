@@ -106,7 +106,7 @@ import FMG.Conductor.dataflow.comm.FastPathIO;
  * again.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.67 $
+ * @version $Revision: 1.68 $
  */
 
 public class Path extends Job implements Timeable {
@@ -547,6 +547,14 @@ public class Path extends Job implements Timeable {
       }
 
       requestPath(true);
+   }
+
+   /*
+    * Indicates a possible failure in the next node.  We must find a new
+    * channel for communicating toward the server.
+    */
+   public void nextNodeFailed() {
+      outS = null;
    }
 
    /**
