@@ -20,3 +20,13 @@ installlocal:: all $(PROJECT_DIR)/java_home
 	($(PROJECT_DIR)/java_home/bin/jar -c0f        \
 	        $(HOME_INSTALL_DIR)/lib/Conductor.jar \
 		`find FMG/Conductor/ FMG/ConductorExt/ -name '*.class' -print`)
+	@echo "Installing version file in $(HOME_INSTALL_DIR) ..."
+	@(VFILE=$(HOME_INSTALL_DIR)/version;                              \
+	 cond_files=`find FMG/Conductor -name '*.java' -print`;           \
+	 cond=`ls -alt --full-time $$cond_files |                         \
+	       head -1 | awk '{printf("%s %s %s %s",$$7,$$8,$$9,$$10)}'`; \
+	 echo "Conductor classes updated: $$cond" > $$VFILE;              \
+	 ext_files=`find FMG/ConductorExt -name '*.java' -print`;         \
+	 ext=`ls -alt --full-time $$ext_files |                           \
+	      head -1 | awk '{printf("%s %s %s %s",$$7,$$8,$$9,$$10)}'`;  \
+	 echo "Extension classes updated: $$ext" >> $$VFILE )

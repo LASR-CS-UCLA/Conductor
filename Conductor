@@ -107,6 +107,14 @@ while [ $# -gt 0 ]; do
          shift
          PRE_PROG="$PRE_PROG strace"
          ;;
+      -version)
+         if [ -f ${CONDUCTOR_HOME}/version ]; then
+            cat ${CONDUCTOR_HOME}/version
+         else
+            echo "Version unknown."
+         fi
+         exit 0
+         ;;
       -\?)
          APP_OPTS="$APP_OPTS -?"
          POST_PROG=usage
