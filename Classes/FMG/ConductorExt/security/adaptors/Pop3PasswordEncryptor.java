@@ -13,7 +13,7 @@ import cryptix.provider.key.RawKey;
 /**
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class Pop3PasswordEncryptor extends Pop3RequestProtector {
 
@@ -38,7 +38,7 @@ public class Pop3PasswordEncryptor extends Pop3RequestProtector {
          byte[] protectedPass = hexEncode(cipher.crypt(password));
          request.replaceArg(0, protectedPass);
 
-         super.handleRequest(request);
+         // don't call handleRequest so we don't overwrite unencrypted info
 
          // no more to do in this stream
          return false;
