@@ -8,29 +8,94 @@ import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
 import FMG.Conductor.Conductor;
 
+/**
+ * The StaticPlanner is a simple example of a planner that is very useful
+ * for debugging and demonstration purposes.  The plan, in this case, is a
+ * predetermined set of adaptors described in an input file.
+ * <p>
+ * The input file is read at startup and contains a list of adaptors to run 
+ * on each node in each direction.  The name of the file is determined
+ * by the propterty <i>StaticPlanner.ConfigFile</i>.  The default file
+ * name is "./adaptors.cfg".  The file consists of two sections.  Lines
+ * in the first section begin with a plus ('+') and indicate the adaptors
+ * to deply in the upstream direction.  Each line contains a space-delimeted
+ * list of fully-qualified adaptor class names.  Lines in the second
+ * section begin with a minus ('-') and indicate the adpators to deploy
+ * in the downstream direction.  The format is the same as the first
+ * section.  There <b>MUST<b> be the same number of lines in the first
+ * and second sections.
+ * <p>
+ * Each time planning occurs, the StaticPlanner instance keeps track of the
+ * nodes that are involved in the connection as indicated by calls to 
+ * <code>addInfo()</code>.  Adaptors listed in the configuration file
+ * are assigned positionally to the nodes identified in the connection.
+ * The adaptors listed on the first line of each section are assigned
+ * to the up and downstream flows of the client node.  The adaptors
+ * on the second line of each section are assigned to the next node, and
+ * so one.  If there are more lines in the config file than nodes,
+ * some adpators will not be deployed.  If there are more nodes than lines
+ * in the config rile, an error will result.  The resulting plan is returned
+ * in the call to <code>formulatePlan()</code>.
+ * <p>
+ * <b>Warning:</b> Since the StaticPlanner is intended for debuggin and
+ * demo purposes, it is not very robust or forgiving, nor is it very
+ * user-friendly.  Use it at your own risk.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ */
+
 public class StaticPlanner extends Planner {
 
+   /** The name of the configuration file for this class. */
    private static final String CONFIG_FILE = 
            Conductor.getProperty("StaticPlanner.ConfigFile", "./adaptors.cfg");
 
-   protected PlanDistro plan;     /* plan being formulated */
+   /** The plan currently being formulated. */
+   protected PlanDistro plan;
+
+   /** The version number for the next plan. */
    protected int version = 0;
 
-   private int nodeNum;    /* counts nodes as we add them */
+   /** A count of the number of nodes we have added in addInfo(). */
+   private int nodeNum;
 
-   /*
-    * Vectors of adaptor lists.  Each element of each list is an array
-    * of strings.  Each string is the name of one of the adaptors to install
-    * on a node.
+   /**
+    * A vector of adaptor lists for the upstream direction.  Each element of 
+    * each list is an array of strings.  Each string is the name of one of 
+    * the adaptors to install on a node.
     */
    Vector upConfig = new Vector();
+
+   /**
+    * A vector of adaptor lists for the downstream direction.  Each element 
+    * of each list is an array of strings.  Each string is the name of one of 
+    * the adaptors to install on a node.
+    */
    Vector downConfig = new Vector();
 
+   /**
+    * Create a StaticPlanner.  Record the connection ID and read the 
+    * configuration file for this class.
+    */
    public StaticPlanner(ConnID connID) {
       super(connID);
       readConfigFile();
    }
 
+   /**
+    * Read a list of adaptors from a line in the configuration file and
+    * digest it into a set of strings, one for each adaptor class name.  
+    * Note that the leading plus or minus has already been read.  This 
+    * method creates an array of the tokenized adaptor class names and
+    * then adds that array to the vector (which is really either upConfig
+    * or downConfig).
+    * @param config A reader already opened on the config file and positioned
+    *               just after the leading plus or minus.
+    * @param list A vector to fill in with the tokenized strings from the line.
+    * @return No return value.
+    * @exception java.io.IOException if an error occurs while reading the
+    *                                config file.
+    */
    private void readAdaptorsForNode(BufferedReader config, Vector list) 
                                                     throws IOException {
       String line = config.readLine();
@@ -45,6 +110,13 @@ public class StaticPlanner extends Planner {
       list.addElement(adaptors);
    }
 
+   /**
+    * Read the config file and populate upConfig and downConfig with
+    * arrays of classes to install on individual nodes.  If an error
+    * occurs while reading the file, <code>System.exit()</code> will be 
+    * called!!!
+    * @return No return value.
+    */
    private void readConfigFile() {
       try {
          BufferedReader config = new BufferedReader(
@@ -71,6 +143,19 @@ public class StaticPlanner extends Planner {
       }
    }
 
+   /**
+    * This method is called for each node that is present in the
+    * connection.  It builds a plan as it goes, assigining adaptors
+    * designated in upConfig and downConfig to the given node.  
+    * <p>
+    * <b>Note,<b> this class currently assumes that this method will be 
+    * called with node information in order.  I.e., the first call will be 
+    * for the first node and the last call will be for the last node.  This
+    * assumption will not hold forever.  It is possible to put the nodes
+    * in order using the <i>next</i> and <i>prev</i> members of PlanningInfo.
+    * @param pi The planning information for one of the nodes along the path.
+    * @return No return value.
+    */
    public void addInfo(PlanningInfo pi) {
       if (plan == null) {
          plan = PlanDistro.getNewMessage(connID, version++);
@@ -94,6 +179,11 @@ public class StaticPlanner extends Planner {
       }
    }
 
+   /**
+    * Return the plan that was being formulated thus-far from calls
+    * to addInfo().
+    * @return The plan we formulated.
+    */
    public PlanDistro formulatePlan() {
       PlanDistro tempPlan = plan;
       plan = null;

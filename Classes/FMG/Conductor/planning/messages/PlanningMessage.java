@@ -5,22 +5,66 @@ import java.io.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.Recyclable;
 
+/**
+ * The PlanningMessage class is the abstract base class for all messages 
+ * involved in planning.  It implements the functions of the Message 
+ * interface, and includes the one data object, the connection id, that is
+ * included in all planning messages.
+ * <p>
+ * This class is a subclass of Recyclable, allowing planning messages to
+ * potentiall by recycled.  Implementers of subclasses should implement the 
+ * appropriate recycling functionality.
+ * <p>
+ * Subclasses will normally add data items required for individual messages.
+ * To handle these data items, a new version of <code>initMessage()</code> 
+ * should be written with additional arguments.  In addition, 
+ * <code>readSelf()</code> and <code>writeSelf()</code> should be overridden
+ * to handle input and output of these additional data items.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ */
+
 public abstract class PlanningMessage extends Recyclable implements Message {
 
+   /** The id of the connection for which we are planning */
    public ConnID connID = new ConnID();
 
+   /** 
+    * Initialize a previously created or recycled object with a given
+    * connection ID.
+    * @param connID The connection id to record in this message.
+    * @return No return value.
+    */
    protected void initMessage(ConnID connID) {
       this.connID.copy(connID);
    }
 
+   /**
+    * Read the data for this message from an input stream.
+    * @param is The input stream to read from.
+    * @return No return value.
+    * @exception java.io.IOException if an error occurs while reading from 
+    *                                the stream.
+    */
    public void receiveSelf(DataInputStream is) throws IOException {
       connID.readSelf(is);
    }
 
+   /**
+    * Write the data content of this message to an output stream.
+    * @param os The output stream to write to.
+    * @return No return value.
+    * @exception java.io.IOException if an error occurs while writing to 
+    *                                the stream.
+    */
    public void sendSelf(DataOutputStream os) throws IOException {
       connID.writeSelf(os);
    }
 
+   /**
+    * This is not a valid call for objects of this type.  A RuntimeException
+    * will result.
+    */
    public void writeToRaw(OutputStream os) throws IOException {
       throw new RuntimeException("This shouldn't happen!");
    }

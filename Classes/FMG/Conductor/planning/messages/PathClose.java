@@ -5,31 +5,85 @@ import java.io.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.Recycler;
 
+/**
+ * The PathClose message is sent along the planning path once the datapath 
+ * is closed to indicate that it is safe to cleanup any data structures 
+ * associated with this path.  No additional data items are required for
+ * this object.
+ * <p>
+ * This message requests a dynamically assigned message id from the 
+ * BasicMessageInputStream at startup time.
+ * <p>
+ * The PathClose object is fully recyclable.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * 
+ * @see FMG.Conductor.comm.BasicMessageInputStream
+ */
+
 public class PathClose extends PlanningMessage {
 
+   /** The recycler used for messages of this type */
    private static Recycler recycler = new Recycler(PathClose.class);
 
+   /** The message id assigned to messages of this type */
    private static int messageID = -1;
    
+   /**
+    * Register a prototype of this message class with the 
+    * BasicMessageInputStream.
+    * @return No return value.
+    * @see FMG.Conductor.comm.BasicMessageInputStream
+    */
    public static void registerSelf() {
       messageID = BasicMessageInputStream.
                         registerMessagePrototype((Message) recycler.getOne());
    }
    
+   /**
+    * This method returns the message id that was assigned to messages of this
+    * type by BasicMessageInputStream.
+    * @return The message id for this type of message.
+    * @see FMG.Conductor.comm.BasicMessageInputStream
+    */
    public int getMessageID() {
       return messageID;
    }
 
+   /**
+    * This method returns a new (or recycled) PathClose object initialized
+    * from the input stream.  Normally, this method is only called on the
+    * prorotype given to BasicMessageInputStream.
+    * @param is The input stream to read the message's data from
+    * @return a new object initialized from the data stream.
+    * @exception java.io.IOException if an error occurs while reading from
+    *                                the stream.
+    * @see FMG.Conductor.comm.BasicMessageInputStream
+    */
    public Message readNewMessage(DataInputStream is) throws IOException {
       return PathClose.getNewMessage(is);
    }
    
+   /**
+    * Generate a new (or recycled) PathClose message with the appropriate
+    * data members initialized.
+    * @param connID The id of the connection for which we are planning.
+    * @return A new (or recycled) and initialized PathClose message.
+    */
    public static PathClose getNewMessage(ConnID connID) {
       PathClose m = (PathClose) recycler.getOne();
       m.initMessage(connID);
       return m;
    }
 
+   /**
+    * This method returns a new (or recycled) PathClose object initialized
+    * from the input stream.
+    * @param is The input stream to read the message's data from
+    * @return A new (or recycled) and initialized PathClose message.
+    * @exception java.io.IOException if an error occurs while reading from
+    *                                the stream.
+    */
    public static PathClose getNewMessage(DataInputStream is) 
                                                        throws IOException {
       PathClose m = (PathClose) recycler.getOne();

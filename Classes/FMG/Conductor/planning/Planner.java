@@ -7,11 +7,47 @@ import FMG.Conductor.Conductor;
 import FMG.Conductor.planning.messages.*;
 import FMG.Conductor.comm.ConnID;
 
+/**
+ * The abstract Planner class is a template and support structure for
+ * implementing plug-in planner objects in Conductor.  A planner class
+ * is expected to be a subclass of Planner and to implement at least the 
+ * following methods:
+ * <ul>
+ * <li>The <code>addInfo()</code> method should accept PlanningInfo objects 
+ *     (or subclasses) describing the conditions at individual nodes along 
+ *     the data path.
+ * <li>The <code>formulatePlan()</code> method should generate a plan after
+ *     all planning information has been received.
+ * <li>A constructor should be provided that takes a connection id as an
+ *     argument.
+ * </ul>
+ * Note that a given planner may be asked to participate in several rounds
+ * of re-planning for a given connection.
+ * <p>
+ * The actual planning class used by the system is determined by the property
+ * <i>PlannerClass</i> in the Conductor properties file.  This property 
+ * should contain a fully qualified class name.  The default planner
+ * class is StaticPlanner.  A new planner, of the
+ * type specified, can be generated for a particular connection by
+ * calling <code>getPlanner()</code>.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ *
+ * @see FMG.Conductor.planning.StaticPlanner
+ */
+
 public abstract class Planner {
 
+   /** The id of the connection that this planner is planning for */
    ConnID connID = new ConnID();
+
+   /** The constructor to use when creating new planners */
    private static Constructor plannerConstructor;
 
+   /**
+    * The initilization of this class determines which class has been
+    * selected for use and records the appropriate constructor.
+    */
    static {
       String plannerName = Conductor.getProperty("PlannerClass");
       if (plannerName == null) {
@@ -30,10 +66,20 @@ public abstract class Planner {
       }
    }
 
+   /**
+    * Create a new planner for a given connection.
+    * @param connID The ID of the connection this planner is associated with.
+    */
    protected Planner(ConnID connID) {
       this.connID.copy(connID);
    }
 
+   /**
+    * Create a new planner of the class that was determined at startup.
+    * The class-specific constructor will be called here.
+    * @param connID The id of the connection that needs a new planner.
+    * @return A new planner object for this connection.
+    */
    public static Planner getPlanner(ConnID connID) {
       if (plannerConstructor == null) {
          return new StaticPlanner(connID);
@@ -49,6 +95,16 @@ public abstract class Planner {
       }
    }
 
+   /**
+    * Set the class to use when creating planners.  This method is only
+    * called by the static initializer once it has determined the class
+    * that the user has selected.  From that, we can determine the
+    * constructor that should be used to create such a planner and
+    * record it for future use.
+    * @param plannerClass An object representing the class we want 
+    *                     to use for planning.
+    * @return No return value.
+    */
    private static void setPlannerClass(Class plannerClass) {
       try {
          Class[] args = new Class[1];
@@ -61,7 +117,23 @@ public abstract class Planner {
       }
    }
 
+   /**
+    * This method is called by the Path object when it receives information
+    * about a node during the information gathering process.  This method
+    * will be called once for each node along the path.  If a custom 
+    * environmental monitor is being used, the passed object may be a
+    * subclass of Planning Info.  This allows the construction of planners
+    * that work together with particular environment monitors.
+    * @param pi The planning information for one node along the path.
+    * @see FMG.Conductor.monitor.EnvMonitor
+    */
    public abstract void addInfo(PlanningInfo pi);
 
+   /**
+    * This method is called by the Path object once all planning
+    * information has been received.  The planner should generate and
+    * return a plan based on the preceeding calls to <code>addInfo()</code>.
+    * return A PlanDistro object containing our new plan.
+    */
    public abstract PlanDistro formulatePlan();
 }

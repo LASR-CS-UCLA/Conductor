@@ -14,6 +14,12 @@ import FMG.Conductor.monitor.EnvMonitor;
 
 // TODO: when a path dies, cancel outstanding timer events
 
+/*
+ * Note the race condition in dealing with PathRequests which can result
+ * in more than one connection between adjacent hosts.  We could do something
+ * about this, like closing extras, but we don't.
+ */
+
 public class Path extends Job implements Timeable {
 
    static final long UDP_TIMEOUT = 10000;  /* in millisec */

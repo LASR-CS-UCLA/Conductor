@@ -8,13 +8,54 @@ import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.messages.*;
 import FMG.Conductor.planning.*;
 
+/**
+ * Each PlanComm object handles the reading and writing of messages along
+ * a given planning connection.  Recall that planning connections
+ * carry planning messages between adjacent nodes along planning paths. 
+ * A given planning connection handles planning messages for all planning
+ * paths that include the link between these two nodes.
+ * <p>
+ * A PlanComm object may be created to build and manage a new planning
+ * connections or to handle a newly accepted planning connection.  Upon 
+ * creation of a PlanComm object, a dynamically allocated thread is created
+ * to handle the input stream.
+ * <p>
+ * Messages that are read are presumed to be of type PlanningMessage.  They
+ * can, therefore, be routed to the appropriate Path object using the
+ * connection id member of each PlanningMessage object.
+ * <p>
+ * Methods are also provided for sending planning messages to the adjacent 
+ * node.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ *
+ * @see FMG.Conductor.planning.Path
+ * @see FMG.Conductor.planning.messages.PlanningMessage
+ */
+
 public class PlanComm extends Job {
 
+   /** The address of the remote end of this connection. */
    InetAddress addr;
+
+   /** The socket used to communicate with the remote endpoint. */
    Socket s;
+
+   /** The output stream for sending messages */
    PlanningOutputStream output;
+
+   /** The object which keeps track of currently active connections */
    PlanCommMgr commMgr;
 
+   /**
+    * Create a new PlanComm object and a new connection to an adjacent
+    * Conductor node.  The thread is also obtained from the ThreadRecycler
+    * to handle input from the new socket.
+    * @param addr The address of the node to connect to.
+    * @param commMgr The object keeping track of open connections
+    * @exception java.io.IOException if we fail to connect to the remote node.
+    * @see FMG.Conductor.util.ThreadRecycler
+    */
    public PlanComm(InetAddress addr, PlanCommMgr commMgr) throws IOException {
       this.addr = addr;
       this.commMgr = commMgr;
@@ -26,6 +67,16 @@ public class PlanComm extends Job {
       ThreadRecycler.startNewJob(this, Thread.MIN_PRIORITY + 1);
    }
 
+   /**
+    * Create a new PlanComm object to handle an incoming connection from
+    * an adjacent Conductor node.  The thread is also obtained from the 
+    * ThreadRecycler to handle input from the socket.
+    * @param s The socket that is already connected to the adjacent node.
+    * @param commMgr The object keeping track of open connections.
+    * @exception java.io.IOException if an error occurs obtaining the address 
+    *            ofthe socket or an output stream for the socket.
+    * @see FMG.Conductor.util.ThreadRecycler
+    */
    public PlanComm(Socket s, PlanCommMgr commMgr) throws IOException {
       this.s = s;
       this.commMgr = commMgr;
@@ -37,6 +88,12 @@ public class PlanComm extends Job {
       ThreadRecycler.startNewJob(this, Thread.MIN_PRIORITY + 1);
    }
 
+   /**
+    * Register the message types that we currently forsee sending or receiving
+    * on any given connection.  Note that other message types can later be
+    * added.
+    * @return No return value.
+    */
    public static void registerMessages() {
       PlanPathInit.registerSelf();
       PlanDistro.registerSelf();
@@ -46,7 +103,16 @@ public class PlanComm extends Job {
       PathClose.registerSelf();
    }
 
-   // main code for input thread
+   /**
+    * This method handles the main functionality of the input thread.
+    * It reads messages, one at a time, from the socket, and passes them
+    * to the appropriate path object using the connection id contained
+    * in each message.  It is assumed that all received messages will
+    * be of type PlanningMessage.  This method, and hence the thread,
+    * will continue to run until an error occurs.
+    * @return No return value.  Note, this method will not return unless
+    *         an error occurs.
+    */
    protected void handleInput() {
       PlanningInputStream input;
 
@@ -72,6 +138,13 @@ public class PlanComm extends Job {
       }
    }
 
+   /**
+    * Send a message to the node that this object is connected to.
+    * @param m The message to send.
+    * @return No return value.
+    * @exception java.io.IOException if an error occurs while writing the
+    *                                message to the socket.
+    */
    public void sendMessage(PlanningMessage m) throws IOException {
       if (Debug.level > Debug.PATH_DATA) {
          Debug.println("## Sending: " + m);
@@ -80,6 +153,12 @@ public class PlanComm extends Job {
       m.recycle();
    }
 
+   /**
+    * This method is the wrapper for the input thread.  It sets up the
+    * thread and then calls <code>handleInput()</code>.
+    * @return No return value.  Note, this method will not return unless
+    *         an error occurs.
+    */
    public void run() {
       if (Debug.level > Debug.DEBUG_AID) {
          currentThread.setName("PlanComm(" + addr.getHostAddress() + ")");

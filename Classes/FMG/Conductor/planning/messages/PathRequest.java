@@ -5,16 +5,58 @@ import java.io.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.Recycler;
 
+/**
+ * The PathRequest message is sent during path initialization, in search of
+ * the next node in the path.  It is sent during initial startup, as well
+ * as during failure recovery.
+ * <p>
+ * This message is one of the few (if not the only) messages to be packaged
+ * into a UDP packet (by the PathFinder object), rather than sent along a 
+ * socket stream.  Because of this, the methods required to interface
+ * with BasicMessage{In,Out}putStream are not fully functional.
+ * <p>
+ * The PathRequest object is fully recyclable. It adds (to the data in the
+ * PlanningMessage class) identity information for source and destination 
+ * nodes as well as the identity of the previous hop.  
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ *
+ * @see FMG.Conductor.planning.comm.PathFinder
+ * @see FMG.Conductor.comm.BasicMessageInputStream
+ * @see FMG.Conductor.comm.BasicMessageOutputStream
+ */
+
 public class PathRequest extends PlanningMessage {
 
+   /** The recycler used for messages of this type. */
    private static Recycler recycler = new Recycler(PathRequest.class);
 
+   /** The identity of the source endpoint for this connection. */
    public NodeID sourceAddr = new NodeID();
+
+   /** The port number used at the source endpoint for this connection. */
    public int sourcePort;
+
+   /** The identity of the source endpoint for this connection. */
    public NodeID targetAddr = new NodeID();
+
+   /** The port number used at the source endpoint for this connection. */
    public int targetPort;
+
+   /** The previous hop along the path (ie, the sender of this message). */
    public NodeID prevNode = new NodeID();
 
+   /**
+    * Generate a new (or recycled) PathRequest message with the appropriate
+    * data members initilized.
+    * @param connID The id of the connection for which we are planning.
+    * @param sourceAddr The address of the source endpoint of the connection
+    * @param sourcePort The port number used at the source
+    * @param targetAddr The address of the target endpoint of the connection
+    * @param targetPort The port number used at the target
+    * @param prevNode The identity of the sender of this message
+    * @return A new (or recycled) and initialized PathRequest object.
+    */
    public static PathRequest getNewMessage(ConnID connID, 
                                            NodeID sourceAddr, int sourcePort, 
                                            NodeID targetAddr, int targetPort,
@@ -25,14 +67,38 @@ public class PathRequest extends PlanningMessage {
       return m;
    }
 
+   /**
+    * This method returns a new (or recycled) PathRequest object initialized
+    * from the input stream.  This message is not normally called because
+    * a PathRequest is sent only in packets, so the BasicMessageInputStream
+    * is not used.
+    * @param is The input stream to read the message's data from
+    * @return a new data object initialized from the data stream.
+    * @exception java.io.IOException if an error occurs while reading from 
+    *                                the stream.
+    * @see FMG.Conductor.comm.BasicMessageInputStream
+    */
    public Message readNewMessage(DataInputStream is) throws IOException {
       return PathRequest.getNewMessage(is);
    }
 
+   /**
+    * This method should not be used.  Since this message does not interface
+    * with the BasicMessageOutputStream, no id needs to be returned.
+    * @return -1 is always returned.
+    */
    public int getMessageID() {
       return -1;
    }
 
+   /**
+    * Crate a new (or recycled) PathRequest object and initialize it from 
+    * an input stream.
+    * @param is The input stream to read the message's data from.
+    * @return A new object initialized from the input stream.
+    * @exception java.io.IOException if an error occurs while reading from 
+    *                                the stream.
+    */
    public static PathRequest getNewMessage(DataInputStream is) 
                                                       throws IOException {
       PathRequest m = (PathRequest) recycler.getOne();
@@ -40,6 +106,16 @@ public class PathRequest extends PlanningMessage {
       return m;
    }
 
+   /**
+    * Initilize the data members of this object.
+    * @param connID The id of the connection for which we are planning.
+    * @param sourceAddr The address of the source endpoint of the connection
+    * @param sourcePort The port number used at the source
+    * @param targetAddr The address of the target endpoint of the connection
+    * @param targetPort The port number used at the target
+    * @param prevNode The identity of the sender of this message
+    * @return No return value.
+    */
    protected void initMessage(ConnID connID, NodeID sourceAddr, int sourcePort, 
                                              NodeID targetAddr, int targetPort,
                                              NodeID prevNode) {
@@ -51,6 +127,14 @@ public class PathRequest extends PlanningMessage {
       this.prevNode.copy(prevNode);
    }
 
+   /**
+    * Initialize the data members of this object from the given input stream.
+    * Presumably the data originated from a call to sendSelf().
+    * @param is The input stream to read the message's data from.
+    * @return No return value.
+    * @exception java.io.IOException if an error occurs while reading from 
+    *                                the stream.
+    */
    public void receiveSelf(DataInputStream is) throws IOException {
       super.receiveSelf(is);
       targetAddr.readSelf(is);
@@ -60,6 +144,14 @@ public class PathRequest extends PlanningMessage {
       prevNode.readSelf(is);
    }
 
+   /**
+    * Write the data members of this object to the given ouptut stream.
+    * Presumably the data will later be read by a call to receiveSelf().
+    * @param os The output stream to write the message's data to.
+    * @return No return value.
+    * @exception java.io.IOException if an error occurs while writing to 
+    *                                the stream.
+    */
    public void sendSelf(DataOutputStream os) throws IOException {
       super.sendSelf(os);
       targetAddr.writeSelf(os);
@@ -69,6 +161,12 @@ public class PathRequest extends PlanningMessage {
       prevNode.writeSelf(os);
    }
 
+   /**
+    * Create a string representation of this object.  This method is for
+    * debuggin use only.
+    * @return A new string containing the data from this object in a 
+    *         human-readable form
+    */
    public String toString() {
       return "PathRequest[" + sourceAddr + "(" + sourcePort + "), " + 
                               targetAddr + "(" + targetPort + "), " + 

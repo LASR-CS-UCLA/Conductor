@@ -5,31 +5,97 @@ import java.io.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.Recycler;
 
+/**
+ * This message is sent from each node (and forwarded along the path) toward
+ * the planner.  It includes local node information involved in planning
+ * like whether this node is the planner or root node, the node's id, and
+ * the id's of the neighbor nodes.  
+ * <p>
+ * This class can also be subclassed to allow subclasses of EnvMonitor to 
+ * produce PlanningInfo objects that include more extensive local node
+ * information.  If this is done, these subclasses must register themselves
+ * with BasicMessageInputStream (probably statically).
+ * This message requests a dynamically assigned message id from the
+ * BasicMessageInputStream at startup time.
+ * <p>
+ * The PlanningInfo object is fully recyclable.
+ *  
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * 
+ * @see FMG.Conductor.comm.BasicMessageInputStream
+ * @see FMG.Conductor.monitor.EnvMonitor
+ */
+
 public class PlanningInfo extends PlanningMessage {
 
+   /** The recycler used for messages of this type */
    private static Recycler recycler = new Recycler(PlanningInfo.class);
 
+
+   /** Is this the planner node? */
    boolean isPlanner;
+
+   /** Is this the root node? */
    boolean isRoot;
+
+   /** The node's id */
    public NodeID node = new NodeID();
+
+   /** The node's next neighbor */
    public NodeID nextNode = new NodeID();
+
+   /** The node's previous neighbor */
    public NodeID prevNode = new NodeID();
 
+   /** The message id assigned to messages of this type */
    private static int messageID = -1;
    
+   /**
+    * Register a prototype of this message class with the
+    * BasicMessageInputStream.
+    * @return No return value.
+    * @see FMG.Conductor.comm.BasicMessageInputStream
+    */
    public static void registerSelf() {
       messageID = BasicMessageInputStream.
                         registerMessagePrototype((Message) recycler.getOne());
    }
    
+   /**
+    * This method returns the message id that was assigned to messages of this
+    * type by BasicMessageInputStream.
+    * @return The message id for this type of message.
+    * @see FMG.Conductor.comm.BasicMessageInputStream
+    */
    public int getMessageID() {
       return messageID;
    }
    
+   /**
+    * This method returns a new (or recycled) PlanningInfo object initialized
+    * from the input stream.  Normally, this method is only called on the
+    * prorotype given to BasicMessageInputStream.
+    * @param is The input stream to read the message's data from
+    * @return a new object initialized from the data stream.
+    * @exception java.io.IOException if an error occurs while reading from
+    *                                the stream.
+    * @see FMG.Conductor.comm.BasicMessageInputStream
+    */
    public Message readNewMessage(DataInputStream is) throws IOException {
       return PlanningInfo.getNewMessage(is);
    }
    
+   /**
+    * Generate a new (or recycled) PlanningInfo message with the appropriate
+    * data members initialized.
+    * @param connID The id of the connection for which we are planning.
+    * @param addr The id of the node being described
+    * @param prev The id of the node's previous neighbor
+    * @param next The id of the node's next neighbor
+    * @param isPlanner Is this node the planner?
+    * @param isRoot Is this node the root?
+    * @return A new (or recycled) and initialized PlanningInfo message.
+    */
    public static PlanningInfo getNewMessage(ConnID connID, NodeID addr, 
                                             NodeID prev, NodeID next, 
                                             boolean isPlanner, boolean isRoot) {
@@ -38,6 +104,14 @@ public class PlanningInfo extends PlanningMessage {
       return m;
    }
 
+   /**
+    * This method returns a new (or recycled) PlanningInfo object initialized
+    * from the input stream.
+    * @param is The input stream to read the message's data from
+    * @return A new (or recycled) and initialized PlanningInfo message.
+    * @exception java.io.IOException if an error occurs while reading from
+    *                                the stream.
+    */
    public static PlanningInfo getNewMessage(DataInputStream is) 
                                                      throws IOException {
       PlanningInfo m = (PlanningInfo) recycler.getOne();
@@ -45,6 +119,16 @@ public class PlanningInfo extends PlanningMessage {
       return m;
    }
 
+   /**
+    * This method is used to initialize the data elements of this object.
+    * @param connID The id of the connection for which we are planning.
+    * @param addr The id of the node being described
+    * @param prev The id of the node's previous neighbor
+    * @param next The id of the node's next neighbor
+    * @param isPlanner Is this node the planner?
+    * @param isRoot Is this node the root?
+    * @return No return value.
+    */
    protected void initMessage(ConnID connID, NodeID addr, 
                               NodeID prev, NodeID next,
                               boolean isPlanner, boolean isRoot) {
@@ -56,6 +140,15 @@ public class PlanningInfo extends PlanningMessage {
       this.isRoot = isRoot;
    }
 
+   /**
+    * This method is used to read the data elements of this object from
+    * the input stream.  Presumably the information was generated by
+    * <code>sendSelf()</code>.
+    * @param is The input stream to read the message's data from.
+    * @return No return value.
+    * @exception java.io.IOException if an error occurs while reading from the
+    *                                stream.
+    */
    public void receiveSelf(DataInputStream is) throws IOException {
       super.receiveSelf(is);
       node.readSelf(is);
@@ -65,6 +158,15 @@ public class PlanningInfo extends PlanningMessage {
       isPlanner = is.readBoolean();
    }
 
+   /**
+    * This method is used to write the data elements of this object to
+    * an output stream.  Presumably the information will be read by
+    * <code>receiveSelf()</code>.
+    * @param os The output stream to write the message's data to.
+    * @return No return value.
+    * @exception java.io.IOException if an error occurs while writing to the
+    *                                stream.
+    */
    public void sendSelf(DataOutputStream os) throws IOException {
       super.sendSelf(os);
       node.writeSelf(os);
@@ -74,6 +176,12 @@ public class PlanningInfo extends PlanningMessage {
       os.writeBoolean(isPlanner);
    }
 
+   /**
+    * This method generates a human-readable string representing the contents
+    * of this object.  It should be used for debugging purposes only.
+    * @return A new string containing a human-readable representation of this 
+    * object.
+    */
    public String toString() {
       return "PlanningInfo(" + node + ")";
    }

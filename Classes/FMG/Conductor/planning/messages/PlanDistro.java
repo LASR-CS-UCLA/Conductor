@@ -7,30 +7,55 @@ import java.util.Enumeration;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.util.*;
 
+/**
+ * The PlanDistro message is sent from the planner node to the root node,
+ * along the data path, to deliver a new plan to all nodes along the path.
+ * A plan consists of a set of nodes that will participate in each direction
+ * of data flow and a set of adaptors that will be present on each node.
+ * Each adaptor is specified as a fully-qualified adaptor class name.
+ * <p>
+ * This message requests a dynamically assigned message id from the
+ * BasicMessageInputStream at startup time.
+ * <p>
+ * The PathClose object is fully recyclable.
+ * <p>
+ * TODO: a single version number is probably not enough.  Consider what
+ *       happens when a connection is partitioned and planning continues.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ *
+ * @see FMG.Conductor.comm.BasicMessageInputStream
+ */
+
 public class PlanDistro extends PlanningMessage {
 
+   /**
+    * The maximum number of adaptors that can be deployed at a single node.
+    * <p>
+    * TODO: This is a completely artifical limit, set for simplicity of 
+    *       implementation.
+    */
    public static final int MAX_ADAPTORS = 10;
 
-   private static int messageID = -1;
-   
-   public static void registerSelf() {
-      messageID = BasicMessageInputStream.
-                        registerMessagePrototype((Message) recycler.getOne());
-   }
-   
-   public int getMessageID() {
-      return messageID;
-   }
-
-   public Message readNewMessage(DataInputStream is) throws IOException {
-      return PlanDistro.getNewMessage(is);
-   }
-   
-   public class NodePlan {
+   /**
+    * This class describes the portion of a plan that applies to a single node.
+    */
+   protected class NodePlan {
+      /** The node id that this NodePlan pertains to */
       NodeID node = new NodeID();
+
+      /** The number of adaptors to deploy on this node */
       int numAdaptors = 0;
+
+      /** The list of adaptors to deploy on this node */
       String[] adaptors = new String[MAX_ADAPTORS];
 
+      /**
+       * Create a NodePlan for a particular node with the given list of 
+       * adaptors.
+       * @param node The node to which this NodePlan pertains.
+       * @param adaptors a list of fully-qualified adaptor class names.
+       */
       NodePlan(NodeID node, String[] adaptors) {
          this.node.copy(node);
 
@@ -50,6 +75,12 @@ public class PlanDistro extends PlanningMessage {
          }
       }
 
+      /**
+       * Create a NodePlan by reading data from the input stream.  Presumably
+       * <code>writeSelf</code> was used to write the data to the stream.
+       * @param is The input stream from which to read. 
+       * @exception java.io.IOException if an error occurs while reading.
+       */
       NodePlan(DataInputStream is) throws IOException {
          node = new NodeID(is);
          numAdaptors = is.readInt();
@@ -58,6 +89,13 @@ public class PlanDistro extends PlanningMessage {
          }
       }
 
+      /**
+       * Write the contents of a NodePlan to an output stream.  Presumably
+       * the data will be read by the appropriate constructor.
+       * @param os The output stream to which to write.
+       * @return No return value.
+       * @exception java.io.IOException if an error occurs while writing.
+       */
       public void writeSelf(DataOutputStream os) throws IOException {
          node.writeSelf(os);
          os.writeInt(numAdaptors);
@@ -66,6 +104,13 @@ public class PlanDistro extends PlanningMessage {
          }
       }
 
+      /**
+       * Generate a string containing a human-readable version of the portion
+       * of the plan represented by this object.  This method is for debugging
+       * use only.
+       * return A new string containing this part of the plan in a 
+       *        human-readable format.
+       */
       public String toString() {
          StringBuffer s = new StringBuffer(node + "{");
          for (int i=0; i<numAdaptors; i++) {
@@ -80,14 +125,76 @@ public class PlanDistro extends PlanningMessage {
 
    }
 
+   /** 
+    * This list contains the plan for the upstream (from client to server) 
+    * direction of the data flow.  Each element in the vector is a NodePlan 
+    * object, representing the adaptors to deploy on a single ndoe.
+    */
    protected Vector upNodes = new Vector();
+
+   /** 
+    * This list contains the plan for the downstream (from server to client) 
+    * direction of the data flow.  Each element in the vector is a NodePlan 
+    * object, representing the adaptors to deploy on a single ndoe.
+    */
    protected Vector downNodes = new Vector();
+
+   /** The version number for this plan */
    public int version;
 
+   /** The recycler for messages of this message type. */
    private static Recycler recycler = new Recycler(PlanDistro.class);
 
-   NodeID localhost = NodeID.getNewLocalID();
+   /** A cached copy of the identity of the local node */
+   protected static NodeID localhost = NodeID.getNewLocalID();
 
+   /** The message ID, which is dynamically assigned */
+   private static int messageID = -1;
+   
+   /**
+    * Register a prototype of this message class with the 
+    * BasicMessageInputStream.
+    * @return No return value.
+    * @see FMG.Conductor.comm.BasicMessageInputStream
+    */
+   public static void registerSelf() {
+      messageID = BasicMessageInputStream.
+                        registerMessagePrototype((Message) recycler.getOne());
+   }
+   
+   /**
+    * This message returns the message id that was assigned to messages of
+    * this type by BasicMessageInputStream.
+    * @return The message id for this type of message.
+    * @see FMG.Conductor.comm.BasicMessageInputStream
+    */
+   public int getMessageID() {
+      return messageID;
+   }
+
+   /**
+    * This method returns a new (or recycled) PlanDistro object initialized
+    * from the input stream.  Normally, this method is only called on the
+    * prorotype given to BasicMessageInputStream.
+    * @param is The input stream to read the message's data from
+    * @return a new object initialized from the data stream.
+    * @exception java.io.IOException if an error occurs while reading from
+    *                                the stream.
+    * @see FMG.Conductor.comm.BasicMessageInputStream
+    */
+   public Message readNewMessage(DataInputStream is) throws IOException {
+      return PlanDistro.getNewMessage(is);
+   }
+   
+   /**
+    * Generate a new (or recycled) PlanDistro message that is partially
+    * initialized.  Initially, there are no adaptors and no nodes
+    * specified.  Further calls to addNode() and insertNode() should be
+    * made to fill out the plan.
+    * @param connID The id of the connection for which we are planning.
+    * @param version The version number for this plan.
+    * @return A new (or recycled) and partially initialized PlanDistro message.
+    */
    public static PlanDistro getNewMessage(ConnID connID, int version) {
       PlanDistro m = (PlanDistro) recycler.getOne();
       m.initMessage(connID);
@@ -95,6 +202,14 @@ public class PlanDistro extends PlanningMessage {
       return m;
    }
 
+   /**
+    * This method returns a new (or recycled) PlanDistro object initialized
+    * from the input stream.
+    * @param is The input stream to read the message's data from
+    * @return A new (or recycled) and initialized PlanDistro message.
+    * @exception java.io.IOException if an error occurs while reading from
+    *                                the stream.
+    */
    public static PlanDistro getNewMessage(DataInputStream is) 
                                                      throws IOException {
       PlanDistro m = (PlanDistro) recycler.getOne();
@@ -102,6 +217,14 @@ public class PlanDistro extends PlanningMessage {
       return m;
    }
 
+   /**
+    * Initialize this message from the input stream.  Presumably the
+    * data was written using <code>sendSelf()</code>.
+    * @param is The stream to read the message contents from.
+    * @return No return value.
+    * @exception java.io.IOException if an error occurs while reading from
+    *                                the stream.
+    */
    public void receiveSelf(DataInputStream is) throws IOException {
       super.receiveSelf(is);
 
@@ -118,6 +241,14 @@ public class PlanDistro extends PlanningMessage {
       version = is.readInt();
    }
 
+   /**
+    * Write the contents of this message to the output stream.  Presumably the
+    * data will be read using <code>receiveSelf()</code>.
+    * @param os The stream to write the message contents to.
+    * @return No return value.
+    * @exception java.io.IOException if an error occurs while writing to
+    *                                the stream.
+    */
    public void sendSelf(DataOutputStream os) throws IOException {
       super.sendSelf(os);
 
@@ -136,6 +267,18 @@ public class PlanDistro extends PlanningMessage {
       os.writeInt(version);
    }
 
+   /**
+    * Add a new part to the plan.  This new part consists of a node that
+    * will be participating and the complete list of adaptors that will be 
+    * required on that node.  This node is added to the <b>end</b> of the 
+    * list of nodes that will be present in the given direction of data flow.
+    * @param node The identity of the node that is to be added to the plan.
+    * @param adaptors An array of fully qualified adaptor class names to be 
+    *                 instantiated on the given node.
+    * @param direction The direction of flow to which this node specification
+    *                  will be added.
+    * @return No return value.
+    */
    public void addNode(NodeID node, String[] adaptors, Direction direction) {
       if (direction.isUp()) {
          upNodes.addElement(new NodePlan(node, adaptors));
@@ -144,6 +287,18 @@ public class PlanDistro extends PlanningMessage {
       }
    }
 
+   /**
+    * Add a new part to the plan.  This new part consists of a node that
+    * will be participating and the complete list of adaptors that will be 
+    * required on that node.  This node is added to the <b>beginning</b> of the 
+    * list of nodes that will be present in the given direction of data flow.
+    * @param node The identity of the node that is to be added to the plan.
+    * @param adaptors An array of fully qualified adaptor class names to be 
+    *                 instantiated on the given node.
+    * @param direction The direction of flow to which this node specification
+    *                  will be added.
+    * @return No return value.
+    */
    public void insertNode(NodeID node, String[] adaptors, 
                           Direction direction) {
       if (direction.isUp()) {
@@ -153,6 +308,13 @@ public class PlanDistro extends PlanningMessage {
       }
    }
 
+   /**
+    * Get the identity of the node that follows this one in the list of
+    * nodes for this direction of the plan.
+    * @param direction The direction of flow we care about.
+    * @return The identity of the next node after us, as specified by the plan,
+    *         in the requested direction of flow.
+    */
    public NodeID getNextNode(Direction direction) {
       Vector nodes;
 
@@ -172,6 +334,13 @@ public class PlanDistro extends PlanningMessage {
       return null;
    }
 
+   /**
+    * Get the list of adaptors to deploy on this node for this direction of 
+    * flow.
+    * @param direction The direction of flow we care about.
+    * @return A list of fully qualified adaptor class names to deploy on 
+    *         this node as specified by the plan.
+    */
    public String[] getLocalAdaptors(Direction direction) {
       Vector nodes;
 
@@ -191,6 +360,11 @@ public class PlanDistro extends PlanningMessage {
       return null;
    }
 
+   /**
+    * Get a string representing this plan in a human-readable format.  This
+    * method should be used for debugging purposes only.
+    * @return a human-readable string representing this plan.
+    */
    public String toString() {
       int num = upNodes.size();
       StringBuffer s = new StringBuffer("PlanDistro(up:");
@@ -217,6 +391,12 @@ public class PlanDistro extends PlanningMessage {
       return s.toString();
    }
 
+   /**
+    * Perform cleanup before allowing recycling to occur.  This method
+    * is called by the Recycler.
+    * @return No return value.
+    * @see FMG.Conductor.util.Recycler
+    */
    public void recycling() {
       super.recycling();
       upNodes.removeAllElements();

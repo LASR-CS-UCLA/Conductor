@@ -8,16 +8,52 @@ import FMG.Conductor.planning.Path;
 import FMG.Conductor.Conductor;
 import FMG.Conductor.util.Debug;
 
+/**
+ * The PathAcceptor class implements a server thread that intercepts
+ * or receives PathRequest messages arriving in UDP packets.  Such a
+ * packet may be recieved at the destination address or intercepted
+ * by a conductor-enabled node between the sender and the final destination.
+ * In either case, the message is delivered to a local path object
+ * (which is created if it does not already exist).  The local path
+ * object should create a planning connection back to the sender of
+ * this message and may forward the PathRequest toward the destination (if
+ * this isn't it).
+ * <p>
+ * The UDP packets we're receiving should have been sent by a PathRequest
+ * object.
+ * <p>
+ * The port number used by the PathAcceptor is configurable using the
+ * <i>AcceptorPort</i> property in the Conductor properties file.
+ *
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ *
+ * @see FMG.Conductor.planning.Path
+ * @see FMG.Conductor.planning.messages.PathRequest
+ * @see FMG.Conductor.planning.comm.PathFinder
+ */
+
 public class PathAcceptor extends Thread {
+
+   /** The socket with which we receive incoming messages */
    DatagramSocket in;
+
+   /** The port number on which to expect incoming messages */
    public static final int ACCEPTOR_PORT = 
                              Conductor.getIntProperty("AcceptorPort", 4444);
-   InetAddress localAddress;
 
-   static final int BUFSIZE = 1000;
-   byte[] buf = new byte[BUFSIZE];
-   DatagramPacket pack = new DatagramPacket(buf,buf.length);
 
+   /** We assume the packet data will be no bigger than this. */
+   private static final int BUFSIZE = 1000;
+
+   /** A reusable buffer to hold the contents of each packet */
+   private byte[] buf = new byte[BUFSIZE];
+
+   /**
+    * Create a new PathAcceptor.  Normally there will be only one of these
+    * since there can only be one socket bound to the port.  This method
+    * should normally only be called from <code>createAndStart()</code> so
+    * we can ensure that the thread is started up.
+    */
    protected PathAcceptor() {
       if (Debug.level > Debug.DEBUG_AID) {
          setName("PathAcceptor");
@@ -28,23 +64,31 @@ public class PathAcceptor extends Thread {
       } catch (SocketException e) {
          throw new RuntimeException("Couldn't create path finder socket " + e);
       }
-
-      try {
-         localAddress = InetAddress.getLocalHost();
-      } catch (UnknownHostException e) {
-         throw new RuntimeException("Couldn't get local host info: " + e);
-      }
    }
 
+   /**
+    * Create a PathAcceptor and start the server thread to handle incoming
+    * packets.  Normally, this should only be called once in the program
+    * because there is only one socket to be managed.
+    * @return No return value.
+    */
    public static void createAndStart() {
       PathAcceptor pa = new PathAcceptor();
       pa.setPriority(MIN_PRIORITY);
       pa.start();
    }
 
+   /**
+    * Get the next message sent to the socket.  A PathRequest will be
+    * decoded from the next UDP packet received and returned.
+    * @return A PathRequest object that was created from data received
+    *         in a UDP packet.
+    * @exception java.io.IOException if an error occurs while receiving
+    *                                or decoding the packet.
+    */
    protected PathRequest getNextRequest() throws IOException {
       //TODO: see if we can avoid creating a new packet every time
-      pack = new DatagramPacket(buf,buf.length);
+      DatagramPacket pack = new DatagramPacket(buf,buf.length);
       in.receive(pack);
 
       DataInputStream is = new DataInputStream(
@@ -54,6 +98,13 @@ public class PathAcceptor extends Thread {
       return (PathRequest) PathRequest.getNewMessage(is);
    }
 
+   /**
+    * This is the main code for the server thread.  For each PathRequest
+    * recived, an associated Path object is either found or created.
+    * The message is then delivered to that object.  Rinse, later, repeat.
+    * @return No return value.  Unless there is an error, this method will
+    *         not return.
+    */
    public void run() {
       PathRequest pr;
       Path path;
