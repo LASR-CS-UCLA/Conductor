@@ -3,7 +3,8 @@ BIN_INSTALL_DIR = /usr/local/sbin
 
 all:: local
 	@for dir in $(SUBDIRS) $(BUILD_ONLY_SUBDIRS); do \
-	   (cd $$dir; make all) || exit 1;\
+	   ([ ! -d "$$dir" ] && echo "No such directory: $$dir" && exit 1 ; \
+	   cd $$dir; make all) || exit 1;\
 	done
 
 local:: $(TARGETS)
@@ -13,14 +14,16 @@ cleanlocal::
 
 clean:: cleanlocal
 	@for dir in $(SUBDIRS) $(CLEAN_ONLY_SUBDIRS); do \
-	   (cd $$dir; make clean) || exit 1;\
+	   ([ ! -d "$$dir" ] && echo "No such directory: $$dir" && exit 1 ; \
+	   cd $$dir; make clean) || exit 1;\
 	done
 
 installlocal:: $(TARGETS)
 
 install:: installlocal
 	@for dir in $(SUBDIRS) $(INSTALL_ONLY_SUBDIRS); do \
-	   (cd $$dir; make install) || exit 1;\
+	   ([ ! -d "$$dir" ] && echo "No such directory: $$dir" && exit 1 ; \
+	   cd $$dir; make install) || exit 1;\
 	done
 
 $(PROJECT_DIR)/.java_version:
