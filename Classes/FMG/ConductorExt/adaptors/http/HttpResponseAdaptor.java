@@ -133,8 +133,13 @@ System.out.println(instanceNum + ": No content");
                                       Integer.MAX_VALUE :
                                       Integer.parseInt(contentLengthStr));
 
-            handleContent(contentLength, contentType.toLowerCase(),
-                                         contentEncoding.toLowerCase());
+            // make string values lower case
+            contentType = (contentType == null ? null : 
+                                                 contentType.toLowerCase());
+            contentEncoding = (contentEncoding == null ? null : 
+                                                contentEncoding.toLowerCase());
+
+            handleContent(contentLength, contentType, contentEncoding);
 
          } catch (OutputClosedException e) {
             Debug.println(Debug.ADAPTOR, Debug.INFO,
