@@ -30,7 +30,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.27 $
+ * @version $Revision: 1.28 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ServerSocket
@@ -239,7 +239,7 @@ public class ConductorIO extends IO {
    public void handleInputStream() {
       // TODO: this has to get re-established by the recovery protocol every 
       //       time the connection is restarted
-      int prevSegmentID = 0;
+//      int prevSegmentID = 0;
 
       // For debugging only
       int messagesReceived = 0;
@@ -255,6 +255,10 @@ public class ConductorIO extends IO {
          try {
             while ((! upstreamClosed) || (! downstreamClosed)) {
                Message m = is.readMessage();
+
+//               if (m.isEndOfSegment()) {
+//                  prevSegmentID = m.segmentID();
+//               }
 
                /* establish a segment ID on non-block segments */
                if (Debug.level > Debug.DATAFLOW_MESSAGE_HANDLING) {
@@ -282,6 +286,13 @@ public class ConductorIO extends IO {
                } catch (IOException ignore) {}
                s = null;
                socketSet = false;
+// TODO: cancel downstream partials
+// NOTE: Partial may already be combining with something else (making it also
+//       a partial).  Need to retransmit starting after the last comlete
+//       segment ... NOT necessarily prevSegmentID!!!
+//       Could save some time by keeping track of whether we've sent a 
+//       partial ... if so, send "kill partial" and wait for retrans request.
+//       if not, send retrans request here.
             } else {
                if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
                   Debug.println("** ConductorIO(input): ending on " + 

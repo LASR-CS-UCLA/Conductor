@@ -24,8 +24,16 @@ import FMG.Conductor.dataflow.messages.*;
  * becomes available.  The window includes a notification system allowing
  * the stream to notify the blocked operation of available data.
  *
+ * TODO: We need an interface for acknowledgement and retransmission of
+ * segments.  Can we maintain segment transparency?  Can it simply be in
+ * terms of input or output bytes?  Perhaps, if we keep track of the mapping
+ * between segment start number and byte number.  Could also allow checkpoint
+ * objects that the adaptor can create (perhaps out of a pointer object) that
+ * remember the segment positioning.  The later idea would have to ensure
+ * that it falls on segment boundaries.  How transparent is this?
+ *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.21 $
+ * @version $Revision: 1.22 $
  */
 
 public class AdaptorWindow extends StreamAccessor {
@@ -115,6 +123,12 @@ public class AdaptorWindow extends StreamAccessor {
     */
    public boolean handleEventEntry(SegmentAck ack) {
       ack.removeSelf();
+/*
+ * TODO: should we add a callback mechanism here?  Ie, call an adaptor 
+ *       function and let it do the local handling and push it out the other
+ *       side.  Or should wo push it out and then call an adaptor handler 
+ *       function?
+ */
       upstreamBoundary.putOneOut(ack);
       return false;
    }

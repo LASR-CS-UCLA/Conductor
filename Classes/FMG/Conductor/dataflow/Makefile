@@ -5,6 +5,7 @@ TARGETS = \
           SessionTable.class \
           AsyncEventException.class \
           StreamElem.class \
+          Cache.class \
           Pointer.class \
           DataAccessPointer.class \
           BlockModPointer.class \

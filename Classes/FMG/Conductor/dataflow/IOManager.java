@@ -1,8 +1,9 @@
 package FMG.Conductor.dataflow;
 
+import FMG.Conductor.Conductor;
+import FMG.Conductor.planning.Path;
 import FMG.Conductor.dataflow.comm.*;
 import FMG.Conductor.dataflow.messages.*;
-import FMG.Conductor.planning.Path;
 import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 
@@ -39,7 +40,7 @@ import java.io.*;
  *       SwitchPlan message).
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.22 $
+ * @version $Revision: 1.23 $
  *
  * @see FMG.Conductor.dataflow.comm.Interceptor
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -63,7 +64,7 @@ public class IOManager {
    /** The boundary for outbound data flow */
    protected UpstreamBoundary upstreamBoundary;
 
-   /** The boundary for outbound data flow */
+   /** The boundary for inbound data flow */
    protected DownstreamBoundary downstreamBoundary;
 
    /** The current input object.  Might be the same as outputIO. */
@@ -164,6 +165,10 @@ public class IOManager {
       upstreamBoundary = new UpstreamBoundary();
       downstreamBoundary = new DownstreamBoundary();
 
+      if (Conductor.reliabilityEnabled()) {
+         downstreamBoundary.safeInsert(new Cache(), Direction.down);
+      }
+
       /* creates IOManager in other direction */
       new IOManager(session, downstreamBoundary.pair(), upstreamBoundary.pair(),
                                                              Direction.up);
@@ -188,6 +193,10 @@ public class IOManager {
                      InetAddress destAddr, int destPort, Session session) {
       upstreamBoundary = new UpstreamBoundary();
       downstreamBoundary = new DownstreamBoundary();
+
+      if (Conductor.reliabilityEnabled()) {
+         downstreamBoundary.safeInsert(new Cache(), Direction.down);
+      }
 
       /* creates IOManager in other direction */
       new IOManager(session, downstreamBoundary.pair(), 
