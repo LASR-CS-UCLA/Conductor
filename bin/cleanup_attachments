@@ -81,7 +81,7 @@ fi
 [ -z "$TARGET" ] && exit 0
 
 if [ ! -z "$WARN" ]; then
-   find $TARGET -ctime +${WARN} -type f -ls -exec rm -f {} \; > $TBD_FILE 2>&1
+   find $TARGET -ctime +${WARN} -type f -ls > $TBD_FILE 2>&1
 fi
 
 find $TARGET -ctime +${CLEAN} -type f -ls -exec rm -f {} \; > $DONE_FILE 2>&1
