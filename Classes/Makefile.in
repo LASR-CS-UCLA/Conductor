@@ -2,17 +2,17 @@ JAVAC_OPTS = -g
 
 .SUFFIXES: .java .class
 
-all: local
+all:: local
 	@for dir in $(SUBDIRS); do \
 	   (cd $$dir; make all) \
 	done
 
-local: $(TARGETS)
+local:: $(TARGETS)
 
-cleanlocal:
+cleanlocal::
 	rm -f $(TARGETS)
 
-clean: cleanlocal
+clean:: cleanlocal
 	@for dir in $(SUBDIRS); do \
 	   (cd $$dir; make clean) \
 	done
