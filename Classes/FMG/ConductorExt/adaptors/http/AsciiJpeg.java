@@ -17,7 +17,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * images (with a lower quality level).
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.1 $      
+ * @version $Revision: 1.2 $      
  */
 public class AsciiJpeg extends HttpResponseAdaptor {
 
@@ -31,7 +31,7 @@ public class AsciiJpeg extends HttpResponseAdaptor {
    protected void handleContent(int contentLength, String contentType,
                                                    String contentEncoding)  
      throws AsyncEventException {
-       if (contentType.startsWith("image/jpeg") && 
+       if (contentType.startsWith("image/jpeg") && (contentEncoding != null) &&
 	   contentEncoding.equalsIgnoreCase(ASCII_ART_ENCODING)) {
 	 System.out.println(this + "AsciiArt -> JPEG");
 	 
@@ -53,7 +53,7 @@ public class AsciiJpeg extends HttpResponseAdaptor {
       header.replaceHeaderValue("Content-Length", "" + contentLength);
       header.replaceHeaderValue("Content-Encoding","");
 
-
+      
       String origEncoding = header.getHeaderValue(ORIG_ENCODING_HEADER);
       
       if (origEncoding != null) {

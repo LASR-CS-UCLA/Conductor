@@ -13,22 +13,17 @@ import FMG.ConductorExt.adaptors.tools.*;
 import FMG.ConductorExt.adaptors.tools.image.*;
 
 /**
- * This adaptor reduces the quality of JPEG images in an HTTP stream.
- * Standard tools from Sun are used to decode and then reencode the
- * images (with a lower quality level).
+ * This adaptor takes a jpeg image and renders it into an Ascii Art 
+ * text image, using aalib.
  * <p>
- * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $      
+ * @author Kevin Eustice (kfe@cs.ucla.edu)
+ * @version $Revision: 1.4 $      
  */
 public class JpegAscii extends HttpResponseAdaptor {
    public static final String ORIG_ENCODING_HEADER = "AA-Orig-Encoding";
    public static final String ASCII_ART_ENCODING_HEADER = "asciiart";
 
 
-
-    static {
-	System.loadLibrary("condext");
-    }
 
    public JpegAscii(AdaptorWindow window) {
       super(window);
@@ -39,9 +34,15 @@ public class JpegAscii extends HttpResponseAdaptor {
                                               throws AsyncEventException {
       if (contentType.startsWith("image/jpeg")) {
 	System.out.println(this + "Handling JPEG");
+	if(contentEncoding != null) {
+	  header.addHeader(ORIG_ENCODING_HEADER,contentEncoding);
+	  header.replaceHeaderValue("Content-Encoding",ASCII_ART_ENCODING_HEADER);
+	}
+	else {
+	  header.addHeader("Content-Encoding",ASCII_ART_ENCODING_HEADER);
+
+	}
 	
-	header.addHeader(ORIG_ENCODING_HEADER,contentEncoding);
-	header.replaceHeaderValue("Content-Encoding",ASCII_ART_ENCODING_HEADER);
 	handleJpeg(contentLength);
 
       } else {  // I don't know what it is, just forward it
