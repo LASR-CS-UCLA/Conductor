@@ -86,6 +86,7 @@ public class EncryptAdaptor extends Adaptor {
       while (true) {
          try {
             int len = window.expand();
+System.out.println("Window size is " + window.size());
             if (Debug.level > Debug.ADAPTOR_DATA) {
                Debug.println("[Encryptor] moving " + len + " bytes");
                //System.out.write(e);
@@ -155,7 +156,10 @@ public class EncryptAdaptor extends Adaptor {
 	  Debug.println(Debug.printableString(out, 0, out.length-1)+"]");
       }
 
-      pointer.replaceBytes(out, 0, out.length, 0, len);
+//      pointer.replaceBytes(out, 0, out.length, 0, len);
+      for (int i=0; i<len; i++) {
+         pointer.replaceByte(i, out[i]);
+      }
       
       pointer.advance(out.length);
    }
