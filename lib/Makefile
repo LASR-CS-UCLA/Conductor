@@ -9,8 +9,7 @@ INCLUDES = -I/usr/local/java/include/ \
 UTIL_OBJS = FMG_Conductor_util_Measure.o \
             FMG_Conductor_util_ExternalInfo.o
 
-NET_OBJS = socket_funcs.o \
-           FMG_Conductor_net_SocketOps.o
+NET_OBJS = FMG_Conductor_net_SocketOps.o
 
 libcondutil.so: $(UTIL_OBJS)
 	cc -shared -Wl,-soname,libcondutil.so -o libcondutil.so $(UTIL_OBJS)

@@ -9,43 +9,67 @@ extern "C" {
 #endif
 /*
  * Class:     FMG_Conductor_net_SocketOps
- * Method:    shutdownInputStream
- * Signature: (Ljava/io/FileInputStream;)V
+ * Method:    shutdownFD
+ * Signature: (II)V
  */
-JNIEXPORT void JNICALL Java_FMG_Conductor_net_SocketOps_shutdownInputStream
-  (JNIEnv *, jclass, jobject);
-
-/*
- * Class:     FMG_Conductor_net_SocketOps
- * Method:    shutdownOutputStream
- * Signature: (Ljava/io/FileOutputStream;)V
- */
-JNIEXPORT void JNICALL Java_FMG_Conductor_net_SocketOps_shutdownOutputStream
-  (JNIEnv *, jclass, jobject);
-
-/*
- * Class:     FMG_Conductor_net_SocketOps
- * Method:    shutdownSock
- * Signature: (Ljava/net/Socket;I)V
- */
-JNIEXPORT void JNICALL Java_FMG_Conductor_net_SocketOps_shutdownSock
-  (JNIEnv *, jclass, jobject, jint);
+JNIEXPORT void JNICALL Java_FMG_Conductor_net_SocketOps_shutdownFD
+  (JNIEnv *, jclass, jint, jint);
 
 /*
  * Class:     FMG_Conductor_net_SocketOps
  * Method:    setInputBuffer
- * Signature: (Ljava/net/Socket;I)V
+ * Signature: (II)V
  */
 JNIEXPORT void JNICALL Java_FMG_Conductor_net_SocketOps_setInputBuffer
-  (JNIEnv *, jclass, jobject, jint);
+  (JNIEnv *, jclass, jint, jint);
 
 /*
  * Class:     FMG_Conductor_net_SocketOps
  * Method:    setOutputBuffer
- * Signature: (Ljava/net/Socket;I)V
+ * Signature: (II)V
  */
 JNIEXPORT void JNICALL Java_FMG_Conductor_net_SocketOps_setOutputBuffer
-  (JNIEnv *, jclass, jobject, jint);
+  (JNIEnv *, jclass, jint, jint);
+
+/*
+ * Class:     FMG_Conductor_net_SocketOps
+ * Method:    getFD
+ * Signature: (Ljava/io/FileDescriptor;)I
+ */
+JNIEXPORT jint JNICALL Java_FMG_Conductor_net_SocketOps_getFD__Ljava_io_FileDescriptor_2
+  (JNIEnv *, jclass, jobject);
+
+/*
+ * Class:     FMG_Conductor_net_SocketOps
+ * Method:    getFD
+ * Signature: (Ljava/net/Socket;)I
+ */
+JNIEXPORT jint JNICALL Java_FMG_Conductor_net_SocketOps_getFD__Ljava_net_Socket_2
+  (JNIEnv *, jclass, jobject);
+
+/*
+ * Class:     FMG_Conductor_net_SocketOps
+ * Method:    getFD
+ * Signature: (Ljava/net/DatagramSocket;)I
+ */
+JNIEXPORT jint JNICALL Java_FMG_Conductor_net_SocketOps_getFD__Ljava_net_DatagramSocket_2
+  (JNIEnv *, jclass, jobject);
+
+/*
+ * Class:     FMG_Conductor_net_SocketOps
+ * Method:    getFD
+ * Signature: (Ljava/io/FileInputStream;)I
+ */
+JNIEXPORT jint JNICALL Java_FMG_Conductor_net_SocketOps_getFD__Ljava_io_FileInputStream_2
+  (JNIEnv *, jclass, jobject);
+
+/*
+ * Class:     FMG_Conductor_net_SocketOps
+ * Method:    getFD
+ * Signature: (Ljava/io/FileOutputStream;)I
+ */
+JNIEXPORT jint JNICALL Java_FMG_Conductor_net_SocketOps_getFD__Ljava_io_FileOutputStream_2
+  (JNIEnv *, jclass, jobject);
 
 #ifdef __cplusplus
 }

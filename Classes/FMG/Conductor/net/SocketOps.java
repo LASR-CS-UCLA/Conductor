@@ -3,6 +3,8 @@ package FMG.Conductor.net;
 import java.io.*;
 import java.net.*;
 
+import FMG.Conductor.util.Debug;
+
 public class SocketOps {
 
    /**
@@ -24,7 +26,14 @@ public class SocketOps {
     **/
    public static void shutdown(InputStream is) throws IOException {
       if (is instanceof FileInputStream) {
-         shutdownInputStream((FileInputStream) is);
+         int fd = getFD((FileInputStream) is);
+
+         if (Debug.on) {
+            Debug.println(Debug.SOCKET, Debug.EXTRAINFO, 
+                          "SocketOps: calling shutdown(" + fd + ", 0)");
+         }
+
+         shutdownFD(fd, 0);
       } else {
          throw new IOException("Invalid operation");
       }
@@ -42,7 +51,14 @@ public class SocketOps {
     **/
    public static void shutdown(OutputStream os) throws IOException {
       if (os instanceof FileOutputStream) {
-         shutdownOutputStream((FileOutputStream) os);
+         int fd = getFD((FileOutputStream) os);
+
+         if (Debug.on) {
+            Debug.println(Debug.SOCKET, Debug.EXTRAINFO, 
+                          "SocketOps: calling shutdown(" + fd + ", 1)");
+         }
+
+         shutdownFD(fd, 1);
       } else {
          throw new IOException("Invalid operation");
       }
@@ -55,7 +71,14 @@ public class SocketOps {
     * @exception java.io.IOException if the shutdown() call returns an error
     **/
    public static void shutdownInput(Socket s) throws IOException {
-      shutdownSock(s, 0);
+      int fd = getFD(s);
+
+      if (Debug.on) {
+         Debug.println(Debug.SOCKET, Debug.EXTRAINFO, 
+                       "SocketOps: calling shutdown(" + fd + ", 0)");
+      }
+
+      shutdownFD(fd, 0);
    }
 
    /**
@@ -65,44 +88,110 @@ public class SocketOps {
     * @exception java.io.IOException if the shutdown() call returns an error
     **/
    public static void shutdownOutput(Socket s) throws IOException {
-      shutdownSock(s, 1);
+      int fd = getFD(s);
+
+      if (Debug.on) {
+         Debug.println(Debug.SOCKET, Debug.EXTRAINFO, 
+                       "SocketOps: calling shutdown(" + fd + ", 1)");
+      }
+
+      shutdownFD(fd, 1);
+   }
+
+   public static void setInputBuffer(Socket s, int size) throws IOException {
+      int fd = getFD(s);
+
+      if (Debug.on) {
+         Debug.println(Debug.SOCKET, Debug.EXTRAINFO, 
+                       "SocketOps: setting input buffer of file descriptor " + 
+                       fd + " to " + size);
+      }
+
+      setInputBuffer(fd, size);
+   }
+
+   public static void setOutputBuffer(Socket s, int size) throws IOException {
+      int fd = getFD(s);
+
+      if (Debug.on) {
+         Debug.println(Debug.SOCKET, Debug.EXTRAINFO, 
+                       "SocketOps: setting input buffer of file descriptor " + 
+                       fd + " to " + size);
+      }
+
+      setOutputBuffer(fd, size);
    }
 
    /**
-    * Performs a half-close on the input side of the file or socket
-    * associated with this input stream.
-    * @param is The input stream of the file or socket to shut down.
-    * @return No return value
-    * @exception java.io.IOException if the shutdown() call returns an error
-    **/
-   protected static native void shutdownInputStream(FileInputStream is)
-                                                    throws IOException;
+    * Call <code>shutdown()</code> on a file descriptor.
+    * @param fd The file descriptor to operate on.
+    * @param how The second argument to the <code>shutdown()</code> system call
+    * @return No return value.
+    */
+   protected static native void shutdownFD(int fd, int how) throws IOException;
 
    /**
-    * Performs a half-close on the output side of the file or socket
-    * associated with this input stream.
-    * @param is The output stream of the file or socket to shut down.
-    * @return No return value
-    * @exception java.io.IOException if the shutdown() call returns an error
-    **/
-   protected static native void shutdownOutputStream(FileOutputStream os)
-                                                    throws IOException;
+    * Call <code>setsockopt()</code> to set the value of the SO_RECVBUF 
+    * option to the specified socket size.
+    * @param fd The file descriptor to operate on.
+    * @param how The size of the desired input buffer.
+    * @return No return value.
+    */
+   protected static native void setInputBuffer(int fd, int size) 
+                                                         throws IOException;
 
    /**
-    * Performs a half-close on a socket.
-    * @param is The socket to shut down.
-    * @param how As in the shutdown() system call, 0 for input, 1 for
-    *             output, 2 for both.
-    * @return No return value
-    * @exception java.io.IOException if the shutdown() call returns an error
-    **/
-   protected static native void shutdownSock(Socket s, int how)
-                                                    throws IOException;
+    * Call <code>setsockopt()</code> to set the value of the SO_SNDBUF 
+    * option to the specified socket size.
+    * @param fd The file descriptor to operate on.
+    * @param how The size of the desired output buffer.
+    * @return No return value.
+    */
+   protected static native void setOutputBuffer(int fd, int size) 
+                                                         throws IOException;
 
-   public static native void setInputBuffer(Socket s, int size) 
-                                                    throws IOException;
+   /**
+    * Obtain the file descriptor (in the C/Unix sense) from a given
+    * FileDescriptor object.
+    * @param fdes The file descriptor oject from which we want the 
+    *             underlying file descriptor.
+    * @return An integer representing the desired file descriptor.
+    */
+   protected static native int getFD(FileDescriptor fdes);
 
-   public static native void setOutputBuffer(Socket s, int size) 
-                                                    throws IOException;
+   /**
+    * Obtain the file descriptor (in the C/Unix sense) from a given
+    * Socket object.
+    * @param fdes The file descriptor oject from which we want the 
+    *             underlying file descriptor.
+    * @return An integer representing the desired file descriptor.
+    */
+   protected static native int getFD(Socket s);
 
+   /**
+    * Obtain the file descriptor (in the C/Unix sense) from a given
+    * DatagramSocket object.
+    * @param fdes The file descriptor oject from which we want the 
+    *             underlying file descriptor.
+    * @return An integer representing the desired file descriptor.
+    */
+   protected static native int getFD(DatagramSocket s);
+
+   /**
+    * Obtain the file descriptor (in the C/Unix sense) from a given
+    * FileInputStream object.
+    * @param fdes The file descriptor oject from which we want the 
+    *             underlying file descriptor.
+    * @return An integer representing the desired file descriptor.
+    */
+   protected static native int getFD(FileInputStream is);
+
+   /**
+    * Obtain the file descriptor (in the C/Unix sense) from a given
+    * FileOutputStream object.
+    * @param fdes The file descriptor oject from which we want the 
+    *             underlying file descriptor.
+    * @return An integer representing the desired file descriptor.
+    */
+   protected static native int getFD(FileOutputStream os);
 }

@@ -15,7 +15,7 @@ import java.util.Hashtable;
  * create the debugging output.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.22 $
+ * @version $Revision: 1.23 $
  */
 
 public final class Debug {
@@ -50,6 +50,9 @@ public final class Debug {
 
    /** The name of the security module */
    public static final String SECURITY="Security";
+
+   /** The name to use for socket-related operations */
+   public static final String SOCKET="Socket";
 
    /*
     * Debug levels.
