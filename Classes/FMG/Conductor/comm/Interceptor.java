@@ -14,8 +14,7 @@ public class Interceptor extends Thread {
          server = new ServerSocket(0);
          ServerSocketControl.addProxyPort(server, port);
       } catch (IOException e) {
-         System.err.println("Couldn't create interceptor socket: " + e);
-         System.exit(1);
+         throw new RuntimeException("Couldn't create interceptor socket: " + e);
       }
    }
 
@@ -23,7 +22,7 @@ public class Interceptor extends Thread {
       while (true) {
          try {
             Socket s = server.accept();
-            PathID id = new PathID();
+            ConnID id = new ConnID();
 System.out.println("Intercepted a connection for " +
                    SocketControl.getLocalAddress(s) + " " +
                    SocketControl.getLocalPort(s));

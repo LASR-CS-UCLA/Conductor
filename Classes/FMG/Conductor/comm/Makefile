@@ -1,4 +1,10 @@
-TARGETS = Interceptor.class \
+TARGETS = ConnID.class \
+          Message.class \
+          MessageFactory.class \
+          MessageFlowClosed.class \
+          MessageQueue.class \
+          MessageSync.class \
+          Interceptor.class \
 
 .SUFFIXES: .java .class
 
