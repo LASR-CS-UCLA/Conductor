@@ -23,7 +23,7 @@ import FMG.Conductor.util.*;
  *       happens when a connection is partitioned and planning continues.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.17 $
+ * @version $Revision: 1.18 $
  *
  * @see FMG.Conductor.comm.BasicMessageInputStream
  */
@@ -333,18 +333,59 @@ public class PlanDistro extends PlanningMessage {
     *         in the requested direction of flow.
     */
    public NodeID getNextNode(Direction direction) {
-      Vector nodes;
-
-      if (direction.isUp()) {
-         nodes = upNodes;
-      } else {
-         nodes = downNodes;
-      }
+      Vector nodes = (direction.isUp() ? upNodes : downNodes);
 
       int num = nodes.size();
       for (int i=0; i<(num - 1); i++) {
          if (((NodePlan) nodes.elementAt(i)).node.isLocalNode()) {
             return ((NodePlan) nodes.elementAt(i+1)).node;
+         }
+      }
+
+      return null;
+   }
+
+   /**
+    * Obtain a list of all nodes called for in this plan for the given 
+    * direction of data flow.
+    * @param dir The direction of data flow of interest.  Should be either
+    *            <code>Direction.up</code> or <code>Direction.down</code>
+    * @return An Enumeration of node IDs.
+    * @see FMG.Conductor.comm.NodeID
+    */
+   public Enumeration getNodes(Direction dir) {
+      Vector nodePlans = (dir.isUp() ? upNodes : downNodes);
+      Vector nodes = new Vector();
+
+      int num = nodePlans.size();
+      for (int i=0; i<num; i++) {
+         nodes.addElement(((NodePlan) nodePlans.elementAt(i)).node);
+      }
+
+      return nodes.elements();
+   }
+
+   /**
+    * Obtain a list of all adaptors called for in this plan for a particular
+    * node in a particular direction of data flow.
+    * @param node The id of the node of interest.
+    * @param dir The direction of data flow of interest.  Should be either
+    *            <code>Direction.up</code> or <code>Direction.down</code>
+    * @return An Enumeration of adaptor class names.
+    */
+   public Enumeration getAdaptors(NodeID node, Direction dir) {
+      Vector nodePlans = (dir.isUp() ? upNodes : downNodes);
+
+      for (int i=0; i<nodePlans.size(); i++) {
+         if (((NodePlan) nodePlans.elementAt(i)).node.equals(node)) {
+            NodePlan plan = (NodePlan) nodePlans.elementAt(i);
+            Vector adaptors = new Vector();
+
+            for (int j=0; j<plan.numAdaptors; j++) {
+               adaptors.addElement(plan.adaptors[j]);
+            }
+
+            return adaptors.elements();
          }
       }
 
@@ -359,13 +400,7 @@ public class PlanDistro extends PlanningMessage {
     *         this node as specified by the plan.
     */
    public String[] getLocalAdaptors(Direction direction) {
-      Vector nodes;
-
-      if (direction.isUp()) {
-         nodes = upNodes;
-      } else {
-         nodes = downNodes;
-      }
+      Vector nodes = (direction.isUp() ? upNodes : downNodes);
 
       int num = nodes.size();
       for (int i=0; i<num; i++) {

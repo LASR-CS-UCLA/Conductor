@@ -10,5 +10,6 @@ TARGETS = IntP.class \
           Debug.class \
           Direction.class \
           LLElem.class \
+          Hashlist.class \
 
 include ../Makefile.in
