@@ -15,7 +15,7 @@ import FMG.Conductor.util.*;
  * response to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $      
+ * @version $Revision: 1.5 $      
  */
 public class Pop3RequestAdaptor extends Pop3Adaptor {
 
@@ -51,13 +51,15 @@ public class Pop3RequestAdaptor extends Pop3Adaptor {
       super(window);
    }
 
-   public void handleRequest(Request request) {
+   public boolean handleRequest(Request request) {
       request.cacheSelf();
       shareRequest(request);
+      return true;
    }
 
    public void handleProtocol() {
-      while (true) {
+      boolean moreAdaptation = true;
+      while (moreAdaptation) {
          try {
             if (Debug.on) {
                Debug.println(Debug.ADAPTOR, Debug.EXTRAINFO, 
@@ -71,7 +73,7 @@ public class Pop3RequestAdaptor extends Pop3Adaptor {
                              this + " handling request: " + request);
             }
 
-            handleRequest(request);
+            moreAdaptation = handleRequest(request);
 
             DataAccessPointer postP = request.getPostPointer();
             currentPos.removeSelf();

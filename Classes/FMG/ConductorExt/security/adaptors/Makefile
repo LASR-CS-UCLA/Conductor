@@ -3,6 +3,9 @@ SUBDIRS =
 TARGETS = \
           EncryptAdaptor.class \
           DecryptAdaptor.class \
+          Pop3RequestProtector.class \
+          Pop3PasswordEncryptor.class \
+          Pop3PasswordDecryptor.class \
 
 PROJECT_DIR=../../../../..
 
