@@ -42,7 +42,7 @@ public class WebPrioritizer extends Adaptor implements PriorityWriter {
       int len = p.distanceTo((byte) '\n');
 
       // if a newline is not in the window, wait for one
-      if (len == -1) {
+      while (len == -1) {
          window.expand('\n');
          len = p.distanceTo((byte) '\n');
       }
@@ -101,7 +101,7 @@ public class WebPrioritizer extends Adaptor implements PriorityWriter {
                   throw (AsyncEventException) e.thrown;
                }
    
-//   System.out.println("Done with header, working on data with a length of " 
+//System.out.println("Done with header, working on data with a length of " 
 //                       + contentLen);
    
                // process the data
