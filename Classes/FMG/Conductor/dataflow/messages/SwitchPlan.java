@@ -25,7 +25,7 @@ import FMG.Conductor.planning.Path;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.15 $
+ * @version $Revision: 1.16 $
  * @see FMG.Conductor.dataflow.StreamAccessor
  * @see FMG.Conductor.planning.messages.PlanDistro
  */
@@ -404,5 +404,9 @@ public class SwitchPlan extends StreamElem implements Message {
          lastRawIO = (RawIO) sa;
       }
       return sa.handleEventExit(this);
+   }
+
+   public String toString() {
+      return "SwitchPlan[" + connID + "," + version + "," + secondLeg + "]";
    }
 }
