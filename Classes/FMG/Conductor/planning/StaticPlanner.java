@@ -68,7 +68,7 @@ import FMG.Conductor.Conductor;
  * user-friendly.  Use it at your own risk.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.17 $
+ * @version $Revision: 1.18 $
  */
 
 public class StaticPlanner extends Planner {
@@ -140,9 +140,6 @@ public class StaticPlanner extends Planner {
 
    /** The information received so far for the current planning process. */
    protected Vector infoList = new Vector();
-
-   /** The version number for the next plan. */
-   protected int version = 0;
 
    /** The config to use for this instance of the planner. */
    protected PlanningConfig selectedConfig;
@@ -398,7 +395,7 @@ public class StaticPlanner extends Planner {
        */
 
       // Create a new plan distro message
-      PlanDistro plan = PlanDistro.getNewMessage(connID, version++);
+      PlanDistro plan = PlanDistro.getNewMessage(connID);
 
       // Sort the list of messages received
       if ((selectedConfig == null) || (sortPlanningInfo(infoList) == false)) {

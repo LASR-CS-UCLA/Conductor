@@ -106,7 +106,7 @@ import FMG.Conductor.dataflow.comm.FastPathIO;
  * again.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.68 $
+ * @version $Revision: 1.69 $
  */
 
 public class Path extends Job implements Timeable {
@@ -772,6 +772,12 @@ public class Path extends Job implements Timeable {
                                startTime.secs + "." + startTime.usecsString());
                Measure.println("Plan formulation ended at " + 
                                endTime.secs + "." + endTime.usecsString());
+            }
+
+            if (currentPlan == null) {
+               pd.version = 0;
+            } else {
+               pd.version = currentPlan.version+1;
             }
 
             processMessage(pd);

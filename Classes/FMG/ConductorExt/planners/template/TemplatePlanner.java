@@ -38,8 +38,6 @@ import FMG.Conductor.comm.*;
 
 public class TemplatePlanner extends Planner {
 
-   protected int version = 0;
-
    protected int protocol;
    protected NodeID clientNode;
    protected NodeID serverNode;
@@ -222,7 +220,7 @@ public class TemplatePlanner extends Planner {
          }
       }
 
-      PlanDistro plan = PlanDistro.getNewMessage(connID, version++);
+      PlanDistro plan = PlanDistro.getNewMessage(connID);
       if (bestEffNet != null) {
          bestEffNet.generatePlan(plan, requirements);
       } else {
