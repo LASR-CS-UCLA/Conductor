@@ -18,7 +18,7 @@ import FMG.Conductor.Conductor;
  * locally.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $      
+ * @version $Revision: 1.6 $      
  */
 public class KeyDistroSecurityBox extends SecurityBox {
 
@@ -39,7 +39,7 @@ public class KeyDistroSecurityBox extends SecurityBox {
 
    protected static NodeID localNode = NodeID.getNewLocalID();
 
-   protected Vector keyMessageCache = new Vector();
+   protected Vector keyMessagesToBeSent = new Vector();
 
    protected IAC iac;
 
@@ -128,14 +128,6 @@ public class KeyDistroSecurityBox extends SecurityBox {
       return (PublicKey) publicKeys.get(node);
    }
 
-   private void emptyKeyMessageCache() {
-      while (keyMessageCache.size() != 0) {
-         KeyMessage km = (KeyMessage) keyMessageCache.firstElement();
-         km.recycle();
-         keyMessageCache.removeElementAt(0);
-      }
-   }
-
    public void handleIncoming(PlanningMessage m) {
       if (Debug.on) {
          Debug.println(Debug.SECURITY, Debug.MOREINFO, 
@@ -158,8 +150,9 @@ public class KeyDistroSecurityBox extends SecurityBox {
                                  this + " Unable to verify key");
                 }
              }
+             km.recycle();
           } else {   // if it's nonlocal, cache it
-             keyMessageCache.addElement(km);
+             keyMessagesToBeSent.addElement(km);
           }
       } else {
          if (Debug.on) {
@@ -192,9 +185,6 @@ public class KeyDistroSecurityBox extends SecurityBox {
       if (m instanceof PlanDistro) {
          // if I'm the planner
          if (coordinator.isPlannerNode()) {
-            // free any keys in the cache (in case of retry)
-            emptyKeyMessageCache();
-
             // find out what keys are needed ...
             Enumeration sessionKeys = getRequiredSessionKeys((PlanDistro) m);
 
@@ -213,7 +203,7 @@ public class KeyDistroSecurityBox extends SecurityBox {
                      iac.store(keyLabel, key);
                   } else {
                      // create a signed and encrypted message
-                     keyMessageCache.addElement(
+                     keyMessagesToBeSent.addElement(
                           KeyMessage.getNewMessage(m.connID, key, keyLabel, 
                                                    localNode, targetNode, 
                                                    privateKey,
@@ -223,17 +213,20 @@ public class KeyDistroSecurityBox extends SecurityBox {
             }
          }
 
-         // send cached key messages (on failure, return false)
-         for (int i=0; i<keyMessageCache.size(); i++) {
+         // send key messages (on failure, return false)
+         while (keyMessagesToBeSent.size() != 0) {
             if (Debug.on) {
                Debug.println(Debug.SECURITY, Debug.MOREINFO, 
                              "KeyDistroSecurityBox: sending key toward client");
             }
 
-            if (!coordinator.sendCToNet(
-                      (PlanningMessage) keyMessageCache.elementAt(i))) {
+            KeyMessage km = (KeyMessage) keyMessagesToBeSent.firstElement();
+
+            if (!coordinator.sendCToNet(km)) {
                return false;
             }
+
+            keyMessagesToBeSent.removeElementAt(0);
          }
       }
 
@@ -244,8 +237,6 @@ public class KeyDistroSecurityBox extends SecurityBox {
 
       if (coordinator.sendCToNet(m)) {
          // success, empty key cache
-         emptyKeyMessageCache();
-
          return true;
       } else {
          return false;
