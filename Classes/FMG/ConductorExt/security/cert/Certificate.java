@@ -18,7 +18,7 @@ import FMG.Conductor.extensions.security.util.Signer;
  * The Certificate class is a subclass of Recyclable class.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 public class Certificate extends Recyclable {
 
@@ -132,7 +132,7 @@ public class Certificate extends Recyclable {
      *
      * @return the node associated with this certificate
      */
-    public NodeID getNode() {
+    public String getNode() {
         return certData.node;
     }
   
@@ -141,7 +141,7 @@ public class Certificate extends Recyclable {
      *
      * @return the certificate server associated with this certificate
      */
-    public NodeID getAuthority() {
+    public String getAuthority() {
         return certData.authority;
     }
   
@@ -151,7 +151,7 @@ public class Certificate extends Recyclable {
      * @return the certificate server for the certificate server. It is
      *         null when chain strategy is employed.
      */
-    public NodeID getAuthorityForAuthority() {
+    public String getAuthorityForAuthority() {
         return certData.authorityForAuthority;
     }
     

@@ -16,17 +16,17 @@ import FMG.Conductor.extensions.security.util.*;
  * The Certificate class is a subclass of Recyclable class.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 public class CertificateData extends Recyclable{
     /** the node whose public key is being certified */
-    NodeID node;
+    String node;
 
     /** the certificate server who certifies the public key */
-    NodeID authority;
+    String authority;
 
     /** the certificate server who certifies the above certificate server */
-    NodeID authorityForAuthority;
+    String authorityForAuthority;
 
     /** the public key being certified */
     byte[] pubKey;
@@ -43,9 +43,9 @@ public class CertificateData extends Recyclable{
      * @param pk                    the public key to certify
      * @return a CertificateData initilized with given parameters
      */
-    public static CertificateData make(NodeID node, 
-                                       NodeID authority,
-                                       NodeID authorityForAuthority,
+    public static CertificateData make(String node, 
+                                       String authority,
+                                       String authorityForAuthority,
                                        byte[] pk) {
         CertificateData cd = (CertificateData)recycler.getOne();
         cd.init(node, authority, authorityForAuthority, pk);
@@ -77,12 +77,10 @@ public class CertificateData extends Recyclable{
      *                                stream.
      */
     public void readSelf(DataInputStream is) throws IOException {
-        node.readSelf(is);
-        authority.readSelf(is);
-
+	node       = new String(BytesReader.getFrom(is));
+	authority  = new String(BytesReader.getFrom(is));
         if ( is.readBoolean() )
-            authorityForAuthority = new NodeID(is);
-
+	    authorityForAuthority = new String(BytesReader.getFrom(is));
         pubKey = BytesReader.getFrom(is);
     }
 
@@ -94,13 +92,18 @@ public class CertificateData extends Recyclable{
      * @return no return value
      */
     public void writeSelf(DataOutputStream os) throws IOException {
-        node.writeSelf(os);
+        os.writeInt(node.length());
+        os.write(node.getBytes());
 
-        authority.writeSelf(os);
-
+        os.writeInt(authority.length());
+        os.write(authority.getBytes());
+	
         os.writeBoolean(authorityForAuthority != null );
-        if ( authorityForAuthority != null )
-            authorityForAuthority.writeSelf(os);
+
+        if ( authorityForAuthority != null ) {
+	    os.writeInt(authorityForAuthority.length());
+	    os.write(authorityForAuthority.getBytes());
+	}
 
         os.writeInt(pubKey.length);
         os.write(pubKey, 0, pubKey.length);
@@ -136,8 +139,8 @@ public class CertificateData extends Recyclable{
      * @return no return value.
      */
     private void init() {
-        node      = new NodeID();
-        authority = new NodeID(); 
+	node = null;
+	authority = null;
 	authorityForAuthority = null;
         pubKey    = null;
     }
@@ -147,13 +150,17 @@ public class CertificateData extends Recyclable{
      *
      * @return no return value.
      */
-    private void init(NodeID node, 
-                      NodeID authority, 
-                      NodeID authorityForAuthority, 
+    private void init(String node, 
+                      String authority, 
+                      String authorityForAuthority, 
                       byte[] pk) {
-        this.node                  = node;
-        this.authority             = authority;
-        this.authorityForAuthority = authorityForAuthority;
+        this.node                  = new String(node);
+        this.authority             = new String(authority);
+	if ( authorityForAuthority != null )
+	    this.authorityForAuthority = new String(authorityForAuthority);
+	else
+	    this.authorityForAuthority = null;
+
         this.pubKey                = pk;
     }
 }
