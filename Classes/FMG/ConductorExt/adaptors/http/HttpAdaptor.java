@@ -105,7 +105,7 @@ public abstract class HttpAdaptor extends ProtocolAdaptor {
 
          // ignore leading and trailing whitespace
          byte[] oldBytes = getBytes();
-         int oldStart = Bytes.findNonWhitespace(oldBytes, colonPos);
+         int oldStart = Bytes.findNonWhitespace(oldBytes, colonPos+1);
          int oldEnd = Bytes.revfindNonWhitespace(oldBytes, oldBytes.length-1);
 
          preP.replaceBytes(newBytes, 0, newBytes.length, 
