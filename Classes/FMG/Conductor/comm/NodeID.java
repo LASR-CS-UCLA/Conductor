@@ -2,6 +2,7 @@ package FMG.Conductor.comm;
 
 import java.net.*;
 import java.io.*;
+import java.util.Hashtable;
 
 /**
  * The NodeID class provides a more palatable replacement for the InetAddress
@@ -15,29 +16,55 @@ import java.io.*;
  * by a call to readSelf() or copy()!
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
  *
  * @see java.net.InetAddress
  */
 
 public class NodeID {
 
+   /** 
+    * A map from InetAddress to NodeID.  Typically this will be used to 
+    * contain the ip address that the local node should use to contact that 
+    * node. 
+    */
+   protected static Hashtable addrToNodeMap = new Hashtable();
+
+   /**
+    * A map from NodeID to InetAddress.  Typically this will be used to
+    * map from an interface address to the id of the node with that address.
+    */
+   protected static Hashtable nodeToAddrMap = new Hashtable();
+
+   /**
+    * A cache of InetAddress objects that correspond to the address of
+    * each NodeID.
+    */
+   protected static Hashtable addressCache = new Hashtable();
+
    /** A cached object representing the local node's address */
    private static NodeID localhost;
 
    /** The actual address stored as a byte-array */
-   private byte[] address;
-
-   /** A cached handle to InetAddress object that represents this address. */
-   private InetAddress inaddr;
+   private byte[] address = new byte[4];
 
    /**
     * Create a new NodeID from an InetAddress object.
     * @param addr A representation of the desired host address.
     */
    public NodeID(InetAddress addr) {
-      address = addr.getAddress();
-      inaddr = addr;
+      this(addr.getAddress());
+   }
+
+   /**
+    * Create a new NodeID from a byte array.  The byte array is assumed
+    * to be 4 bytes for IPv4.
+    * @param address The byte array for address construction.
+    */
+   public NodeID(byte[] address) {
+      for (int i=0; i<4; i++) {
+         this.address[i] = address[i];
+      }
    }
 
    /**
@@ -49,7 +76,6 @@ public class NodeID {
     * @see FMG.Conductor.comm.NodeID#writeSelf
     */
    public NodeID(InputStream is) throws IOException {
-      this();
       readSelf(is);
    }
 
@@ -57,7 +83,6 @@ public class NodeID {
     * Create a NodeID that points to an unkown address (0.0.0.0).
     */
    public NodeID() {
-      address = new byte[4];
       for (int i=0; i<4; i++) {
          address[i]=0;
       }
@@ -72,6 +97,78 @@ public class NodeID {
          address[i]= (byte) (addr & 0xFF);
          addr = addr / 256;
       }
+   }
+
+   /**
+    * Obtain a NodeID that corresponds to the an interface specified by
+    * the given InetAddress.  The returned NodeID is a new object.
+    * @param addr The address for which we want the corresponding NodeID.
+    * @return A new NodeID object for the desired node.
+    */
+   public static synchronized NodeID getMappedNodeID(InetAddress addr) {
+      NodeID node = (NodeID) addrToNodeMap.get(addr);
+      if (node == null) {
+         node = new NodeID(addr);
+         addrToNodeMap.put(addr, node);
+         nodeToAddrMap.put(node, addr);
+      }
+
+      return node.duplicate();
+   }
+
+   /**
+    * Obtain the InetAddress that this node uses to connect to the given
+    * node.
+    * @param node The id of the node in question.
+    * @return An InetAddress object with the desired address.
+    */
+   public static synchronized InetAddress getMappedAddress(NodeID node) {
+      InetAddress addr = (InetAddress) nodeToAddrMap.get(node);
+      if (addr == null) {
+         addr = getAddress(node);
+         node = node.duplicate();
+         addrToNodeMap.put(addr, node);
+         nodeToAddrMap.put(node, addr);
+      }
+
+      return addr;
+   }
+
+   /**
+    * Obtain an address object with the same address as the given NodeID.
+    * If such an object is cached, it is retreived from the cache.  Otherwise,
+    * one is created.
+    * @param node The id of the node in question.
+    * @return An InetAddress object with the desired address.
+    */
+   protected static InetAddress getAddress(NodeID node) {
+      InetAddress addr = (InetAddress) addressCache.get(node);
+      if (addr == null) {
+         try {
+            addr = InetAddress.getByName(node.toString());
+            addressCache.put(node.duplicate(), addr);
+         } catch (UnknownHostException e) {
+            throw new RuntimeException("Couldn't make InetAddress object " +
+                                       "from IP address.");
+         }
+      }
+      return addr;
+   }
+
+   /**
+    * Set a NodeID to InetAddress mapping for the getMapped...() calls.
+    * This method is typically used to specify the InetAddress that is to
+    * be used to contact the node with the given ID.  This is particularly
+    * useful for nodes with interfaces that have different addresses from
+    * the NodeID that it believes is it's local address.
+    * @param node The id of the node to map.
+    * @param addr The address to record for that node.
+    * @return No return value.
+    */
+   public static synchronized void setMappedAddress(NodeID node, 
+                                                        InetAddress addr) {
+      addrToNodeMap.put(addr, node);
+      nodeToAddrMap.put(node, addr);
    }
 
    /**
@@ -135,9 +232,6 @@ public class NodeID {
       address[1] = other.address[1];
       address[2] = other.address[2];
       address[3] = other.address[3];
-
-      // copy cached InetAddress object
-      inaddr = other.inaddr;
    }
 
    /**
@@ -146,9 +240,7 @@ public class NodeID {
     *         object.
     */
    public NodeID duplicate() {
-      NodeID other = new NodeID();
-      other.copy(this);
-      return other;
+      return new NodeID(address);
    }
 
    /**
@@ -157,15 +249,11 @@ public class NodeID {
     *         represented by this object.
     */
    public InetAddress getAddress() {
-      try {
-         if (inaddr == null) {
-            inaddr = InetAddress.getByName(toString());
-         }
-         return inaddr;
-      } catch (UnknownHostException e) {
-         throw new RuntimeException("Couldn't make InetAddress object " +
-                                    "from IP address.");
-      }
+      return getAddress(this);
+   }
+
+   public InetAddress getMappedAddress() {
+      return getMappedAddress(this);
    }
 
    /**
@@ -183,9 +271,6 @@ public class NodeID {
       while (pos < 4) {
          pos += is.read(address, pos, 4-pos);
       }
-
-      // invalidata cached InetAddress object
-      inaddr = null;
    }
 
    /**
@@ -211,7 +296,7 @@ public class NodeID {
    public String toString() {
       /*
        * WARNING: do not change this implemantation without adjusting the 
-       * getAddress() method.
+       * getAddress(NodeID) method.
        */
       return "" + ((int) address[0] & 0xFF) + "." +
                   ((int) address[1] & 0xFF) + "." +
