@@ -10,6 +10,7 @@ ThreadCacheLimit=100
 ReliabilityEnabled=true
 UseSecurePlanning=true
 SecurityConfig=./security.cfg_${HOSTNAME}
+MeasurementMask=0x1
 
 # Properties for BasicMonitor
 BasicMonitor.MonitorPort=2003
