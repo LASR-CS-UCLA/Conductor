@@ -75,6 +75,11 @@ JNIEXPORT jobject JNICALL Java_FMG_Conductor_net_SocketControl_createUnproxiedSo
       jmethodID bind = env->GetMethodID(implclass, "bind", 
                                         "(Ljava/net/InetAddress;I)V");
       env->CallVoidMethod(impl, bind, srcAddr, srcPort);
+
+      /* if the find throws an exception, report it to the user */
+      if (env->ExceptionOccurred()) {
+         return NULL;
+      }
    }
 
    /* call connect */
