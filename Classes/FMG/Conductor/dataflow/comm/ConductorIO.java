@@ -30,7 +30,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.26 $
+ * @version $Revision: 1.27 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ServerSocket
@@ -61,16 +61,15 @@ public class ConductorIO extends IO {
    /**
     * Create a new ConductorIO object.  Initially, it will not be connected
     * to anything.
-    * @param connID The connection id of this connection.
+    * @param session The session object for this connection.
     * @param upstreamBoundary the boundary that we are downstream of.
     * @param dir The direction we are facing (up is toward the server, down
     *            is toward the client).
-    * @param manager A handle for our manager.
     */
-   public ConductorIO(ConnID connID, UpstreamBoundary upstreamBoundary,
-                      Direction dir, IOManager manager) {
-      super(upstreamBoundary, dir, manager);
-      this.connID = connID.duplicate();
+   public ConductorIO(Session session, UpstreamBoundary upstreamBoundary,
+                      Direction dir) {
+      super(session, upstreamBoundary, dir);
+      connID = session.getConnID();
       startThreads();
    }
 
@@ -315,7 +314,7 @@ public class ConductorIO extends IO {
    public boolean handleEventEntry(SwitchPlan sp) {
       super.handleEventEntry(sp);
 
-      NodeID newNextNode = sp.getNextNode();
+      NodeID newNextNode = sp.getNextNode(session);
       try {
          if (s == null) {
             /* create socket and streams */

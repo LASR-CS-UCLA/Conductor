@@ -25,7 +25,7 @@ import FMG.Conductor.planning.Path;
  * This object is fully recyclable to prevent rapid re-creation of objects.
  *
  * @author Mark Yarvis
- * @version $Revision: 1.14 $
+ * @version $Revision: 1.15 $
  * @see FMG.Conductor.dataflow.StreamAccessor
  * @see FMG.Conductor.planning.messages.PlanDistro
  */
@@ -179,11 +179,12 @@ public class SwitchPlan extends StreamElem implements Message {
     * Get the plan that is supposed to be installed form the appropriate 
     * Path object.  Note that this call can block until such time as the 
     * plan is actually received on the planning path.
+    * @param session The session object for this stream.
     * @return A hanlde to the PlanDistro object
     */
-   private PlanDistro getPlan() {
+   private PlanDistro getPlan(Session session) {
       if (plan == null) {
-         plan = Path.findPath(connID).getPlan(version);
+         plan = session.getPath().getPlan(version);
          adaptors = null;
       }
       return plan;
@@ -193,12 +194,13 @@ public class SwitchPlan extends StreamElem implements Message {
     * Get the name of the next adaptor to install on this node.
     * <p>
     * TODO: this is really meant as a temporary hack.
+    * @param session The session object for this stream.
     * @return A string containing the class name of the next adaptor to 
     *         install.
     */
-   private String getNextAdaptor() {
+   private String getNextAdaptor(Session session) {
       if (adaptors == null) {
-         adaptors = getPlan().getLocalAdaptors(direction());
+         adaptors = getPlan(session).getLocalAdaptors(direction());
          installed = 0;
       }
 
@@ -252,10 +254,11 @@ public class SwitchPlan extends StreamElem implements Message {
     * currently located.  This method is normally called from an IO object
     * immediately before leaving a node.  Note that this method changes the 
     * boundaries of the calling AdaptorWindow or IO object.
+    * @param session The session object for this connection.
     * @return No return value.
     */
-   public void installAdaptors() {
-      installAdaptors(null);
+   public void installAdaptors(Session session) {
+      installAdaptors(null, session);
    }
 
    /**
@@ -279,12 +282,15 @@ public class SwitchPlan extends StreamElem implements Message {
     * currently located.  This method is normally called from an 
     * AdaptorWindow.  Note that this method changes the boundaries of the
     * calling AdaptorWindow or IO object.
+    * @param upTo The name of the adaptor after the last one that should be 
+    *             installed.  If null, install all adaptors.
+    * @param session The session object for this connection.
     * @return No return value.
     */
-   public void installAdaptors(String upTo) {
-      for (String adaptor = getNextAdaptor(); 
+   public void installAdaptors(String upTo, Session session) {
+      for (String adaptor = getNextAdaptor(session); 
            ! sameAdaptors(adaptor, upTo);
-           adaptor = getNextAdaptor()) {
+           adaptor = getNextAdaptor(session)) {
 
          if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
             Debug.println("In installAdaptors, next adaptor is " + adaptor);
@@ -297,7 +303,7 @@ public class SwitchPlan extends StreamElem implements Message {
          insert(newUB, Direction.up);
 
          /* create the new adaptor with appropriate bounds */
-         new AdaptorWindow(adaptor, connID.duplicate(), oldUB, newUB.pair());
+         new AdaptorWindow(adaptor, session, oldUB, newUB.pair());
 
          checkOffNextAdaptor();
       }
@@ -305,10 +311,11 @@ public class SwitchPlan extends StreamElem implements Message {
 
    /**
     * Get the id of the next node after this one, as specified by the plan.
+    * @param session The session object for this stream.
     * @return The node id of the next node.
     */
-   public NodeID getNextNode() {
-      return getPlan().getNextNode(direction());
+   public NodeID getNextNode(Session session) {
+      return getPlan(session).getNextNode(direction());
    }
 
    /**

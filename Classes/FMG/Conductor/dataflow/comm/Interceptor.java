@@ -20,7 +20,7 @@ import FMG.Conductor.util.Debug;
  * In particular, there will be one per port number being intercepted.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.17 $
+ * @version $Revision: 1.18 $
  *
  * @see FMG.IPcept.ServerSocketControl
  * @see FMG.Conductor.dataflow.IOManager
@@ -30,10 +30,13 @@ import FMG.Conductor.util.Debug;
 public class Interceptor extends Thread {
 
    /** The server socket upon which to accept connections */
-   ServerSocket server;
+   protected ServerSocket server;
 
    /** The address of the local node */
-   NodeID localhost = NodeID.getNewLocalID();
+   private NodeID localhost = NodeID.getNewLocalID();
+
+   /** The global object holding the list of sessions. */
+   protected SessionTable sessionTable;
 
    /**
     * Create a new interceptor to grab connections bound for a specific
@@ -42,11 +45,14 @@ public class Interceptor extends Thread {
     * constructor should normally be called by <code>createAndStart()</code> 
     * so that the thread is actually started up.
     * @param port The number of the remote port of interest.
+    * @param sessionTable The global object holding the list of sessions.
     */
-   protected Interceptor(int port) {
+   protected Interceptor(int port, SessionTable sessionTable) {
       if (Debug.level > Debug.DEBUG_AID) {
          setName("Interceptor(" + port + ")");
       }
+
+      this.sessionTable = sessionTable;
 
       try {
          server = new ServerSocket(0);
@@ -66,10 +72,11 @@ public class Interceptor extends Thread {
    /**
     * Create a new Interceptor thread and start it up.
     * @param port The number of the remote port of interest.
+    * @param sessionTable The global object holding the list of sessions.
     * @return No return value.
     */
-   public static void createAndStart(int port) {
-      Interceptor cept = new Interceptor(port);
+   public static void createAndStart(int port, SessionTable sessionTable) {
+      Interceptor cept = new Interceptor(port, sessionTable);
       cept.setPriority(MIN_PRIORITY);
       cept.start();
    }
@@ -83,12 +90,9 @@ public class Interceptor extends Thread {
     */
    public void run() {
 
-      ConnID id = new ConnID();
-
       while (true) {
          try {
             Socket s = server.accept();
-            id.makeNewUnique();
 
             if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
                Debug.println("Intercepted a connection for " +
@@ -96,8 +100,10 @@ public class Interceptor extends Thread {
                                SocketControl.getLocalPort(s));
             }
 
+            Session session = sessionTable.createUniqueSession();
+
             /* setup endpoint */
-            IOManager.createRawClient(s, id);
+            IOManager.createRawClient(s, session);
 
             NodeID sourceAddr = new NodeID(SocketControl.getPeerAddress(s));
             if (sourceAddr.isLoopback()) {
@@ -108,7 +114,8 @@ public class Interceptor extends Thread {
             int destPort = SocketControl.getLocalPort(s);
 
             /* setup path and start planning */
-            Path p = new Path(id, sourceAddr, sourcePort, destAddr, destPort);
+            Path p = new Path(session, sourceAddr, sourcePort, 
+                                       destAddr, destPort);
             p.triggerPlanning();
          } catch (IOException e) {
             System.err.println("interceptor accept failed: " + e);

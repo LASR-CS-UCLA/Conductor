@@ -36,7 +36,7 @@ import FMG.Conductor.dataflow.messages.*;
  * ugly!
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.16 $
+ * @version $Revision: 1.17 $
  *
  * @see FMG.Conductor.dataflow.comm.InputJob
  * @see FMG.Conductor.dataflow.comm.OutputJob
@@ -72,17 +72,21 @@ public abstract class IO extends StreamAccessor {
    /** Our manager, to which we report when things happen. */
    protected IOManager manager;
 
+   /** The session object for this session. */
+   protected Session session;
+
    /**
     * Create a new IO object to handle outflowing data.
+    * @param session The session object for this stream
     * @param upstreamBoundary The boundary where data to be output will appear.
     * @param dir The side on which this IO is located, upstream or down.
-    * @param manager The IOManager that supports this object.
     */
-   public IO(UpstreamBoundary upstreamBoundary, Direction dir, 
-             IOManager manager) {
+   public IO(Session session, UpstreamBoundary upstreamBoundary, 
+             Direction dir) {
       super(upstreamBoundary, (DownstreamBoundary) null);
       this.dir = dir;
-      this.manager = manager;
+      manager = session.getIOManager(dir);
+      this.session = session;
    }
 
    /**
@@ -225,7 +229,7 @@ public abstract class IO extends StreamAccessor {
     * @return True, indicating that the message still needs to be handled.
     */
    public boolean handleEventEntry(SwitchPlan sp) {
-      sp.installAdaptors();
+      sp.installAdaptors(session);
       setUpstreamBoundary((UpstreamBoundary) sp.next(Direction.up));
       return true;
    }

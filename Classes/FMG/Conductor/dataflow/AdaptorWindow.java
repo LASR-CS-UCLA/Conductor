@@ -25,13 +25,13 @@ import FMG.Conductor.dataflow.messages.*;
  * the stream to notify the blocked operation of available data.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.20 $
+ * @version $Revision: 1.21 $
  */
 
 public class AdaptorWindow extends StreamAccessor {
 
-   /** The ID for this connection. */
-   protected ConnID connID;
+   /** The session object for this connection */
+   protected Session session;
 
    /** 
     * The name of this adaptor as called for in the plan from which it was
@@ -43,16 +43,16 @@ public class AdaptorWindow extends StreamAccessor {
     * Create a new AdaptorWindow and instantiate the associated adaptor.
     * @param adaptor The name of the adaptor to create.  Currently this is
     *                the full class name of the adaptor.
-    * @param connID The id of this connection.
+    * @param session The session object for this connection.
     * @param upstreamBoundary The boundary in which data will flow.
     * @param downstreamBoundary The boundary out of which data will flow.
     */
-   public AdaptorWindow(String adaptor, ConnID connID, 
+   public AdaptorWindow(String adaptor, Session session, 
                         UpstreamBoundary upstreamBoundary, 
                         DownstreamBoundary downstreamBoundary) {
 
       super(upstreamBoundary, downstreamBoundary);
-      this.connID = connID;
+      this.session = session;
 
       /* create and start adaptor */
       adaptorName = adaptor;
@@ -60,11 +60,12 @@ public class AdaptorWindow extends StreamAccessor {
    }
 
    /**
-    * Obtain the id of the connection to which this window is associated.
-    * @param The connection id of the associated connection.
+    * Obtain the session object for the connection with which this window
+    * is associated
+    * @return The sesison object for this connection.
     */
-   ConnID getConnID() {
-      return connID;
+   Session getSession() {
+      return session;
    }
 
    /**
@@ -97,7 +98,7 @@ public class AdaptorWindow extends StreamAccessor {
     */
    public boolean handleEventEntry(SwitchPlan sp) {
       // TODO: handle deletions
-      sp.installAdaptors(adaptorName);
+      sp.installAdaptors(adaptorName, session);
       setUpstreamBoundary((UpstreamBoundary) sp.next(Direction.up));
       sp.checkOffNextAdaptor();
       return true;

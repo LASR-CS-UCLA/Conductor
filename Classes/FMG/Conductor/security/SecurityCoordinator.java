@@ -8,8 +8,10 @@ import java.util.Hashtable;
 import FMG.Conductor.planning.messages.PlanningMessage;
 import FMG.Conductor.planning.Path;
 import FMG.Conductor.Conductor;
-import FMG.Conductor.comm.*;
 import FMG.Conductor.util.Debug;
+import FMG.Conductor.dataflow.Session;
+import FMG.Conductor.dataflow.IAC;
+import FMG.Conductor.comm.*;
 
 /**
  * The SecurityCoordinator acts as glue between a Path object and a 
@@ -49,7 +51,7 @@ import FMG.Conductor.util.Debug;
  *       This should be fixed.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 
 public final class SecurityCoordinator {
@@ -78,8 +80,8 @@ public final class SecurityCoordinator {
    /** The path object with which this SecurityCoordinator is assocaited.  */
    private Path path;
 
-   /** The id of this connection */
-   private ConnID connID;
+   /** The object the holds the parts of this connection */
+   private Session session;
 
    /** The address of the source node. */
    private NodeID sourceAddr;
@@ -186,19 +188,19 @@ public final class SecurityCoordinator {
    /**
     * Create a new SecurityCoordinator associated with a particular path.
     * @param path The path object with which we communicate.
-    * @param connID The id of the connection with which we are associated.
+    * @param session The object that holds the parts of this connection
     * @param isRoot Is this the root node?
     */
-   public SecurityCoordinator(Path path, ConnID connID, 
+   public SecurityCoordinator(Session session,
                               NodeID sourceAddr, int sourcePort, 
                               NodeID targetAddr, int targetPort) {
-      this.path = path;
-      this.connID = connID.duplicate();
+      this.session = session;
       this.sourceAddr = sourceAddr.duplicate();
       this.targetAddr = targetAddr.duplicate();
       this.sourcePort = sourcePort;
       this.targetPort = targetPort;
 
+      path = session.getPath();
       isRoot = sourceAddr.isLocalNode();
       isPlanner = targetAddr.isLocalNode();
 
@@ -206,7 +208,7 @@ public final class SecurityCoordinator {
          box = createSecurityBox(defaultBoxDescription);
 
          // Try to tell our neighbor what kind of security box to use
-         selector = SecuritySelector.getNewMessage(connID, 
+         selector = SecuritySelector.getNewMessage(session.getConnID(), 
                                                    defaultBoxDescription);
          if (path.sendSToNet(selector)) {
             // Assume it was received sucessfully.
@@ -221,7 +223,15 @@ public final class SecurityCoordinator {
     * @return a handle to a ConnID object for this connection.
     */
    public ConnID connectionID() {
-      return connID;
+      return session.getConnID();
+   }
+
+   /**
+    * Obtain the iac for this session/stream.
+    * @return The IAC object for communicating with adaptors in this stream.
+    */
+   IAC getStreamIAC() {
+      return session.getIAC();
    }
 
    /**

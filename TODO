@@ -1,12 +1,4 @@
 RSN:
-	for security purposes, it shouldn't be so easy to get a handle on
-	objects for other streams
-		- Path, IAC, IOManager, others?
-			- remove all "public static"s!?!?!?
-		- perhaps we need one object (an instance), that objects 
-		  associated with this stream have access to, that holds
-		  handles to these objects
-
 	include developer info in README
 		- instructions on how to build adaptors, extensions, and 
 		  security modules
@@ -23,8 +15,7 @@ Testing
 Cleanup
 	External documentation!!!
 	Internal documentation for modules.
-	Remove include of sys/types.h in jni code (needed to work around 
-		IBM bug)
+	Remove unnecessary (and possibly insecure) "public static"s
 
 Think about:
 	Plan versioning
@@ -54,5 +45,3 @@ New functionality:
 	GUI
 		- it would be nice to have a readout of planning paths, data
 		  connections, and deployed adaptors
-
-	Build interface for security protocol

@@ -7,6 +7,7 @@ import java.io.IOException;
 
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.comm.*;
+import FMG.Conductor.dataflow.SessionTable;
 import FMG.Conductor.util.Debug;
 
 /**
@@ -32,10 +33,13 @@ import FMG.Conductor.util.Debug;
  * TODO: See the race condition outlined in the description of getCommObj().
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.15 $
+ * @version $Revision: 1.16 $
  */
 
 public class PlanCommMgr {
+
+   /** The global table of active sessions */
+   protected static SessionTable sessionTable;
 
    /** A list of active PlanComm objects, indexed by remote node id */
    protected Hashtable commObjs = new Hashtable();
@@ -49,9 +53,10 @@ public class PlanCommMgr {
     * @see FMG.Conductor.planning.comm.PlanCommServer
     * @see FMG.Conductor.planning.comm.PathAcceptor
     */
-   public PlanCommMgr() {
+   public PlanCommMgr(SessionTable sessionTable) {
+      this.sessionTable = sessionTable;
       PlanCommServer.createAndStart(this);
-      PathAcceptor.createAndStart();
+      PathAcceptor.createAndStart(sessionTable);
    }
 
    /**
@@ -63,7 +68,7 @@ public class PlanCommMgr {
     */
    public void acceptIncoming(Socket s) {
       try {
-         PlanComm co = new PlanComm(s, this);
+         PlanComm co = new PlanComm(s, this, sessionTable);
          NodeID node = new NodeID(s.getInetAddress());
 
          if (Debug.level > Debug.PATH_OPEN_CLOSE) {
@@ -117,7 +122,7 @@ public class PlanCommMgr {
                Debug.println("Creating new path to " + node);
             }
 
-            co = new PlanComm(node.getAddress(), this);
+            co = new PlanComm(node.getAddress(), this, sessionTable);
             commObjs.put(node, co);
          } catch (IOException e) {
             if (Debug.level > Debug.PATH_OPEN_CLOSE) {

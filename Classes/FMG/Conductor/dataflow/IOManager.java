@@ -39,7 +39,7 @@ import java.io.*;
  *       SwitchPlan message).
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.21 $
+ * @version $Revision: 1.22 $
  *
  * @see FMG.Conductor.dataflow.comm.Interceptor
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -52,11 +52,8 @@ public class IOManager {
     * Static data
     */
 
-   /** The list of active IOManagers for connectivity toward the server. */
-   private static Hashtable upList = new Hashtable();
-
-   /** The list of active IOManagers for connectivity toward the client. */
-   private static Hashtable downList = new Hashtable();
+   /** The list of all sessions in the system. */
+   protected static SessionTable sessionTable = null;
 
 
    /*
@@ -81,67 +78,18 @@ public class IOManager {
     */
    protected Direction dir;
 
-   /** The unique id for the associated connection. */
-   protected ConnID connID;
+   /** The object holding handles to the various parts of this session */
+   protected Session session;
 
    /**
     * Initialize datapath related data structuresa and messages.  In 
     * particular, register all message types we intend to send.
     * @return No return value.
     */
-   public static void initialize() {
+   public static void initialize(SessionTable st) {
       ConductorIO.registerMessages();
-   }
-
-   /**
-    * Obtain a handle for a particular IOManager.  Since there are two
-    * IOManagers per connection, both a connection ID and a direction must
-    * be specified.
-    * @param connID The ID of the connection we're interested in.
-    * @param dir The direction, either up (toward the server) or down (toward 
-    *            the client)
-    * @return The specified IOManager, or none if one has not yet been created.
-    */
-   public static IOManager findIOManager(ConnID connID, Direction dir) {
-      if (dir.isUp()) {
-         return (IOManager) upList.get(connID);
-      } else {
-         return (IOManager) downList.get(connID);
-      }
-   }
-
-   /**
-    * Remove a particular IOManager from the list of active objects.  This 
-    * method is used by an IOManager to remove itself when the associated 
-    * connection has shut down.
-    * @param connID The ID of the connection we're interested in.
-    * @param dir The direction, either up (toward the server) or down (toward 
-    *            the client)
-    * @return No return value.
-    */
-   private static void removeFromList(ConnID connID, Direction dir) {
-      if (dir.isUp()) {
-         upList.remove(connID);
-      } else {
-         downList.remove(connID);
-      }
-   }
-
-   /**
-    * Add an IOManager to the list of active objects.  This method is used
-    * by an IOManager during object creation.
-    * @param iomgr The object to add.
-    * @param connID The ID of the connection we're interested in.
-    * @param dir The direction, either up (toward the server) or down (toward 
-    *            the client)
-    * @return No return value.
-    */
-   private static void addToList(IOManager iomgr, ConnID connID, 
-                                 Direction dir) {
-      if (dir.isUp()) {
-         upList.put(connID, iomgr);
-      } else {
-         downList.put(connID, iomgr);
+      if (sessionTable == null) {
+         sessionTable = st;
       }
    }
 
@@ -165,15 +113,13 @@ public class IOManager {
          throw new RuntimeException("case not handled");
       }
 
-      /* find existing IOManager */
-      IOManager target = findIOManager(initMsg.connID, initMsg.dir.opposite());
+      Session newSession = sessionTable.getSession(initMsg.connID);
 
-      /* if not, create a new infrastructure for this connection */
-      if (target == null) {
-         target = new IOManager(initMsg.connID, initMsg.dir.opposite());
+      if (newSession.getIOManager(initMsg.dir.opposite()) == null) {
+         new IOManager(newSession, initMsg.dir.opposite());
       }
 
-      target.replaceInputSocket(s);
+      newSession.getIOManager(initMsg.dir.opposite()).replaceInputSocket(s);
    }
 
    /**
@@ -184,13 +130,13 @@ public class IOManager {
     * @param sourcePort The client port number.
     * @param targetAddr The address of the server node.
     * @param targetPort The server port number.
-    * @param id The id of this connection.
+    * @param session The object holding the parts of this connection.
     * @return no return value.
     */
    public static void createRawServer(InetAddress sourceAddr, int sourcePort, 
                                       InetAddress targetAddr, int targetPort,
-                                      ConnID id) {
-      new IOManager(sourceAddr, sourcePort, targetAddr, targetPort, id);
+                                      Session session) {
+      new IOManager(sourceAddr, sourcePort, targetAddr, targetPort, session);
    }
 
    /**
@@ -198,11 +144,11 @@ public class IOManager {
     * been intercepted from a client application.  An IOManager is created
     * in each direction.
     * @param s The intecepted socket.
-    * @param id The id of this connection.
+    * @param session The object holding the parts of this connection.
     * @return No return value.
     */
-   public static void createRawClient(Socket s, ConnID id) {
-      new IOManager(s, id);
+   public static void createRawClient(Socket s, Session session) {
+      new IOManager(s, session);
    }
 
    /**
@@ -214,18 +160,18 @@ public class IOManager {
     * @param s The intecepted socket.
     * @param id The id of this connection.
     */
-   private IOManager(Socket s, ConnID id) {
+   private IOManager(Socket s, Session session) {
       upstreamBoundary = new UpstreamBoundary();
       downstreamBoundary = new DownstreamBoundary();
 
       /* creates IOManager in other direction */
-      new IOManager(id, downstreamBoundary.pair(), upstreamBoundary.pair(),
+      new IOManager(session, downstreamBoundary.pair(), upstreamBoundary.pair(),
                                                              Direction.up);
       this.dir = Direction.down;
-      this.connID = id.duplicate();
-      addToList(this, id, Direction.down);
+      this.session = session;
+      session.downIOManager = this;
 
-      outputIO = new RawIO(s, id, upstreamBoundary, this);
+      outputIO = new RawIO(s, session, upstreamBoundary);
    }
 
    /**
@@ -239,20 +185,20 @@ public class IOManager {
     * @param id The id of this connection.
     */
    private IOManager(InetAddress sourceAddr, int sourcePort, 
-                     InetAddress destAddr, int destPort, ConnID id) {
+                     InetAddress destAddr, int destPort, Session session) {
       upstreamBoundary = new UpstreamBoundary();
       downstreamBoundary = new DownstreamBoundary();
 
       /* creates IOManager in other direction */
-      new IOManager(id, downstreamBoundary.pair(), upstreamBoundary.pair(),
-                                                            Direction.down);
+      new IOManager(session, downstreamBoundary.pair(), 
+                    upstreamBoundary.pair(), Direction.down);
 
       this.dir = Direction.up;
-      this.connID = id.duplicate();
-      addToList(this, id, Direction.up);
+      this.session = session;
+      this.session.upIOManager = this;
 
       outputIO = new RawIO(sourceAddr, sourcePort, destAddr, destPort, 
-                           id, upstreamBoundary, this);
+                           session, upstreamBoundary);
    }
 
    /**
@@ -264,20 +210,19 @@ public class IOManager {
     * @param dir The direction this IOManager is communicating (up is toward
     *            the server, down is toward the client).
     */
-   private IOManager(ConnID id, Direction dir) {
+   private IOManager(Session session, Direction dir) {
       upstreamBoundary = new UpstreamBoundary();
       downstreamBoundary = new DownstreamBoundary();
 
       /* creates IOManager in other direction */
-      new IOManager(id, downstreamBoundary.pair(), upstreamBoundary.pair(),
-                                                           dir.opposite());
+      new IOManager(session, downstreamBoundary.pair(), 
+                    upstreamBoundary.pair(), dir.opposite());
 
       this.dir = dir;
-      this.connID = id.duplicate();
+      this.session = session;
+      this.session.setIOManager(dir, this);
 
-      addToList(this, id, dir);
-
-      outputIO = new ConductorIO(connID, upstreamBoundary, dir, this);
+      outputIO = new ConductorIO(session, upstreamBoundary, dir);
    }
 
    /**
@@ -289,17 +234,20 @@ public class IOManager {
     * @param dir The direction this IOManager is communicating (up is toward
     *            the server, down is toward the client).
     */
-   private IOManager(ConnID id, UpstreamBoundary upstreamBoundary,
+   private IOManager(Session session, UpstreamBoundary upstreamBoundary,
                      DownstreamBoundary downstreamBoundary, Direction dir) {
       this.upstreamBoundary = upstreamBoundary;
       this.downstreamBoundary = downstreamBoundary;
 
       this.dir = dir;
-      this.connID = id.duplicate();
+      this.session = session;
+      if (dir.isUp()) {
+         this.session.upIOManager = this;
+      } else {
+         this.session.downIOManager = this;
+      }
 
-      addToList(this, id, dir);
-
-      outputIO = new ConductorIO(connID, upstreamBoundary, dir, this);
+      outputIO = new ConductorIO(session, upstreamBoundary, dir);
    }
 
    /**
@@ -316,7 +264,7 @@ public class IOManager {
       if ((inputIO == null) && !((ConductorIO)outputIO).isConnected()) {
          makeInputIO(outputIO);
       } else if (((ConductorIO) inputIO).isConnected()) {
-         makeInputIO(new ConductorIO(connID, upstreamBoundary, dir, this));
+         makeInputIO(new ConductorIO(session, upstreamBoundary, dir));
       }
       ((ConductorIO)inputIO).setSocket(s);
    }
@@ -360,7 +308,7 @@ public class IOManager {
    public void connectionFailed() {
 System.out.println("Connection failed, triggering planning");
       if (dir.isUp()) {
-         Path.findPath(connID).triggerPlanning();
+         session.path.triggerPlanning();
       }
    }
 
@@ -375,13 +323,12 @@ System.out.println("Connection failed, triggering planning");
     */
    public void connectionEnded(boolean shutdownPlanningPath) {
       if (shutdownPlanningPath) {
-         Path.findPath(connID).shutdownPath();
+         session.path.shutdownPath();
       }
       if (Debug.level > Debug.DATAFLOW_OPEN_CLOSE) {
          Debug.println("IOManager(" + dir + "): going away");
       }
-      IAC.removeStreamIAC(connID);
-      removeFromList(connID, dir);
+      session.removeIOManager(dir);
    }
 
    /**
@@ -391,12 +338,12 @@ System.out.println("Connection failed, triggering planning");
     */
    public static void dumpAllDatapaths() {
       boolean none = true;
-      Enumeration e = downList.keys();
+      Enumeration e = sessionTable.getSessions();
       while (e.hasMoreElements()) {
-         IOManager manager = (IOManager) upList.get((ConnID) e.nextElement());
+         IOManager manager = ((Session) e.nextElement()).upIOManager;
          // make sure it didn't get deleted
          if (manager != null) {
-            System.out.println(">>>> " + manager.connID);
+            System.out.println(">>>> " + manager.session.connID);
             System.out.print("downstream flow: ");
             manager.upstreamBoundary.printList();
             System.out.print("upstream flow:   ");

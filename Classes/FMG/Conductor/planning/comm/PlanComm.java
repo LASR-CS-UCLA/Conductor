@@ -7,6 +7,7 @@ import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.messages.*;
 import FMG.Conductor.planning.*;
+import FMG.Conductor.dataflow.SessionTable;
 
 /**
  * Each PlanComm object handles the reading and writing of messages along
@@ -28,7 +29,7 @@ import FMG.Conductor.planning.*;
  * node.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $
+ * @version $Revision: 1.10 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PlanningMessage
@@ -37,16 +38,19 @@ import FMG.Conductor.planning.*;
 public class PlanComm extends Job {
 
    /** The address of the remote end of this connection. */
-   InetAddress addr;
+   protected InetAddress addr;
 
    /** The socket used to communicate with the remote endpoint. */
-   Socket s;
+   protected Socket s;
 
    /** The output stream for sending messages */
-   PlanningOutputStream output;
+   protected PlanningOutputStream output;
 
    /** The object which keeps track of currently active connections */
-   PlanCommMgr commMgr;
+   protected PlanCommMgr commMgr;
+
+   /** The object which keeps track of session objects */
+   protected SessionTable sessionTable;
 
    /**
     * Create a new PlanComm object and a new connection to an adjacent
@@ -54,12 +58,15 @@ public class PlanComm extends Job {
     * to handle input from the new socket.
     * @param addr The address of the node to connect to.
     * @param commMgr The object keeping track of open connections
+    * @param sessionTable The list of all session objects.
     * @exception java.io.IOException if we fail to connect to the remote node.
     * @see FMG.Conductor.util.ThreadRecycler
     */
-   public PlanComm(InetAddress addr, PlanCommMgr commMgr) throws IOException {
+   public PlanComm(InetAddress addr, PlanCommMgr commMgr, 
+                   SessionTable sessionTable) throws IOException {
       this.addr = addr;
       this.commMgr = commMgr;
+      this.sessionTable = sessionTable;
       s = new Socket(addr, PlanCommServer.PLAN_COMM_SERVER_PORT);
 
       output = new PlanningOutputStream(s.getOutputStream());
@@ -74,13 +81,16 @@ public class PlanComm extends Job {
     * ThreadRecycler to handle input from the socket.
     * @param s The socket that is already connected to the adjacent node.
     * @param commMgr The object keeping track of open connections.
+    * @param sessionTable The list of all session objects.
     * @exception java.io.IOException if an error occurs obtaining the address 
     *            ofthe socket or an output stream for the socket.
     * @see FMG.Conductor.util.ThreadRecycler
     */
-   public PlanComm(Socket s, PlanCommMgr commMgr) throws IOException {
+   public PlanComm(Socket s, PlanCommMgr commMgr, SessionTable sessionTable) 
+                                                        throws IOException {
       this.s = s;
       this.commMgr = commMgr;
+      this.sessionTable = sessionTable;
       addr = s.getInetAddress();
 
       output = new PlanningOutputStream(s.getOutputStream());
@@ -125,7 +135,8 @@ public class PlanComm extends Job {
             if (Debug.level > Debug.PATH_DATA) {
                Debug.println("## Got: " + m);
             }
-            Path.findPath(m.connID).handleIncomingFromNet(m);
+            sessionTable.getSession(m.connID).getPath().
+                                              handleIncomingFromNet(m);
          }
       } catch (IOException e) {
          if (Debug.level > Debug.PATH_OPEN_CLOSE) {

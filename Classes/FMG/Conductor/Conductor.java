@@ -8,6 +8,7 @@ import FMG.Conductor.util.Debug;
 import FMG.Conductor.util.Measure;
 import FMG.Conductor.security.SecurityCoordinator;
 import FMG.Conductor.monitor.EnvMonitor;
+import FMG.Conductor.dataflow.SessionTable;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.*;
 import FMG.Conductor.dataflow.comm.*;
@@ -26,7 +27,7 @@ import FMG.Conductor.dataflow.comm.*;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.28 $
+ * @version $Revision: 1.29 $
  */
 
 public class Conductor {
@@ -284,13 +285,16 @@ public class Conductor {
          Measure.turnOn();
       }
 
+      /* Create the session table */
+      SessionTable sessionTable = new SessionTable();
+
       /* Initialize main components */
       Path.initialize();
-      IOManager.initialize();
+      IOManager.initialize(sessionTable);
       SecurityCoordinator.initialize();
 
       /* Get ready to handle planning paths */
-      PlanCommMgr pcm = new PlanCommMgr();
+      PlanCommMgr pcm = new PlanCommMgr(sessionTable);
       Path.setPlanCommMgr(pcm);
 
       /* Get ready to monitor conditions */
@@ -303,7 +307,7 @@ public class Conductor {
 
       /* If the user specified one or more ports, start intercepting */
       while (args.length > i) {
-         Interceptor.createAndStart(Integer.parseInt(args[i]));
+         Interceptor.createAndStart(Integer.parseInt(args[i]), sessionTable);
          i++;
       }
    }

@@ -57,7 +57,7 @@ import FMG.Conductor.util.*;
  * in the IAC object for that stream using the key label as the identifier.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  *
  * @see FMG.Conductor.security.SecurityCoordinator
  * @see FMG.Conductor.security.SessionKey
@@ -95,7 +95,7 @@ public abstract class SecurityBox {
     *         stream.
     */
    protected IAC getStreamIAC() {
-      return IAC.getStreamIAC(coordinator.connectionID());
+      return coordinator.getStreamIAC();
    }
 
    /**

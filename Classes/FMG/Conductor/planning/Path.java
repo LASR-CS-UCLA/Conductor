@@ -1,6 +1,5 @@
 package FMG.Conductor.planning;
 
-import java.util.*;
 import java.net.*;
 import java.io.IOException;
 
@@ -106,7 +105,7 @@ import FMG.Conductor.security.SecurityCoordinator;
  * TODO: when a path dies, cancel outstanding timer events.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.38 $
+ * @version $Revision: 1.39 $
  */
 
 public class Path extends Job implements Timeable {
@@ -117,9 +116,6 @@ public class Path extends Job implements Timeable {
 
    /** Length of the timeout waiting for a PlanPathInit (in millisec) */
    private static final long UDP_TIMEOUT = 10000;
-
-   /** The list of all path objects, indexed by connection id */
-   private static Hashtable pathList = new Hashtable();
 
    /** The timer object used to implement a timeout */
    private static Timer timer = Timer.createTimer();
@@ -138,8 +134,11 @@ public class Path extends Job implements Timeable {
     * Instance info for a specific connection.
     */
 
-   /** The id of the connection this path is working for */
-   protected ConnID connID = new ConnID();
+   /** The connection id of this path */
+   protected ConnID connID;
+
+   /** The object that holds the parts of this session */
+   protected Session session;
 
    /** The address of the client endpoint of the user-level connection */
    protected NodeID sourceAddr = new NodeID();
@@ -214,27 +213,29 @@ public class Path extends Job implements Timeable {
     * and the source and destination endpoints.  The thread associated with
     * this path object is started automatically.  If this is the planner
     * node, the server endpoint of the datapath is started up.
-    * @param connID The id of the connection this path is associated with.
+    * @param session The object holding the parts of this session.
     * @param sourceAddr The address of the client node.
     * @param sourcePort the port number used at the client endpoint.
     * @param targetAddr The address of the server node.
     * @param targetPort the port number used at the server endpoint.
     */
-   public Path(ConnID connID, NodeID sourceAddr, int sourcePort, 
-                              NodeID targetAddr, int targetPort) {
+   public Path(Session session, NodeID sourceAddr, int sourcePort, 
+                                NodeID targetAddr, int targetPort) {
       if (Debug.level > Debug.PATH_OPEN_CLOSE) {
          System.out.println("Creating path from " + 
                             sourceAddr + "/" + sourcePort + 
                             " to " + targetAddr + "/" + targetPort);
       }
 
-      this.connID.copy(connID);
+      this.session = session;
       this.sourceAddr.copy(sourceAddr);
       this.sourcePort = sourcePort;
       this.targetAddr.copy(targetAddr);
       this.targetPort = targetPort;
 
-      addPath(this);
+      this.session.setPath(this);
+
+      connID = session.getConnID();
 
       isRootNode = sourceAddr.isLocalNode();
 
@@ -246,11 +247,11 @@ public class Path extends Job implements Timeable {
          // connect to server
          IOManager.createRawServer(sourceAddr.getAddress(), sourcePort, 
                                    targetAddr.getAddress(), targetPort, 
-                                   this.connID);
-         serverManager = IOManager.findIOManager(this.connID, Direction.up);
+                                   session);
+         serverManager = session.getIOManager(Direction.up);
       }
 
-      securityCoordinator = new SecurityCoordinator(this, this.connID, 
+      securityCoordinator = new SecurityCoordinator(session,
                                                     sourceAddr, sourcePort, 
                                                     targetAddr, targetPort);
 
@@ -298,35 +299,6 @@ public class Path extends Job implements Timeable {
       } else {
          throw new RuntimeException("This shouldn't happen");
       }
-   }
-
-   /**
-    * Record the existance of a new path object.
-    * @param path The new path object to keep track of.
-    * @return no return value.
-    */
-   private static void addPath(Path path) {
-      pathList.put(path.connID, path);
-   }
-
-   /**
-    * Forget about the existance of a path object.  Presumably that object
-    * is toast because the connection has closed.
-    * @param connID The connection id of the path to get rid of.
-    * @return no return value.
-    */
-   private static void removePath(ConnID connID) {
-      pathList.remove(connID);
-   }
-
-   /**
-    * Lookup a path object based on a connection id.
-    * @param connID The id of the connection we're interested in.
-    * @return The Path object associated with the provided connection id, or
-    *         null if there isn't one.
-    */
-   public static Path findPath(ConnID connID) {
-      return (Path) pathList.get(connID);
    }
 
    /**
@@ -684,7 +656,7 @@ public class Path extends Job implements Timeable {
             pendingOutS.enqueue(m);
             return false;
          }
-         removePath(m.connID);
+         session.removePath();
          return true;
       }
       return false;

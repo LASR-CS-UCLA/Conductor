@@ -1,6 +1,8 @@
 SUBDIRS = comm messages
 
 TARGETS = \
+          Session.class \
+          SessionTable.class \
           AsyncEventException.class \
           StreamElem.class \
           Pointer.class \

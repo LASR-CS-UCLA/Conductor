@@ -7,6 +7,8 @@ import FMG.Conductor.planning.messages.PathRequest;
 import FMG.Conductor.planning.Path;
 import FMG.Conductor.Conductor;
 import FMG.Conductor.util.Debug;
+import FMG.Conductor.dataflow.Session;
+import FMG.Conductor.dataflow.SessionTable;
 
 /**
  * The PathAcceptor class implements a server thread that intercepts
@@ -26,7 +28,7 @@ import FMG.Conductor.util.Debug;
  * <i>AcceptorPort</i> property in the Conductor properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.13 $
+ * @version $Revision: 1.14 $
  *
  * @see FMG.Conductor.planning.Path
  * @see FMG.Conductor.planning.messages.PathRequest
@@ -34,9 +36,6 @@ import FMG.Conductor.util.Debug;
  */
 
 public class PathAcceptor extends Thread {
-
-   /** The socket with which we receive incoming messages */
-   DatagramSocket in;
 
    /** The port number on which to expect incoming messages */
    public static final int ACCEPTOR_PORT = 
@@ -46,6 +45,12 @@ public class PathAcceptor extends Thread {
    /** We assume the packet data will be no bigger than this. */
    private static final int BUFSIZE = 1000;
 
+   /** The global table of session objects */
+   protected SessionTable sessionTable;
+
+   /** The socket with which we receive incoming messages */
+   protected DatagramSocket in;
+
    /** A reusable buffer to hold the contents of each packet */
    private byte[] buf = new byte[BUFSIZE];
 
@@ -54,8 +59,10 @@ public class PathAcceptor extends Thread {
     * since there can only be one socket bound to the port.  This method
     * should normally only be called from <code>createAndStart()</code> so
     * we can ensure that the thread is started up.
+    * @param sessionTable The handle of the global session table.
     */
-   protected PathAcceptor() {
+   protected PathAcceptor(SessionTable sessionTable) {
+      this.sessionTable = sessionTable;
       if (Debug.level > Debug.DEBUG_AID) {
          setName("PathAcceptor");
       }
@@ -71,10 +78,11 @@ public class PathAcceptor extends Thread {
     * Create a PathAcceptor and start the server thread to handle incoming
     * packets.  Normally, this should only be called once in the program
     * because there is only one socket to be managed.
+    * @param sessionTable The handle of the global session table.
     * @return No return value.
     */
-   public static void createAndStart() {
-      PathAcceptor pa = new PathAcceptor();
+   public static void createAndStart(SessionTable sessionTable) {
+      PathAcceptor pa = new PathAcceptor(sessionTable);
       pa.setPriority(MIN_PRIORITY);
       pa.start();
    }
@@ -108,19 +116,20 @@ public class PathAcceptor extends Thread {
     */
    public void run() {
       PathRequest pr;
-      Path path;
+      Session session;
 
       while (true) {
          try {
             pr = getNextRequest();
 
-            path = Path.findPath(pr.connID);
-            if (path == null) {
-               path = new Path(pr.connID, pr.sourceAddr, pr.sourcePort, 
-                                          pr.targetAddr, pr.targetPort);
+            session = sessionTable.getSession(pr.connID);
+            if (session.getPath() == null) {
+               new Path(session, pr.sourceAddr, pr.sourcePort, 
+                                 pr.targetAddr, pr.targetPort);
             }
 
-            path.handleMessage(pr);
+            // session.path will be filled in during path construction
+            session.getPath().handleMessage(pr);
 
          } catch (IOException e) {
             System.err.println("Error reading from finder socket:" + e);

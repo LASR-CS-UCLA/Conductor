@@ -22,7 +22,7 @@ import FMG.Conductor.util.*;
  * <code>handleFlow()</code> and ends when that method returns.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  */
 
 public abstract class Adaptor extends Job {
@@ -33,12 +33,16 @@ public abstract class Adaptor extends Job {
    /** This adaptor's name (currently the class name). */
    private String adaptorName;
 
+   /** The session with which an adaptor is associated. */
+   private Session session;
+
    /**
     * Create a new adaptor.
     * @param window The adaptor's window onto the data flow.
     */
    public Adaptor(AdaptorWindow window) {
       this.window = window;
+      session = window.getSession();
    }
 
    /**
@@ -70,7 +74,7 @@ public abstract class Adaptor extends Job {
     * @return A handle for the IAC object for this stream.
     */
    protected IAC getStreamIAC() {
-      return IAC.getStreamIAC(window.getConnID());
+      return session.iac;
    }
    
    /**

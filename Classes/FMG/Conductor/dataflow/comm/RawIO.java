@@ -20,7 +20,7 @@ import java.io.*;
  * Remember, a failure here means real failure.  Start shutting things down.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.21 $
+ * @version $Revision: 1.22 $
  */
 public class RawIO extends IO {
 
@@ -79,14 +79,12 @@ public class RawIO extends IO {
     * is a socket that is already open.  The input and output threads are
     * created in this constructor.
     * @param s The socket connected to the client application.
-    * @param id The id for this connection.
+    * @param session The session object for this connection.
     * @param upstreamBoundary The boundary from which data will be received
     *                         for output.
-    * @param manager Our io manager.
     */
-   public RawIO(Socket s, ConnID id, UpstreamBoundary upstreamBoundary, 
-                                                        IOManager manager) {
-      super(upstreamBoundary, Direction.down, manager);
+   public RawIO(Socket s, Session session, UpstreamBoundary upstreamBoundary) {
+      super(session, upstreamBoundary, Direction.down);
       setSocket(s);
       startThreads();
    }
@@ -101,14 +99,13 @@ public class RawIO extends IO {
     * @param sourceAddr The client port number.
     * @param destAddr The address of the intended server.
     * @param destPort The port number of the intended server.
-    * @param id The id of this connection.
+    * @param session The session object for this connection.
     * @param upstreamBoundary The boundary we are downstream of.
-    * @param manager Our manager object.
     */
    public RawIO(InetAddress sourceAddr, int sourcePort, 
-                InetAddress destAddr, int destPort, ConnID id,
-                UpstreamBoundary upstreamBoundary, IOManager manager) {
-      super(upstreamBoundary, Direction.up, manager);
+                InetAddress destAddr, int destPort, 
+                Session session, UpstreamBoundary upstreamBoundary) {
+      super(session, upstreamBoundary, Direction.up);
       this.sourceAddr = sourceAddr;
       this.sourcePort = sourcePort;
       this.destAddr = destAddr;
