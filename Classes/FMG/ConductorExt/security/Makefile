@@ -1,4 +1,4 @@
-SUBDIRS = 
+SUBDIRS = chain cert messages util
 
 TARGETS = 
 
