@@ -7,10 +7,10 @@ import FMG.Conductor.util.Debug;
 
 public class TimestampInterface extends Interface {
 
-   Date rawTime = new Date();
-   Calendar time = new GregorianCalendar();
+   protected Date rawTime = new Date();
+   protected Calendar time = new GregorianCalendar();
 
-   StringBuffer sb = new StringBuffer();
+   private StringBuffer sb = new StringBuffer();
 
    /** Timestamp interval in seconds. */
    protected static long INTERVAL = 
@@ -47,6 +47,14 @@ public class TimestampInterface extends Interface {
       runTimer();
    }
 
+   protected String twoDigits(int n) {
+      if (n < 10) {
+         return ("0" + n);
+      } else {
+         return ("" + n);
+      }
+   }
+
    protected String getTimeString() {
       rawTime.setTime(System.currentTimeMillis());
       time.setTime(rawTime);
@@ -59,11 +67,11 @@ public class TimestampInterface extends Interface {
       sb.append(' ');
       sb.append(time.get(Calendar.DAY_OF_MONTH));
       sb.append(' ');
-      sb.append(time.get(Calendar.HOUR));
+      sb.append(twoDigits(time.get(Calendar.HOUR_OF_DAY)));
       sb.append(':');
-      sb.append(time.get(Calendar.MINUTE));
+      sb.append(twoDigits(time.get(Calendar.MINUTE)));
       sb.append(':');
-      sb.append(time.get(Calendar.SECOND));
+      sb.append(twoDigits(time.get(Calendar.SECOND)));
       sb.append(' ');
       sb.append(time.get(Calendar.YEAR));
 
@@ -79,7 +87,10 @@ public class TimestampInterface extends Interface {
 
          try {
             myThread.sleep(msecInterval);
-         } catch (InterruptedException ignore) { }
+         } catch (InterruptedException ignore) { 
+            Debug.println(Debug.WARNING, 
+                          "Warning: TimestampInterface Interrupted");
+         }
       }
    }
 }
