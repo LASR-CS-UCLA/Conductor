@@ -60,7 +60,7 @@ public class MakeKeys {
                                                       String filename) {
       FileOutputStream os = null;
       try {
-         os = new FileOutputStream(filename);
+         os = new FileOutputStream(filename,true);
          os.write(node.toString().getBytes());
          os.write(' ');
          KeySerializer.writePubKey(os, publicKey, PUBLIC_KEY_TYPE);
