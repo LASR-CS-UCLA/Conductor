@@ -1,4 +1,0 @@
-Throw runtime exceptions instead of using exit(1)
-
-need two types of MessageQueues ... one for synchronization and one just
-to hold messages
