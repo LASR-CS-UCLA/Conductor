@@ -3,6 +3,18 @@ package FMG.ConductorExt.adaptors.http;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.Debug;
 
+/**
+ * This adaptor looks for HTTP requests that have been mangled by the 
+ * LowsrcEnabler and unmangles them.  It also notifies a LowsrcEnabler
+ * running on the same node (for this stream) that the results of this
+ * request should be adapted.
+ * <p>
+ * Typically this adaptor is run on the same node as a LowsrcEnabler.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.4 $      
+ */
+
 public class LowsrcDetector extends HttpRequestAdaptor {
 
    static final String LOW_SRC_SUFFIX = LowsrcEnabler.LOW_SRC_SUFFIX;

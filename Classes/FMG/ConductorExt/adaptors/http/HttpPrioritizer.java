@@ -3,6 +3,15 @@ package FMG.ConductorExt.adaptors.http;
 import FMG.ConductorExt.adaptors.tools.PriorityWriter;
 import FMG.Conductor.dataflow.*;
 
+/**
+ * This adaptor uses the PriorityWriter utility to prioritize HTTP fetches
+ * based on data size.  Smaller content is given priority over larger 
+ * content.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.4 $      
+ */
+
 public class HttpPrioritizer extends HttpResponseAdaptor {
 
    PriorityWriter priorityWriter;

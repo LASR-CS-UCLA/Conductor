@@ -4,6 +4,16 @@ import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.*;
 import FMG.ConductorExt.adaptors.ProtocolAdaptor;
 
+/**
+ * This class provides a useful base class for adaptors that operate
+ * on HTTP streams.  It provides functions for dealing with the headers
+ * and hooks for subclasses that understand the difference between the
+ * upstream and downstream flow.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.14 $      
+ */
+
 public abstract class HttpAdaptor extends ProtocolAdaptor {
 
    protected Line firstLine;

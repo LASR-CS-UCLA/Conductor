@@ -8,6 +8,19 @@ import FMG.Conductor.util.*;
 
 import FMG.ConductorExt.adaptors.tools.*;
 
+/*
+ * This adaptor looks for large attachments in Mime messages transmitted
+ * by the POP protocol.  When it finds one, it saves the attachment (decoding 
+ * it if necessary) in a working directory for that user and replaces the
+ * attachment with text describing where the file has been stored.
+ * <p>
+ * This adaptor assumes that some sort of Pop3RequestAdaptor is present
+ * on the same node to decipher the request, so we know what type of response 
+ * to expect.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.7 $      
+ */
 public class MimeAttachmentSaver extends Pop3MimeFilter {
 
    protected static final int SAVE_SIZE_THRESHOLD = 10240;

@@ -3,6 +3,22 @@ package FMG.ConductorExt.adaptors.http;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.Debug;
 
+/**
+ * This adaptor performs a dual adaptation on HTTP response streams toward 
+ * a single purpose.  First, it takes any HTML streams an looks for "img"
+ * tags.  For each "img" tag, it adds a "lowsrc" attributed with a value
+ * that is a mangled version of the "src" attribute.  This mangled URL,
+ * when fetched by the browser is identified by the LowsrcDetector adaptor.
+ * As it's second function, when a JPEG response is received, and the 
+ * LowsrcDetector has detected a mangled URL, the JPEG will be reduced in 
+ * quality (and therefore size).
+ * <p>
+ * This adaptor is typically run on the same node oas a LowsrcDetector.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.7 $      
+ */
+
 public class LowsrcEnabler extends HtmlAdaptor {
 
    static final String LOW_SRC_SUFFIX = "__LoWsRc";

@@ -1,5 +1,14 @@
 package FMG.ConductorExt.adaptors.tools;
 
+/*
+ * This class provides access to the native regular expression functions.
+ * Each RegEx instance holds one regular expression that can then be tested
+ * against target strings.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.2 $      
+ */
+
 public class RegEx {
    protected int pregP;
 

@@ -4,6 +4,14 @@ import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.*;
 import FMG.ConductorExt.adaptors.ProtocolAdaptor;
 
+/*
+ * This class is a useful base class for writing Pop3 adaptors.
+ * It provides useful functions and inner classes for parsing the
+ * stream and communicating between request and response adpators.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.6 $      
+ */
 public abstract class Pop3Adaptor extends ProtocolAdaptor {
 
    private final static String DEFAULT_COMM_TAG_NAME = "POP3.CurrentRequest";

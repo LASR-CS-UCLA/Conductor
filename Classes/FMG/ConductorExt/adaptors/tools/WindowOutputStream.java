@@ -3,6 +3,19 @@ package FMG.ConductorExt.adaptors.tools;
 import java.io.*;
 import FMG.Conductor.dataflow.*;
 
+/*
+ * This class provides a glue between code that expects an OutputStream and
+ * the AdaptorWindow.  This allows code not written for Conductor to be
+ * glued into an adaptor.  Typically this class is used together with
+ * a WindowInputStream.  Data from the window can be read via a 
+ * WindowInputStream modified and then written back to the window using
+ * a WindowOutputStream.  Because Conductor can't know what was done to
+ * the stream, the data produced will be one big segment.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.5 $      
+ */
+
 public class WindowOutputStream extends OutputStream {
 
    protected BlockModPointer writePos;

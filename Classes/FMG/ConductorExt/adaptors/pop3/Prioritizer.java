@@ -7,6 +7,19 @@ import FMG.Conductor.util.Debug;
 
 import FMG.ConductorExt.adaptors.tools.*;
 
+/**
+ * This adaptor prioritizes a POP3 stream based on the priority reported by
+ * the PriorityDetector adaptor.
+ * <p>
+ * This adaptor should be deployed downstream of a PriorityDetector adaptor.
+ * <p>
+ * This adaptor assumes that some sort of Pop3RequestAdaptor is present
+ * on the same node to decipher the request, so we know what type of response 
+ * to expect.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.6 $      
+ */
 public class Prioritizer extends Pop3ResponseAdaptor {
 
    public static final int DEFAULT_PRIORITY = 0;

@@ -4,6 +4,13 @@ import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
 
+/**
+ * This adaptor does nothing.  It simply passes the stream along.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.2 $
+ */
+
 public class NullAdaptor extends Adaptor {
 
    public NullAdaptor(AdaptorWindow window) {

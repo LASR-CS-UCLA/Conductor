@@ -2,7 +2,13 @@ package FMG.ConductorExt.adaptors.tools;
 
 import java.io.*;
 
-// decodes a base64 encoded stream as defined in the MIME spec
+/**
+ * This class implements an input stream capable of decoding a base64 
+ * encoded stream as defined in the MIME spec.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.3 $      
+ */
 
 public class Base64InputStream extends FilterInputStream {
 

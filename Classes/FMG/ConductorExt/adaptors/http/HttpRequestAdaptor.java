@@ -4,6 +4,17 @@ import java.util.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.*;
 
+/**
+ * This class provides a useful base class for adaptors that operate
+ * on the request (upstream) part of HTTP streams.  It reads each
+ * request header and calls the handleRequest() method handle the request.
+ * The base implementation just forwards the request; override this method
+ * to make a useful adaptor.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.9 $      
+ */
+
 public class HttpRequestAdaptor extends HttpAdaptor {
 
    protected RequestLine requestLine;

@@ -6,6 +6,14 @@ import java.io.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.*;
 
+/**
+ * This adpator looks for HTML content in HTTP streams and adds a "(C)"
+ * to the page title.  Presumably this would help the user know that 
+ * Conductor is adapting the stream.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.6 $      
+ */
 public class MarkTitle extends HtmlAdaptor {
 
    public MarkTitle(AdaptorWindow window) {

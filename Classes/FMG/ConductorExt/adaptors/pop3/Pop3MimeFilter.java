@@ -3,6 +3,23 @@ package FMG.ConductorExt.adaptors.pop3;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.*;
 
+/**
+ * This class provides a useful base class for building adaptors that
+ * operate on Mime messages in POP3 streams.  For each message, 
+ * handleMessagePart() is called.  If multiple parts are contained in
+ * a given message part, handleMultiPart() is called, which calls 
+ * handleMessagePar() for each sub-part.  Override these methods to
+ * build an adaptor that contains useful functionality (either in terms
+ * of content handling or special handling for specific types of multipart 
+ * messages).
+ * <p>
+ * This adaptor assumes that some sort of Pop3RequestAdaptor is present
+ * on the same node to decipher the request, so we know what type of response 
+ * to expect.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.8 $      
+ */
 public class Pop3MimeFilter extends Pop3ResponseAdaptor {
 
    protected class BoundaryFinder extends Line {

@@ -10,6 +10,23 @@ import FMG.Conductor.util.StorageAccess;
 
 import FMG.ConductorExt.adaptors.tools.*;
 
+/**
+ * This adaptor determines the priority of a POP3 stream based on the contents
+ * of the user's mailbox and a file that contains regular expressions 
+ * describing the signature of important e-mail.  An indication of the
+ * priority is appended to the response to the PASS command which is
+ * interpreted by the FMG.ConductorExt.adaptors.pop3.Prioritizer class.
+ * <p>
+ * This adaptor should be deployed upstream of a 
+ * FMG.ConductorExt.adaptors.pop3.Prioritizer adaptor.
+ * <p>
+ * This adaptor assumes that some sort of Pop3RequestAdaptor is present
+ * on the same node to decipher the request, so we know what type of response 
+ * to expect.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.5 $      
+ */
 public class PriorityDetector extends Pop3ResponseAdaptor {
 
    private static final String MAIL_SPOOL_DIR =

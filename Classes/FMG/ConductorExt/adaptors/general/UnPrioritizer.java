@@ -9,6 +9,9 @@ import FMG.Conductor.util.Debug;
  * <p>
  * This adaptor works independently of all other adaptations.  This adaptor
  * should be the last adaptor on a given node.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.2 $      
  */
 
 public class UnPrioritizer extends Adaptor {

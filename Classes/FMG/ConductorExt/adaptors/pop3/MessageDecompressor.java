@@ -8,6 +8,22 @@ import FMG.ConductorExt.adaptors.tools.*;
 import java.io.*;
 import java.util.zip.*;
 
+/*
+ * This adaptor is used to decompress mail messages downloaded using the POP3 
+ * protocol.  It is assumed that they were previously compressed by a 
+ * MessageCompressor adaptor.  The standard Java decompression classes are 
+ * used.
+ * <p>
+ * This adaptor should be used in conjunction with the MessageCompressor, 
+ * which should be upstream.
+ * <p>
+ * This adaptor assumes that some sort of Pop3RequestAdaptor is present
+ * on the same node to decipher the request, so we know what type of response 
+ * to expect.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.3 $      
+ */
 public class MessageDecompressor extends Pop3ResponseAdaptor {
 
    static final String COMPRESSED_RESULT = 

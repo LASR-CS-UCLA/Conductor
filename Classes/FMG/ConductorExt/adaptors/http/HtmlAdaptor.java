@@ -3,6 +3,16 @@ package FMG.ConductorExt.adaptors.http;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.Bytes;
 
+/**
+ * This class provides a useful base class for adaptors that operate
+ * on HTML data transmitted over HTTP.  It provides access to the
+ * HTTP header and inner classes that help find and modify tags in the
+ * data stream.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.7 $      
+ */
+
 public class HtmlAdaptor extends HttpResponseAdaptor {
 
    protected class TagParser {

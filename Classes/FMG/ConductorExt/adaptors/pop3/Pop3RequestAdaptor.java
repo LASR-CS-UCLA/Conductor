@@ -3,6 +3,20 @@ package FMG.ConductorExt.adaptors.pop3;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.*;
 
+/**
+ * This class has two purposes.  It provides a base class for building
+ * useful adaptations on the request part of the POP3 protocol.  Also,
+ * it is capable of parsing each request and providing a read-only copy
+ * to subclasses of Pop3ResponseAdaptor.  
+ * <p>
+ * Nearly all subclasses of Pop3ResponseAdaptor requre some subclass of
+ * Pop3RequestAdaptor to be present on the same node because it is
+ * difficult to know, looking only a the response stream, what kind of
+ * response to expect.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.4 $      
+ */
 public class Pop3RequestAdaptor extends Pop3Adaptor {
 
    protected class Request extends LineWithArgs implements ReadOnlyRequest {

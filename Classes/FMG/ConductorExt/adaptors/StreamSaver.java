@@ -6,6 +6,15 @@ import FMG.Conductor.util.*;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.dataflow.*;
 
+/**
+ * This adaptor saves the data stream into a file named 
+ * /tmp/StreamSaver.out.<N>, where <N> is chosen to make the filename
+ * unique.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.2 $      
+ */
+
 public class StreamSaver extends Adaptor {
 
    private static String FILE_PREFIX = "/tmp/StreamSaver.out.";

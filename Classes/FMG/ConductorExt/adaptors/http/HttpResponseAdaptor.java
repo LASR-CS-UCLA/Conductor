@@ -4,9 +4,16 @@ import java.util.*;
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.*;
 
-// TODO: when AsyncEventException is thrown, either make it possible to 
-//       restart, make it possible to clean up (any pointers that are left 
-//       behind), or clean up automatically
+/**
+ * This class provides a useful base class for adaptors that operate
+ * on the response (downstream) part of HTTP streams.  It reads each
+ * response header and calls the handleContent() method to handle any
+ * resulting content.  The default implementation does nothing with
+ * the content; override this method to write a useful adaptor.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.18 $      
+ */
 
 public class HttpResponseAdaptor extends HttpAdaptor {
 

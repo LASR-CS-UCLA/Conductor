@@ -5,6 +5,22 @@ import java.util.*;
 import FMG.Conductor.util.*;
 import FMG.Conductor.dataflow.*;
 
+/**
+ * The PriorityWriter is a utility class for writing a portion of the
+ * data stream while taking turns with other PriorityWriter objects.
+ * Each PriorityWriter can declare a priority and a delay factor.  The highest
+ * priority job that has data to write is allowed to write.  If a delay
+ * factor is defined, lower priority jobs cannot start until that amount of
+ * time after the higher prioirty job specifying the delay has finished.
+ * <p>
+ * TODO: There needs to be provision for synchronization between writers
+ * that are writing to the same physical channel.  Currenlty, synchronization 
+ * is global per node.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.8 $      
+ */
+
 public class PriorityWriter {
 
    protected static final int WRITE_GRANULARITY = 1024;

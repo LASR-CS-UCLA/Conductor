@@ -5,6 +5,15 @@ import FMG.Conductor.util.*;
 
 import java.util.*;
 
+/**
+ * This class makes a useful base for adaptors that work on actual protocols.
+ * It provides the notion of the current position in the stream and includes
+ * some inner classes that are useful for delineating portions of the stream.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.9 $      
+ */
+
 public abstract class ProtocolAdaptor extends Adaptor {
 
    protected DataAccessPointer currentPos = new DataAccessPointer();

@@ -2,6 +2,23 @@ package FMG.ConductorExt.adaptors.pop3;
 
 import FMG.Conductor.dataflow.*;
 import FMG.Conductor.util.*;
+/**
+ * This class provides a convenient superclass from which to build adaptors
+ * that adapt a POP3 response stream.  For each response, handleResponse()
+ * is called.  The default implementation forwards the response.
+ * <p>
+ * This adaptor assumes that some sort of Pop3RequestAdaptor is present
+ * on the same node to decipher the request, so we know what type of response 
+ * to expect.
+ * <p>
+ * Nearly all subclasses of Pop3ResponseAdaptor requre some subclass of
+ * Pop3RequestAdaptor to be present on the same node because it is
+ * difficult to know, looking only a the response stream, what kind of
+ * response to expect.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.7 $      
+ */
 
 public class Pop3ResponseAdaptor extends Pop3Adaptor {
 

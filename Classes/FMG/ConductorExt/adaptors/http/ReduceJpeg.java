@@ -11,6 +11,14 @@ import FMG.Conductor.util.*;
 
 import FMG.ConductorExt.adaptors.tools.*;
 
+/**
+ * This adaptor reduces the quality of JPEG images in an HTTP stream.
+ * Standard tools from Sun are used to decode and then reencode the
+ * images (with a lower quality level).
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.4 $      
+ */
 public class ReduceJpeg extends HttpResponseAdaptor {
 
    public ReduceJpeg(AdaptorWindow window) {

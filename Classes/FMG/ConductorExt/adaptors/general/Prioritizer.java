@@ -10,6 +10,9 @@ import FMG.Conductor.util.Debug;
  * <p>
  * This adaptor works independently of all other adaptations.  This adaptor
  * should be the last adaptor on a given node.
+ * <p>
+ * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
+ * @version $Revision: 1.4 $      
  */
 
 public class Prioritizer extends Adaptor {
