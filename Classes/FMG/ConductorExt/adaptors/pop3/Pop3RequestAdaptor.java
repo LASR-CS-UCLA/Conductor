@@ -15,7 +15,7 @@ import FMG.Conductor.util.*;
  * response to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.5 $      
+ * @version $Revision: 1.6 $      
  */
 public class Pop3RequestAdaptor extends Pop3Adaptor {
 
@@ -29,19 +29,19 @@ public class Pop3RequestAdaptor extends Pop3Adaptor {
          return getElement(0);
       }
 
-      void replaceCommand(String newCommand) {
+      public void replaceCommand(String newCommand) {
          replaceCommand(newCommand.getBytes());
       }
 
-      void replaceCommand(byte[] newCommand) {
+      public void replaceCommand(byte[] newCommand) {
          replaceElement(0, newCommand);
       }
 
-      void replaceAll(String newRequest) {
+      public void replaceAll(String newRequest) {
          replaceAll(newRequest.getBytes());
       }
 
-      void replaceAll(byte[] newRequest) {
+      public void replaceAll(byte[] newRequest) {
          replaceBytes(newRequest);
       }
 
