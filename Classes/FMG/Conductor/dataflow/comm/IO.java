@@ -174,7 +174,10 @@ System.out.println("IO got EOF (" + nextElem + ") at output");
          }
 
          if (outputEndpoint == null) {
-            throw new RuntimeException("Case not handled");
+// TODO: figure out what to do here
+              newElem.recycle();
+              return;
+//            throw new RuntimeException("Case not handled");
          }
 
          outputEndpoint.insert(newElem, Direction.up);
