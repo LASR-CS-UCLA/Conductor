@@ -8,15 +8,15 @@ import FMG.Conductor.util.*;
 
 /**
  * This class KeySerializer handles reading public or private key from a
- * stream, and writing public or private key to a stream, and also the conversion between a public 
- * key and its byte array form.
+ * stream, and writing public or private key to a stream, as well as the
+ * conversion between a public key and its byte array form.
  * <p>
  * The actual implementation is done in specific key serializer class,
  * whose name is in the form of "XXXKeySerializer", where "XXX" is the name
  * of the key algorithm name, such as "RSAKeySerilizer" or "ElGamalKeySerialier".
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class KeySerializer {
 
@@ -93,21 +93,21 @@ public class KeySerializer {
     }
     
     /**
-     * Converts a byte array to a public key of a specific type.
+     * Gets a public key of a specific type represented by a byte array.
      *
      * @param buf  the byte array to convert to a public key
      * @param type the type of the public key to return
      * @return the public key converted from the byte array
      */
-    public static PublicKey toPubKey(byte[] buf, String type){
-        try {
-            return readPubKey( new ByteArrayInputStream(buf), type);
-        } catch ( IOException e ) {
-            System.err.println("[KeySerializer] Convertion to "+type+" public key fails "+e);
-            System.exit(1);
-            return null;
-        }
+    public static PublicKey getPubKey(byte[] buf, String type){
+
+        String className = getKeySerializerClassName(type);
+        Class[] parameters = { byte[].class };
+        Method m = getMethod(className, "getPubKey", parameters);
+        Object[] args={buf};
+        return (PublicKey)invoke(m, null, args);
     }
+
      
     /**
      * Converts a public key to its byte array form.
@@ -116,16 +116,13 @@ public class KeySerializer {
      * @param type the typf of the public key.
      * @return the buffer holds the bytes converted from the public key.
      */
-    public static byte[] fromPubKey(PublicKey pub, String type) {
-        try {
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            writePubKey(baos, pub, type);
-            return baos.toByteArray();
-        } catch ( IOException e ) {
-            System.err.println("[KeySerializer] Convertion to bytes from public key fails "+e);
-            System.exit(1);
-            return null;
-        }
+    public static byte[] pubKeyBytes(PublicKey pub, String type) {
+    
+        String className = getKeySerializerClassName(type);
+        Class[] parameters = { PublicKey.class };
+        Method m = getMethod(className, "pubKeyBytes", parameters);
+        Object[] args={pub};
+        return (byte[])invoke(m, null, args);
     }
 
     /**
