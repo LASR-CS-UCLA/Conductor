@@ -22,7 +22,7 @@ import FMG.Conductor.dataflow.comm.IO;
  *       this object to enter a window.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.14 $
+ * @version $Revision: 1.15 $
  */
 
 public class InterfaceControl extends StreamElem implements Message {
@@ -177,11 +177,12 @@ public class InterfaceControl extends StreamElem implements Message {
    public boolean handleEntry(StreamAccessor sa) throws AsyncEventException {
       if (sa instanceof IO) {
          if (Measure.on) {
-            if (turnOn == true) {
-               Measure.println("InterfaceControl Turning interface ON");
-            } else {
-               Measure.println("InterfaceControl Turning interface OFF");
-            }
+            String state = (turnOn ? "ON" : "OFF");
+
+            Measure.TimeOfDay tod = Measure.getTimeOfDay();
+
+            Measure.println("InterfaceControl: Turning interface " + state +
+                         " at " + tod.secs + "." + tod.usecsString());
          }
          unlink();
          recycle();
