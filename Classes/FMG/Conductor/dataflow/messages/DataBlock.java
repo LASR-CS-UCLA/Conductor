@@ -23,8 +23,13 @@ public class DataBlock extends Recyclable {
       }
 
       int pos = 0;
+      int readCount;
       while (pos < len) {
-         pos += is.read(data, pos, len-pos);
+         readCount = is.read(data, pos, len-pos);
+         if (readCount < 0) {
+            throw new EOFException();
+         }
+         pos += readCount;
       }
       return len;
    }
