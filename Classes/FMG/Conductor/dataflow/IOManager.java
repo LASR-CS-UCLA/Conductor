@@ -31,13 +31,15 @@ import java.io.*;
  *       When a failure occurs, or if a SwitchPlan is received, the IO object
  *       returns a message back to the IOManager, which can then create a new
  *       object.
+ *                 THIS CAN'T WORK
+ *                     even with one direction of flow, we need two threads
  *       Also, make them in pairs, but make them unspecialized.  Only 
  *       specialize once a call is made to establish function (ie, handle this
  *       raw socket, or handle this Conductor socket, or handle this 
  *       SwitchPlan message).
  * 
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.20 $
+ * @version $Revision: 1.21 $
  *
  * @see FMG.Conductor.dataflow.comm.Interceptor
  * @see FMG.Conductor.dataflow.comm.ConductorServer
