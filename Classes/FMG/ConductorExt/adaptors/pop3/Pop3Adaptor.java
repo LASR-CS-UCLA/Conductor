@@ -28,7 +28,7 @@ public abstract class Pop3Adaptor extends ProtocolAdaptor {
       }     
 
       void replaceArg(int argNum, String newArg) {
-         replaceArg(argNum + 1, newArg.getBytes());
+         replaceArg(argNum, newArg.getBytes());
       }
 
       void replaceArg(int argNum, byte[] newArg) {
