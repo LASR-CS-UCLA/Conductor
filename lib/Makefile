@@ -5,7 +5,7 @@ PROJECT_DIR = ..
 include ../Makefile.in
 
 local::
-	@[ ! -f "$(LIB_AA)" ] || echo "make libcondaa.so" || make libcondaa.so
+	@[ ! -f "$(LIB_AA)" ] || echo "make libcondaa.so" && make libcondaa.so
 
 INCLUDES = -I$(PROJECT_DIR)/java_home/include/ \
            -I$(PROJECT_DIR)/java_home/linux/ \
@@ -41,8 +41,8 @@ EXT_JNI_HEADERS = FMG_ConductorExt_adaptors_tools_RegEx.h
 # Defs for "libcondaa"
 #
 
-AA_JNI_HEADERS = FMG_ConductorExt_adaptors_http_RenderAsciiImage.o
-AA_JNI_HEADERS = FMG_ConductorExt_adaptors_http_RenderAsciiImage.h
+AA_OBJS = FMG_ConductorExt_adaptors_tools_image_RenderAsciiImage.o
+AA_JNI_HEADERS = FMG_ConductorExt_adaptors_tools_image_RenderAsciiImage.h
 
 #
 # Build the headers
@@ -78,8 +78,8 @@ FMG_ConductorExt_adaptors_tools_RegEx.h: \
              $(PROJECT_DIR)/Classes/FMG/ConductorExt/adaptors/tools/RegEx.class 
 	$(MAKE_JNI_HEADERS)
 
-FMG_ConductorExt_adaptors_http_RenderAsciiImage.h : \
-   $(PROJECT_DIR)/Classes/FMG/ConductorExt/adaptors/http/RenderAsciiImage.class
+FMG_ConductorExt_adaptors_tools_image_RenderAsciiImage.h : \
+   $(PROJECT_DIR)/Classes/FMG/ConductorExt/adaptors/tools/image/RenderAsciiImage.class
 	$(MAKE_JNI_HEADERS)
 
 .SUFFIXES: .java .class
@@ -135,5 +135,5 @@ installlocal:: $(TARGETS)
 	install -m 644 libcondnet.so $(HOME_INSTALL_DIR)/lib
 	install -m 644 libcondext.so $(HOME_INSTALL_DIR)/lib
 	@[ ! -f libcondaa.so ] || \
-	   echo install -m 644 libcondaa.so $(HOME_INSTALL_DIR)/lib || \
+	   echo install -m 644 libcondaa.so $(HOME_INSTALL_DIR)/lib && \
 	   install -m 644 libcondaa.so $(HOME_INSTALL_DIR)/lib
