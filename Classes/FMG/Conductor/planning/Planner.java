@@ -1,6 +1,7 @@
 package FMG.Conductor.planning;
 
 import java.lang.reflect.*;
+import java.util.Vector;
 
 import FMG.Conductor.util.Debug;
 import FMG.Conductor.Conductor;
@@ -32,7 +33,7 @@ import FMG.Conductor.comm.*;
  * calling <code>createPlanner()</code>.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  *
  * @see FMG.Conductor.planning.StaticPlanner
  */
@@ -148,4 +149,76 @@ public abstract class Planner {
     * @return A PlanDistro object containing our new plan.
     */
    public abstract PlanDistro formulatePlan();
+
+   /**
+    * Take an unsorted list of planning information and sort it so that the
+    * client (root) node is first and the server (planner) node is last.
+    * This method assumes that all PlanningInfo messages are present in
+    * the list (otherwise, the results will be unpredictable).  The 
+    * <code>isRoot</code> member is used to determine the first node.  
+    * The <code>nextNode</code> member is used to order the remaining nodes.
+    * <p>
+    * Warning: this method assumes that the path in each direction is the
+    * same.
+    * @param infoList A vector of PlanningInfo objects.
+    * @return Returns true on success, false if sorting failed because some
+    *         exected nodes were not present.
+    */
+   protected boolean sortPlanningInfo(Vector infoList) {
+      PlanningInfo targetElem = null;
+
+      // find the root node
+      for (int i=0; i<infoList.size(); i++) {
+         PlanningInfo elem = (PlanningInfo) infoList.elementAt(i);
+         if (elem.isRoot) {
+            if (targetElem != null) { // more than one root found!
+               return false;
+            }
+            targetElem = elem;
+         }
+      }
+
+      if (targetElem == null) {
+         return false;
+      }
+
+      // put the root node at the end
+      infoList.removeElement(targetElem);
+      infoList.addElement(targetElem);
+
+      int nodesHandled = 1;
+
+      // when there is no next node, we're done
+      while (! targetElem.nextNode.isNull()) {
+         NodeID nextNode = targetElem.nextNode;
+         targetElem = null;
+
+         // look for the next node
+         for (int i=0; i < (infoList.size() - nodesHandled); i++) {
+            PlanningInfo elem = (PlanningInfo) infoList.elementAt(i);
+            if (elem.node.equals(nextNode)) {
+               targetElem = elem;
+               break;
+            }
+         }
+
+         if (targetElem == null) {       // wasn't found
+            return false;
+         }
+
+         // append to the end of the list
+         infoList.removeElement(targetElem);
+         infoList.addElement(targetElem);
+
+         nodesHandled++;
+      }
+
+      // if the root node isn't first, then there were some extra nodes
+      if (((PlanningInfo) infoList.firstElement()).isRoot == false) {
+         return false;
+      }
+
+      return true;
+   }
+
 }

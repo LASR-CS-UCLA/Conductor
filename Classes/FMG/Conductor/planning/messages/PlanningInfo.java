@@ -22,7 +22,7 @@ import FMG.Conductor.util.*;
  * The PlanningInfo object is fully recyclable.
  *  
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.14 $
+ * @version $Revision: 1.15 $
  * 
  * @see FMG.Conductor.comm.BasicMessageInputStream
  * @see FMG.Conductor.monitor.EnvMonitor
@@ -35,10 +35,10 @@ public class PlanningInfo extends PlanningMessage {
 
 
    /** Is this the planner node? */
-   boolean isPlanner;
+   public boolean isPlanner;
 
    /** Is this the root node? */
-   boolean isRoot;
+   public boolean isRoot;
 
    /** The node's id */
    public NodeID node = new NodeID();
@@ -49,7 +49,11 @@ public class PlanningInfo extends PlanningMessage {
    /** The node's previous neighbor */
    public NodeID prevNode = new NodeID();
 
-   /** Planning info from this node */
+   /** 
+    * Planning info from this node.  Convention: prefix indexes in this
+    * table with "UserPrefs", "NextLinkProps", "PrevLinkProps", or 
+    * "NodeProps".
+    */
    public Hashtable info = new Hashtable();
 
    /** The message id assigned to messages of this type */
