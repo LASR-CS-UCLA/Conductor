@@ -1,7 +1,7 @@
 SUBDIRS = messages
 
 TARGETS = TreeSecurityBox.class \
-          MasterAuthenticator.class \
+          TreeMasterAuthenticator.class \
 
 
 
