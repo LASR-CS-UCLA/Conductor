@@ -18,8 +18,15 @@ import FMG.ConductorExt.adaptors.tools.*;
  * on the same node to decipher the request, so we know what type of response 
  * to expect.
  * <p>
+ * Two parameters can be specified by the planner to control the behavior 
+ * of this adpator.  The first parameter is an integer that specifies the 
+ * size that an attachment must be before it is saved to a file.  The 
+ * second parameter is an integer that specifies the number of bytes of 
+ * a large text message that will be left in the transmitted message as 
+ * context.  The two parameters are separated by a space.
+ * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.22 $      
+ * @version $Revision: 1.23 $      
  */
 public class MimeAttachmentSaver extends Pop3MimeFilter {
 
@@ -27,14 +34,14 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
     * The threshold size beyond which an attachment will be removed and 
     * stored rather than transmitted. 
     */
-   protected static final int SAVE_SIZE_THRESHOLD = 10240;
+   protected int saveSizeThreshold = 10240;
 
    /** 
     * The number of bytes to keep in a text attachment after it has been 
     * saved.  This gives the reader some context in which to judge whether
     * or not to check out the attachment.
     */
-   protected static final int NUM_TEXT_INTRO_BYTES = 1024;
+   protected int numTextIntroBytes = 1024;
 
    protected static final String STORAGE_MODULE_NAME = "MailAttachments";
 
@@ -48,6 +55,32 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
 
    public MimeAttachmentSaver(AdaptorWindow window, String parameter) {
       super(window, parameter);
+
+      // if any parameters are given, parse them
+      if (parameter != null) {
+         int spacePos = parameter.indexOf(' ');
+
+         try {
+            if (spacePos == -1) {
+               // one int was specified ... assume it's the size threshold
+               saveSizeThreshold = Integer.parseInt(parameter);
+            } else {
+               // two ints were given; first is threshold, second is intro size
+               saveSizeThreshold = Integer.parseInt(
+                                            parameter.substring(0, spacePos));
+               numTextIntroBytes = Integer.parseInt(
+                                      parameter.substring(spacePos + 1,
+                                                          parameter.length()));
+            }
+         } catch (NumberFormatException e) {
+            // just use default value
+            if (Debug.on) {
+               Debug.println(Debug.ADAPTOR, Debug.WARNING,
+                             "WARNING: MimeAttachmentSaver failed to parse " + 
+                             "parameter '" + parameter + "'");
+            }
+         }
+      }
    }
 
    protected void handleMessagePart(Header header, DataAccessPointer endP)
@@ -70,7 +103,7 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
 
       // not interested in small attachments
       int length = header.getPostPointer().distanceTo(endP);
-      if (length < SAVE_SIZE_THRESHOLD) {
+      if (length < saveSizeThreshold) {
          if (Debug.on) {
             Debug.println(Debug.ADAPTOR, Debug.INFO,
                           this + ": Skipping attachment due to small size: " + 
@@ -97,7 +130,7 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
          if (contentEncoding == null) {
             // For known text messages, keep the first part of the message
             // to give the user an idea of what was saved.
-            bytesToSave = new byte[NUM_TEXT_INTRO_BYTES];
+            bytesToSave = new byte[numTextIntroBytes];
          }
       } else if (contentEncoding.equalsIgnoreCase("base64")) {
          // decode and save
