@@ -8,6 +8,8 @@ import FMG.Conductor.util.*;
 
 public class LowsrcEnabler extends HtmlAdaptor {
 
+   static final String LOW_SRC_SUFFIX = "__LoWsRc";
+
    public LowsrcEnabler(AdaptorWindow window) {
       super(window);
    }
@@ -70,7 +72,7 @@ System.out.println(this + " src is " + src);
                String lowsrc = tag.getAttrValue("lowsrc");
 System.out.println(this + " lowsrc is " + lowsrc);
                if ((src != null) && (lowsrc == null)) {
-                  lowsrc = src+"__LoWsRc";
+                  lowsrc = src + LOW_SRC_SUFFIX;
 System.out.println(this + " adding lowsrc value of " + lowsrc);
                   int mod = tag.addAttr("lowsrc", lowsrc);
                   contentLength += mod;

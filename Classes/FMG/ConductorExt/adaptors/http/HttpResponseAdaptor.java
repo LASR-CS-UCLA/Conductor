@@ -14,7 +14,7 @@ public class HttpResponseAdaptor extends HttpAdaptor {
    // writeHeaders()
    protected StatusLine statusLine;
 
-   private class StatusLine extends Line {
+   protected class StatusLine extends Line {
 
       private String version;
       private byte[] code;
@@ -27,21 +27,40 @@ public class HttpResponseAdaptor extends HttpAdaptor {
       public String getVersion() {
          if (version == null) {
             byte[] buf = getBytes();
-            // find first space
-            int firstSpace = Bytes.findWhitespace(buf, 0);
 
-            if (Debug.on && (firstSpace == -1)) {
+            // find first space
+            int versionLen = Bytes.findWhitespace(buf, 0);
+
+            if (Debug.on && (versionLen == -1)) {
                throw new RuntimeException("This shouldn't happen");
             }
 
-            version = new String(buf, 0, firstSpace);
+            version = new String(buf, 0, versionLen);
          }
          return version;
+      }
+
+      public void replaceVersion(String newVersion) {
+         replaceVersion(newVersion.getBytes());
+      }
+
+      public void replaceVersion(byte[] newVersionBytes) {
+         byte[] buf = getBytes();
+
+         // find first space
+         int versionLen = Bytes.findWhitespace(buf, 0);
+
+         invalidateCache();
+
+         preP.replaceBytes(newVersionBytes, 0, newVersionBytes.length,
+                           0, versionLen);
+
       }
 
       public byte[] getCode() {
          if (code == null) {
             byte[] buf = getBytes();
+
             // find first byte of second field
             int firstByte = Bytes.findNonWhitespace(buf, 
                                      Bytes.findWhitespace(buf, 0));
@@ -54,9 +73,22 @@ public class HttpResponseAdaptor extends HttpAdaptor {
          return code;
       }
 
+      public void replaceCode(byte[] newCodeBytes) {
+         byte[] buf = getBytes();
+
+         // find first byte of second field
+         int firstByte = Bytes.findNonWhitespace(buf, 
+                                  Bytes.findWhitespace(buf, 0));
+
+         invalidateCache();
+
+         preP.replaceBytes(newCodeBytes, 0, 3, firstByte, 3);
+      }
+
       public String getReason() {
          if (reason == null) {
             byte[] buf = getBytes();
+
             // find first byte of second field
             int firstByte = Bytes.findNonWhitespace(buf, 
                                             Bytes.findWhitespace(buf, 0));
@@ -69,10 +101,37 @@ public class HttpResponseAdaptor extends HttpAdaptor {
          return reason;
       }
 
+      public void replaceReason(String newReason) {
+         replaceReason(newReason.getBytes());
+      }
+
+      public void replaceReason(byte[] newReasonBytes) {
+         byte[] buf = getBytes();
+
+         // find first byte of second field
+         int firstByte = Bytes.findNonWhitespace(buf, 
+                                         Bytes.findWhitespace(buf, 0));
+         // find first byte of third field
+         firstByte = Bytes.findNonWhitespace(buf, 
+                                     Bytes.findWhitespace(buf, firstByte));
+
+         invalidateCache();
+
+         preP.replaceBytes(newReasonBytes, 0, newReasonBytes.length,
+                           firstByte, buf.length - firstByte);
+      }
+
       void cacheSelf() {
          getVersion();
          getCode();
          getReason();
+      }
+
+      protected void invalidateCache() {
+         super.invalidateCache();
+         code = null;
+         version = null;
+         reason = null;
       }
    }
 

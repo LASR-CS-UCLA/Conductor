@@ -27,8 +27,6 @@ public abstract class HttpAdaptor extends Adaptor {
 
             // move postP to end of line
             len = findEndOfLine(postP);
-
-//            len = preP.distanceTo(postP, Direction.up);
          } catch (AsyncEventException e) {
             postP.removeSelf();
             throw e;
@@ -94,6 +92,11 @@ public abstract class HttpAdaptor extends Adaptor {
       void cacheSelf() {
          getBytes();
       }
+
+      protected void invalidateCache() {
+         bytes = null;
+         len = preP.distanceTo(postP, Direction.up);
+      }
    }  
 
    private class HeaderLine extends Line {
@@ -105,6 +108,10 @@ public abstract class HttpAdaptor extends Adaptor {
       HeaderLine(DataAccessPointer startPointer) throws AsyncEventException {
          super(startPointer);
 
+         setColonPos();
+      }
+
+      private void setColonPos() {
          colonPos = preP.distanceTo((byte) ':');
          if (colonPos >= len) {   // be sure it's within this header
             colonPos = -1;
@@ -185,19 +192,30 @@ public abstract class HttpAdaptor extends Adaptor {
          getValue();
       }
 
-// TODO: don't we need to invalidate the caches (buf, name, and value)???
       void replaceValue(String newValue) {
          if (colonPos == -1) {
             throw new RuntimeException("This shouldn't happen");
          }
          int dataLen = len - (preP.getByte(len - 2) == '\r' ? 2 : 1);
          byte[] buf = newValue.getBytes();
-         preP.replaceBytes(buf, 0, buf.length, colonPos+1, dataLen-colonPos-1);
+
+         invalidateCache();
+
+         preP.replaceBytes(buf, 0, buf.length, 
+                           colonPos+1, dataLen-colonPos-1);
       }
 
       void deleteProp() {
          byte[] buf = new byte[0];
+         invalidateCache();
          preP.replaceBytes(buf, 0, 0, 0, len);
+      }
+
+      protected void invalidateCache() {
+         super.invalidateCache();
+         name = null;
+         value = null;
+         setColonPos();
       }
    }
 

@@ -8,6 +8,7 @@ TARGETS = \
           MarkTitle.class \
           ReduceJpeg.class \
           LowsrcEnabler.class \
+          LowsrcDetector.class \
 
 PROJECT_DIR=../../../../..
 
