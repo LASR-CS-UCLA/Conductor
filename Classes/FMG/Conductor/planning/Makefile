@@ -1,9 +1,11 @@
-SUBDIRS = comm messages
+SUBDIRS = comm messages topology
 
 TARGETS = Planner.class \
           StaticPlanner.class \
           PlanCommMgr.class \
           Path.class \
+          PathTopology.class \
+	  StaticPathTopology.class \
 
 PROJECT_DIR=../../../..
 
