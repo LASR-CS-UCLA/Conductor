@@ -6,16 +6,16 @@ import FMG.Conductor.planning.*;
 import FMG.Conductor.planning.messages.*;
 
 public class PlanCommIn extends Thread {
-   PlanningInputStream input;
+   DataInputStream input;
 
    public PlanCommIn(InputStream is) {
-      input = new PlanningInputStream(is);
+      input = new DataInputStream(is);
    }
 
    public void run() {
       try {
          while (true) {
-            PlanningMessage m = input.readMessage();
+            PlanningMessage m = PlanningMessageFactory.readMessage(input);
             Path.findPath(m.pathID).handleMessage(m);
          }
       } catch (IOException e) {

@@ -3,20 +3,21 @@ package FMG.Conductor.planning.comm;
 import java.io.*;
 import java.net.*;
 
-import FMG.Conductor.planning.MessageQueue;
+import FMG.Conductor.planning.MessageSync;
+import FMG.Conductor.planning.messages.PlanningMessageFactory;
 
 public class PlanCommOut extends Thread {
    InetAddress addr;
    Socket s;
-   PlanningOutputStream output;
-   MessageQueue mq;
+   DataOutputStream output;
+   MessageSync mq;
 
-   public PlanCommOut(MessageQueue mq, InetAddress addr) {
+   public PlanCommOut(MessageSync mq, InetAddress addr) {
       this.mq = mq;
       this.addr = addr;
    }
 
-   public PlanCommOut(MessageQueue mq, Socket s) {
+   public PlanCommOut(MessageSync mq, Socket s) {
       this.mq = mq;
       this.s = s;
    }
@@ -27,14 +28,17 @@ public class PlanCommOut extends Thread {
          if (s == null) {
             s = new Socket(addr, PlanCommServer.PLAN_COMM_SERVER_PORT);
          }
-         output = new PlanningOutputStream(s.getOutputStream());
+         output = new DataOutputStream(s.getOutputStream());
 
          (new PlanCommIn(s.getInputStream())).start();
 
          while (true) {
             try {
-               output.writeMessage(mq.dequeue());
-            } catch (InterruptedException e) {}
+               PlanningMessageFactory.writeMessage(output, mq.getMessage());
+            } catch (InterruptedException e) {
+               System.out.println("PlanCommOut does not handle interruptions!");
+               System.exit(1);
+            }
          }
 
       } catch (IOException e) {
