@@ -35,7 +35,7 @@ import java.io.*;
  *        receives a new connection.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.48 $
+ * @version $Revision: 1.49 $
  *
  * @see FMG.Conductor.dataflow.IOManager
  * @see FMG.Conductor.dataflow.comm.ConductorServer
@@ -344,6 +344,10 @@ public class ConductorIO extends IO {
 
                if (recoveryMode && ((StreamElem) m).isData()) {
                   // drop data until retransmission starts!
+                  if (Debug.on) {
+                     Debug.println("ConductorIO(input): dropped data ... " + 
+                                   "waiting for retransmission to start");
+                  }
                   ((Recyclable) m).recycle();
                } else {
                   putAMessage(m);
