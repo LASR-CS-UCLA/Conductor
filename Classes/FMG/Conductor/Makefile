@@ -5,8 +5,8 @@ SUBDIRS = comm \
           planning \
           dataflow \
 
-TARGETS = Interface.class \
-          Conductor.class \
+TARGETS = Conductor.class \
+          Interface.class \
 
 .SUFFIXES: .java .class
 
