@@ -1,14 +1,22 @@
-# Where should Conductor be installed
-HOME_INSTALL_DIR = /usr/local/Conductor
+#####
+# Step 1: Where is Java?
+#
+# Note that this section is optional.  Java will (hopefully) be found in your 
+# path if it isn't specified here.
+#
 
-# Where should the symlink for the Conductor script be placed?
-BIN_INSTALL_DIR = /usr/local/sbin
+# Optional: What program should I use for javac (can be absolute or relative)?
+JAVAC = javac
 
-# Where is Java on your system?
-JAVA_HOME = /usr/local/java
+# Optional: Where is Java on your system?
+JAVA_HOME = 
+
+#####
+# Step 2: Where is the supporting software?
+#
 
 # Optional: What is the classpath for Cryptix?
-CRYPTIX_PATH = /usr/local/FMG/Java/Classes/cryptix-3.2.0.jar
+CRYPTIX_PATH = /usr/local/JavaClasses/cryptix-3.2.0.jar
 
 # What is the classpath for IPcept?
 IPCEPT_PATH = /usr/local/JavaClasses/IPcept.jar
@@ -18,3 +26,16 @@ IPCEPT_LIB = /usr/local/lib/libIPceptCtl.so
 
 # Where is the IPcept kernel loadable module?
 IPCEPT_MODULE = /usr/local/lib/IPcept.o
+
+#####
+# Step 3: Where should Conductor be installed?
+#
+
+# Where should most of the files be put
+HOME_INSTALL_DIR = /usr/local/Conductor
+
+# Where should the symlink for the main Conductor script be placed?
+BIN_INSTALL_DIR = /usr/local/sbin
+
+# Where should the rc script be installed?
+RC_INSTALL_DIR = /etc/rc.d/init.d

@@ -12,9 +12,9 @@ PROJECT_DIR = .
 include Makefile.in
 
 extensions:
-	@(cd Classes/FMG/ConductorExt ; make all)
+	@(cd Classes/FMG/ConductorExt && make all)
 
-installlocal:: all $(TARGETS)
+installlocal:: $(TARGETS) $(PROJECT_DIR)/java_home
 	@echo ""
 	@echo "Creating target directories ..."
 	install -d $(BIN_INSTALL_DIR)
@@ -24,7 +24,6 @@ installlocal:: all $(TARGETS)
 	install -d $(HOME_INSTALL_DIR)/bin
 	cat Conductor | \
 	   sed 's%^INSTALL_DIR=$$%INSTALL_DIR=$(HOME_INSTALL_DIR)%' | \
-	   sed 's%^JAVA_HOME=.*$$%JAVA_HOME=$(JAVA_HOME)%' | \
 	   sed 's%^IPCEPT_PATH=.*$$%IPCEPT_PATH=$(IPCEPT_PATH)%' | \
 	   sed 's%^IPCEPT_LIB=.*$$%IPCEPT_LIB=$(IPCEPT_LIB)%' | \
 	   sed 's%^CRYPTIX_PATH=.*$$%CRYPTIX_PATH=$(CRYPTIX_PATH)%' \
@@ -34,10 +33,17 @@ installlocal:: all $(TARGETS)
 	@echo "Creating symlink $(BIN_INSTALL_DIR)/Conductor ..."
 	ln -sf $(HOME_INSTALL_DIR)/bin/Conductor $(BIN_INSTALL_DIR)/Conductor
 	@echo ""
+	@echo "Creating symlink for the selected version of java ..."
+	@# Dont' use "ln -sf" or the link target will get touched (why?)
+	rm -f $(HOME_INSTALL_DIR)/java_home
+	ln -s `readlink java_home` $(HOME_INSTALL_DIR)/java_home
+	@echo ""
 	@echo  -n "Installing Conductor.properties.example in "
 	@echo     "$(HOME_INSTALL_DIR) ..."
 	install -m 644 Conductor.properties.example $(HOME_INSTALL_DIR)
-	if [ ! -e $(HOME_INSTALL_DIR)/Conductor.properties ]; then \
+	@if [ ! -e $(HOME_INSTALL_DIR)/Conductor.properties ]; then \
+	   @echo  -n "Installing a default Conductor.properties in " \
+	   @echo     "$(HOME_INSTALL_DIR) ..." \
 	   install -m 644 Conductor.properties.example \
 	                  $(HOME_INSTALL_DIR)/Conductor.properties; \
 	fi
@@ -46,3 +52,8 @@ installlocal:: all $(TARGETS)
 uninstall:
 	rm -f $(BIN_INSTALL_DIR)/Conductor
 	rm -fr $(HOME_INSTALL_DIR)
+	rm -f $(RC_INSTALL_DIR)/conductor
+
+immaculate: clean
+	rm -f ./javac
+	rm -f ./java_home

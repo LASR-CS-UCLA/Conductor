@@ -5,10 +5,11 @@ CLASS_PATH=$(PROJECT_DIR)/Classes:$(IPCEPT_PATH):$(MORE_CLASSES):$$CLASSPATH
 
 all::
 
+$(TARGETS): $(PROJECT_DIR)/javac
+
 include $(PROJECT_DIR)/Makefile.in
 
 .java.class:
 	@echo "javac $(JAVAC_OPTS) $<"
-	@(export PATH=$${PATH}:$(JAVA_HOME)/bin; \
-	  export CLASSPATH=$(CLASS_PATH); \
-	  javac $(JAVAC_OPTS) $<)
+	@(export CLASSPATH=$(CLASS_PATH); \
+	  $(PROJECT_DIR)/javac $(JAVAC_OPTS) $<)

@@ -2,8 +2,7 @@ include $(PROJECT_DIR)/config.in
 
 all:: local
 	@for dir in $(SUBDIRS) $(BUILD_ONLY_SUBDIRS); do \
-	   ([ ! -d "$$dir" ] && echo "No such directory: $$dir" && exit 1 ; \
-	   cd $$dir; make all) || exit 1;\
+	   (cd $$dir && make all) || exit 1; \
 	done
 
 local:: $(TARGETS)
@@ -13,18 +12,47 @@ cleanlocal::
 
 clean:: cleanlocal
 	@for dir in $(SUBDIRS) $(CLEAN_ONLY_SUBDIRS); do \
-	   ([ ! -d "$$dir" ] && echo "No such directory: $$dir" && exit 1 ; \
-	   cd $$dir; make clean) || exit 1;\
+	   (cd $$dir && make clean) || exit 1; \
 	done
 
 installlocal:: $(TARGETS)
 
 install:: installlocal
 	@for dir in $(SUBDIRS) $(INSTALL_ONLY_SUBDIRS); do \
-	   ([ ! -d "$$dir" ] && echo "No such directory: $$dir" && exit 1 ; \
-	   cd $$dir; make install) || exit 1;\
+	   (cd $$dir && make install) || exit 1; \
 	done
 
-$(PROJECT_DIR)/.java_version:
-	@(export PATH=$${PATH}:$(JAVA_HOME)/bin; \
-	   java -version 2>&1 | head -1 | awk -F\" '{print $$2}' > $@)
+$(PROJECT_DIR)/.java_version: $(PROJECT_DIR)/java_home
+	@$(PROJECT_DIR)/java_home/bin/java -version 2>&1 | \
+	               head -1 | awk -F\" '{print $$2}' > $@
+
+$(PROJECT_DIR)/javac:
+	@(if [ -z "$(JAVAC)" ]; then \
+	     JAVAC=javac; \
+	  else \
+	     JAVAC=$(JAVAC); \
+	  fi; \
+	  if [ "`echo $$JAVAC | head -1c`" != '/' ]; then \
+	     if which $$JAVAC > /dev/null ; then \
+	        JAVAC=`which $$JAVAC`; \
+	     else \
+	        JAVAC=$(JAVA_HOME)/bin/$$JAVAC; \
+	     fi \
+	  fi; \
+	  [ ! -x "$$JAVAC" ] && echo "Javac not found: $$JAVAC" && exit 1; \
+	  ln -s "$$JAVAC" $@; \
+	 )
+
+$(PROJECT_DIR)/java_home:
+	@(if [ -n "$(JAVA_HOME)" ]; then \
+	     [ ! -d $(JAVA_HOME) ] && echo "Java home not found: $(JAVA_HOME)" \
+                                   && exit 1; \
+	     ln -sf $(JAVA_HOME) $@; \
+	  else \
+	     JAVAC=`which java` || (echo "Can't find java!!" ; exit 1) \
+	                        || exit 1; \
+	     JAVA_BIN=`dirname $$JAVAC`; \
+	     JAVA_HOME=`dirname $$JAVA_BIN`; \
+	     ln -sf $$JAVA_HOME $@; \
+	  fi \
+	 )

@@ -41,7 +41,8 @@ case "$1" in
 
       else
 
-         if [ -z "`lsmod | grep IPcept`" -a -f $IPCEPT_MODULE ]; then
+         if [ -n "$IPCEPT_MODULE" -a -z "`lsmod | grep IPcept`" \
+              -a -f "$IPCEPT_MODULE" ]; then
             echo -n "Loading IPcept module: "
             if insmod $IPCEPT_MODULE; then
                echo_success; echo

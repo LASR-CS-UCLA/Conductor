@@ -13,9 +13,10 @@ all:: .opts
 	   cp .opts.default .opts; \
 	fi)
 
-.documentation.target:
-	 $(JAVA_HOME)/bin/javadoc $(EXTRA_OPTS) -author -version -private \
-                -classpath ../../Classes:/usr/local/JavaClasses/IPcept.jar:/usr/local/java/lib/classes.zip:${CLASSPATH} \
+.documentation.target: $(PROJECT_DIR)/java_home
+	 $(PROJECT_DIR)/java_home/bin/javadoc $(EXTRA_OPTS) \
+	        -author -version -private \
+                -classpath ../../Classes:$(IPCEPT_PATH):$${CLASSPATH} \
 		FMG.Conductor FMG.Conductor.util\
 		FMG.Conductor.comm FMG.Conductor.net \
 		FMG.Conductor.planning FMG.Conductor.planning.comm \

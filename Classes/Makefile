@@ -11,8 +11,9 @@ PROJECT_DIR = ..
 
 include $(PROJECT_DIR)/Classes/Makefile.in
 
-installlocal:: all
+installlocal:: all $(PROJECT_DIR)/java_home
 	@echo "Installing Conductor.jar in $(HOME_INSTALL_DIR)/lib ..."
 	install -d $(HOME_INSTALL_DIR)/lib
-	($(JAVA_HOME)/bin/jar -c0f $(HOME_INSTALL_DIR)/lib/Conductor.jar \
+	($(PROJECT_DIR)/java_home/bin/jar -c0f \
+	        $(HOME_INSTALL_DIR)/lib/Conductor.jar \
 		`find FMG/Conductor/ FMG/ConductorExt/ -name '*.class' -print`)

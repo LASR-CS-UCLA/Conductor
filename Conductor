@@ -6,10 +6,6 @@
 IPCEPT_PATH=/usr/local/JavaClasses/IPcept.jar
 IPCEPT_LIB=/usr/local/lib/libIPceptCtl.so
 
-# where is Java installed?
-JAVA_HOME=/usr/local/java
-JAVA_BIN=$JAVA_HOME/bin
-
 # Optional: where is cryptix installed?
 CRYPTIX_PATH=/usr/local/FMG/Java/Classes/cryptix-3.2.0.jar
 
@@ -65,7 +61,6 @@ fi
 
 export CLASSPATH=${CONDUCTOR_HOME}/${CONDUCTOR_CLASSES}:${CLASSPATH}
 export LD_LIBRARY_PATH=${CONDUCTOR_HOME}/lib:${LD_LIBRARY_PATH}
-export PATH=${PATH}:$JAVA_BIN
 
 function usage() {
    echo ""
@@ -91,7 +86,7 @@ function getProp() {
 }
 
 PRE_PROG=
-PROG=java
+PROG=${CONDUCTOR_HOME}/java_home/bin/java
 OPTS=
 APP_OPTS=
 POST_PROG=
@@ -105,7 +100,7 @@ while [ $# -gt 0 ]; do
          ;;
       -jdb)
          shift
-         PROG="jdb"
+         PROG=${CONDUCTOR_HOME}/java_home/bin/jdb
          ;;
       -nice)
          shift

@@ -13,5 +13,5 @@ installlocal::
 	   sed 's%^BIN_INSTALL_DIR=.*$$%BIN_INSTALL_DIR=$(BIN_INSTALL_DIR)%' |\
 	   sed 's%^HOME_INSTALL_DIR=.*$$%HOME_INSTALL_DIR=$(HOME_INSTALL_DIR)%' |\
 	   sed 's%^IPCEPT_MODULE=.*$$%IPCEPT_MODULE=$(IPCEPT_MODULE)%' \
-	      > /etc/rc.d/init.d/conductor
-	chmod 755 /etc/rc.d/init.d/conductor
+	      > $(RC_INSTALL_DIR)/conductor
+	chmod 755 $(RC_INSTALL_DIR)/conductor

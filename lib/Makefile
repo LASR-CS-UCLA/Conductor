@@ -4,9 +4,9 @@ PROJECT_DIR = ..
 
 include ../Makefile.in
 
-INCLUDES = -I$(JAVA_HOME)/include/ \
-           -I$(JAVA_HOME)/linux/ \
-           -I$(JAVA_HOME)/include/genunix/
+INCLUDES = -I$(PROJECT_DIR)/java_home/include/ \
+           -I$(PROJECT_DIR)/java_home/linux/ \
+           -I$(PROJECT_DIR)/java_home/include/genunix/
 
 UTIL_OBJS = FMG_Conductor_util_Measure.o \
             FMG_Conductor_util_ExternalInfo.o \
@@ -15,6 +15,10 @@ UTIL_OBJS = FMG_Conductor_util_Measure.o \
 NET_OBJS = FMG_Conductor_net_SocketOps.o
 
 EXT_OBJS = FMG_ConductorExt_adaptors_tools_RegEx.o \
+
+$(UTIL_OBJS): $(PROJECT_DIR)/java_home
+$(NET_OBJS): $(PROJECT_DIR)/java_home
+$(EXT_OBJS): $(PROJECT_DIR)/java_home
 
 libcondutil.so: $(UTIL_OBJS)
 	cc -shared -Wl,-soname,libcondutil.so -o libcondutil.so $(UTIL_OBJS)
