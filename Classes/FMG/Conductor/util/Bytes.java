@@ -5,7 +5,7 @@ package FMG.Conductor.util;
  * arrays.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 
 public abstract class Bytes {
@@ -17,6 +17,7 @@ public abstract class Bytes {
     */
    public static boolean isWhitespace(byte b) {
       return ((b == ' ') || (b == '\t') || (b == '\r') || (b == '\n'));
+//      return ((b == ' ') || (b == '\t'));
    }     
 
    /**

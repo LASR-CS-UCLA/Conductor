@@ -29,6 +29,8 @@ System.out.println(this + ": Handling HTML");
             writeHeaders();
          }
 
+      } else {
+System.out.println(this + " Ignoring content type: " + contentType + " encoding: " + contentEncoding);
       }
 
       // forward any and all content
@@ -55,6 +57,7 @@ System.out.println(this + ": Done with content");
 
             tag.setTagStart(startP);
             tagName = tag.getName();
+//System.out.println("Got tag: " + tagName);
  
             if (tagName.equalsIgnoreCase("title")) { // found!
                break;

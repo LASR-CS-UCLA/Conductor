@@ -30,6 +30,10 @@ public abstract class HttpAdaptor extends ProtocolAdaptor {
          }
       }
 
+      private boolean isSpaceOrTab(byte b) {
+         return ((b == ' ') || (b == '\t'));
+      }
+
       // returns distance moved
       protected int findEndOfLine(DataAccessPointer p) 
                                                throws AsyncEventException {
@@ -50,7 +54,7 @@ public abstract class HttpAdaptor extends ProtocolAdaptor {
             if (window.countRemaining(p) < 1) {
                window.expand(1);
             }
-         } while (Bytes.isWhitespace(p.getByte(0))); // handle continuation
+         } while (isSpaceOrTab(p.getByte(0))); // handle continuation
 
          return dist;
       }
@@ -85,8 +89,7 @@ public abstract class HttpAdaptor extends ProtocolAdaptor {
 
                // forget about leading white space
                int valueStart=0;
-               while ((valueBytes[valueStart] == ' ') || 
-                      (valueBytes[valueStart] == '\t')) {
+               while (isSpaceOrTab(valueBytes[valueStart])) {
                   valueStart++;
                   valueLen--;
                }
