@@ -22,7 +22,7 @@ import FMG.Conductor.extensions.security.util.*;
  *  secret key.
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class KeyDistro extends PlanningMessage {
 
@@ -238,9 +238,9 @@ public class KeyDistro extends PlanningMessage {
      * @return the string representation of this KeyDistro
      */    
     public String toString() {
-        String s = "KeyDistro[random="+random+"\n";
-        s+=        "          node="+node+"\n";
+        String s = "KeyDistro[node="+node+"\n";
         s+=        "          fromNode="+fromNode+"\n";
+        s+=        "          random="+random+"\n";
         s+=        "          encryptedKey="+
             Debug.printableString(encryptedKey, 0, encryptedKey.length-1) +"\n";
         s+=        "          keyLabel="+keyLabel+"]\n";
