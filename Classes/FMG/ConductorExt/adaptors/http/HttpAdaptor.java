@@ -114,16 +114,16 @@ public abstract class HttpAdaptor extends ProtocolAdaptor {
          int dataLen = len - (preP.getByte(len - 2) == '\r' ? 2 : 1);
          byte[] buf = newValue.getBytes();
 
-         invalidateCache();
-
          preP.replaceBytes(buf, 0, buf.length, 
                            colonPos+1, dataLen-colonPos-1);
+
+         invalidateCache();
       }
 
       void deleteProp() {
          byte[] buf = new byte[0];
-         invalidateCache();
          preP.replaceBytes(buf, 0, 0, 0, len);
+         invalidateCache();
       }
 
       protected void invalidateCache() {
