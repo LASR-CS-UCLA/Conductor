@@ -15,6 +15,8 @@ TARGETS = \
 	  GifImageDecoder.class \
           URLIdentifier.class \
           ImageSizeCache.class \
+          CompressText.class \
+          DecompressData.class \
 
 PROJECT_DIR=../../../../..
 

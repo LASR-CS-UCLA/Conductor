@@ -11,7 +11,7 @@ import java.util.*;
  * some inner classes that are useful for delineating portions of the stream.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.9 $      
+ * @version $Revision: 1.10 $      
  */
 
 public abstract class ProtocolAdaptor extends Adaptor {
@@ -209,6 +209,55 @@ public abstract class ProtocolAdaptor extends Adaptor {
    
          setColonPos();
       }
+
+      // insert a new header before this one and return it
+      HeaderLine insertHeaderLine(String newName, String newValue) {
+         byte[] oldData = getBytes();
+
+         // space for old data, new data plus ": " and "\r\n"
+         byte[] newData = new byte[oldData.length + newName.length() + 
+                                   newValue.length() + 4];
+
+         /*
+          * Add the new data to the old data and replace it.
+          */
+
+         int pos = 0;
+
+         System.arraycopy(newName.getBytes(), 0, 
+                          newData, pos, newName.length());
+         pos += newName.length();
+
+         newData[pos++] = (byte) ':';
+         newData[pos++] = (byte) ' ';
+
+         System.arraycopy(newValue.getBytes(), 0, 
+                          newData, pos, newValue.length());
+         pos += newValue.length();
+
+         newData[pos++] = (byte) '\r';
+         newData[pos++] = (byte) '\n';
+
+         System.arraycopy(oldData, 0, 
+                          newData, pos, oldData.length);
+
+         replaceBytes(newData);
+
+         /*
+          * Create a new header line on the first half of the data and 
+          * re-delimit this one on the second half.
+          */
+
+         try {
+            HeaderLine newHeader = new HeaderLine(preP);
+            preP = newHeader.getPostPointer();
+            invalidateCache();
+
+            return newHeader;
+         } catch (AsyncEventException e) {
+            throw new RuntimeException("This shouldn't happen");
+         }
+      }
    
       private void setColonPos() {
          colonPos = preP.distanceTo((byte) ':');
@@ -265,7 +314,7 @@ public abstract class ProtocolAdaptor extends Adaptor {
                int valueStart = Bytes.findNonWhitespace(bytes, colonPos+1);
                int valueEnd = Bytes.revfindNonWhitespace(bytes,
                                                          bytes.length - 1);
-   
+
                value = new String(bytes, valueStart,
                                   valueEnd - valueStart + 1);
             } else {
@@ -340,7 +389,6 @@ public abstract class ProtocolAdaptor extends Adaptor {
                if (header.isEmptyLine()) {
                   break;
                }
-//Debug.println(this + ": Got header: " + header.getName());
             }
          } catch (AsyncEventException e) {
             removeSelf();
@@ -448,6 +496,7 @@ public abstract class ProtocolAdaptor extends Adaptor {
       }
 
       // this func can only be used in between readHeaders() and writeHeaders()
+      // return true iff such a header was found, false if a new one was added
       public boolean replaceHeaderValue(String name, String newValue) {
          Vector headersModified = new Vector();
 
@@ -464,7 +513,9 @@ public abstract class ProtocolAdaptor extends Adaptor {
             }
          }
 
-         if (headersModified.size() > 1) {
+         if (headersModified.size() == 0) {
+            addHeader(name, newValue);
+         } else if (headersModified.size() > 1) {
             /*
              * When modifying a prop that has been spefied using multiple
              * entries for the same name, we really should make a semantic
@@ -473,6 +524,18 @@ public abstract class ProtocolAdaptor extends Adaptor {
             createSemanticSegment(headersModified);
          }
          return (headersModified.size() != 0);
+      }
+
+      public void addHeader(String name, String value) {
+         // get blank header line at the end
+         HeaderLine lastHeader = 
+            (HeaderLine) headerLines.lastElement();
+
+         // create a new header line usiung the last one
+         HeaderLine newHeaderLine = lastHeader.insertHeaderLine(name, value);
+
+         // augment our list with the new element
+         headerLines.insertElementAt(newHeaderLine, headerLines.size() -1);
       }
 
       public boolean deleteHeader(String name) {
