@@ -1,7 +1,7 @@
 #UserPrefs.StaticPlanner.configFile=./adaptors.cfg.none
-UserPrefs.StaticPlanner.upConfig.0=FMG.ConductorExt.adaptors.basic.NullAdaptor FMG.ConductorExt.adaptors.basic.NullAdaptor
+UserPrefs.StaticPlanner.upConfig.0=FMG.ConductorExt.adaptors.NullAdaptor FMG.ConductorExt.adaptors.NullAdaptor
 UserPrefs.StaticPlanner.upConfig.1=
 UserPrefs.StaticPlanner.upConfig.2=
-UserPrefs.StaticPlanner.downConfig.0=FMG.ConductorExt.adaptors.basic.NullAdaptor FMG.ConductorExt.adaptors.basic.NullAdaptor
+UserPrefs.StaticPlanner.downConfig.0=FMG.ConductorExt.adaptors.NullAdaptor FMG.ConductorExt.adaptors.NullAdaptor
 UserPrefs.StaticPlanner.downConfig.1=
 UserPrefs.StaticPlanner.downConfig.2=

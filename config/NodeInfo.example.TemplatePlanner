@@ -15,7 +15,7 @@ NodeProps.Resource.0="cpu=.8"
 NodeProps.Adaptor.0=FMG.ConductorExt.adaptors.fake.Compressor
 NodeProps.Adaptor.1=FMG.ConductorExt.adaptors.fake.Decompressor
 NodeProps.Adaptor.2=FMG.ConductorExt.adaptors.fake.Filter
-NodeProps.Adaptor.3=FMG.ConductorExt.adaptors.basic.NullAdaptor
+NodeProps.Adaptor.3=FMG.ConductorExt.adaptors.NullAdaptor
 
 # link info
 

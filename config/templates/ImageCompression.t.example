@@ -10,7 +10,7 @@ Node.0.UpAdaptor.1=FMG.ConductorExt.adaptors.fake.Filter
 Node.0.Requirement.0="cpu>0.5"
 
 Node.1.UpAdaptor.0=FMG.ConductorExt.adaptors.fake.Decompressor
-Node.1.DownAdaptor.0=FMG.ConductorExt.adaptors.basic.NullAdaptor
+Node.1.DownAdaptor.0=FMG.ConductorExt.adaptors.NullAdaptor
 Node.1.Requirement.0="cpu>0.5"
 
 
