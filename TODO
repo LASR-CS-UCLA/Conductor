@@ -1,34 +1,41 @@
 performance
 	finalize more methods?
+	get rid of LLElem?
+	improve recycling speed
+	get rid of uses of getClass()
+		- only use in message identification?
+	measure time taken to transmit a data message
 
-Fix start and end conditions for stream handlers
-	everyone has both handles always
-		- is this true for unidirectional datapthas?
-	use closed booleans
-	use a start boolean in RawIO instead of a handle
-Fix IO shutdown bug
+Testing
+	SOSP adaptors
+	segmentation
+	re-connection protocolos
+	IO shutdown bug?
 
-Handle short-lived connections
-	separate connection close from connection shutdown
-	keep connections "alive" for a while after close
-		- put them in a pool for re-use
-		- reset adaptors
-	on connection set-up, check pool for an existing connection
-		- no planning required
+Cleanup
+	Fix start and end conditions for stream handlers
+		everyone has both handles always
+			- is this true for unidirectional datapthas?
+		use closed booleans
+		use a start boolean in RawIO instead of a handle
 
-Reliable recovery protocol
-	- test existing reliability
-	- add comm resync code
+New functionality:
+	recovery protocols
+		- comm re-sync
+		- replanning
+		- adaptor removal
 
-Installation of replacement plans
-	- particularly adaptor removal
-GUI
-	- it would be nice to have a readout of planning paths, data
-	  connections, and deployed adaptors
 
-Build interface for security protocol
+	Handle short-lived connections
+		separate connection close from connection shutdown
+		keep connections "alive" for a while after close
+			- put them in a pool for re-use
+			- reset adaptors
+		on connection set-up, check pool for an existing connection
+			- no planning required
 
-Limit the amount of conductor readahead
-	- ensure that "spacing" between windows and between endpoints
-	  is limited to a max size
-	- better than limiting the number of data objects
+	GUI
+		- it would be nice to have a readout of planning paths, data
+		  connections, and deployed adaptors
+
+	Build interface for security protocol
