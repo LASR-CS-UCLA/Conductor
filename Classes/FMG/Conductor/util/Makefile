@@ -13,6 +13,8 @@ TARGETS = IntP.class \
           LLElem.class \
           Hashlist.class \
           SparseTable.class \
+          ExtProperties.class \
+          PropsLoader.class \
 
 PROJECT_DIR=../..
 

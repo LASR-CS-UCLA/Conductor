@@ -1,6 +1,7 @@
 package FMG.Conductor.util;
 
 import java.util.Hashtable;
+import java.util.Enumeration;
 
 /**
  * This class provides a list of items whose membership can be checked
@@ -8,7 +9,7 @@ import java.util.Hashtable;
  * <code>hashCode</code> and <code>equals</code> methods.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 public class Hashlist {
@@ -44,5 +45,16 @@ public class Hashlist {
     */
    public boolean isElement(Object elem) {
       return table.containsKey(elem);
+   }
+
+   /**
+    * Remove all elements from the hashlist, leaving an empty hashlist.
+    * @return No return value.
+    */
+   public void removeAllElements() {
+      Enumeration e = table.elements();
+      while (e.hasMoreElements()) {
+         table.remove(e.nextElement());
+      }
    }
 }

@@ -1,5 +1,7 @@
 package FMG.Conductor.util;
 
+import java.util.Hashtable;
+
 /**
  * The Debug class is intended (surprise, surprise) to support debugging of
  * the system.  The system will, at any moment, be at a given debugging 
@@ -13,10 +15,8 @@ package FMG.Conductor.util;
  * create the debugging output.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.21 $
+ * @version $Revision: 1.22 $
  */
-
-import java.util.Hashtable;
 
 public final class Debug {
    /**

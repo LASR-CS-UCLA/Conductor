@@ -68,7 +68,7 @@ import FMG.Conductor.Conductor;
  * user-friendly.  Use it at your own risk.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.13 $
+ * @version $Revision: 1.14 $
  */
 
 public class StaticPlanner extends Planner {
@@ -88,6 +88,13 @@ public class StaticPlanner extends Planner {
    private static final String DEFAULT_CONFIG_FILE = 
                     Conductor.getFilenameProperty("StaticPlanner.ConfigFile", 
                                                   "./config/adaptors.cfg");
+
+   /** 
+    * The prefix for the property name for obtaining protocol-specific 
+    * plan file names.
+    */
+   private static final String PROT_SPECIFIC_CONFIG_FILE_PREFIX = 
+                                           "StaticPlanner.ConfigFile.";
 
    /** 
     * Indicates whether or not all nodes should be included in the plan.  
@@ -325,8 +332,8 @@ public class StaticPlanner extends Planner {
          }
 
          // look for port number based property
-         fileName = Conductor.getFilenameProperty("StaticPlanner.ConfigFile." + 
-                                                  destPort, null);
+         fileName = Conductor.getFilenameProperty(
+                            PROT_SPECIFIC_CONFIG_FILE_PREFIX + destPort, null);
          if (fileName != null) {
             config = getConfigFromFile(fileName);
          } else {

@@ -27,7 +27,7 @@ import FMG.Conductor.dataflow.comm.*;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.35 $
+ * @version $Revision: 1.36 $
  */
 
 public class Conductor {
@@ -36,7 +36,7 @@ public class Conductor {
                                           "Conductor.properties";
 
    /** The list of properties read from the properties file */
-   private static Properties props = new Properties();
+   private static Properties props;
 
    /**
     * Is reliability enabled?  This is determined by a property, but since
@@ -168,14 +168,13 @@ public class Conductor {
    private static void readPropertiesFile(String filename) {
       /* if the user specified a null filename, don't read any properties */
       if (filename.length() == 0) {
+         props = new Properties();
          return;
       }
 
       /* read the properties file */
       try {
-         File propFile = new File(filename);
-         FileInputStream fis = new FileInputStream(propFile);
-         props.load(fis);
+         props = PropsLoader.readProps(filename, true);
       } catch (IOException e) { 
          // Verbosity is not set yet, so just go ahead and warn the user
          System.err.println("Warning: error reading properties file (" + 

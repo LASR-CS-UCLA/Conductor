@@ -134,7 +134,7 @@ The following properties are used to configure Conductor's behavior:
    <tr>
       <td>SocketSendBufferLimit</td>
       <td>int</td>
-      <td>(none)</td>
+      <td><em>none</em></td>
       <td>Set the output buffering limit on inter-Conductor data stream
           sockets by setting the <code>SO_SNDBUF</code> socket option.</td>
    </tr>
@@ -170,9 +170,18 @@ The following properties are interpreted by Conductor modules:
    <tr>
       <td>StaticMonitor.ConfigFile</td>
       <td>filename</td>
-      <td>./config/planning_info.cfg</td>
-      <td>The file from which planning information should be read from
-for this node.</td>
+      <td>./config/NodeInfo</td>
+      <td>The default file from which planning information should be read from
+          for this node.</td>
+   </tr>
+   <tr>
+      <td>StaticMonitor.ConfigFile.<var>&lt;protocol&gt;</var></td>
+      <td>filename</td>
+      <td><em>none</em></td>
+      <td>The name of the file from which planning information should be 
+          read from for a given protocol. <var>&lt;protocol&gt;</var>
+          should be replaced with the well known port number for that
+          protocol.</td>
    </tr>
    <tr>
       <td>BasicMonitor.MonitorPort</td>

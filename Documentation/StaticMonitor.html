@@ -1,0 +1,59 @@
+<html>
+<title>Configuring Conductor's Static Monitor</title>
+<body>
+<h1>Configuring Conductor's Static Monitor</h1>
+
+<h2>1. Introduction</h2>
+The StaticMonitor is a subclass of the Monitor class that allows the
+user to specify the information that a node should provide the planner
+during the planning process.  In reality, much of this informaiton should
+be provided dynamically, but for testing purposes, static information is
+easier to work with.
+
+<h2>2. Configuration</h2>
+The StaticMonitor is configured using one or more configuration files.
+The following properties should be added in Conductor's properties file
+to tell the StaticMonitor the names of the files to use:
+<p>
+<table width=90% align=center border>
+   <tr>
+      <td>StaticMonitor.ConfigFile</td>
+      <td>filename</td>
+      <td>./config/NodeInfo</td>
+      <td>The default file from which planning information should be read from
+          for this node.</td>
+   </tr>
+   <tr>
+      <td>StaticMonitor.ConfigFile.<var>&lt;protocol&gt;</var></td>
+      <td>filename</td>
+      <td><em>none</em></td>
+      <td>The name of the file from which planning information should be
+          read from for a given protocol. <var>&lt;protocol&gt;</var>
+          should be replaced with the well known port number for that
+          protocol.</td>
+   </tr>
+</table>
+<p>
+
+<h2>3. Contents of the Configuration Files</h2>
+
+The contents of the configuration file are delivered to the planner
+during the iformation gathering phase of planning.  Therefore, the
+contents of the configuration file are dependent on the planner
+being used.
+<p>
+When the StaticPlanner is used, the name of the configuration file or
+the details of the desired plan can be specified in the node information
+from the client node.  For more details, see 
+<a href=StaticPlanner.html#SEC3_1>Section 3.1</a> and 
+<a href=StaticPlanner.html#SEC3_2>Section 3.2</a> of
+the documentation for the <a href=StaticPlanner.html>StaticPlanner</a>.
+<p>
+When the TemplatePlanner is used, the client node provides user preferences
+and all nodes provide link and node characteristics.  For more details, see
+<a href=TemplatePlanner.html#SEC4>Section 4</a> and 
+<a href=TemplatePlanner.html#SEC5>Section 5</a> of the documentation for 
+the <a href=TemplatePlanner.html>TemplatePlanner</a>.
+
+</body>
+</html>

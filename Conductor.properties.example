@@ -34,7 +34,8 @@
 #
 # Properties for StaticMonitor
 #
-#StaticMonitor.ConfigFile=./config/planning_info.cfg
+#StaticMonitor.ConfigFile=./config/NodeInfo
+StaticMonitor.ConfigFile.22=./config/NodeInfo.ssh
 
 #
 # Properties for BasicMonitor
