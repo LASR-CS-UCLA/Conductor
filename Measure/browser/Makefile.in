@@ -1,0 +1,21 @@
+JAVAC_OPTS = -g
+
+.SUFFIXES: .java .class
+
+all:: local
+	@for dir in $(SUBDIRS); do \
+	   (cd $$dir; make all) \
+	done
+
+local:: $(TARGETS)
+
+cleanlocal::
+	rm -f $(TARGETS)
+
+clean:: cleanlocal
+	@for dir in $(SUBDIRS); do \
+	   (cd $$dir; make clean) \
+	done
+
+.java.class:
+	javac $(JAVAC_OPTS) $<
