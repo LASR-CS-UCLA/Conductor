@@ -19,7 +19,7 @@ import FMG.ConductorExt.adaptors.tools.*;
  * to expect.
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.13 $      
+ * @version $Revision: 1.14 $      
  */
 public class MimeAttachmentSaver extends Pop3MimeFilter {
 
@@ -120,8 +120,12 @@ public class MimeAttachmentSaver extends Pop3MimeFilter {
       String filename;
       String contentDisposition = header.getHeaderValue("Content-Disposition");
 
-      String lowerCD = contentDisposition.toLowerCase();
-      int filenameStart = lowerCD.indexOf("filename=");
+      int filenameStart = -1;
+
+      if (contentDisposition != null) {
+         String lowerCD = contentDisposition.toLowerCase();
+         filenameStart = lowerCD.indexOf("filename=");
+      }
 
       if (filenameStart == -1) {
          filename = "attachment." + System.currentTimeMillis();
