@@ -144,7 +144,10 @@ public class DecryptAdaptor extends Adaptor {
 	  Debug.println(Debug.printableString(out, 0, out.length-1)+"]");
       }
 
-      pointer.replaceBytes(out, 0, out.length, 0, len);
+//      pointer.replaceBytes(out, 0, out.length, 0, len);
+      for (int = 0; i<len; i++) {
+         pointer.replaceByte(i, out[i]);
+      }
       
       pointer.advance(out.length);
    }
