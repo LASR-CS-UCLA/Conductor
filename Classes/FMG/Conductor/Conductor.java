@@ -3,12 +3,16 @@ package FMG.Conductor;
 import FMG.Conductor.comm.*;
 import FMG.Conductor.planning.*;
 import FMG.Conductor.dataflow.comm.*;
+import FMG.Conductor.security.*;
 import FMG.Conductor.util.Debug;
 
 public class Conductor {
    public static int debugLevel = 0;
 
    public static void main(String[] args) {
+	
+      SecSpecifier.readConfig(".");
+
       (new Conductor()).go(args);
    }
 
