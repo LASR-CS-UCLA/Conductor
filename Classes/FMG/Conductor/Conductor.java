@@ -28,7 +28,7 @@ import FMG.Conductor.iface.Interface;
  * may or may not continue to execute in that thread.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.47 $
+ * @version $Revision: 1.48 $
  */
 
 public class Conductor {
@@ -96,6 +96,10 @@ public class Conductor {
     *         as defaultValue is returned.
     */
    public static int getIntProperty(String name, int defaultValue) {
+      if (props == null) {
+         return defaultValue;
+      }
+
       String value = props.getProperty(name);
       if (value == null) {
          return defaultValue;
@@ -184,12 +188,11 @@ public class Conductor {
       }
 
       /* read the properties file */
-      try {
-         props = PropsLoader.readProps(filename, true);
-      } catch (IOException e) { 
+      props = PropsLoader.readProps(filename, true);
+      if (props == null) {
+         props = new Properties();
          // Verbosity is not set yet, so just go ahead and warn the user
-         System.err.println("Warning: error reading properties file (" + 
-                            e + ")");
+         System.err.println("Warning: error reading properties file");
       }
    }
 

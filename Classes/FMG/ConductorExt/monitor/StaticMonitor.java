@@ -17,7 +17,7 @@ import FMG.Conductor.net.AddressEntry;
  * properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.14 $
+ * @version $Revision: 1.15 $
  */
 
 public class StaticMonitor extends EnvMonitor {
@@ -90,31 +90,29 @@ public class StaticMonitor extends EnvMonitor {
 
    static {
       propsLoader = new PropsLoader(true);
-      try {
-         defaultUserPrefs = propsLoader.getProps(DEFAULT_USER_PREFS_FILE);
-      } catch (IOException e) {
+      defaultUserPrefs = propsLoader.getProps(DEFAULT_USER_PREFS_FILE);
+      if (defaultUserPrefs == null) {
          Debug.println(Debug.WARNING, "WARNING: StaticMonitor failed to " + 
                        "load default user preferences file '" + 
-                       DEFAULT_USER_PREFS_FILE + "' (" + e + ")");
+                       DEFAULT_USER_PREFS_FILE + "'");
          defaultUserPrefs = new Hashtable();
       }
 
-      try {
-         nodeInfo = propsLoader.getProps(NODE_INFO_FILE);
-      } catch (IOException e) {
+      nodeInfo = propsLoader.getProps(NODE_INFO_FILE);
+      if (nodeInfo == null) {
          Debug.println(Debug.WARNING, "WARNING: StaticMonitor failed to " + 
                        "load node information file '" + 
-                       NODE_INFO_FILE + "' (" + e + ")");
+                       NODE_INFO_FILE + "'");
          nodeInfo = new Hashtable();
       }
 
-      try {
-         Properties linkProps = propsLoader.getProps(LINK_INFO_FILE);
+      Properties linkProps = propsLoader.getProps(LINK_INFO_FILE);
+      if (linkProps != null) {
          linkInfo = processLinkInfo(linkProps);
-      } catch (IOException e) {
+      } else {
          Debug.println(Debug.WARNING, "WARNING: StaticMonitor failed to " + 
                        "load link information file '" + 
-                       LINK_INFO_FILE + "' (" + e + ")");
+                       LINK_INFO_FILE + "'");
          linkInfo = new LinkInfo[0];
       }
    }
@@ -151,11 +149,12 @@ public class StaticMonitor extends EnvMonitor {
                properties = propsLoader.getProps(filename);
             }
 
+            if (properties == null) {
+               throw new RuntimeException("Error loading file '" + filename);
+            }
+
             keepers.addElement(new LinkInfo(remoteNode, localInterface, 
                                             filename, properties, i));
-         } catch (IOException e) {
-            throw new RuntimeException("Error loading file '" + filename + 
-                                       "': " + e);
          } catch (Exception e) {
             throw new RuntimeException(
                            "Unable to decipher link info entry " + i);
@@ -214,9 +213,10 @@ public class StaticMonitor extends EnvMonitor {
                               PROT_SPECIFIC_USER_PREFS_FILE_PREFIX + dstPort, 
                               DEFAULT_USER_PREFS_FILE);
 
-      try {
-         pi.copyInfo(propsLoader.getProps(filename));
-      } catch (IOException e) {
+      Properties props = propsLoader.getProps(filename);
+      if (props != null) {
+         pi.copyInfo(props);
+      } else {
          Debug.println(Debug.WARNING, "Failed to load '" + filename + 
                                       "', using previously loaded defaults.");
          pi.copyInfo(defaultUserPrefs);

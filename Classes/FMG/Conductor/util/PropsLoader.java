@@ -13,7 +13,7 @@ import java.io.*;
  * as the defaults for that properties file.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 
 public class PropsLoader {
@@ -42,9 +42,8 @@ public class PropsLoader {
     * that file as a set of default values and remove the property.
     * @param name The name of the file to read.
     * @return A new properties object representing the contents of the file.
-    * @exception java.io.IOException If an error occurs while reading the file.
     */
-   public static Properties readProps(String name) throws IOException {
+   public static Properties readProps(String name) {
       return readProps(new File(name), false);
    }
 
@@ -56,10 +55,8 @@ public class PropsLoader {
     * @param name The name of the file to read.
     * @param fixQuotedValues Remove quotes from around quoted values.
     * @return A new properties object representing the contents of the file.
-    * @exception java.io.IOException If an error occurs while reading the file.
     */
-   public static Properties readProps(String name, boolean fixQuotedValues) 
-                                                        throws IOException {
+   public static Properties readProps(String name, boolean fixQuotedValues) {
       return readProps(new File(name), fixQuotedValues);
    }
 
@@ -69,9 +66,8 @@ public class PropsLoader {
     * that file as a set of default values and remove the property.
     * @param name The file object representing the file to read.
     * @return A new properties object representing the contents of the file.
-    * @exception java.io.IOException If an error occurs while reading the file.
     */
-   public static Properties readProps(File f) throws IOException {
+   public static Properties readProps(File f) {
       return readProps(f, false);
    }
 
@@ -83,6 +79,10 @@ public class PropsLoader {
     * @return No return value.
     */
    private static void setDefaults(Properties target, Properties defaults) {
+      if (defaults == null) {
+         return;
+      }
+
       Enumeration e = defaults.keys();
       while (e.hasMoreElements()) {
          String k = (String) e.nextElement();
@@ -98,13 +98,19 @@ public class PropsLoader {
     * @param f The file object representing the file to read.
     * @param fixQuotedValues Remove quotes from around quoted values.
     * @return A new properties object representing the contents of the file.
-    * @exception java.io.IOException If an error occurs while reading the file.
     */
-   protected static Properties doReadProps(File f, boolean fixQuotedValues)
-                                                         throws IOException {
+   protected static Properties doReadProps(File f, boolean fixQuotedValues) {
       Properties props = new Properties();
                                                 
-      props.load(new FileInputStream(f)); 
+      try {
+         props.load(new FileInputStream(f)); 
+      } catch (IOException e) {
+         if (Debug.on) {
+            Debug.println("Warning: failure loading properties file " + 
+                          f + ":" + e);
+         }
+         return null;
+      }
 
       if (fixQuotedValues) {
          fixQuotedValues(props);
@@ -121,11 +127,13 @@ public class PropsLoader {
     * @param f The file object representing the file to read.
     * @param fixQuotedValues Remove quotes from around quoted values.
     * @return A new properties object representing the contents of the file.
-    * @exception java.io.IOException If an error occurs while reading the file.
     */
-   public static Properties readProps(File f, boolean fixQuotedValues) 
-                                                     throws IOException {
+   public static Properties readProps(File f, boolean fixQuotedValues)  {
       Properties props = doReadProps(f, fixQuotedValues);
+
+      if (props == null) {
+         return null;
+      }
 
       String defaults = (String) props.get(DEFAULTS_PROP_NAME);
       if (defaults != null) {
@@ -176,27 +184,28 @@ public class PropsLoader {
     * @return The properties from this file.  <strong>Warning</strong>, 
     *         the same object may be returned on subsequent calls.
     */
-   public Properties getProps(String name) throws IOException {
+   public Properties getProps(String name) {
       if (badList.isElement(name)) {
-         throw new IOException("Previous read failure");
+         return null;
       }
 
       Properties props = (Properties) cachedProps.get(name);
       if (props == null) {
-         try {
-            props = doReadProps(new File(name), fixQuotedValues);
 
-            String defaults = (String) props.get(DEFAULTS_PROP_NAME);
-            if (defaults != null) {
-               setDefaults(props, getProps(defaults));
-               props.remove(DEFAULTS_PROP_NAME);
-            }
+         props = doReadProps(new File(name), fixQuotedValues);
 
-            cachedProps.put(name, props);
-         } catch (IOException e) {
+         if (props == null) {
             badList.addElement(name);
-            throw e;
+            return null;
          }
+
+         String defaults = (String) props.get(DEFAULTS_PROP_NAME);
+         if (defaults != null) {
+            setDefaults(props, getProps(defaults));
+            props.remove(DEFAULTS_PROP_NAME);
+         }
+
+         cachedProps.put(name, props);
       }
       return props;
    }
@@ -210,7 +219,7 @@ public class PropsLoader {
     * @return The properties from this file.  <strong>Warning</strong>, 
     * the same object may be returned on subsequent calls.
     */
-   public Properties getProps(File f) throws IOException {
+   public Properties getProps(File f) {
       return getProps(f.getName());
    }
 
@@ -222,7 +231,7 @@ public class PropsLoader {
     * @return The properties from this file.  <strong>Warning</strong>, 
     * the same object may be returned on subsequent calls.
     */
-   public Properties refresh(String name) throws IOException {
+   public Properties refresh(String name) {
       badList.removeElement(name);
       cachedProps.remove(name);
       return getProps(name);
@@ -236,7 +245,7 @@ public class PropsLoader {
     * @return The properties from this file.  <strong>Warning</strong>, 
     *         the same object may be returned on subsequent calls.
     */
-   public Properties refresh(File f) throws IOException {
+   public Properties refresh(File f) {
       return refresh(f.getName());
    }
 

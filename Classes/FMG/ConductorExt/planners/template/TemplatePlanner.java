@@ -76,12 +76,6 @@ public class TemplatePlanner extends Planner {
                                 "TemplatePlanner: Loaded " + newTemplate);
                }
             }
-         } catch (IOException e) {
-            if (Debug.on) {
-               Debug.println(Debug.PLANNING, Debug.WARNING, 
-                             "Failed to load template '" + files[i] + 
-                                  "': " + e);
-            }
          } catch (BadTemplateException e) {
             if (Debug.on) {
                Debug.println(Debug.PLANNING, Debug.WARNING, 

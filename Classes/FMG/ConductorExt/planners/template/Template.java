@@ -66,10 +66,15 @@ class Template {
 
    int value;
 
-   Template(File templateFile) throws IOException, BadTemplateException {
+   Template(File templateFile) throws BadTemplateException {
       name = templateFile.getName();
 
       Properties source = PropsLoader.readProps(templateFile, true);
+
+      if (source == null) {
+         throw new BadTemplateException("Couldn't load template " + 
+                                        templateFile);
+      }
 
       try {
          protocols = new RangeList(source, "Protocol.");
