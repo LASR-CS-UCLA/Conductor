@@ -224,11 +224,18 @@ public abstract class HttpResponseAdaptor extends Adaptor {
       startP.insertPointer(p);
 
       do {
-         if (! p.movePastByte((byte) '\n')) {
+         int len = p.movePastByte((byte) '\n');
+         if (len == -1) {
             // oops, no more end of lines in the window
             window.expand('\n');   // expand window to at least eol
-            p.movePastByte((byte) '\n');  // this time, success is guaranteed
+
+            // this time, success is guaranteed
+            len = p.movePastByte((byte) '\n');
+            if (len == -1) {  
+               throw new RuntimeException("This shouldn't happen!");
+            }
          }
+System.out.println("Line was " + len + " bytes long");
          // make sure there's at least 1 byte so we can check for continuation
          if (window.countRemaining(p) < 1) {
             window.expand(1);
@@ -253,6 +260,8 @@ public abstract class HttpResponseAdaptor extends Adaptor {
          HeaderLine header = new HeaderLine(endOfHeaders, 
                                             delimitLine(endOfHeaders));
          endOfHeaders = header.getPostPointer();
+
+System.out.println("Header: " + header.getName() + "=" + header.getValue());
 
          headers.addElement(header);
 

@@ -19,7 +19,7 @@ import FMG.Conductor.util.*;
  * The adaptor need not participate in segmentation at this level.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  *
  * @see FMG.Conductor.dataflow.AdaptorWindow#insertPointer
  */
@@ -55,15 +55,16 @@ public class DataAccessPointer extends Pointer {
     * If the byte is not in the stream, the pointer will not move
     * and false will be returned.
     * @param b The byte to move to.
-    * @return True iff the byte was found and the pointer moved.
+    * @return The distance the pointer was moved in bytes, or -1 if the 
+    *         target byte is not present in the window.
     */
-   public boolean moveToByte(byte b) {
+   public int moveToByte(byte b) {
       int dist = distanceTo(b);
       if (dist == -1) {
-         return false;
+         return -1;
       } else {
          advance(dist);
-         return true;
+         return dist;
       }
    }
 
@@ -73,14 +74,16 @@ public class DataAccessPointer extends Pointer {
     * If the byte is not in the stream, the pointer will not move
     * and false will be returned.
     * @param b The byte to move past.
-    * @return True iff the byte was found and the pointer moved.
+    * @return The distance the pointer was moved in bytes, or -1 if the 
+    *         target byte is not present in the window.
     */
-   public boolean movePastByte(byte b) {
-      if (moveToByte(b)) {
-         advance(1);
-         return true;
+   public int movePastByte(byte b) {
+      int len = moveToByte(b);
+      if (len == -1) {
+         return -1;
       } else {
-         return false;
+         advance(1);  // this will work or the byte would not have been found
+         return len + 1;
       }
    }
 
