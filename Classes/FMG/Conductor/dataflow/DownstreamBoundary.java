@@ -12,7 +12,7 @@ import FMG.Conductor.dataflow.messages.InterfaceControl;
  * to each.
  *
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.17 $
+ * @version $Revision: 1.18 $
  *
  * @see FMG.Conductor.dataflow.UpstreamBoundary
  */
@@ -141,15 +141,18 @@ public class DownstreamBoundary extends AccessorBoundary {
          StreamElem prevPos = this;
          for (StreamElem target=prevPos.next(Direction.up); target != p;
               target=prevPos.next(Direction.up)) {
-            if (! target.isData() && ! (target instanceof InterfaceControl)) {
-               prevPos = target;
-            } else {
+            if (target.isData()) {
                recordSegmentation((DataFragment) target);
 
                distance += target.length();
                target.unlink();
                safeInsert(target, Direction.down);
                adjustQueueSize(target.proceed());
+            } else if (target instanceof InterfaceControl) {
+               target.unlink();
+               safeInsert(target, Direction.down);
+            } else {
+               prevPos = target;
             }
          }
 
