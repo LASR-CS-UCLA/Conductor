@@ -2,7 +2,7 @@
 <title>Writing Adaptors for Conductor</title>
 <body>
 <h1>Writing Adaptors for Conductor 
-            <font size=1>(Last updated: $Date: 2000/10/18 22:25:58 $)</font> </h1>
+            <font size=1>(Last updated: $Date: 2000/10/18 23:41:28 $)</font> </h1>
 <h2>1. Introduction</h2>
 
 Adaptors operate on one direction of data flow.  Each adaptors should be
@@ -135,6 +135,16 @@ Several window operations are provided to operate on pointers.
        <code>countRemaining(<var>Pointer</var>)</code></a></dt>
    <dd>Count the number of bytes from the pointer to the tail of
        the window.</dd>
+</dl>
+
+A pointer can also be inserted relative to an existing pointer by calling
+insertPointer() on the existing pointer:
+
+<dl>
+   <dt><code>insertPointer(<var><a href=Classes/FMG.Conductor.dataflow.Pointer.html>Pointer</a></var>)</code> </dt>
+   <dd>Insert the given pointer upstream of this pointer.
+       (A method of <a href=Classes/FMG.Conductor.dataflow.Pointer.html>
+       <code>FMG.Conductor.Dataflow.Pointer</code></a>)</font> </dd>
 </dl>
 
 A pointer can be moved within the window using the following pointer 
