@@ -14,7 +14,7 @@ import cryptix.provider.key.RawKey;
 /**
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public abstract class Pop3RequestProtector extends Pop3RequestAdaptor {
 
@@ -56,6 +56,71 @@ public abstract class Pop3RequestProtector extends Pop3RequestAdaptor {
       }
       
       return keygen.generateKey().getEncoded();
+   }
+
+   private static final byte hexByte(int n) {
+      return (byte) (n>9 ? 'A' + n - 10 : '0' + n);
+   }
+
+   protected static byte[] hexEncode(byte in[]) {
+      byte[] out = new byte[in.length * 2];
+      for (int i = 0; i<in.length; i++) {
+         int j = i*2;
+         // encode high part of byte
+         out[j] = hexByte((in[i] & 0xf0) >> 4);
+         // encode low part of byte
+         out[j+1] = hexByte(in[i] & 0xf);
+      }
+      return out;
+   }
+
+   private static final int hexVal(byte b) {
+      if ((b >= '0') && (b <= '9')) {
+         return (b - '0');
+      } else if ((b >= 'A') && (b <= 'F')) {
+         return (b - 'A' + 10);
+      } else if ((b >= 'a') && (b <= 'f')) {
+         return (b - 'a' + 10);
+      } else {
+         throw new RuntimeException("Bad argument");
+      }
+   }
+ 
+   protected static byte[] hexDecode(byte in[]) {
+      if (Debug.on) {
+         if ((in.length % 2) != 0) {
+            throw new RuntimeException("Bad argument");
+         }
+      }
+
+      byte[] out = new byte[in.length / 2];
+
+      for (int i=0; i<out.length; i++) {
+         int j=i*2;
+         out[i] = (byte) ((hexVal(in[j])<<4) + hexVal(in[j+1]));
+      }
+
+      return out;
+   }
+
+   // for testing only
+   public static void main(String[] args) {
+       System.out.println("Original => '" + args[0] + "'");
+       byte[] encodedBytes = hexEncode(args[0].getBytes());
+
+       System.out.print("Encoded => ");
+       for (int i=0; i<encodedBytes.length; i++) {
+          System.out.print((char)encodedBytes[i]);
+       }
+       System.out.println();
+
+       byte[] decodedBytes = hexDecode(encodedBytes);
+
+       System.out.print("Decoded => ");
+       for (int i=0; i<decodedBytes.length; i++) {
+          System.out.print((char)decodedBytes[i]);
+       }
+       System.out.println();
    }
 
 }

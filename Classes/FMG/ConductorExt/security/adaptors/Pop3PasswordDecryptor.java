@@ -13,7 +13,7 @@ import cryptix.provider.key.RawKey;
 /**
  * <p>
  * @author Mark Yarvis (yarvis@fmg.cs.ucla.edu)
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class Pop3PasswordDecryptor extends Pop3RequestProtector {
 
@@ -34,7 +34,7 @@ public class Pop3PasswordDecryptor extends Pop3RequestProtector {
    public boolean handleRequest(Request request) {
       if (request.getCommand().equalsIgnoreCase("PASS")) {
          // encrypt the password
-         byte[] protectedPass = request.getArg(0).getBytes();
+         byte[] protectedPass = hexDecode(request.getArg(0).getBytes());
          byte[] password = cipher.crypt(protectedPass);
          request.replaceArg(0, password);
 
