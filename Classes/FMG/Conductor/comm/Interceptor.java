@@ -5,9 +5,11 @@ import java.io.*;
 import FMG.Conductor.net.*;
 import FMG.Conductor.planning.*;
 import FMG.Conductor.planning.messages.RootStartup;
+import FMG.Conductor.dataflow.*;
 
 public class Interceptor extends Thread {
    ServerSocket server;
+   DataCommMgr dcm = DataCommMgr.getDataCommMgr();
 
    public Interceptor(int port) {
       try {
@@ -26,6 +28,12 @@ public class Interceptor extends Thread {
 System.out.println("Intercepted a connection for " +
                    SocketControl.getLocalAddress(s) + " " +
                    SocketControl.getLocalPort(s));
+
+            /* setup flow and attach */
+            Flow.createIfNeeded(id);
+            dcm.acceptRawIncoming(id, s);
+
+            /* setup flow and start planning */
             Path p = new Path(id, InetAddress.getLocalHost(),
                               SocketControl.getLocalAddress(s), 
                               SocketControl.getLocalPort(s));

@@ -8,27 +8,27 @@ public abstract class MessageFactory {
 
    private Object[] consArgs = new Object[1];
 
-   protected Class[] recognizedMessages = {};
-
-   protected Constructor[] construc =
-                           new Constructor[recognizedMessages.length];
+   protected Constructor[] construc;
    protected Hashtable idTable = new Hashtable();
 
-   protected MessageFactory() {
+   protected MessageFactory(Class[] recognizedMessages) {
       super();
-      setupHashtable();
-      setupConstructorArray();
+
+      setupHashtable(recognizedMessages);
+      setupConstructorArray(recognizedMessages);
    }
 
-   private void setupHashtable() {
+   private void setupHashtable(Class[] recognizedMessages) {
       for (int i=0; i<recognizedMessages.length; i++) {
          idTable.put(recognizedMessages[i], new Integer(i));
       }
    }
 
-   private void setupConstructorArray() {
+   private void setupConstructorArray(Class[] recognizedMessages) {
       Class[] consArgTypes = { DataInputStream.class };
       int i = 0;
+
+      construc = new Constructor[recognizedMessages.length];
 
       try {
          for (i=0; i<recognizedMessages.length; i++) {
@@ -49,7 +49,6 @@ public abstract class MessageFactory {
          throw new IOException("Bad read");
       }
 
-System.out.println("Got message type:" + type);
       if ((type >= construc.length) || (construc[type] == null)) {
          throw new RuntimeException("Got message of unknown type:" + type);
       } else {

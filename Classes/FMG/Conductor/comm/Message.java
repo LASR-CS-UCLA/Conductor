@@ -13,7 +13,8 @@ public abstract class Message {
       this();
    }
 
-   public abstract void writeToStream(DataOutputStream os) throws IOException;
+   public void writeToStream(DataOutputStream os) throws IOException {
+   }
 
    protected InetAddress readInetAddress(DataInputStream is) 
                                                 throws IOException {

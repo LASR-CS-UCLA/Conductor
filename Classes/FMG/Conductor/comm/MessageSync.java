@@ -8,22 +8,24 @@ public class MessageSync {
 
    public synchronized void putMessage(Message m) throws MessageFlowClosed {
       if (closed) {
-         throw new MessageFlowClosed("Cannot enqueue on closed path");
+         throw new MessageFlowClosed("Cannot enqueue on closed queue");
       }
-
-System.out.println("Queueing message of class " + m.getClass());
 
       messages.enqueue(m);
       notifyAll();
    }
 
-   public synchronized Message getMessage() throws InterruptedException {
+   public synchronized Message getMessage() 
+                          throws InterruptedException, MessageFlowClosed {
       while (messages.isEmpty()) {
+         if (closed) {
+            throw new MessageFlowClosed("Cannot dequeue on closed queue");
+         }
+
          wait();
       }
 
       Message m = messages.dequeue();
-System.out.println("DeQueueing message of type " + m.getClass());
       return m;
    }
 
