@@ -12,6 +12,21 @@ public class PlanInfo extends PlanningInfo {
 
    ProblemVectorNode PVN;
 
+   private static int messageID = -1;
+
+   public static void registerSelf() {
+      messageID = BasicMessageInputStream.
+                        registerMessagePrototype((Message) recycler.getOne());
+   }
+
+   public int getMessageID() {
+      return messageID;
+   }
+
+   public Message readNewMessage(DataInputStream is) throws IOException {
+      return PlanInfo.getNewMessage(is);
+   }
+
    public static PlanInfo getNewMessage(ConnID connID, NodeID addr, 
                                         NodeID prev, NodeID next, 
                                         boolean isPlanner, boolean isRoot,

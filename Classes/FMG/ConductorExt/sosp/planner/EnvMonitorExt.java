@@ -10,7 +10,7 @@ public class EnvMonitorExt extends DefaultMonitor {
     public ProblemVectorNode PVN;
 
    static {
-      PlanningOutputStream.addMessageClass(PlanInfo.class);
+      PlanInfo.registerSelf();
    }
     public EnvMonitorExt() {
 	PVN=new ProblemVectorNode("",NodeID.getNewLocalID());
