@@ -1,4 +1,17 @@
 RSN:
+	Write more adaptors.
+	Shutdown objects should do more cleanup of the data stream and
+	  then self destruct. (will RawIO handle a shutdown after it has
+	  sent one?)
+	Allow adaptors to suggest the correct amount of buffering to 
+	  inter-adaptor gaps, adaptors, and the socket objects
+	Handle adaptors that throw RuntimeException
+
+	SwitchPlan should fail adaptors that need to go away.  Adaptors that
+	don't need to go away shouldn't see it.
+	Need a rollback mechanism.  Should be able to say ... rollback to.
+	  Adaptor can do it or fail.
+
 	clean up IOManager/IO code
 		- should probably have exactly 2 threads ... always
 
