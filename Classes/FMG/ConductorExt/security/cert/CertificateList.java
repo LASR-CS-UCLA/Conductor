@@ -11,7 +11,7 @@ import FMG.Conductor.util.*;
  * This CertificateList class handles a list of Certificates. 
  *
  * @author Jun Li (lijun@fmg.cs.ucla.edu)
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  *
  * @see Certificate
  */
@@ -68,7 +68,7 @@ public class CertificateList extends Recyclable {
 	    return;
 
 	Certificate cert = (Certificate)list.firstElement();
-	list.removeElementAt(size()-1);
+	list.removeElementAt(0);
 	cert.recycle();
     }
 
@@ -78,7 +78,7 @@ public class CertificateList extends Recyclable {
      * @param node the id of the node whose certificates to be retrieved
      * @return all certificates certifying this node
      */
-    public Enumeration findCertsForNode(NodeID node) {
+    public Enumeration findCertsForNode(String node) {
         Vector sublist = new Vector();
         Enumeration certs = list.elements();
         
@@ -98,7 +98,7 @@ public class CertificateList extends Recyclable {
      * @param node the id of the node whose certificates to be retrieved
      * @return the certificate for this specific node in the list
      */
-    public Certificate findCertForNode(NodeID node) {
+    public Certificate findCertForNode(String node) {
         Enumeration certs = list.elements();
         
         while (certs.hasMoreElements()) {
@@ -110,9 +110,27 @@ public class CertificateList extends Recyclable {
         
         return null;
     }
+    
+    /**
+     * Finds one certificate associated with a specific node.
+     *
+     * @param node the id of the node whose certificates to be retrieved
+     * @return the certificate for this specific node in the list
+     */
+    public Certificate findCert(String node, String cs) {
+        Enumeration certs = list.elements();
+        
+        while (certs.hasMoreElements()) {
+            Certificate c = (Certificate) certs.nextElement();
+            if (c.getNode().equals(node) && c.getAuthority().equals(cs)) {
+                return c;
+            }
+        }
+        return null;
+    }
 
 
-    public boolean containsCertServer(NodeID cs) {
+    public boolean containsCertBy(String cs) {
         Enumeration certs = list.elements();
         
         while (certs.hasMoreElements()) {
