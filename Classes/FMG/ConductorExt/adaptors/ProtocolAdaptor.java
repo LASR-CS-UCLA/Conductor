@@ -15,6 +15,9 @@ public abstract class ProtocolAdaptor extends Adaptor {
       protected int len;
       protected byte[] bytes;
 
+      protected Line() {
+      }
+
       public Line(DataAccessPointer startPointer) throws AsyncEventException {
          super();
          try {
@@ -306,6 +309,11 @@ public abstract class ProtocolAdaptor extends Adaptor {
       protected Vector headerLines = new Vector();
 
       public Header() {
+      }
+
+      public Header(DataAccessPointer currentPos) throws AsyncEventException {
+         this();
+         readHeader(currentPos);
       }
 
       public void readHeader(DataAccessPointer currentPos) 
